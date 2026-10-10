@@ -1,5 +1,22 @@
 # Changelog
 
+## 6.1.23-RC01 — 2026-10-03
+
+### Fixed
+
+- Preserve existing plugin activation, settings, access and ordering during updates and reinstalls.
+- Preserve third-party themes, additional translations and custom files during installation cleanup.
+- Report incomplete packages and plugin or language installation failures explicitly.
+
+## 6.1.22.1 — 2026-10-03
+
+### Fixed
+
+- Keep List View search, filters, actions, export and page-size controls visible independently of the Edit form panel settings.
+- Restore inheritance of the view title prefix on Details pages when the menu uses the default setting.
+
+- Keep Joomla database maintenance consistent with the hotfix version after installation and update.
+
 ## 6.1.22 — 2026-10-01
 
 ### Fixed

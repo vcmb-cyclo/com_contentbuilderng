@@ -8,11 +8,88 @@ use Joomla\CMS\Installer\Installer;
 use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
-use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
 
 final class PluginInstallerService
 {
+    /** @var array<string, array<string, mixed>>|null */
+    private ?array $installedPluginConfiguration = null;
+
+    /** Capture before any nested plugin installation can change extension state. */
+    public function captureInstalledPluginConfiguration(): void
+    {
+        if ($this->installedPluginConfiguration !== null) {
+            return;
+        }
+
+        $db = $this->db();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['folder', 'element', 'enabled', 'params', 'access', 'ordering']))
+            ->from($db->quoteName('#__extensions'))
+            ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'));
+        $db->setQuery($query);
+        $configuration = [];
+        $rows = $db->loadAssocList();
+        foreach ($rows as $row) {
+            $folder = (string) $row['folder'];
+            $element = (string) $row['element'];
+            if ($this->isManagedPlugin($folder, $element)
+                || ($folder === 'content' && $element === 'contentbuilderng_stats')) {
+                $key = $folder . '/' . $element;
+                if (isset($configuration[$key]) && $configuration[$key] !== $row) {
+                    throw new \RuntimeException("Conflicting plugin configurations: {$key}. Resolve duplicate extension rows before updating.");
+                }
+                $configuration[$key] = $row;
+            }
+        }
+        // A known historical identity can seed its replacement only when the
+        // canonical plugin was not installed. Capture before disabling legacy rows.
+        $historical = [];
+        foreach ($rows as $row) {
+            $folder = $this->canonicalizePluginFolder((string) $row['folder']);
+            $element = $this->canonicalizePluginElement((string) $row['element']);
+            $key = $folder . '/' . $element;
+            if (!$this->isManagedPlugin($folder, $element) || isset($configuration[$key])) {
+                continue;
+            }
+            unset($row['folder'], $row['element']);
+            if (isset($historical[$key]) && $historical[$key] !== $row) {
+                throw new \RuntimeException("Conflicting historical plugin configurations: {$key}.");
+            }
+            $historical[$key] = $row;
+        }
+        $configuration += $historical;
+        $this->installedPluginConfiguration = $configuration;
+    }
+
+    private function isManagedPlugin(string $folder, string $element): bool
+    {
+        return in_array($element, $this->getPlugins()[$folder] ?? [], true);
+    }
+
+    /** Reject incomplete or misidentified packages before changing the installed site. */
+    public function validatePluginSources(?string $source): void
+    {
+        foreach ($this->getPlugins() as $folder => $elements) {
+            foreach ($elements as $element) {
+                $path = rtrim((string) $source, '/\\') . '/plugins/' . $folder . '/' . $element;
+                $manifest = $source ? $this->getPluginManifestPath($path) : null;
+                $xml = $manifest !== null ? simplexml_load_file($manifest) : false;
+                if (!$xml || (string) $xml['type'] !== 'plugin' || (string) $xml['group'] !== $folder
+                    || count($xml->xpath('files/filename[@plugin="' . $element . '"]') ?: []) !== 1) {
+                    throw new \RuntimeException("Required plugin source missing or invalid: {$folder}/{$element}.");
+                }
+                foreach ($xml->files->children() as $entry) {
+                    $entryPath = $path . '/' . (string) $entry;
+                    if (($entry->getName() === 'filename' && !is_file($entryPath))
+                        || ($entry->getName() === 'folder' && !is_dir($entryPath))) {
+                        throw new \RuntimeException("Required plugin package entry missing: {$folder}/{$element}/{$entry}.");
+                    }
+                }
+            }
+        }
+    }
+
     public function __construct(
         private readonly \Closure $dbProvider,
         private readonly \Closure $logger,
@@ -75,6 +152,8 @@ final class PluginInstallerService
     public function ensurePluginsInstalled(?string $source = null, bool $forceUpdate = false): void
     {
         $db = $this->db();
+        $this->captureInstalledPluginConfiguration();
+        $this->validatePluginSources($source);
         $plugins = $this->getPlugins();
 
         $total = 0;
@@ -106,20 +185,14 @@ final class PluginInstallerService
                     }
                 }
 
-                $path = $this->resolvePluginSourcePath($source, $folder, $element);
+                $path = rtrim((string) $source, '/\\') . '/plugins/' . $folder . '/' . $element;
                 if (!is_dir($path)) {
-                    $this->log("[WARNING] Plugin folder not found: {$path}", Log::WARNING);
-                    continue;
+                    throw new \RuntimeException("Required plugin folder not found: {$folder}/{$element}");
                 }
 
                 $manifestPath = $this->getPluginManifestPath($path);
                 if ($manifestPath === null) {
-                    $this->log(
-                        "[WARNING] Plugin manifest not found or invalid for {$folder}/{$element}: {$path}. "
-                        . 'Skipped plugin installer call to avoid Joomla warnings about missing XML setup files.',
-                        Log::WARNING
-                    );
-                    continue;
+                    throw new \RuntimeException("Required plugin manifest missing or invalid: {$folder}/{$element}");
                 }
 
                 if ($forceUpdate) {
@@ -127,7 +200,7 @@ final class PluginInstallerService
                     $rank = $total > 0 ? " ({$index}/{$total})" : '';
                     $manifestVersion = $this->getPluginManifestVersion($path);
                     $versionChanged = !$installedVersion || !$manifestVersion || ((string) $installedVersion !== (string) $manifestVersion);
-                    $ok = $this->safe(fn() => $this->installPluginFromPath($path), false);
+                    $ok = $this->installPluginFromPath($path);
 
                     if ($ok) {
                         if ($versionChanged) {
@@ -137,7 +210,7 @@ final class PluginInstallerService
                             $this->addUpdateHighlight("Plugin refreshed: {$folder}/{$element}{$detail}");
                         }
                     } else {
-                        $this->log("[ERROR] Plugin refresh failed{$rank}: {$folder}/{$element}", Log::ERROR);
+                        throw new \RuntimeException("Plugin refresh failed{$rank}: {$folder}/{$element}");
                     }
 
                     continue;
@@ -155,21 +228,21 @@ final class PluginInstallerService
                         continue;
                     }
 
-                    $ok = $this->safe(fn() => $this->installPluginFromPath($path), false);
+                    $ok = $this->installPluginFromPath($path);
                     if ($ok) {
                         $this->log("[OK] Plugin updated: {$folder}/{$element} (version {$installedVersion} -> {$manifestVersion})");
                         $this->addUpdateHighlight("Plugin updated: {$folder}/{$element} ({$installedVersion} -> {$manifestVersion})");
                     } else {
-                        $this->log("[ERROR] Plugin update failed: {$folder}/{$element}", Log::ERROR);
+                        throw new \RuntimeException("Plugin update failed: {$folder}/{$element}");
                     }
                 } else {
-                    $ok = $this->safe(fn() => $this->installPluginFromPath($path), false);
+                    $ok = $this->installPluginFromPath($path);
                     if ($ok) {
                         $this->log("[OK] Plugin installed: {$folder}/{$element}");
                         $manifestVersion = $this->getPluginManifestVersion($path);
                         $this->addUpdateHighlight("Plugin installed: {$folder}/{$element}" . ($manifestVersion ? " ({$manifestVersion})" : ''));
                     } else {
-                        $this->log("[ERROR] Plugin install failed: {$folder}/{$element}", Log::ERROR);
+                        throw new \RuntimeException("Plugin install failed: {$folder}/{$element}");
                     }
                 }
             }
@@ -181,95 +254,34 @@ final class PluginInstallerService
     public function activatePlugins(): void
     {
         $db = $this->db();
-        $alreadyEnabledPlugins = [];
+        if ($this->installedPluginConfiguration === null) {
+            throw new \LogicException('Plugin configuration must be captured before installation.');
+        }
 
         foreach ($this->getPlugins() as $folder => $elements) {
             foreach ($elements as $element) {
-                $selectQuery = $db->getQuery(true)
-                    ->select($db->quoteName('enabled'))
-                    ->from($db->quoteName('#__extensions'))
-                    ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
-                    ->where($db->quoteName('folder') . ' = ' . $db->quote($folder))
-                    ->where($db->quoteName('element') . ' = ' . $db->quote($element));
-
+                $key = $folder . '/' . $element;
+                $existing = $this->installedPluginConfiguration[$key] ?? null;
+                if ($existing === null && $key === 'content/contentbuilderng_cbstats') {
+                    $existing = $this->installedPluginConfiguration['content/contentbuilderng_stats'] ?? null;
+                }
                 $query = $db->getQuery(true)
                     ->update($db->quoteName('#__extensions'))
-                    ->set($db->quoteName('enabled') . ' = 1')
+                    ->set($db->quoteName('enabled') . ' = ' . (int) ($existing['enabled'] ?? 1))
                     ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
                     ->where($db->quoteName('folder') . ' = ' . $db->quote($folder))
                     ->where($db->quoteName('element') . ' = ' . $db->quote($element));
-
-                try {
-                    $db->setQuery($selectQuery);
-                    $wasEnabled = ((int) $db->loadResult()) === 1;
-
-                    $db->setQuery($query);
-                    $db->execute();
-                    if ($wasEnabled) {
-                        $alreadyEnabledPlugins[] = "{$folder}/{$element}";
-                    } else {
-                        $this->log("[OK] Plugin enabled: {$folder}/{$element}");
-                    }
-                } catch (\Throwable $e) {
-                    $this->log("[ERROR] Failed enabling {$folder}/{$element}: " . $e->getMessage(), Log::ERROR);
+                if ($existing !== null) {
+                    $query->set($db->quoteName('params') . ' = ' . $db->quote((string) $existing['params']))
+                        ->set($db->quoteName('access') . ' = ' . (int) $existing['access'])
+                        ->set($db->quoteName('ordering') . ' = ' . (int) $existing['ordering']);
                 }
+                $db->setQuery($query);
+                $db->execute();
+                $this->log($existing === null
+                    ? "[OK] Newly installed plugin enabled: {$key}"
+                    : "[OK] Existing plugin configuration preserved: {$key}");
             }
-        }
-
-        if ($alreadyEnabledPlugins !== []) {
-            $this->log('[OK] Plugins already enabled: ' . implode(', ', $alreadyEnabledPlugins));
-        }
-    }
-
-    public function removeDeprecatedThemePlugins(): void
-    {
-        $db = $this->db();
-        $installer = new Installer();
-        $installer->setDatabase($db);
-        $supported = ['blank', 'thoth', 'dark', 'khepri'];
-
-        try {
-            $query = $db->getQuery(true)
-                ->select([$db->quoteName('extension_id'), $db->quoteName('element')])
-                ->from($db->quoteName('#__extensions'))
-                ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
-                ->where($db->quoteName('folder') . ' = ' . $db->quote('contentbuilderng_themes'));
-            $db->setQuery($query);
-            $installed = $db->loadAssocList() ?: [];
-        } catch (\Throwable $e) {
-            $this->log('[WARNING] Failed reading theme plugins: ' . $e->getMessage(), Log::WARNING);
-            return;
-        }
-
-        foreach ($installed as $row) {
-            $id = (int) ($row['extension_id'] ?? 0);
-            $element = (string) ($row['element'] ?? '');
-            if ($id < 1 || $element === '' || in_array($element, $supported, true)) {
-                continue;
-            }
-
-            // Installer::uninstall() needs the plugin manifest; when the files
-            // are already gone it only raises a warning and leaves the row
-            // behind, so drop the orphaned record directly instead.
-            $pluginPath = JPATH_PLUGINS . '/contentbuilderng_themes/' . $element;
-            if (!is_file($pluginPath . '/' . $element . '.xml')) {
-                $this->log("[INFO] Dropping orphaned theme plugin record contentbuilderng_themes/{$element} (id {$id}, files already removed).");
-                $this->safe(function () use ($db, $id, $pluginPath): void {
-                    $query = $db->getQuery(true)
-                        ->delete($db->quoteName('#__extensions'))
-                        ->where($db->quoteName('extension_id') . ' = ' . $id);
-                    $db->setQuery($query);
-                    $db->execute();
-
-                    if (is_dir($pluginPath)) {
-                        Folder::delete($pluginPath);
-                    }
-                });
-                continue;
-            }
-
-            $this->log("[INFO] Removing unsupported theme plugin contentbuilderng_themes/{$element} (id {$id}).");
-            $this->safe(fn() => $installer->uninstall('plugin', $id, 1));
         }
     }
 
@@ -395,67 +407,13 @@ final class PluginInstallerService
     public function normalizeFormThemePlugins(): void
     {
         $db = $this->db();
-
-        try {
-            $columns = $db->getTableColumns('#__contentbuilderng_forms', false);
-            if (!is_array($columns) || !array_key_exists('theme_plugin', $columns)) {
-                $this->log('[INFO] Theme normalization skipped: #__contentbuilderng_forms.theme_plugin column not found.');
-                return;
-            }
-        } catch (\Throwable $e) {
-            $this->log('[WARNING] Could not inspect #__contentbuilderng_forms columns: ' . $e->getMessage(), Log::WARNING);
-            return;
-        }
-
-        $supported = $this->getPlugins()['contentbuilderng_themes'] ?? ['thoth'];
-        if (!in_array('thoth', $supported, true)) {
-            $supported[] = 'thoth';
-        }
-
-        $migratedLegacy = 0;
-        $migratedUnsupported = 0;
-
-        try {
-            $query = $db->getQuery(true)
-                ->update($db->quoteName('#__contentbuilderng_forms'))
-                ->set($db->quoteName('theme_plugin') . ' = ' . $db->quote('thoth'))
-                ->whereIn($db->quoteName('theme_plugin'), ['joomla3', 'joomla6'], ParameterType::STRING);
-            $db->setQuery($query);
-            $db->execute();
-            $migratedLegacy = (int) $db->getAffectedRows();
-        } catch (\Throwable $e) {
-            $this->log('[WARNING] Failed migrating legacy theme references: ' . $e->getMessage(), Log::WARNING);
-        }
-
-        try {
-            $query = $db->getQuery(true)
-                ->select('DISTINCT ' . $db->quoteName('theme_plugin'))
-                ->from($db->quoteName('#__contentbuilderng_forms'))
-                ->where($db->quoteName('theme_plugin') . ' IS NOT NULL')
-                ->where($db->quoteName('theme_plugin') . " <> ''");
-            $db->setQuery($query);
-            $stored = $db->loadColumn() ?: [];
-            $unsupported = array_values(array_diff($stored, $supported));
-
-            if ($unsupported !== []) {
-                $quoted = array_map(static fn($theme) => $db->quote((string) $theme), $unsupported);
-                $query = $db->getQuery(true)
-                    ->update($db->quoteName('#__contentbuilderng_forms'))
-                    ->set($db->quoteName('theme_plugin') . ' = ' . $db->quote('thoth'))
-                    ->where($db->quoteName('theme_plugin') . ' IN (' . implode(',', $quoted) . ')');
-                $db->setQuery($query);
-                $db->execute();
-                $migratedUnsupported = (int) $db->getAffectedRows();
-            }
-        } catch (\Throwable $e) {
-            $this->log('[WARNING] Failed normalizing unsupported theme references: ' . $e->getMessage(), Log::WARNING);
-        }
-
-        if ($migratedLegacy > 0 || $migratedUnsupported > 0) {
-            $this->log("[OK] Normalized form theme references to thoth: {$migratedLegacy} legacy + {$migratedUnsupported} unsupported.");
-        } else {
-            $this->log('[INFO] No form theme references needed normalization.');
-        }
+        $query = $db->getQuery(true)
+            ->update($db->quoteName('#__contentbuilderng_forms'))
+            ->set($db->quoteName('theme_plugin') . ' = ' . $db->quote('thoth'))
+            ->whereIn($db->quoteName('theme_plugin'), ['joomla3', 'joomla6'], ParameterType::STRING);
+        $db->setQuery($query);
+        $db->execute();
+        $this->log('[OK] Known historical theme references migrated to thoth; other themes preserved.');
     }
 
     public function disableLegacyPluginsInPriorityOrder(string $context = 'update'): int
@@ -467,105 +425,12 @@ final class PluginInstallerService
         return $disabled;
     }
 
-    public function removeLegacySystemPluginFolderEarly(string $context = 'postflight'): void
-    {
-        $path = JPATH_ROOT . '/plugins/system/contentbuilder_system';
-
-        if (is_dir($path)) {
-            if (Folder::delete($path)) {
-                $this->log("[OK] Legacy system plugin folder deleted first during {$context}: {$path}");
-                $this->purgeCaches($context . ':removeLegacySystemPluginFolderEarly');
-            } else {
-                $this->log("[WARNING] Failed deleting legacy system plugin folder during {$context}: {$path}", Log::WARNING);
-            }
-
-            return;
-        }
-
-        if (is_file($path)) {
-            if (File::delete($path)) {
-                $this->log("[OK] Legacy system plugin file deleted first during {$context}: {$path}");
-                $this->purgeCaches($context . ':removeLegacySystemPluginFolderEarly');
-            } else {
-                $this->log("[WARNING] Failed deleting legacy system plugin file during {$context}: {$path}", Log::WARNING);
-            }
-        }
-    }
-
     public function removeLegacyPluginsDisableOnly(): void
     {
         $disabled = $this->disableLegacyContentbuilderPlugins('postflight:disableOnly');
 
         if ($disabled > 0) {
             $this->log('[INFO] Legacy plugins are disabled (NOT uninstalled) to avoid destructive uninstall hooks.');
-        }
-    }
-
-    public function removeLegacyPluginFoldersBestEffort(): void
-    {
-        $pluginRoot = JPATH_ROOT . '/plugins';
-        if (!is_dir($pluginRoot)) {
-            return;
-        }
-
-        $paths = [];
-
-        foreach ($this->getPlugins() as $folder => $elements) {
-            foreach ($elements as $element) {
-                [$legacyFolder, $legacyElement] = $this->mapToLegacyPlugin($folder, $element);
-                if ($legacyFolder && $legacyElement) {
-                    $paths[] = $pluginRoot . '/' . $legacyFolder . '/' . $legacyElement;
-                }
-            }
-        }
-
-        $groupFolders = Folder::folders($pluginRoot, '.', false, true) ?: [];
-        foreach ($groupFolders as $groupPath) {
-            $groupName = strtolower(basename($groupPath));
-
-            if (str_starts_with($groupName, 'contentbuilder') && !str_starts_with($groupName, 'contentbuilderng')) {
-                $paths[] = $groupPath;
-                continue;
-            }
-
-            if (!in_array($groupName, ['content', 'system'], true)) {
-                continue;
-            }
-
-            $elements = Folder::folders($groupPath, '.', false, true) ?: [];
-            foreach ($elements as $elementPath) {
-                $elementName = strtolower(basename($elementPath));
-                if (str_starts_with($elementName, 'contentbuilder') && !str_starts_with($elementName, 'contentbuilderng')) {
-                    $paths[] = $elementPath;
-                }
-            }
-        }
-
-        $paths = array_values(array_unique(array_map(static fn($path) => rtrim((string) $path, '/\\'), $paths)));
-        if ($paths === []) {
-            return;
-        }
-
-        usort($paths, static fn($left, $right) => strlen($right) <=> strlen($left));
-
-        $deleted = 0;
-        foreach ($paths as $path) {
-            if (!is_dir($path)) {
-                continue;
-            }
-
-            try {
-                if (Folder::delete($path)) {
-                    $deleted++;
-                    $this->log("[OK] Legacy plugin folder deleted (best-effort): {$path}");
-                }
-            } catch (\Throwable $e) {
-                $this->log("[WARNING] Failed deleting legacy plugin folder {$path}: " . $e->getMessage(), Log::WARNING);
-            }
-        }
-
-        if ($deleted > 0) {
-            $this->purgeCaches('postflight:legacyPluginFoldersCleanup');
         }
     }
 
@@ -606,6 +471,9 @@ final class PluginInstallerService
 
             $canonicalFolder = $this->canonicalizePluginFolder($folder);
             $canonicalElement = $this->canonicalizePluginElement($element);
+            if (!$this->isManagedPlugin($folder, $element)) {
+                continue;
+            }
             $key = $canonicalFolder . '/' . $canonicalElement;
 
             $row['extension_id'] = $id;
@@ -736,97 +604,29 @@ final class PluginInstallerService
         }
 
         $old = $rows[$oldElement];
-        $oldId = (int) ($old['extension_id'] ?? 0);
-        $newId = (int) ($rows[$newElement]['extension_id'] ?? 0);
+        $oldId = (int) $old['extension_id'];
+        $newId = (int) $rows[$newElement]['extension_id'];
 
-        if ($oldId < 1 || $newId < 1) {
-            return;
-        }
-
-        try {
+        if (!isset($this->installedPluginConfiguration[$folder . '/' . $newElement])) {
             $query = $db->getQuery(true)
                 ->update($db->quoteName('#__extensions'))
-                ->set($db->quoteName('enabled') . ' = ' . (int) ($old['enabled'] ?? 0))
-                ->set($db->quoteName('access') . ' = ' . (int) ($old['access'] ?? 1))
-                ->set($db->quoteName('ordering') . ' = ' . (int) ($old['ordering'] ?? 0))
-                ->set($db->quoteName('params') . ' = ' . $db->quote((string) ($old['params'] ?? '')))
+                ->set($db->quoteName('enabled') . ' = ' . (int) $old['enabled'])
+                ->set($db->quoteName('access') . ' = ' . (int) $old['access'])
+                ->set($db->quoteName('ordering') . ' = ' . (int) $old['ordering'])
+                ->set($db->quoteName('params') . ' = ' . $db->quote((string) $old['params']))
                 ->where($db->quoteName('extension_id') . ' = ' . $newId);
             $db->setQuery($query);
             $db->execute();
-
-            $installer = new Installer();
-            $installer->setDatabase($db);
-
-            if (!$installer->uninstall('plugin', $oldId, 1)) {
-                $this->log("[WARNING] Installed {$folder}/{$newElement}, but could not remove {$folder}/{$oldElement}.", Log::WARNING);
-                return;
-            }
-
-            $this->log("[OK] Migrated plugin {$folder}/{$oldElement} to {$folder}/{$newElement}.");
-            $this->addUpdateHighlight("Plugin renamed: {$folder}/{$oldElement} -> {$folder}/{$newElement}");
-            $this->purgeCaches('migrateRenamedPlugin');
-        } catch (\Throwable $e) {
-            $this->log("[WARNING] Failed migrating {$folder}/{$oldElement} to {$folder}/{$newElement}: " . $e->getMessage(), Log::WARNING);
-        }
-    }
-
-    private function resolvePluginSourcePath(?string $source, string $folder, string $element): string
-    {
-        $source = $source ? rtrim($source, '/') : null;
-        $candidates = [];
-
-        if ($source) {
-            $candidates[] = $source . '/plugins/' . $folder . '/' . $element;
-            $legacy = $this->getLegacyPluginSourcePath($source, $folder, $element);
-            if ($legacy) {
-                $candidates[] = $legacy;
-            }
         }
 
-        $candidates[] = JPATH_ROOT . '/plugins/' . $folder . '/' . $element;
-
-        foreach ($candidates as $candidate) {
-            if (is_dir($candidate)) {
-                return $candidate;
-            }
-        }
-
-        return $candidates[0];
-    }
-
-    private function getLegacyPluginSourcePath(string $source, string $folder, string $element): ?string
-    {
-        if ($folder === 'system' && $element === 'contentbuilderng_system') {
-            return $source . '/plugins/plg_system';
-        }
-
-        if ($folder === 'contentbuilderng_themes') {
-            $candidates = [
-                $source . '/plugins/contentbuilderng_themes/' . $element,
-                $source . '/plugins/contentbuilder_themes_ng/' . $element,
-                $source . '/plugins/contentbuilder_themes/' . $element,
-            ];
-
-            foreach ($candidates as $candidate) {
-                if (is_dir($candidate)) {
-                    return $candidate;
-                }
-            }
-
-            return $candidates[0];
-        }
-
-        if ($folder === 'content' && str_starts_with($element, 'contentbuilderng_')) {
-            $suffix = substr($element, strlen('contentbuilderng_'));
-            return $source . '/plugins/plg_content_' . $suffix;
-        }
-
-        if (str_starts_with($folder, 'contentbuilderng_')) {
-            $short = substr($folder, strlen('contentbuilderng_'));
-            return $source . '/plugins/plg_' . $short . '_' . $element;
-        }
-
-        return null;
+        // Keep historical files and parameters without running destructive uninstall hooks.
+        $db->setQuery($db->getQuery(true)
+            ->update($db->quoteName('#__extensions'))
+            ->set($db->quoteName('enabled') . ' = 0')
+            ->where($db->quoteName('extension_id') . ' = ' . $oldId));
+        $db->execute();
+        $this->log("[OK] Historical {$folder}/{$oldElement} disabled; files and parameters preserved.");
+        $this->purgeCaches('migrateRenamedPlugin');
     }
 
     private function installPluginFromPath(string $path): bool
@@ -991,6 +791,10 @@ final class PluginInstallerService
             $folder = strtolower((string) ($row['folder'] ?? ''));
             $element = strtolower((string) ($row['element'] ?? ''));
 
+            if (!$this->isManagedPlugin($this->canonicalizePluginFolder($folder), $this->canonicalizePluginElement($element))) {
+                continue;
+            }
+
             if ($excludeSystemPlugin && $folder === 'system' && $element === 'contentbuilder_system') {
                 continue;
             }
@@ -1026,25 +830,6 @@ final class PluginInstallerService
         $this->log("[OK] Legacy ContentBuilder plugins disabled ({$disabledNow} newly disabled, " . count($ids) . " total) during {$context}.");
 
         return count($ids);
-    }
-
-    private function mapToLegacyPlugin(string $folder, string $element): array
-    {
-        if ($folder === 'system' && $element === 'contentbuilderng_system') {
-            return ['system', 'contentbuilder_system'];
-        }
-
-        if ($folder === 'content' && str_starts_with($element, 'contentbuilderng_')) {
-            $suffix = substr($element, strlen('contentbuilderng_'));
-            return ['content', 'contentbuilder_' . $suffix];
-        }
-
-        if (str_starts_with($folder, 'contentbuilderng_')) {
-            $legacyFolder = 'contentbuilder_' . substr($folder, strlen('contentbuilderng_'));
-            return [$legacyFolder, $element];
-        }
-
-        return [null, null];
     }
 
     private function canonicalizePluginFolder(string $folder): string

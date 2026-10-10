@@ -10,7 +10,7 @@
  * script.php (Installer Script)
  * - Single-file, clean & hardened, Joomla 6 style
  * - Keeps ALL legacy handling in best-effort mode
- * - Legacy plugins: DISABLE ONLY (no uninstall), with optional best-effort folder cleanup
+ * - Known legacy plugins: disable only; preserve customized directories and translations
  */
 
 \defined('_JEXEC') or die('Direct Access to this location is not allowed.');
@@ -224,16 +224,19 @@ class com_contentbuilderngInstallerScript
                     $this->captureUpdatePackageSnapshot();
                 }
 
-                // Purge ALL stale *contentbuilder* language files before Joomla copies new ones.
-                // Prevents old files (wrong naming, wrong version, old lang-prefix format) from
-                // polluting the new installation and causing mixed-language display.
-                $this->purgeStaleLanguageFiles();
+                // Snapshot only; no language/plugin files are deleted before copying succeeds.
+                $source = $this->resolveInstallSourcePath($parent);
+                $this->pluginInstallerService->validatePluginSources($source);
+                foreach (['admin/language', 'site/language'] as $directory) {
+                    if (!$source || !is_dir($source . '/' . $directory)) {
+                        throw new \RuntimeException('Required package language directory missing: ' . $directory);
+                    }
+                }
+                $this->pluginInstallerService->captureInstalledPluginConfiguration();
 
                 // Disable legacy plugins first, especially system/contentbuilder_system
                 $this->disableLegacyPluginsInPriorityOrder($context);
 
-                // Best-effort: remove the legacy system plugin folder early (if present)
-                $this->removeLegacySystemPluginFolderEarly($context);
 
                 // Report collisions (legacy+target tables both exist)
                 $this->reportLegacyTableCollisions();
@@ -360,12 +363,10 @@ class com_contentbuilderngInstallerScript
                 // Keep legacy plugins disabled (priority order)
                 $this->disableLegacyPluginsInPriorityOrder($context);
 
-                // Best-effort: delete legacy system plugin folder first if present
-                $this->removeLegacySystemPluginFolderEarly($context);
-                // Cleanup old directories/files (best-effort)
-                $this->removeOldDirectories();
+                // Legacy directories may contain uploads and customized translations.
+                // Only explicitly obsolete runtime files are cleaned up.
                 $this->removeObsoleteFiles();
-                $this->removeLegacyPluginLanguageFiles();
+                $this->installerService->reportPreservedLanguageFiles();
 
                 // Ensure media templates / upload dir
                 $this->ensureMediaListTemplateInstalled();
@@ -417,13 +418,10 @@ class com_contentbuilderngInstallerScript
             }
 
             if ($type === 'update') {
-                // Remove unsupported theme plugins (these are NG themes; ok to uninstall)
-                $this->removeDeprecatedThemePlugins();
-
                 // Remove the retired Ping plugin without executing obsolete uninstall hooks.
                 $this->removeRetiredPlugins();
 
-                // Normalize stored theme references to thoth when legacy/unsupported
+                // Migrate only explicitly known historical theme references
                 $this->normalizeFormThemePlugins();
 
                 // Normalize legacy "type" fields pointing to component
@@ -435,11 +433,10 @@ class com_contentbuilderngInstallerScript
                 $this->removeLegacyComponent('com_contentbuilder');
                 $this->removeLegacyComponent('com_contentbuilder_ng');
 
-                // Legacy plugins: DISABLE ONLY (explicit), but allow best-effort folder cleanup
+                // Known legacy plugins are disabled; their customized files are preserved.
                 $this->removeLegacyPluginsDisableOnly();
-                $this->removeLegacyPluginFoldersBestEffort();
 
-                // Deduplicate plugins (and component) extension rows pointing to contentbuilder*
+                // Deduplicate only exact identities of shipped plugins.
                 $this->deduplicateTargetPluginExtensions();
 
                 // Remove old CB Menus.
@@ -1012,29 +1009,9 @@ class com_contentbuilderngInstallerScript
         $this->installerService->ensureMediaListTemplateInstalled();
     }
 
-    private function removeOldDirectories(): void
-    {
-        $this->installerService->removeOldDirectories();
-    }
-
     private function removeObsoleteFiles(): void
     {
         $this->installerService->removeObsoleteFiles();
-    }
-
-    private function removeLegacyPluginLanguageFiles(): void
-    {
-        $this->installerService->removeLegacyPluginLanguageFiles();
-    }
-
-    private function purgeStaleLanguageFiles(): void
-    {
-        $this->installerService->purgeStaleLanguageFiles();
-    }
-
-    private function removeObsoleteLanguageFiles(): void
-    {
-        $this->installerService->removeObsoleteLanguageFiles();
     }
 
     private function reportLegacyTableCollisions(): void
@@ -1374,11 +1351,6 @@ class com_contentbuilderngInstallerScript
         $this->pluginInstallerService->activatePlugins();
     }
 
-    private function removeDeprecatedThemePlugins(): void
-    {
-        $this->pluginInstallerService->removeDeprecatedThemePlugins();
-    }
-
     private function removeCoreValidationPlugins(): void
     {
         $this->pluginInstallerService->removeCoreValidationPlugins();
@@ -1399,19 +1371,9 @@ class com_contentbuilderngInstallerScript
         return $this->pluginInstallerService->disableLegacyPluginsInPriorityOrder($context);
     }
 
-    private function removeLegacySystemPluginFolderEarly(string $context = 'postflight'): void
-    {
-        $this->pluginInstallerService->removeLegacySystemPluginFolderEarly($context);
-    }
-
     private function removeLegacyPluginsDisableOnly(): void
     {
         $this->pluginInstallerService->removeLegacyPluginsDisableOnly();
-    }
-
-    private function removeLegacyPluginFoldersBestEffort(): void
-    {
-        $this->pluginInstallerService->removeLegacyPluginFoldersBestEffort();
     }
 
     private function deduplicateTargetPluginExtensions(): void

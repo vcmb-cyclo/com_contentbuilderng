@@ -383,6 +383,8 @@ namespace Joomla\CMS\Log {
     if (!\class_exists(Log::class, false)) {
         class Log
         {
+            public const INFO = 6;
+            public const ERROR = 3;
             public const WARNING = 4;
             public static array $entries = [];
 

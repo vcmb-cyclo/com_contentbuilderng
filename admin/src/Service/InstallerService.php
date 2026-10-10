@@ -111,75 +111,23 @@ final class InstallerService
             $label = (string) $set['label'];
 
             if ($sourceRoot === '' || !is_dir($source)) {
-                $this->log("[WARNING] Missing package {$label} source: {$source}.", Log::WARNING);
-                continue;
+                throw new \RuntimeException("Missing package {$label} source: {$source}.");
             }
 
-            try {
-                if (is_dir($target) && !Folder::delete($target)) {
-                    $this->log("[WARNING] Could not refresh {$label}: {$target}.", Log::WARNING);
-                    continue;
-                }
-
-                if (!Folder::copy($source, $target, '', true)) {
-                    $this->log("[WARNING] Could not install {$label}: {$target}.", Log::WARNING);
-                    continue;
-                }
-
-                $this->log("[OK] Installed {$label}.");
-            } catch (\Throwable $e) {
-                $this->log("[WARNING] Error installing {$label}: " . $e->getMessage(), Log::WARNING);
+            if (!Folder::copy($source, $target, '', true)) {
+                throw new \RuntimeException("Could not install {$label}: {$target}.");
             }
+
+            $this->log("[OK] Installed {$label}; additional translations preserved.");
         }
 
-        $staleAdminDir = JPATH_ADMINISTRATOR . '/components/com_contentbuilderng/languages';
-        if (is_dir($staleAdminDir)) {
-            try {
-                if (Folder::delete($staleAdminDir)) {
-                    $this->log('[OK] Removed stale administrator component language directory (languages/ -> language/).');
-                } else {
-                    $this->log('[WARNING] Could not remove stale administrator component language directory: ' . $staleAdminDir, Log::WARNING);
-                }
-            } catch (\Throwable $e) {
-                $this->log('[WARNING] Error removing stale administrator component language directory: ' . $e->getMessage(), Log::WARNING);
-            }
-        }
-    }
-
-    public function removeOldDirectories(): void
-    {
-        $paths = [
-            JPATH_ADMINISTRATOR . '/components/contentbuilder/',
-            JPATH_ADMINISTRATOR . '/components/com_contentbuilder/',
-            JPATH_ADMINISTRATOR . '/components/com_contentbuilder_ng/',
-            JPATH_SITE . '/components/contentbuilder/',
-            JPATH_SITE . '/components/com_contentbuilder/',
-            JPATH_SITE . '/components/com_contentbuilder_ng/',
-            JPATH_ROOT . '/media/contentbuilder/',
-            JPATH_SITE . '/media/com_contentbuilder/',
-            JPATH_SITE . '/media/com_contentbuilder_ng/',
-        ];
-
-        foreach ($paths as $path) {
-            try {
-                if (is_dir($path)) {
-                    if (Folder::delete($path)) {
-                        $this->log("[OK] Old {$path} folder successfully deleted.");
-                    } else {
-                        $this->log("[WARNING] Failed to delete {$path} folder.", Log::WARNING);
-                    }
-                } elseif (is_file($path)) {
-                    $this->log("[WARNING] Not a {$path} folder, but a file.", Log::WARNING);
-                }
-            } catch (\Throwable $e) {
-                $this->log("[WARNING] Failed removing {$path}: " . $e->getMessage(), Log::WARNING);
-            }
-        }
     }
 
     public function removeObsoleteFiles(): void
     {
         $paths = [
+            // Superseded comment-only marker sorts after the four-part hotfix filename in Joomla.
+            JPATH_ADMINISTRATOR . '/components/com_contentbuilderng/sql/updates/mysql/6.1.22.sql',
             JPATH_ADMINISTRATOR . '/components/contentbuilder/classes/PHPExcel',
             JPATH_ADMINISTRATOR . '/components/com_contentbuilder/classes/PHPExcel',
             JPATH_ADMINISTRATOR . '/components/com_contentbuilder/classes/PHPExcel.php',
@@ -240,182 +188,12 @@ final class InstallerService
             }
         }
 
-        // Remove the legacy `languages/` (plural) folder — an old naming convention that shadows
-        // the current `language/` (singular) folder. Done in postflight so the new language/
-        // folder is already in place before the old one is deleted.
-        $staleDir = JPATH_ADMINISTRATOR . '/components/com_contentbuilderng/languages';
-
-        if (is_dir($staleDir)) {
-            try {
-                if (Folder::delete($staleDir)) {
-                    $this->log('[OK] Removed stale component language directory (languages/ → language/).');
-                } else {
-                    $this->log('[WARNING] Could not remove stale component language directory: ' . $staleDir, Log::WARNING);
-                }
-            } catch (\Throwable $e) {
-                $this->log('[WARNING] Error removing stale component language directory: ' . $e->getMessage(), Log::WARNING);
-            }
-        }
     }
 
-    /**
-     * Purge ALL *contentbuilder* language files before Joomla copies the new package files.
-     * Called from preflight so stale files (wrong name format, wrong language, old version)
-     * cannot pollute the fresh installation.
-     */
-    public function purgeStaleLanguageFiles(): void
+    /** File names alone cannot establish ownership of custom translations. */
+    public function reportPreservedLanguageFiles(): void
     {
-        $basePaths = [
-            JPATH_ADMINISTRATOR . '/language',
-            JPATH_ROOT . '/language',
-        ];
-
-        $totalRemoved = 0;
-
-        foreach ($basePaths as $basePath) {
-            if (!is_dir($basePath)) {
-                continue;
-            }
-
-            $langDirs = glob($basePath . '/*', GLOB_ONLYDIR) ?: [];
-
-            foreach ($langDirs as $langDir) {
-                $matches = glob($langDir . '/*contentbuilder*') ?: [];
-
-                foreach ($matches as $match) {
-                    if (!is_file($match)) {
-                        continue;
-                    }
-
-                    try {
-                        if (File::delete($match)) {
-                            $this->log("[OK] Purged stale language file: {$match}.");
-                            $totalRemoved++;
-                        } else {
-                            $this->log("[WARNING] Could not purge stale language file: {$match}.", Log::WARNING);
-                        }
-                    } catch (\Throwable $e) {
-                        $this->log("[WARNING] Error purging stale language file {$match}: " . $e->getMessage(), Log::WARNING);
-                    }
-                }
-            }
-        }
-
-        if ($totalRemoved === 0) {
-            $this->log('[INFO] No stale ContentBuilder language files found to purge.');
-        } else {
-            $this->log("[OK] Purged {$totalRemoved} stale ContentBuilder language file(s) before installation.");
-        }
-    }
-
-    public function removeObsoleteLanguageFiles(): void
-    {
-        $languageTags = ['en-GB', 'fr-FR', 'de-DE'];
-
-        // Only OLD naming patterns — current com_contentbuilderng.ini files are NOT listed here.
-        // Covers: old lang-prefix format (fr-FR.com_contentbuilderng.ini),
-        //         legacy component names (com_contentbuilder, com_contentbuilder_ng, etc.).
-        $patterns = [];
-        $legacyBases = [
-            'com_contentbuilder',
-            'com_contentbuilder-ng',
-            'com_contentbuilder_ng',
-            'com_contentbuilderng',  // catches old fr-FR.com_contentbuilderng.ini prefix format
-        ];
-        $legacySuffixes = ['.ini', '.menu.ini', '.sys.ini'];
-
-        foreach ($legacyBases as $legacyBase) {
-            foreach ($legacySuffixes as $legacySuffix) {
-                // Old Joomla 3-style: fr-FR.com_contentbuilderng.ini
-                $patterns[] = '*.' . $legacyBase . $legacySuffix;
-                // Bare legacy name (but never the current com_contentbuilderng.ini)
-                if ($legacyBase !== 'com_contentbuilderng') {
-                    $patterns[] = $legacyBase . $legacySuffix;
-                }
-            }
-        }
-
-        $basePaths = [
-            JPATH_ADMINISTRATOR . '/language',
-            JPATH_ROOT . '/language',
-        ];
-
-        foreach ($basePaths as $basePath) {
-            foreach ($languageTags as $tag) {
-                $languagePath = $basePath . '/' . $tag;
-
-                if (!is_dir($languagePath)) {
-                    continue;
-                }
-
-                foreach ($patterns as $pattern) {
-                    $matches = glob($languagePath . '/' . $pattern) ?: [];
-
-                    foreach ($matches as $match) {
-                        try {
-                            if (!is_file($match)) {
-                                continue;
-                            }
-
-                            if (File::delete($match)) {
-                                $this->log("[OK] Removed obsolete language file {$match}.");
-                            } else {
-                                $this->log("[WARNING] Failed to remove obsolete language file {$match}.", Log::WARNING);
-                            }
-                        } catch (\Throwable $e) {
-                            $this->log("[WARNING] Failed removing obsolete language file {$match}: " . $e->getMessage(), Log::WARNING);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    /**
-     * Removes legacy plugin language files sitting flat in the plugin element
-     * folder (e.g. plugins/content/contentbuilderng_download/en-GB.plg_....ini),
-     * a naming convention superseded by language/<lang>/plg_....ini. Joomla's
-     * Language::load() never reads the flat location, so these files are inert,
-     * but leftover copies are misleading during troubleshooting and are removed
-     * on every install/update.
-     */
-    public function removeLegacyPluginLanguageFiles(): void
-    {
-        $languageTags = ['en-GB', 'fr-FR', 'de-DE'];
-        $pluginRoot = JPATH_PLUGINS;
-
-        if (!is_dir($pluginRoot)) {
-            return;
-        }
-
-        $globPatterns = [];
-        foreach ($languageTags as $tag) {
-            // plugins/<folder>/<element>/<lang>.plg_....ini (all shipped plugins are one level deep)
-            $globPatterns[] = $pluginRoot . '/*/*/' . $tag . '.plg_*contentbuilderng*.ini';
-            // Defensive: cover a hypothetical flat single-level plugin too.
-            $globPatterns[] = $pluginRoot . '/*/' . $tag . '.plg_*contentbuilderng*.ini';
-        }
-
-        $matches = [];
-        foreach ($globPatterns as $pattern) {
-            $matches = array_merge($matches, glob($pattern) ?: []);
-        }
-
-        foreach (array_unique($matches) as $match) {
-            try {
-                if (!is_file($match)) {
-                    continue;
-                }
-
-                if (File::delete($match)) {
-                    $this->log("[OK] Removed legacy plugin language file {$match}.");
-                } else {
-                    $this->log("[WARNING] Failed to remove legacy plugin language file {$match}.", Log::WARNING);
-                }
-            } catch (\Throwable $e) {
-                $this->log("[WARNING] Failed removing legacy plugin language file {$match}: " . $e->getMessage(), Log::WARNING);
-            }
-        }
+        $this->log('[INFO] Global and legacy plugin language files preserved; translation ownership is not inferred from a name prefix.');
     }
 
     public function ensureAdminMenuRootNodeExists(): void

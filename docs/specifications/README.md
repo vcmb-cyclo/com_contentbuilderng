@@ -11,6 +11,7 @@ aussi l'attribut Git `export-ignore` pour l'exclure des archives créées avec
 
 Spécifications disponibles :
 
+- [Architecture 6.1.23 — référence validée et RC1 Installation](architecture-consolidation-6.1.23.md)
 - [CBList](cblist.md)
 - [Pagination ContentBuilder NG](contentbuilder-pagination.md)
 - [Menu Joomla — List View](joomla-menu-list-view.md)
