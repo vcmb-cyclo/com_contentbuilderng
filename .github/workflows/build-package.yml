@@ -83,9 +83,6 @@ jobs:
       - name: Check SQL inserts
         run: python3 scripts/check-install-sql.py
 
-      - name: Check update channel publication
-        run: python3 scripts/test-publish-update-manifest.py
-
       - name: Audit Composer dependencies
         working-directory: admin
         run: composer audit --locked --no-interaction
@@ -399,7 +396,7 @@ jobs:
           fi
 
       - name: Publish update manifest to main
-        if: steps.release.outputs.publish == 'true'
+        if: steps.release.outputs.publish == 'true' && !contains(steps.release.outputs.version, '-RC')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -409,8 +406,13 @@ jobs:
           release_url="https://github.com/vcmb-cyclo/com_contentbuilderng/releases/download/v${release_version}/com_contentbuilderng-${release_version}.zip"
           gh release view "v${release_version}" --json assets \
             --jq '.assets[].name' | grep -Fx "com_contentbuilderng-${release_version}.zip"
-          python3 scripts/publish-update-manifest.py com_contentbuilderng_update.xml \
-            "${release_version}" "${release_url}" "${{ steps.checksum.outputs.sha256 }}"
+          RELEASE_VERSION="${release_version}" RELEASE_URL="${release_url}" \
+            perl -0pi -e '
+              s#(<version>)[^<]*(</version>)#$1$ENV{RELEASE_VERSION}$2#;
+              s#(<downloadurl type="full" format="zip">)[^<]*(</downloadurl>)#$1$ENV{RELEASE_URL}$2#;
+              s#\n\s*<sha256>.*?</sha256>##g;
+              s#(\n\s*</downloads>)#\n\t\t<sha256>${{ steps.checksum.outputs.sha256 }}</sha256>$1#;
+            ' com_contentbuilderng_update.xml
           if git diff --quiet -- com_contentbuilderng_update.xml; then
             echo "Update manifest already current."
             exit 0
