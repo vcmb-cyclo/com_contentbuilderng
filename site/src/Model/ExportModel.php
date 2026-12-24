@@ -182,8 +182,8 @@ class ExportModel extends BaseDatabaseModel
                     throw new \Exception(Text::_('COM_CONTENTBUILDERNG_FORM_NOT_FOUND'), 404);
                 }
 
-                if (is_array($data->export_xls) && !count($data->export_xls)) {
-                    throw new \Exception(Text::_('COM_CONTENTBUILDERNG_NOT_EXPORTABLE_ERROR'), 404);
+                if ((int) $data->export_xls !== 1) {
+                    throw new \Exception(Text::_('COM_CONTENTBUILDERNG_NOT_EXPORTABLE_ERROR'), 403);
                 }
                 $data->form_id = $this->_id;
                 if ($data->type && $data->reference_id) {
