@@ -269,6 +269,13 @@ manifeste. Celui-ci doit alors contenir :
 - l'URL du ZIP attaché à cette release ;
 - le checksum SHA-256 produit et validé par le workflow de publication.
 
+Une RC publiée ajoute une entrée `<update>` portant `<tag>rc</tag>` dans ce
+même manifeste, en conservant intégralement l'entrée de la dernière stable.
+Joomla sélectionne ainsi la RC uniquement si la stabilité minimale autorise
+les RC ; les sites réglés sur Stable continuent de recevoir la stable.
+La RC suivante remplace l'entrée RC précédente. La publication finale stable
+remplace les deux entrées par la nouvelle stable.
+
 La préparation de la release ne modifie donc pas manuellement le manifeste en
 avance.
 
