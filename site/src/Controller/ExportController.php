@@ -14,6 +14,8 @@ namespace CB\Component\Contentbuilderng\Site\Controller;
 \defined('_JEXEC') or die('Restricted access');
 
 use Joomla\CMS\MVC\Controller\BaseController;
+use Joomla\CMS\Language\Text;
+use CB\Component\Contentbuilderng\Administrator\Service\PermissionService;
 use CB\Component\Contentbuilderng\Site\Helper\PreviewLinkHelper;
 
 class ExportController extends BaseController
@@ -25,6 +27,16 @@ class ExportController extends BaseController
         $isAdminPreview = $this->isValidAdminPreviewRequest($formId);
         $this->input->set('cb_preview_ok', $isAdminPreview ? 1 : 0);
         $this->app->getInput()->set('cb_preview_ok', $isAdminPreview ? 1 : 0);
+
+        if (!$isAdminPreview) {
+            $permissions = PermissionService::createFromRuntimeContext();
+            $permissions->setPermissions($formId, 0, '_fe');
+            $permissions->checkPermissions(
+                'listaccess',
+                Text::_('COM_CONTENTBUILDERNG_PERMISSIONS_LISTACCESS_NOT_ALLOWED'),
+                '_fe'
+            );
+        }
 
         $this->input->set('tmpl', $this->input->getWord('tmpl', null));
         $this->input->set('layout', $this->input->getWord('layout', null));

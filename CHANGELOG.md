@@ -1,5 +1,16 @@
 # Changelog
 
+## 6.1.23-RC1 — 2026-12-24
+
+### Security
+
+- Prevent unauthorized XLSX downloads by enforcing frontend list permissions and the view's export setting for ContentBuilder storage and BreezingForms data.
+- Thanks to Yuji Takada, MEGA WAVE INC., for reporting the export authorization issue.
+
+### Fixed
+
+- Keep the CBStats help page contents from overlapping while scrolling.
+
 ## 6.1.22.5 — 2026-10-28
 
 ### Fixed

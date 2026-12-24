@@ -280,4 +280,7 @@ docker exec "${web_container}" php -r '
     }
 ' "${api_response}"
 
-echo "Joomla installation, update, migration, database maintenance and API smoke tests passed."
+docker cp scripts/joomla-export-security.php "${web_container}:/tmp/cbng-export-security.php" >/dev/null
+docker exec --user www-data "${web_container}" php /tmp/cbng-export-security.php
+
+echo "Joomla installation, update, migration, database maintenance, API and export security smoke tests passed."
