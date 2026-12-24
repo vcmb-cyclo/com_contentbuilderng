@@ -45,7 +45,10 @@ function request(array $query, bool $authenticated = false, ?array $post = null)
 {
     global $cookie;
     $curl = curl_init('http://127.0.0.1/index.php?' . http_build_query($query));
-    curl_setopt_array($curl, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_TIMEOUT => 30]);
+    curl_setopt_array($curl, [
+        CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_TIMEOUT => 30,
+        CURLOPT_FOLLOWLOCATION => $post === null, CURLOPT_MAXREDIRS => 5,
+    ]);
     if ($authenticated) {
         curl_setopt_array($curl, [CURLOPT_COOKIEFILE => $cookie, CURLOPT_COOKIEJAR => $cookie]);
     }
