@@ -26,12 +26,12 @@
 		<element>com_contentbuilderng</element>
 		<type>component</type>
 		<client>1</client>
-		<version>6.1.23-RC2</version>
+		<version>6.1.23-RC3</version>
 		<infourl title="ContentBuilder NG">https://breezingforms-ng.vcmb.fr/</infourl>
 		<changelogurl>https://raw.githubusercontent.com/vcmb-cyclo/com_contentbuilderng/main/com_contentbuilderng_changelog.xml</changelogurl>
 		<downloads>
-			<downloadurl type="full" format="zip">https://github.com/vcmb-cyclo/com_contentbuilderng/releases/download/v6.1.23-RC2/com_contentbuilderng-6.1.23-RC2.zip</downloadurl>
-			<sha256>72c07385efdd8ff0c7a1c7831674cbda9875da4de89508c21469d9d0ef5b058a</sha256>
+			<downloadurl type="full" format="zip">https://github.com/vcmb-cyclo/com_contentbuilderng/releases/download/v6.1.23-RC3/com_contentbuilderng-6.1.23-RC3.zip</downloadurl>
+			<sha256>1f6933f46feeb2e7c4ba6c78ccee227e88fe2e547c733faeb6a6a5cd18d67edb</sha256>
 		</downloads>
 		<tags>
 			<tag>rc</tag>
