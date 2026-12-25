@@ -7,8 +7,11 @@ namespace CB\Component\Contentbuilderng\Site\Dispatcher;
 use CB\Component\Contentbuilderng\Site\Helper\MenuParamHelper;
 use CB\Component\Contentbuilderng\Site\Helper\MenuListConfigurationHelper;
 use CB\Component\Contentbuilderng\Site\Helper\MenuViewDefaultsHelper;
+use CB\Component\Contentbuilderng\Site\Helper\PreviewLinkHelper;
 use CB\Component\Contentbuilderng\Site\Service\MenuDataFilterService;
+use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Dispatcher\ComponentDispatcher;
+use Joomla\CMS\Language\Text;
 
 class Dispatcher extends ComponentDispatcher
 {
@@ -34,6 +37,28 @@ class Dispatcher extends ComponentDispatcher
     {
         $input = $this->input;
         $app = $this->app;
+        $storageId = $input->getInt('storage_id', 0);
+
+        // Raw storage access is exclusively an administrative preview.
+        // Check before resolving menus, provisioning a form or dispatching any task.
+        if (
+            $storageId > 0
+            && (
+                !$input->getBool('cb_preview', false)
+                || !PreviewLinkHelper::isValidStoragePreview(
+                    $storageId,
+                    $input->getInt('cb_preview_until', 0),
+                    $input->getInt('cb_preview_actor_id', 0),
+                    trim($input->getString('cb_preview_actor_name', '')),
+                    $input->getInt('cb_preview_user_id', 0),
+                    $input->getString('cb_preview_sig', ''),
+                    (string) $app->get('secret')
+                )
+            )
+        ) {
+            throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
         $session = $app->getSession();
         $menu = $app->getMenu();
         $requestListLimitSubmitted = MenuParamHelper::hasExplicitListLimitRequest($app);
