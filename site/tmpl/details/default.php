@@ -142,7 +142,7 @@ $previewSig = (string) $input->getString('cb_preview_sig', '');
 $previewActorId = $input->getInt('cb_preview_actor_id', 0);
 $previewActorName = (string) $input->getString('cb_preview_actor_name', '');
 $previewUserId = $input->getInt('cb_preview_user_id', 0);
-$isAdminPreview = $input->getBool('cb_preview_ok', false);
+$isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
 $currentUser = \CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper::getApplication()->getIdentity();
 $currentSessionLabel = trim((string) ($currentUser->name ?? ''));
 if ($currentSessionLabel === '') {

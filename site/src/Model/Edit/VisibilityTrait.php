@@ -29,7 +29,7 @@ trait VisibilityTrait
             return true;
         }
 
-        $isAdminPreview = $this->app->getInput()->getBool('cb_preview_ok', false);
+        $isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
         $publishedOnly = $isAdminPreview ? false : (bool) ($data->published_only ?? false);
         $ownerFilterUserId = $this->frontend
             ? $this->getEffectiveOwnershipUserId((bool) ($data->own_only_fe ?? false))

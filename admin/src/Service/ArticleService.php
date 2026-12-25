@@ -48,7 +48,7 @@ class ArticleService
     {
         $input = $this->getApp()->getInput();
 
-        if ($input->getBool('cb_preview_ok', false)) {
+        if (\CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active()) {
             $previewActorId = (int) $input->getInt('cb_preview_actor_id', 0);
 
             if ($previewActorId > 0) {

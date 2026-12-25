@@ -355,7 +355,7 @@ class EditModel extends BaseDatabaseModel
 
     private function _buildQuery()
     {
-        $isAdminPreview = $this->app->getInput()->getBool('cb_preview_ok', false);
+        $isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
         $query = 'Select * From #__contentbuilderng_forms Where id = ' . intval($this->_id);
 
         if (!$isAdminPreview) {
@@ -381,7 +381,7 @@ class EditModel extends BaseDatabaseModel
             }
 
             foreach ($this->_data as $data) {
-                $isAdminPreview = $this->app->getInput()->getBool('cb_preview_ok', false);
+                $isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
 
                 if (!$isAdminPreview) {
                     if (!$this->frontend) {
@@ -546,7 +546,7 @@ class EditModel extends BaseDatabaseModel
                         throw new \Exception(Text::_('COM_CONTENTBUILDERNG_RECORD_NOT_FOUND'), 404);
                     }
 
-                    $isAdminPreview = $this->app->getInput()->getBool('cb_preview_ok', false);
+                    $isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
                     $publishedOnly = $this->shouldRestrictToPublishedOnly($data, $isAdminPreview);
 
                     $data->items = $data->form->getRecord(
@@ -783,7 +783,7 @@ var contentbuilderng = new function(){
             throw new \Exception(Text::_('COM_CONTENTBUILDERNG_FORM_NOT_FOUND'), 404);
         }
 
-        $isAdminPreview = $this->app->getInput()->getBool('cb_preview_ok', false);
+        $isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
 
         foreach ($this->_data as $data) {
             if (!$isAdminPreview) {
@@ -1061,7 +1061,7 @@ var contentbuilderng = new function(){
 
                     $form_elements_objects = array();
 
-                    $isAdminPreview = $this->app->getInput()->getBool('cb_preview_ok', false);
+                    $isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
                     $publishedOnly = $this->shouldRestrictToPublishedOnly($data, $isAdminPreview);
 
                     $_items = $data->form->getRecord(
@@ -1920,7 +1920,7 @@ var contentbuilderng = new function(){
                     $record_return = $this->app->getInput()->getCmd('record_id', 0);
                 }
 
-                $isAdminPreview = $this->app->getInput()->getBool('cb_preview_ok', false);
+                $isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
                 $publishedOnly = $this->shouldRestrictToPublishedOnly($data, $isAdminPreview);
 
                 $data->items = $data->form->getRecord(

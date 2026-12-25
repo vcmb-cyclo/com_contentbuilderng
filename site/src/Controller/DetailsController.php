@@ -230,8 +230,7 @@ class DetailsController extends BaseController
         $isAdminPreview = $isDirectStorageMode
             ? $this->isValidAdminPreviewRequest(0, $storageId)
             : $this->isValidAdminPreviewRequest($form_id);
-        $this->input->set('cb_preview_ok', $isAdminPreview ? 1 : 0);
-        $this->siteApp->getInput()->set('cb_preview_ok', $isAdminPreview ? 1 : 0);
+        \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::set($isAdminPreview ? $form_id : null);
         if (!$isAdminPreview && $this->siteApp->getInput()->getBool('cb_preview', false)) {
             // Lien de prévisualisation présent mais invalide/expiré : prévenir
             // plutôt que de perdre silencieusement le bandeau "Prévisualisation".

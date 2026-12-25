@@ -32,7 +32,7 @@ class FormResolverService
             return $forms[$type][$referenceId];
         }
 
-        $isAdminPreview = $this->app->getInput()->getBool('cb_preview_ok', false);
+        $isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
         $isAdministrator = $this->app->isClient('administrator');
         $allowUnpublishedSource = $isAdminPreview || $isAdministrator;
 

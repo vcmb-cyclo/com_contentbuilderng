@@ -15,8 +15,6 @@ namespace CB\Component\Contentbuilderng\Administrator\Controller;
 \defined('_JEXEC') or die('Restricted access');
 
 use Joomla\CMS\Application\AdministratorApplication;
-use Joomla\CMS\Component\ComponentHelper;
-use Joomla\CMS\Filter\OutputFilter;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
@@ -647,68 +645,7 @@ final class StoragewizardController extends BaseController
             return;
         }
 
-        $state = $wizardService->advanceTo($state, StorageWizardService::STEP_MENU);
-        $wizardService->saveState($state);
-
-        $this->redirectToWizard();
-    }
-
-    /**
-     * Task: storagewizard.createMenu — étape 4, crée un item de menu de site
-     * pointant vers la liste du storage.
-     */
-    public function createMenu(): void
-    {
-        $this->checkToken();
-        $this->requireManagePermission();
-
-        $wizardService = $this->getWizardService();
-        $state = $wizardService->getState();
-        $storageId = (int) ($state['storage_id'] ?? 0);
-
-        if (!$storageId) {
-            $this->redirectToWizard(Text::_('COM_CONTENTBUILDERNG_WIZARD_NO_STORAGE'), 'error');
-
-            return;
-        }
-
-        $menutype = trim((string) $this->input->post->getCmd('menutype', ''));
-        $title = trim((string) $this->input->post->getString('menu_title', ''));
-        $parentId = (int) $this->input->post->getInt('parent_id', 1);
-
-        if ($menutype === '' || $title === '') {
-            $this->redirectToWizard(Text::_('COM_CONTENTBUILDERNG_WIZARD_MENU_FIELDS_REQUIRED'), 'error');
-
-            return;
-        }
-
-        try {
-            $menuItemId = $this->createMenuItem($storageId, $menutype, $title, $parentId);
-        } catch (\Throwable $e) {
-            Logger::exception($e);
-            $this->redirectToWizard($this->safeErrorMessage($e), 'error');
-
-            return;
-        }
-
-        $state['menu_item_id'] = $menuItemId;
         $state = $wizardService->advanceTo($state, StorageWizardService::STEP_DONE);
-        $wizardService->saveState($state);
-
-        $this->redirectToWizard(Text::_('COM_CONTENTBUILDERNG_WIZARD_MENU_CREATED'));
-    }
-
-    /**
-     * Task: storagewizard.skipMenu — passe directement à l'étape finale
-     * sans créer d'item de menu.
-     */
-    public function skipMenu(): void
-    {
-        $this->checkToken();
-        $this->requireManagePermission();
-
-        $wizardService = $this->getWizardService();
-        $state = $wizardService->advanceTo($wizardService->getState(), StorageWizardService::STEP_DONE);
         $wizardService->saveState($state);
 
         $this->redirectToWizard();
@@ -726,106 +663,5 @@ final class StoragewizardController extends BaseController
         $this->getWizardService()->reset();
 
         $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=storages', false));
-    }
-
-    /**
-     * Réutilise un item de menu existant pointant déjà vers ce storage (même
-     * lien exact) dans le menutype choisi, plutôt que d'en créer un doublon
-     * à chaque nouveau passage dans l'assistant pour le même storage.
-     */
-    private function findExistingMenuItemId(DatabaseInterface $db, string $menutype, string $link): int
-    {
-        $query = $db->getQuery(true)
-            ->select($db->quoteName('id'))
-            ->from($db->quoteName('#__menu'))
-            ->where($db->quoteName('menutype') . ' = :menutype')
-            ->where($db->quoteName('link') . ' = :link')
-            ->where($db->quoteName('client_id') . ' = 0')
-            ->bind(':menutype', $menutype)
-            ->bind(':link', $link);
-        $db->setQuery($query, 0, 1);
-
-        return (int) $db->loadResult();
-    }
-
-    /**
-     * Résout le menutype effectif d'un item de menu parent (ignore la valeur
-     * choisie séparément dans le select "Type de menu" si elle diverge :
-     * un item de menu appartient physiquement à l'arbre imbriqué de SON
-     * menutype, on ne peut pas le rattacher à un autre).
-     */
-    private function resolveParentMenutype(DatabaseInterface $db, int $parentId, string $fallbackMenutype): string
-    {
-        if ($parentId <= 1) {
-            return $fallbackMenutype;
-        }
-
-        $query = $db->getQuery(true)
-            ->select($db->quoteName('menutype'))
-            ->from($db->quoteName('#__menu'))
-            ->where($db->quoteName('id') . ' = :parentId')
-            ->where($db->quoteName('client_id') . ' = 0')
-            ->bind(':parentId', $parentId, ParameterType::INTEGER);
-        $db->setQuery($query);
-        $actual = (string) $db->loadResult();
-
-        return $actual !== '' ? $actual : $fallbackMenutype;
-    }
-
-    private function createMenuItem(int $storageId, string $menutype, string $title, int $parentId = 1): int
-    {
-        $db = $this->getComponent()->getContainer()->get(DatabaseInterface::class);
-        $link = 'index.php?option=com_contentbuilderng&task=list.display&storage_id=' . $storageId;
-        $menutype = $this->resolveParentMenutype($db, $parentId, $menutype);
-
-        $existingId = $this->findExistingMenuItemId($db, $menutype, $link);
-
-        if ($existingId > 0) {
-            return $existingId;
-        }
-
-        $menusComponent = $this->getApp()->bootComponent('com_menus');
-        $table = $menusComponent->getMVCFactory()->createTable('Menu', 'Administrator', ['dbo' => $db]);
-
-        $alias = OutputFilter::stringUrlSafe($title);
-        if (trim($alias) === '') {
-            $alias = 'item-' . time();
-        }
-
-        $componentId = (int) ComponentHelper::getComponent('com_contentbuilderng')->id;
-
-        $data = [
-            'id' => 0,
-            'menutype' => $menutype,
-            'title' => $title,
-            'alias' => $alias,
-            'note' => '',
-            'link' => $link,
-            'type' => 'component',
-            'published' => 1,
-            'component_id' => $componentId,
-            'checked_out' => 0,
-            'checked_out_time' => null,
-            'browserNav' => 0,
-            'access' => 1,
-            'img' => '',
-            'template_style_id' => 0,
-            'params' => '{}',
-            'home' => 0,
-            'language' => '*',
-            'client_id' => 0,
-            'publish_up' => null,
-            'publish_down' => null,
-        ];
-
-        $table->setLocation($parentId > 0 ? $parentId : 1, 'last-child');
-
-        if (!$table->bind($data) || !$table->check() || !$table->store()) {
-            throw new \RuntimeException($table->getError() ?: Text::_('COM_CONTENTBUILDERNG_ERROR'));
-        }
-
-        $table->rebuildPath((int) $table->id);
-
-        return (int) $table->id;
     }
 }

@@ -118,7 +118,7 @@ class HtmlView extends BaseHtmlView
         }
 
         $db = $this->getDatabase();
-        $isAdminPreview = $app->getInput()->getBool('cb_preview_ok', false);
+        $isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
 
         $baseWhere = [
             $db->quoteName('type') . ' = ' . $db->quote((string) $subject->type),
@@ -461,7 +461,7 @@ class HtmlView extends BaseHtmlView
 			$this->stored_theme = (string) ($subject->theme_plugin ?? '');
 			$this->preview_theme = PreviewThemeHelper::resolve(
 				$app->getInput(),
-				$app->getInput()->getBool('cb_preview_ok', false)
+				\CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active()
 			);
 			$menuTheme = MenuThemeHelper::resolve($app->getInput(), $this->stored_theme);
 			$themePlugin = PreviewThemeHelper::apply($menuTheme, $this->preview_theme);

@@ -229,7 +229,7 @@ class PermissionService
         $session = $app->getSession();
         $key = $this->permissionKey((int) $formId, $suffix);
         $this->getInput()->set(self::SCOPE_INPUT_KEY, (int) $formId);
-        $isAdminPreview = $this->isSignedAdminPreviewRequest((int) $formId) || $app->getInput()->getBool('cb_preview_ok', false);
+        $isAdminPreview = $this->isSignedAdminPreviewRequest((int) $formId) || \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active((int) $formId);
         $formPublishedClause = $isAdminPreview ? '' : ' And published = 1';
 
         $session->remove($key);

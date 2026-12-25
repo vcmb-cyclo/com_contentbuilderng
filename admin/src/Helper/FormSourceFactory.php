@@ -140,7 +140,7 @@ final class FormSourceFactory
 
         $app = RuntimeContextHelper::getApplication();
         $allowUnpublishedSource = $app->isClient('administrator')
-            || $app->getInput()->getBool('cb_preview_ok', false)
+            || \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active()
             || self::isSignedAdminPreviewRequest((int) $app->getInput()->getInt('id', 0));
 
         $form = new $class($referenceId);

@@ -33,7 +33,6 @@ final class StorageWizardServiceTest extends TestCase
             'creation_mode' => '',
             'storage_id' => 0,
             'form_id' => 0,
-            'menu_item_id' => 0,
             'started_at' => '2026-02-17 12:00:00',
         ], $this->service->createState());
     }
@@ -68,8 +67,8 @@ final class StorageWizardServiceTest extends TestCase
     public function testAdvancesOnlyToKnownSteps(): void
     {
         self::assertSame(
-            StorageWizardService::STEP_MENU,
-            $this->service->advanceTo([], StorageWizardService::STEP_MENU)['current_step']
+            StorageWizardService::STEP_DONE,
+            $this->service->advanceTo([], StorageWizardService::STEP_DONE)['current_step']
         );
         self::assertSame(
             StorageWizardService::STEP_STORAGE,
@@ -86,8 +85,7 @@ final class StorageWizardServiceTest extends TestCase
             'storage' => [StorageWizardService::STEP_STORAGE, 0],
             'fields' => [StorageWizardService::STEP_FIELDS, 1],
             'form' => [StorageWizardService::STEP_FORM, 2],
-            'menu' => [StorageWizardService::STEP_MENU, 3],
-            'done' => [StorageWizardService::STEP_DONE, 4],
+            'done' => [StorageWizardService::STEP_DONE, 3],
             'unknown' => ['unknown', 0],
         ];
     }

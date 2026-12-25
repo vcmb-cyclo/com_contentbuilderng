@@ -420,9 +420,10 @@ class ListController extends BaseController
         // Contexte CB correct pour cette page
         $app->getInput()->set('view', 'list');
 
-        $isAdminPreview = $this->isValidAdminPreviewRequest($formId, $storageId);
-        $this->input->set('cb_preview_ok', $isAdminPreview ? 1 : 0);
-        $app->getInput()->set('cb_preview_ok', $isAdminPreview ? 1 : 0);
+        $isAdminPreview = $storageId > 0
+            ? $this->isValidAdminPreviewRequest(0, $storageId)
+            : $this->isValidAdminPreviewRequest($formId);
+        \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::set($isAdminPreview ? $formId : null);
         if ($isDirectStorageMode && $isAdminPreview) {
             $this->getPermissionService()->setStoragePreviewPermissions($storageId, $suffix);
         } else {

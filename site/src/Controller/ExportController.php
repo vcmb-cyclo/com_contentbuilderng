@@ -43,8 +43,7 @@ class ExportController extends BaseController
         $this->input->set('id', $formId);
         $this->app->getInput()->set('id', $formId);
         $isAdminPreview = $this->isValidAdminPreviewRequest($formId);
-        $this->input->set('cb_preview_ok', $isAdminPreview ? 1 : 0);
-        $this->app->getInput()->set('cb_preview_ok', $isAdminPreview ? 1 : 0);
+        \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::set($isAdminPreview ? $formId : null);
 
         if (!$isAdminPreview) {
             $permissions = PermissionService::createFromRuntimeContext();

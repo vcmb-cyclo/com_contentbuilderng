@@ -113,8 +113,7 @@ class ApiController extends BaseController
             }
 
             $isAdminPreview = $this->isValidAdminPreviewRequest($formId);
-            $this->input->set('cb_preview_ok', $isAdminPreview ? 1 : 0);
-            $this->siteApp->getInput()->set('cb_preview_ok', $isAdminPreview ? 1 : 0);
+            \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::set($isAdminPreview ? $formId : null);
 
             $resolvedRecordId = $recordId > 0
                 ? $this->normalizeRequestedRecordId($formId, $recordId)
