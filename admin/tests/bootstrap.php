@@ -232,6 +232,11 @@ namespace CB\Component\Contentbuilderng\Tests\Stubs {
             return $this;
         }
 
+        public function join(string $type, string $condition): self
+        {
+            return $this;
+        }
+
         public function __toString(): string
         {
             return 'SELECT ' . implode(', ', $this->select) . ' FROM ' . $this->from;
@@ -293,6 +298,11 @@ namespace CB\Component\Contentbuilderng\Tests\Stubs {
             }
 
             return [];
+        }
+
+        public function loadAssoc(): ?array
+        {
+            return null;
         }
     }
 

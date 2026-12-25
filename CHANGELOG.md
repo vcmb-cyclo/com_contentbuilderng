@@ -1,5 +1,13 @@
 # Changelog
 
+## 6.1.23-RC2 — 2026-12-25
+
+### Security
+
+- Prevent protected view data from being exported using permissions from another view.
+- Refuse exports without an identified view and clear permissions for unavailable views.
+- Thanks to Yuji Takada, MEGA WAVE INC., for reporting the additional export authorization issue.
+
 ## 6.1.23-RC1 — 2026-12-24
 
 ### Security

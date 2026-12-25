@@ -3,6 +3,16 @@
     <changelog>
         <element>com_contentbuilderng</element>
         <type>component</type>
+        <version>6.1.23-RC2</version>
+        <security>
+            <item>Prevent protected view data from being exported using permissions from another view.</item>
+            <item>Refuse exports without an identified view and clear permissions for unavailable views.</item>
+            <item>Thanks to Yuji Takada, MEGA WAVE INC., for reporting the additional export authorization issue.</item>
+        </security>
+    </changelog>
+    <changelog>
+        <element>com_contentbuilderng</element>
+        <type>component</type>
         <version>6.1.23-RC1</version>
         <security>
             <item>Prevent unauthorized XLSX downloads by enforcing frontend list permissions and the view's export setting for ContentBuilder storage and BreezingForms data.</item>
