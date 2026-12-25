@@ -650,7 +650,7 @@ class ListModel extends BaseListModel
     private function _buildQuery()
     {
         $app = $this->app;
-        $isAdminPreview = $app->getInput()->getBool('cb_preview_ok', false);
+        $isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
         $db = $this->getDatabase();
         $query = $db->getQuery(true)
             ->select('*')
@@ -711,7 +711,7 @@ class ListModel extends BaseListModel
                 } elseif ($menuLimitSelector === 'no') {
                     $data->show_records_per_page = 0;
                 }
-                $isAdminPreview = $app->getInput()->getBool('cb_preview_ok', false);
+                $isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
 
                 if (!$isAdminPreview) {
                     if (!$this->frontend) {
@@ -736,7 +736,7 @@ class ListModel extends BaseListModel
                     if (!$data->form->exists) {
                         throw new \Exception(Text::_('COM_CONTENTBUILDERNG_FORM_NOT_FOUND'), 404);
                     }
-                    $isAdminPreview = $app->getInput()->getBool('cb_preview_ok', false);
+                    $isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
                     $data->preview_no_list_fields = false;
                     if ($isAdminPreview && method_exists($data->form, 'synchRecords')) {
                         $data->form->synchRecords((int) $this->_id);
@@ -1174,7 +1174,7 @@ class ListModel extends BaseListModel
                         }
                     }
 
-                    $isAdminPreview = $app->getInput()->getBool('cb_preview_ok', false);
+                    $isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
                     $publishedOnly = PublishedRecordVisibilityHelper::shouldRestrictToPublishedOnly($data, $isAdminPreview);
                     $ownerFilterUserId = $isAdminPreview
                         ? -1

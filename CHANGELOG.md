@@ -1,5 +1,17 @@
 # Changelog
 
+## 6.1.23-RC3 — 2026-12-25
+
+### Security
+
+- Enforce view permissions for lists, exports, record details and edit forms.
+- Keep ownership and publication restrictions in embedded lists and statistics. Limit administrative previews to the authorized resource.
+- Thanks to Yuji Takada, MEGA WAVE INC., for reporting these issues.
+
+### Changed
+
+- Remove menu creation from the storage wizard and open the configured view in the frontend.
+
 ## 6.1.23-RC2 — 2026-12-25
 
 ### Security

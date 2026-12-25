@@ -3,6 +3,19 @@
     <changelog>
         <element>com_contentbuilderng</element>
         <type>component</type>
+        <version>6.1.23-RC3</version>
+        <security>
+            <item>Enforce view permissions for lists, exports, record details and edit forms.</item>
+            <item>Keep ownership and publication restrictions in embedded lists and statistics. Limit administrative previews to the authorized resource.</item>
+            <item>Thanks to Yuji Takada, MEGA WAVE INC., for reporting these issues.</item>
+        </security>
+        <change>
+            <item>Remove menu creation from the storage wizard and open the configured view in the frontend.</item>
+        </change>
+    </changelog>
+    <changelog>
+        <element>com_contentbuilderng</element>
+        <type>component</type>
         <version>6.1.23-RC2</version>
         <security>
             <item>Prevent protected view data from being exported using permissions from another view.</item>

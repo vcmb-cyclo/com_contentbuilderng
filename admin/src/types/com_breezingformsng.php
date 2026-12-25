@@ -431,7 +431,7 @@ class contentbuilderng_com_breezingformsng
         $actorName = trim((string) ($identity->name ?? ''));
         $actorUsername = trim((string) ($identity->username ?? ''));
 
-        if ($input->getBool('cb_preview_ok', false)) {
+        if (\CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active()) {
             $previewActorId = (int) $input->getInt('cb_preview_actor_id', 0);
             $previewActorName = trim((string) $input->getString('cb_preview_actor_name', ''));
 

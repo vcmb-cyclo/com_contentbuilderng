@@ -18,4 +18,12 @@ use Joomla\CMS\MVC\Controller\BaseController;
 final class CblisthelpController extends BaseController
 {
     protected $default_view = 'cblisthelp';
+
+    #[\Override]
+    public function display($cachable = false, $urlparams = [])
+    {
+        $this->input->set('view', $this->default_view);
+
+        return parent::display($cachable, $urlparams);
+    }
 }

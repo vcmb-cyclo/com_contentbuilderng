@@ -26,7 +26,7 @@ use Joomla\Input\Input;
  * theme never changes what a normal visitor sees. It is also gated on the
  * signed admin-preview flag by the caller: unlike the colour mode, which is
  * a client-side CSS switch, choosing a theme imports a plugin server-side,
- * so it stays behind cb_preview_ok rather than being offered on every
+ * so it stays behind validated preview authorization rather than being offered on every
  * direct-storage entry point.
  */
 final class PreviewThemeHelper

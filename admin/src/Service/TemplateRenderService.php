@@ -60,7 +60,7 @@ class TemplateRenderService
 
     private function getCurrentUserId(): int
     {
-        if ($this->getInput()->getBool('cb_preview_ok', false)) {
+        if (\CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active()) {
             $previewActorId = (int) $this->getInput()->getInt('cb_preview_actor_id', 0);
 
             if ($previewActorId > 0) {
@@ -102,7 +102,7 @@ class TemplateRenderService
 
     private function getCurrentUsername(): string
     {
-        if ($this->getInput()->getBool('cb_preview_ok', false)) {
+        if (\CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active()) {
             $previewActorName = trim((string) $this->getInput()->getString('cb_preview_actor_name', ''));
 
             if ($previewActorName !== '') {
@@ -115,7 +115,7 @@ class TemplateRenderService
 
     private function getCurrentUserFullName(): string
     {
-        if ($this->getInput()->getBool('cb_preview_ok', false)) {
+        if (\CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active()) {
             $previewActorName = trim((string) $this->getInput()->getString('cb_preview_actor_name', ''));
 
             if ($previewActorName !== '') {
@@ -1295,7 +1295,7 @@ class TemplateRenderService
             }
         }
 
-        if ($this->getInput()->getBool('cb_preview_ok', false) && $this->getInput()->getInt('storage_id', 0) > 0) {
+        if (\CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active() && $this->getInput()->getInt('storage_id', 0) > 0) {
             $missingEditableFields = '';
 
             foreach (array_keys($items) as $fieldName) {

@@ -117,9 +117,10 @@ class EditController extends BaseController
             }
         }
 
-        $isAdminPreview = $this->isValidAdminPreviewRequest($formId, $storageId);
-        $this->input->set('cb_preview_ok', $isAdminPreview ? 1 : 0);
-        $this->siteApp->getInput()->set('cb_preview_ok', $isAdminPreview ? 1 : 0);
+        $isAdminPreview = $storageId > 0
+            ? $this->isValidAdminPreviewRequest(0, $storageId)
+            : $this->isValidAdminPreviewRequest($formId);
+        \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::set($isAdminPreview ? $formId : null);
 
         if ($storageId > 0 && !$isAdminPreview) {
             $formId = $this->getDirectStorageFormProvisioningService()->resolveOrCreateFormId($storageId);
@@ -706,8 +707,7 @@ class EditController extends BaseController
         $isAdminPreview = $isDirectStorageMode
             ? $this->isValidAdminPreviewRequest(0, $storageId)
             : $this->isValidAdminPreviewRequest($formId);
-        $this->input->set('cb_preview_ok', $isAdminPreview ? 1 : 0);
-        $this->siteApp->getInput()->set('cb_preview_ok', $isAdminPreview ? 1 : 0);
+        \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::set($isAdminPreview ? $formId : null);
 
         if (!$isAdminPreview && $this->siteApp->getInput()->getBool('cb_preview', false)) {
             // Le lien portait bien les paramètres de prévisualisation, mais la

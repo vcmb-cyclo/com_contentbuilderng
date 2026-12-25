@@ -44,7 +44,8 @@ class Dispatcher extends ComponentDispatcher
         if (
             $storageId > 0
             && (
-                !$input->getBool('cb_preview', false)
+                $input->getInt('id', 0) > 0
+                || !$input->getBool('cb_preview', false)
                 || !PreviewLinkHelper::isValidStoragePreview(
                     $storageId,
                     $input->getInt('cb_preview_until', 0),
@@ -140,7 +141,7 @@ class Dispatcher extends ComponentDispatcher
             $hasRequestRecordId = $requestRecordId !== '';
 
             $formId = (int) MenuParamHelper::getMenuParam($params, 'form_id', 0);
-            if ($requestFormId <= 0 && $formId > 0) {
+            if ($storageId <= 0 && $requestFormId <= 0 && $formId > 0) {
                 $input->set('id', $formId);
             }
 
@@ -265,6 +266,16 @@ class Dispatcher extends ComponentDispatcher
             $input->set('task', $controller . '.display');
         }
 
-        parent::dispatch();
+        if ($task !== '' && $taskController === '') {
+            $input->set('controller', $controller);
+            $input->set('view', $controller);
+            $input->set('task', $controller . '.' . $task);
+        }
+
+        try {
+            parent::dispatch();
+        } finally {
+            \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::set(null);
+        }
     }
 }

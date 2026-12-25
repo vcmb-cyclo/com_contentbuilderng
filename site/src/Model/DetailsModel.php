@@ -278,7 +278,7 @@ class DetailsModel extends ListModel
             return '';
         }
 
-        $isAdminPreview = $this->app->getInput()->getBool('cb_preview_ok', false);
+        $isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
         $db = $this->getDatabase();
         $query = $db->getQuery(true)
             ->select('*')
@@ -368,7 +368,7 @@ class DetailsModel extends ListModel
                     'print' => $app->getInput()->getCmd('cb_new_show_print', 'default'),
                     'rating' => $app->getInput()->getCmd('cb_new_show_rating', 'default'),
                 ]);
-                $isAdminPreview = $app->getInput()->getBool('cb_preview_ok', false);
+                $isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
 
                 if (!$isAdminPreview) {
                     if (!$this->frontend) {
@@ -381,7 +381,7 @@ class DetailsModel extends ListModel
 
                 if ($data->type && $data->reference_id) {
                     $data->form = \CB\Component\Contentbuilderng\Administrator\Helper\FormSourceFactory::getForm($data->type, $data->reference_id);
-                    $isAdminPreview = $app->getInput()->getBool('cb_preview_ok', false);
+                    $isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
                     if ($isAdminPreview && method_exists($data->form, 'synchRecords')) {
                         $data->form->synchRecords((int) $this->_id);
                     }
@@ -512,7 +512,7 @@ class DetailsModel extends ListModel
                     if (isset($rec2) && count($rec2)) {
                         $data->items = $rec2;
                     } else {
-                        $isAdminPreview = $app->getInput()->getBool('cb_preview_ok', false);
+                        $isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
                         $publishedOnly = $this->shouldRestrictToPublishedOnly($data, $isAdminPreview);
                         $ownerFilterUserId = $isAdminPreview
                             ? -1
@@ -787,7 +787,7 @@ class DetailsModel extends ListModel
             return true;
         }
 
-        $isAdminPreview = $this->app->getInput()->getBool('cb_preview_ok', false);
+        $isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
         $publishedOnly = $this->shouldRestrictToPublishedOnly($data, $isAdminPreview);
         $ownerFilterUserId = $isAdminPreview
             ? -1

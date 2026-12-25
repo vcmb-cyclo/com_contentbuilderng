@@ -46,7 +46,7 @@ $state_allowed = $frontend ? $permissionService->authorizeFe('state') : $permiss
 $rating_allowed = $frontend ? $permissionService->authorizeFe('rating') : $permissionService->authorize('rating');
 $view_allowed = $frontend ? $permissionService->authorizeFe('view') : $permissionService->authorize('view');
 $fullarticle_allowed = $frontend ? $permissionService->authorizeFe('fullarticle') : $permissionService->authorize('fullarticle');
-$isAdminPreview = $app->getInput()->getBool('cb_preview_ok', false);
+$isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
 
 $embeddedListContext = (string) $app->getInput()->getCmd('cblist_embed', '');
 $isEmbeddedListRequest = EmbeddedListFieldFilterService::isEmbeddedRequest($embeddedListContext);

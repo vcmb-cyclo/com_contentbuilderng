@@ -48,7 +48,7 @@ trait OwnershipTrait
             return -1;
         }
 
-        if ($this->app->getInput()->getBool('cb_preview_ok', false)) {
+        if (\CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active()) {
             $previewActorId = (int) $this->app->getInput()->getInt('cb_preview_actor_id', 0);
 
             if ($previewActorId > 0) {

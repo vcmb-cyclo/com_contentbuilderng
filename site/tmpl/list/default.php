@@ -90,7 +90,7 @@ $previewSig = (string) $input->getString('cb_preview_sig', '');
 $previewActorId = $input->getInt('cb_preview_actor_id', 0);
 $previewActorName = (string) $input->getString('cb_preview_actor_name', '');
 $previewUserId = $input->getInt('cb_preview_user_id', 0);
-$isAdminPreview = $input->getBool('cb_preview_ok', false);
+$isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
 $isBfLinked     = !empty($this->debug_mode) && !empty($this->debug_show_bf_id)
     && ($this->source_type ?? '') === 'com_breezingformsng'
     && ($this->source_reference_id ?? 0) > 0;

@@ -19,7 +19,7 @@ use Joomla\CMS\Date\Date;
 
 /**
  * Session state for the "Assistant" (Storage creation wizard): Storage ->
- * Fields (CSV import or manual) -> Formulaire -> Menu. Mirrors the
+ * Fields (CSV import or manual) -> Formulaire. Mirrors the
  * getUserState()/setUserState() pattern already used by
  * RepairWorkflowService, but for a simple linear flow instead of an
  * audit/repair checklist.
@@ -31,14 +31,12 @@ class StorageWizardService
     public const STEP_STORAGE = 'storage';
     public const STEP_FIELDS = 'fields';
     public const STEP_FORM = 'form';
-    public const STEP_MENU = 'menu';
     public const STEP_DONE = 'done';
 
     public const STEPS = [
         self::STEP_STORAGE,
         self::STEP_FIELDS,
         self::STEP_FORM,
-        self::STEP_MENU,
         self::STEP_DONE,
     ];
 
@@ -83,7 +81,6 @@ class StorageWizardService
             'creation_mode' => '',
             'storage_id' => 0,
             'form_id' => 0,
-            'menu_item_id' => 0,
             'started_at' => (new Date())->toSql(),
         ];
     }
