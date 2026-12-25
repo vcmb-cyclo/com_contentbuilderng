@@ -228,6 +228,7 @@ class PermissionService
         $app = $this->getApp();
         $session = $app->getSession();
         $key = $this->permissionKey((int) $formId, $suffix);
+        $this->getInput()->set(self::SCOPE_INPUT_KEY, (int) $formId);
         $isAdminPreview = $this->isSignedAdminPreviewRequest((int) $formId) || $app->getInput()->getBool('cb_preview_ok', false);
         $formPublishedClause = $isAdminPreview ? '' : ' And published = 1';
 
@@ -410,7 +411,6 @@ class PermissionService
             'record_ids' => self::normaliseRecordIds($recordId),
         ];
 
-        $this->getInput()->set(self::SCOPE_INPUT_KEY, (int) $formId);
         $session->set($key, $permissions);
     }
 

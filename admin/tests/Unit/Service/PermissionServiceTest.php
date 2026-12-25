@@ -211,4 +211,30 @@ final class PermissionServiceTest extends TestCase
 
         self::assertTrue($this->service->hasGroupGrant('delete', 7, '_fe'));
     }
+
+    public function testUnknownFormPublishesDeniedPermissionScope(): void
+    {
+        $this->app->getInput()->set('cb_permission_scope_form_id', 15);
+        $this->service->setPermissions(0, 0, '_fe');
+
+        self::assertSame(0, $this->app->getInput()->getInt('cb_permission_scope_form_id'));
+        self::assertFalse($this->service->authorizeFe('listaccess'));
+        self::assertFalse($this->service->authorizeFe('api'));
+        self::assertFalse($this->service->authorizeFe('stats'));
+    }
+
+    public function testUnavailableFormClearsPreviouslyGrantedPermissions(): void
+    {
+        $this->app->getInput()->set('id', 15);
+        $this->storePermissions(15, '_fe', [
+            'published' => true,
+            1 => ['listaccess' => true],
+        ]);
+        self::assertTrue($this->service->authorizeFe('listaccess'));
+
+        $this->service->setPermissions(15, 0, '_fe');
+
+        self::assertSame(15, $this->app->getInput()->getInt('cb_permission_scope_form_id'));
+        self::assertFalse($this->service->authorizeFe('listaccess'));
+    }
 }

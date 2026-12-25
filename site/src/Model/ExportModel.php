@@ -27,7 +27,6 @@ use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use CB\Component\Contentbuilderng\Administrator\Helper\ContentbuilderngHelper;
 use CB\Component\Contentbuilderng\Administrator\Service\RuntimeUtilityService;
 use CB\Component\Contentbuilderng\Administrator\Service\ListSupportService;
-use CB\Component\Contentbuilderng\Site\Helper\MenuParamHelper;
 use CB\Component\Contentbuilderng\Site\Helper\MenuListConfigurationHelper;
 use CB\Component\Contentbuilderng\Site\Helper\PublishedRecordVisibilityHelper;
 use CB\Component\Contentbuilderng\Site\Service\EmbeddedListFieldFilterService;
@@ -77,22 +76,9 @@ class ExportModel extends BaseDatabaseModel
         $option = 'com_contentbuilderng';
 
         $id = $app->getInput()->getInt('id', 0);
-
-        if (!$id && $this->frontend) {
-            $menu = $app->getMenu();
-            $item = $menu->getActive();
-            if ($item) {
-                $id = (int) MenuParamHelper::getMenuParam($item->getParams(), 'form_id', 0);
-            }
-        }
-
-        if (!$id) {
-            $id = (int) $app->getSession()->get($option . 'formsd_id', 0);
-        }
-
         $this->setId($id);
 
-        if (!$this->_id) {
+        if ($this->_id < 1) {
             throw new \Exception(Text::_('COM_CONTENTBUILDERNG_FORM_NOT_FOUND'), 404);
         }
 

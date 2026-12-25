@@ -16,6 +16,7 @@ namespace CB\Component\Contentbuilderng\Site\Controller;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Language\Text;
 use CB\Component\Contentbuilderng\Administrator\Service\PermissionService;
+use CB\Component\Contentbuilderng\Site\Helper\MenuParamHelper;
 use CB\Component\Contentbuilderng\Site\Helper\PreviewLinkHelper;
 
 class ExportController extends BaseController
@@ -24,6 +25,18 @@ class ExportController extends BaseController
     public function display($cachable = false, $urlparams = []): static
     {
         $formId = (int) $this->input->getInt('id', 0);
+
+        if ($formId === 0) {
+            $item = $this->app->getMenu()->getActive();
+            $formId = $item ? (int) MenuParamHelper::getMenuParam($item->getParams(), 'form_id', 0) : 0;
+        }
+
+        if ($formId < 1) {
+            throw new \Exception(Text::_('COM_CONTENTBUILDERNG_FORM_NOT_FOUND'), 404);
+        }
+
+        $this->input->set('id', $formId);
+        $this->app->getInput()->set('id', $formId);
         $isAdminPreview = $this->isValidAdminPreviewRequest($formId);
         $this->input->set('cb_preview_ok', $isAdminPreview ? 1 : 0);
         $this->app->getInput()->set('cb_preview_ok', $isAdminPreview ? 1 : 0);
