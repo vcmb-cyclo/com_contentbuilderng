@@ -7,6 +7,7 @@
         <security>
             <item>Prevent protected view data from being exported using permissions from another view.</item>
             <item>Refuse exports without an identified view and clear permissions for unavailable views.</item>
+            <item>Reserve raw storage access for signed administrative previews, preventing frontend users from bypassing view ownership and publication filters.</item>
             <item>Thanks to Yuji Takada, MEGA WAVE INC., for reporting the additional export authorization issue.</item>
         </security>
     </changelog>

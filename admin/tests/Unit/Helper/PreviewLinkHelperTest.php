@@ -25,6 +25,48 @@ final class PreviewLinkHelperTest extends TestCase
         );
     }
 
+    public function testAcceptsSignedAdministrativeStoragePreview(): void
+    {
+        $until = time() + 600;
+        $payload = PreviewLinkHelper::buildPayload('storage:15', $until, 42, 'Administrator', 42);
+        $signature = hash_hmac('sha256', $payload, 'preview-test-secret');
+
+        self::assertTrue(PreviewLinkHelper::isValidStoragePreview(
+            15,
+            $until,
+            42,
+            'Administrator',
+            42,
+            $signature,
+            'preview-test-secret'
+        ));
+    }
+
+    public function testRejectsIncompleteOrExpiredStoragePreviews(): void
+    {
+        $until = time() + 600;
+
+        self::assertFalse(PreviewLinkHelper::isValidStoragePreview(15, $until, 42, 'Admin', 42, '', 'secret'));
+        self::assertFalse(PreviewLinkHelper::isValidStoragePreview(15, time() - 1, 42, 'Admin', 42, 'signature', 'secret'));
+        self::assertFalse(PreviewLinkHelper::isValidStoragePreview(15, $until, 0, 'Admin', 42, 'signature', 'secret'));
+        self::assertFalse(PreviewLinkHelper::isValidStoragePreview(15, $until, 42, 'Admin', 0, 'signature', 'secret'));
+        self::assertFalse(PreviewLinkHelper::isValidStoragePreview(15, $until, 42, 'Admin', 42, 'signature', ''));
+    }
+
+    public function testStoragePreviewIsBoundToItsStorage(): void
+    {
+        $until = time() + 600;
+        $payload = PreviewLinkHelper::buildPayload('storage:15', $until, 42, 'Admin', 42);
+        $signature = hash_hmac('sha256', $payload, 'preview-test-secret');
+
+        self::assertFalse(PreviewLinkHelper::isValidStoragePreview(16, $until, 42, 'Admin', 42, $signature, 'preview-test-secret'));
+
+        $viewPayload = PreviewLinkHelper::buildPayload('15', $until, 42, 'Admin', 42);
+        $viewSignature = hash_hmac('sha256', $viewPayload, 'preview-test-secret');
+
+        self::assertFalse(PreviewLinkHelper::isValidStoragePreview(15, $until, 42, 'Admin', 42, $viewSignature, 'preview-test-secret'));
+    }
+
     public function testBuildsEncodedPreviewQuery(): void
     {
         self::assertSame(

@@ -6,6 +6,7 @@
 
 - Prevent protected view data from being exported using permissions from another view.
 - Refuse exports without an identified view and clear permissions for unavailable views.
+- Reserve raw storage access for signed administrative previews, preventing frontend users from bypassing view ownership and publication filters.
 - Thanks to Yuji Takada, MEGA WAVE INC., for reporting the additional export authorization issue.
 
 ## 6.1.23-RC1 — 2026-12-24

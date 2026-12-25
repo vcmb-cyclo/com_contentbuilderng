@@ -21,6 +21,24 @@ final class PreviewLinkHelper
         return $target . '|' . $until . '|' . $actorId . '|' . $actorName . '|' . $userId;
     }
 
+    public static function isValidStoragePreview(
+        int $storageId,
+        int $until,
+        int $actorId,
+        string $actorName,
+        int $userId,
+        string $signature,
+        string $secret
+    ): bool {
+        if ($storageId < 1 || $until < time() || $actorId < 1 || $userId < 1 || $signature === '' || $secret === '') {
+            return false;
+        }
+
+        $payload = self::buildPayload('storage:' . $storageId, $until, $actorId, $actorName, $userId);
+
+        return hash_equals(hash_hmac('sha256', $payload, $secret), $signature);
+    }
+
     public static function buildQuery(int $until, int $actorId, string $actorName, int $userId, string $sig, string $adminReturn = ''): string
     {
         if ($until <= 0 || $sig === '') {
