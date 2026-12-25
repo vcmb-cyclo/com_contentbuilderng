@@ -15,6 +15,7 @@ namespace CB\Component\Contentbuilderng\Site\Controller;
 
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Application\SiteApplication;
 use CB\Component\Contentbuilderng\Administrator\Service\PermissionService;
 use CB\Component\Contentbuilderng\Site\Helper\MenuParamHelper;
 use CB\Component\Contentbuilderng\Site\Helper\PreviewLinkHelper;
@@ -24,6 +25,10 @@ class ExportController extends BaseController
     #[\Override]
     public function display($cachable = false, $urlparams = []): static
     {
+        if (!$this->app instanceof SiteApplication) {
+            throw new \RuntimeException('Unexpected application instance');
+        }
+
         $formId = (int) $this->input->getInt('id', 0);
 
         if ($formId === 0) {
