@@ -112,7 +112,7 @@ function expectResponse(string $label, array $response, int $status, array $pres
 
 function permissionConfig(bool $public): string
 {
-    $permissions = [2 => ['listaccess' => true, 'view' => true]];
+    $permissions = [2 => ['listaccess' => true, 'view' => true, 'api' => true]];
     if ($public) {
         $permissions[1] = ['listaccess' => true, 'view' => true];
     }
@@ -171,7 +171,7 @@ try {
         ]);
         insertFixture('contentbuilderng_elements', [
             'form_id' => $formId, 'reference_id' => (string) $source['field'], 'label' => 'Marker',
-            'published' => 1, 'export_include' => 1, 'list_include' => 1, 'type' => 'text',
+            'published' => 1, 'export_include' => 1, 'list_include' => 1, 'api_allowed' => 1, 'type' => 'text',
         ]);
         foreach ($source['records'] as $index => $recordId) {
             insertFixture('contentbuilderng_records', [
@@ -197,7 +197,25 @@ try {
         $taskQuery['task'] = 'export.display';
         expectResponse($type . ' direct task denied', request($taskQuery), 403);
 
-        updateFixture($formId, ['own_only_fe' => 1, 'published_only' => 1]);
+        updateFixture($formId, ['own_only_fe' => 1, 'published_only' => 0]);
+        $api = [
+            'option' => 'com_contentbuilderng', 'task' => 'api.display', 'format' => 'json',
+            'id' => $formId, 'action' => 'get-unique-values', 'field_reference_id' => $source['field'],
+        ];
+        foreach ([
+            [[], ['OWNER-PUBLISHED', 'OWNER-UNPUBLISHED']],
+            [['where_field' => $source['field'], 'where' => 'OWNER-PUBLISHED'], ['OWNER-PUBLISHED']],
+            [['where_field' => $source['field'], 'where' => 'OTHER-PUBLISHED'], []],
+        ] as [$filter, $expected]) {
+            $response = request($api + $filter, true);
+            expectResponse($type . ' API unique values', $response, 200);
+            $payload = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+            if (($payload['data']['msg'] ?? null) !== $expected) {
+                throw new RuntimeException($type . ' API unique values do not match the owner filter');
+            }
+        }
+
+        updateFixture($formId, ['published_only' => 1]);
         expectResponse($type . ' owner and published filters', request($query, true), 200, ['OWNER-PUBLISHED'], ['OTHER-PUBLISHED', 'OWNER-UNPUBLISHED']);
 
         $preview = ['cb_preview' => 1, 'cb_preview_until' => time() + 300, 'cb_preview_actor_id' => $userId, 'cb_preview_actor_name' => $name, 'cb_preview_user_id' => $userId];

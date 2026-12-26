@@ -466,7 +466,7 @@ class ApiController extends BaseController
     {
         $db = $this->getDatabase();
         $query = $db->getQuery(true)
-            ->select([$db->quoteName('type'), $db->quoteName('reference_id')])
+            ->select($db->quoteName(['type', 'reference_id', 'own_only_fe']))
             ->from($db->quoteName('#__contentbuilderng_forms'))
             ->where($db->quoteName('id') . ' = ' . $formId);
         $db->setQuery($query);
@@ -490,10 +490,14 @@ class ApiController extends BaseController
             throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_API_FIELD_NOT_ALLOWED'), 403);
         }
 
+        $ownerId = $result['own_only_fe'] && !\CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active($formId)
+            ? (int) $this->siteApp->getIdentity()->id
+            : -1;
         $values = $form->getUniqueValues(
             $fieldReferenceId,
             $whereField,
-            $this->input->get('where', '', 'string')
+            $this->input->get('where', '', 'string'),
+            $ownerId
         );
         if (is_array($values)) {
             $values = array_slice($values, 0, self::API_MAX_PAGE_SIZE);
