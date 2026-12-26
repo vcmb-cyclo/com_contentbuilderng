@@ -611,29 +611,10 @@ class contentbuilderng_com_breezingformsng
         return 'Select count(`#__facileforms_records`.`id`) From #__facileforms_records Where form = ' . intval($form_id) . ' And user_id = ' . intval($user_id);
     }
 
-    public function getUniqueValues($element_id, $where_field = '', $where = '')
+    public function getUniqueValues($element_id, $where_field = '', $where = '', int $ownerId = -1)
     {
         $db = RuntimeContextHelper::getDatabase();
         $formId = (int) $this->properties->id;
-        $where_add = '';
-        if ($where_field != '' && $where != '') {
-            $whereQuery = $db->getQuery(true)
-                ->select('DISTINCT ' . $db->quoteName('s.record'))
-                ->from($db->quoteName('#__facileforms_subrecords', 's'))
-                ->join('INNER', $db->quoteName('#__facileforms_records', 'r') . ' ON ' . $db->quoteName('r.id') . ' = ' . $db->quoteName('s.record'))
-                ->where($db->quoteName('r.form') . ' = ' . $formId)
-                ->where($db->quoteName('s.element') . ' = ' . (int) $where_field)
-                ->where($db->quoteName('s.value') . ' <> ' . $db->quote(''))
-                ->where($db->quoteName('s.value') . ' = ' . $db->quote($where))
-                ->order($db->quoteName('s.value'));
-            $db->setQuery($whereQuery);
-            $l = $db->loadColumn();
-
-            if (count($l)) {
-                $where_fields = implode(',', array_map([$db, 'quote'], $l));
-                $where_add = $db->quoteName('r.id') . ' IN (' . $where_fields . ')';
-            }
-        }
         $valueQuery = $db->getQuery(true)
             ->select('DISTINCT ' . $db->quoteName('s.value'))
             ->from($db->quoteName('#__facileforms_subrecords', 's'))
@@ -642,8 +623,14 @@ class contentbuilderng_com_breezingformsng
             ->where($db->quoteName('s.element') . ' = ' . (int) $element_id)
             ->where($db->quoteName('s.value') . ' <> ' . $db->quote(''))
             ->order($db->quoteName('s.value'));
-        if ($where_add !== '') {
-            $valueQuery->where($where_add);
+        if ($ownerId >= 0) {
+            $valueQuery->where($db->quoteName('r.user_id') . ' = ' . $ownerId);
+        }
+        if ($where_field !== '' && $where !== '') {
+            $valueQuery->join('INNER', $db->quoteName('#__facileforms_subrecords', 'f')
+                . ' ON ' . $db->quoteName('f.record') . ' = ' . $db->quoteName('r.id'))
+                ->where($db->quoteName('f.element') . ' = ' . (int) $where_field)
+                ->where($db->quoteName('f.value') . ' = ' . $db->quote($where));
         }
         $db->setQuery($valueQuery);
         return $db->loadColumn();

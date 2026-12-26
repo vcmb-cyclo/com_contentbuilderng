@@ -98,7 +98,7 @@ class EditController extends BaseController
         return $model;
     }
 
-    private function applyPreviewContextForAction(): bool
+    private function applyPreviewContextForAction(bool $resolveStorageForm = false): bool
     {
         $formId = (int) $this->input->getInt('id', 0);
         $storageId = (int) $this->input->getInt('storage_id', 0);
@@ -120,11 +120,13 @@ class EditController extends BaseController
         $isAdminPreview = $storageId > 0
             ? $this->isValidAdminPreviewRequest(0, $storageId)
             : $this->isValidAdminPreviewRequest($formId);
-        \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::set($isAdminPreview ? $formId : null);
-
         if ($storageId > 0 && !$isAdminPreview) {
+            throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        if ($storageId > 0 && $resolveStorageForm) {
+            // Save and Apply need the same server-selected form as the edit page.
             $formId = $this->getDirectStorageFormProvisioningService()->resolveOrCreateFormId($storageId);
-            $recordId = $this->input->getCmd('record_id', '');
 
             if ($formId < 1) {
                 throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_FORM_NOT_FOUND'), 404);
@@ -132,12 +134,9 @@ class EditController extends BaseController
 
             $this->input->set('id', $formId);
             $this->siteApp->getInput()->set('id', $formId);
-            $this->getPermissionService()->setPermissions(
-                $formId,
-                $recordId,
-                $this->frontend ? '_fe' : ''
-            );
         }
+
+        \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::set($isAdminPreview ? $formId : null);
 
         return $isAdminPreview;
     }
@@ -223,7 +222,7 @@ class EditController extends BaseController
     public function save($apply = false)
     {
         $this->assertConstrainedAction($this->input->getInt('record_id', 0) > 0 ? 'edit' : 'new');
-        $isAdminPreview = $this->applyPreviewContextForAction();
+        $isAdminPreview = $this->applyPreviewContextForAction(resolveStorageForm: true);
 
         if ($this->siteApp->isClient('site') && $this->siteApp->getInput()->getInt('Itemid', 0)) {
             $menu = $this->siteApp->getMenu();

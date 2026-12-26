@@ -1,0 +1,1 @@
+-- Version marker for ContentBuilder NG 6.1.23-RC4. No schema changes.

@@ -119,7 +119,7 @@ class ListModel extends BaseListModel
         $id = $app->getInput()->getInt('id', 0);
         $this->directStorageId = max(0, $app->getInput()->getInt('storage_id', 0));
 
-        if (!$id && $this->frontend) {
+        if (!$id && $this->directStorageId === 0 && $this->frontend) {
             $menu = $app->getMenu();
             $item = $menu->getActive();
 

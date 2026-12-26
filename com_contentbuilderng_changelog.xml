@@ -3,6 +3,22 @@
     <changelog>
         <element>com_contentbuilderng</element>
         <type>component</type>
+        <version>6.1.23-RC4</version>
+        <security>
+            <item>Keep storage previews on the selected storage even when another view is the active menu item or home page.</item>
+            <item>In views limited to a user's own records, return only that user's values in API filter lists.</item>
+            <item>Thanks to Yuji Takada, MEGA WAVE INC., for reporting these issues.</item>
+        </security>
+        <fix>
+            <item>Restore Save and Apply for new and existing records in writable storage previews.</item>
+        </fix>
+        <note>
+            <item>Replace older storage wizard menu items that open a storage directly with menu items pointing to the corresponding ContentBuilder NG view.</item>
+        </note>
+    </changelog>
+    <changelog>
+        <element>com_contentbuilderng</element>
+        <type>component</type>
         <version>6.1.23-RC3</version>
         <security>
             <item>Enforce view permissions for lists, exports, record details and edit forms.</item>

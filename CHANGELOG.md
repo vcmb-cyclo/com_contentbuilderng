@@ -1,5 +1,21 @@
 # Changelog
 
+## 6.1.23-RC4 — 2026-12-26
+
+### Security
+
+- Keep storage previews on the selected storage even when another view is the active menu item or home page.
+- In views limited to a user's own records, return only that user's values in API filter lists.
+- Thanks to Yuji Takada, MEGA WAVE INC., for reporting these issues.
+
+### Fixed
+
+- Restore Save and Apply for new and existing records in writable storage previews.
+
+### Upgrade note
+
+- Replace older storage wizard menu items that open a storage directly with menu items pointing to the corresponding ContentBuilder NG view.
+
 ## 6.1.23-RC3 — 2026-12-25
 
 ### Security
