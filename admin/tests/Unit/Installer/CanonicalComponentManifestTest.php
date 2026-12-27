@@ -54,7 +54,7 @@ final class CanonicalComponentManifestTest extends TestCase
     {
         $source = (string) file_get_contents(\dirname(__DIR__, 4) . '/scripts/joomla-install-smoke.sh');
 
-        self::assertStringContainsString('joomla:6.1.3-php8.4-apache', $source);
+        self::assertStringContainsString('joomla:6.2.2-php8.4-apache', $source);
         self::assertStringContainsString('maintenance:database', $source);
         self::assertStringContainsString('All database table structures are up to date.', $source);
         self::assertStringContainsString('Database schema version does not match the component manifest', $source);

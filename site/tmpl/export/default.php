@@ -25,7 +25,14 @@ use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
-@ob_end_clean();
+$discardOutputBuffer = static function (): void {
+    $flags = ob_get_status()['flags'] ?? 0;
+    if (($flags & PHP_OUTPUT_HANDLER_REMOVABLE) !== 0) {
+        ob_end_clean();
+    }
+};
+
+$discardOutputBuffer();
 
 use CB\Component\Contentbuilderng\Administrator\Helper\VendorHelper;
 
@@ -346,10 +353,6 @@ header("Pragma: public");
 header("Expires: 0");
 header("Cache-Control: must-revalidate, post-check=0, pre-check=0");
 header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-header("Content-Type: application/force-download");
-header("Content-Type: application/octet-stream");
-header("Content-Type: application/download");
-;
 header('Cache-Control: max-age=0');
 $asciiFilename = preg_replace('/[^A-Za-z0-9._-]+/', '_', $filename) ?: 'export.xlsx';
 header(
@@ -358,7 +361,7 @@ header(
 );
 header("Content-Transfer-Encoding: binary ");
 
-ob_end_clean();
+$discardOutputBuffer();
 ob_start();
 
 

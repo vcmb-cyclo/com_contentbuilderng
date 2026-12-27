@@ -1,5 +1,18 @@
 # Changelog
 
+## 6.1.23-RC5 — 2026-12-26
+
+### Security
+
+- Keep excluded fields out of ordinary lists when visitors supply embedded value options.
+- Limit new storage wizard views to component administrators and Super Users until permissions are configured. Existing permissions are preserved.
+
+### Fixed
+
+- Restore images in record articles for owners who can view only their own records.
+- Send XLSX downloads with the correct Excel file type and prevent PHP notices when closing output buffers.
+- Prevent PHP 8.4 deprecation notices when reading CSV headers and importing records. Existing CSV escaping rules are unchanged.
+
 ## 6.1.23-RC4 — 2026-12-26
 
 ### Security

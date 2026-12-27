@@ -16,7 +16,7 @@ ContentBuilder NG has been fully refactored for native Joomla 6 support: depreca
 | Joomla | 6.x — tested with and without the Backward Compatibility plugin |
 | PHP 8.3 | Supported for production |
 | PHP 8.4 | Supported for production; recommended development and deployment target |
-| PHP 8.5 | Compatibility tested in CI; experimental until Joomla integration is validated |
+| PHP 8.5 | Experimental. Compatibility with Joomla 6 is pending validation. |
 
 ---
 
@@ -56,6 +56,13 @@ For the complete operational procedure — backups, validation, DB Repair, rollb
 Manual SQL is not required during a normal migration. It is reserved for diagnosed table collisions or recovery after a failed migration.
 
 ---
+
+## Frontend access and previews
+
+- New storage wizard views initially grant frontend access only to groups that can manage ContentBuilder NG and to Super Users. Configure the view permissions before sharing it. Reusing an existing view preserves its permissions.
+- Treat signed preview links as private. Anyone with a valid link to a writable preview can save records until it expires, even without signing in.
+- Joomla controls the visibility of article titles and authors. Set the article and category access levels separately. A view restricted to the user's own records does not hide article metadata in Joomla listings.
+- Replace older wizard menu items pointing directly to a storage with menu items targeting the corresponding view.
 
 ## Download
 

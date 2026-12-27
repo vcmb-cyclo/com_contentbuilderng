@@ -1551,7 +1551,7 @@ class StorageModel extends AdminModel
                 if ($handle !== false) {
                     $sep = ($delimiter !== '') ? $delimiter : ',';
                     $sep = $sep[0] ?? ',';
-                    $columns = fgetcsv($handle, 1000000, $sep, '"') ?: [];
+                    $columns = fgetcsv($handle, 1000000, $sep, '"', '\\') ?: [];
                     fclose($handle);
                 }
             } else {
@@ -1647,7 +1647,7 @@ class StorageModel extends AdminModel
         $droppedMetaRecords = 0;
         $droppedArticleLinks = 0;
 
-        $columns = fgetcsv($handle, $max_line_length, $options->delimiter, '"');
+        $columns = fgetcsv($handle, $max_line_length, $options->delimiter, '"', '\\');
         if ($columns === false || empty($columns)) {
             fclose($handle);
             return Text::_('COM_CONTENTBUILDERNG_CSV_IMPORT_COLUMN_COUNT_ERROR');
@@ -1753,7 +1753,7 @@ class StorageModel extends AdminModel
                 . ' (' . implode(',', $fieldnames) . ")\nVALUES";
             $publishedValue = $options->published;
 
-            while (($data = fgetcsv($handle, $max_line_length, $options->delimiter, '"')) !== false) {
+            while (($data = fgetcsv($handle, $max_line_length, $options->delimiter, '"', '\\')) !== false) {
                 $rowReadCount++;
                 while (count($data) < count($columns)) {
                     array_push($data, null);
