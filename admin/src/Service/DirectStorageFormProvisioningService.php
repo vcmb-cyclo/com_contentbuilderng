@@ -168,10 +168,13 @@ final class DirectStorageFormProvisioningService
         $permissions = [];
         foreach ($groupIds as $groupId) {
             $groupId = (int) $groupId;
-            if ($groupId === $guestGroupId || !(
-                Access::checkGroup($groupId, 'core.admin')
-                || Access::checkGroup($groupId, 'core.manage', 'com_contentbuilderng')
-            )) {
+            if (
+                $groupId === $guestGroupId
+                || !(
+                    Access::checkGroup($groupId, 'core.admin')
+                    || Access::checkGroup($groupId, 'core.manage', 'com_contentbuilderng')
+                )
+            ) {
                 continue;
             }
 

@@ -31,7 +31,7 @@ final class DirectStorageDefaultPermissionsTest extends TestCase
         self::assertStringContainsString("'rating' => false", $source);
     }
 
-    public function testAdminProvisionedFormsGrantUsableDefaultsToRealGroups(): void
+    public function testWizardLimitsNewViewsToAdministratorsAndPreservesExistingPermissions(): void
     {
         $source = file_get_contents(
             \dirname(__DIR__, 3) . '/src/Service/DirectStorageFormProvisioningService.php'
@@ -39,10 +39,15 @@ final class DirectStorageDefaultPermissionsTest extends TestCase
 
         self::assertIsString($source);
         self::assertStringContainsString('foreach ($groupIds as $groupId)', $source);
-        self::assertStringContainsString("'new' => \$groupId !== \$guestGroupId", $source);
+        self::assertStringContainsString('$groupId === $guestGroupId', $source);
+        self::assertStringContainsString("Access::checkGroup(\$groupId, 'core.admin')", $source);
+        self::assertStringContainsString(
+            "|| Access::checkGroup(\$groupId, 'core.manage', 'com_contentbuilderng')",
+            $source
+        );
+        self::assertStringContainsString("'new' => true", $source);
         self::assertStringContainsString("'edit' => false", $source);
-        self::assertStringContainsString('ensureAdminProvisionedPermissions($formId);', $source);
-        self::assertStringContainsString('array_key_exists((string) $groupId, $permissions)', $source);
+        self::assertStringNotContainsString('ensureAdminProvisionedPermissions($formId);', $source);
 
         $wizardSource = file_get_contents(
             \dirname(__DIR__, 3) . '/src/Controller/StoragewizardController.php'
