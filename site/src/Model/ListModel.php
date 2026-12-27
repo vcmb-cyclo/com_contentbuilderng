@@ -44,6 +44,7 @@ use CB\Component\Contentbuilderng\Administrator\Helper\FormSourceFactory;
 
 class ListModel extends BaseListModel
 {
+    private readonly bool $embeddedValueOutput;
     private readonly ListSupportService $listSupportService;
     private readonly RuntimeUtilityService $runtimeUtilityService;
     private readonly TemplateRenderService $templateRenderService;
@@ -87,6 +88,7 @@ class ListModel extends BaseListModel
         ?MVCFactoryInterface $factory = null
     )
     {
+        $this->embeddedValueOutput = ($config['embedded_value_output'] ?? false) === true;
         parent::__construct($config, $factory);
 
         $container = $this->getComponent()->getContainer();
@@ -300,16 +302,13 @@ class ListModel extends BaseListModel
         }
 
         $embeddedResultLimit = $this->getEmbeddedResultLimit();
-        $isEmbeddedValueOutput = EmbeddedListFieldFilterService::isEmbeddedRequest(
-            $app->getInput()->getCmd('cblist_embed', '')
-        ) && $app->getInput()->getBool('cblist_value_output', false);
         if ($embeddedResultLimit !== null && $start >= $embeddedResultLimit) {
             $start = 0;
         }
 
         // ✅ RESET page si on change un filtre (ou clique Search/Reset)
         if (
-            !$isEmbeddedValueOutput
+            !$this->embeddedValueOutput
             && (
                 $app->getInput()->get('filter', null) !== null
                 || $app->getInput()->get('list_state_filter', null) !== null
@@ -1019,10 +1018,7 @@ class ListModel extends BaseListModel
                             ->where($db->quoteName('reference_id') . ' IN (' . implode(',', $ids) . ')')
                             ->where($db->quoteName('published') . ' = 1')
                             ->order($db->quoteName('ordering'));
-                        $isEmbeddedValueOutput = EmbeddedListFieldFilterService::isEmbeddedRequest(
-                            $app->getInput()->getCmd('cblist_embed', '')
-                        ) && $app->getInput()->getBool('cblist_value_output', false);
-                        if (!$newMenuCustomColumns && !$isEmbeddedValueOutput) {
+                        if (!$newMenuCustomColumns && !$this->embeddedValueOutput) {
                             $elemQuery->where($db->quoteName('list_include') . ' = 1');
                         }
                         $db->setQuery($elemQuery);

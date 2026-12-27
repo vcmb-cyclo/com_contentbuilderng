@@ -51,7 +51,6 @@ final class EmbeddedListValueService
             'cblist_sort',
             'cblist_dir',
             'cblist_limit',
-            'cblist_value_output',
             'cb_permission_scope_form_id',
         ];
         $previous = [];
@@ -82,7 +81,6 @@ final class EmbeddedListValueService
             $input->set('cblist_sort', $options['sort']);
             $input->set('cblist_dir', $options['sort_direction']);
             $input->set('cblist_limit', $options['limit'] ?? 0);
-            $input->set('cblist_value_output', 1);
 
             $permissions = PermissionService::createFromRuntimeContext();
             $permissions->setPermissions($options['id'], 0, '_fe');
@@ -92,7 +90,10 @@ final class EmbeddedListValueService
 
             /** @var ContentbuilderngComponent $component */
             $component = $app->bootComponent('com_contentbuilderng');
-            $model = $component->getMVCFactory()->createModel('List', 'Site', ['ignore_request' => false]);
+            $model = $component->getMVCFactory()->createModel('List', 'Site', [
+                'ignore_request' => false,
+                'embedded_value_output' => true,
+            ]);
             if (!$model instanceof ListModel) {
                 return ['value' => null, 'errors' => []];
             }

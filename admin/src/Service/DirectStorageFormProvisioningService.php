@@ -12,6 +12,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Access\Access;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
@@ -37,14 +38,7 @@ final class DirectStorageFormProvisioningService
     }
 
     /**
-     * @param bool $isAdminProvisioned Set to true when the form is created
-     *   from a deliberate, authenticated admin action (e.g. the Storage
-     *   wizard) rather than an anonymous/authenticated frontend request
-     *   auto-provisioning it on the fly. Only affects the default permissions
-     *   applied when the form does not already exist: an admin-provisioned
-     *   form is granted sensible read/write defaults so it is immediately
-     *   usable, while a frontend-auto-provisioned form stays read-only for
-     *   Guest and grants nothing else, since nobody reviewed it.
+     * @param bool $isAdminProvisioned Use component administrator defaults for new wizard views.
      */
     public function resolveOrCreateFormId(int $storageId, string $themePlugin = 'thoth', bool $isAdminProvisioned = false): int
     {
@@ -55,10 +49,6 @@ final class DirectStorageFormProvisioningService
         $formId = $this->findExistingFormId($storageId);
 
         if ($formId > 0) {
-            if ($isAdminProvisioned) {
-                $this->ensureAdminProvisionedPermissions($formId);
-            }
-
             $this->ensureTemplatesProvisioned($formId, $storageId, $themePlugin);
 
             return $formId;
@@ -142,16 +132,6 @@ final class DirectStorageFormProvisioningService
         return (int) $this->db->insertid();
     }
 
-    /**
-     * A frontend-auto-provisioned form (triggered anonymously or by a mere
-     * authenticated visit, never reviewed by an admin) grants read access to
-     * Guest only. An admin-provisioned form (built deliberately through the
-     * Storage wizard, an authenticated core.manage action) instead mirrors
-     * the checkboxes pre-checked for a brand-new form in the classic Form
-     * screen (listaccess/view/new, with edit left unchecked) applied to every
-     * non-Guest usergroup so it is immediately usable on the frontend. Guest
-     * remains read-only in both provisioning paths.
-     */
     private function defaultPermissionsConfig(bool $isAdminProvisioned): array
     {
         $guestGroupId = (int) Factory::getApplication()->get('guest_usergroup');
@@ -188,65 +168,22 @@ final class DirectStorageFormProvisioningService
         $permissions = [];
         foreach ($groupIds as $groupId) {
             $groupId = (int) $groupId;
+            if ($groupId === $guestGroupId || !(
+                Access::checkGroup($groupId, 'core.admin')
+                || Access::checkGroup($groupId, 'core.manage', 'com_contentbuilderng')
+            )) {
+                continue;
+            }
+
             $permissions[$groupId] = [
                 'listaccess' => true,
                 'view' => true,
-                'new' => $groupId !== $guestGroupId,
+                'new' => true,
                 'edit' => false,
             ];
         }
 
         return ['permissions_fe' => $permissions];
-    }
-
-    /**
-     * Completes a form that was auto-created before an administrator opened
-     * the wizard. Existing group settings are intentionally left untouched;
-     * only groups missing from the frontend permission matrix receive the
-     * normal new-form defaults.
-     */
-    private function ensureAdminProvisionedPermissions(int $formId): void
-    {
-        $query = $this->db->getQuery(true)
-            ->select($this->db->quoteName('config'))
-            ->from($this->db->quoteName('#__contentbuilderng_forms'))
-            ->where($this->db->quoteName('id') . ' = :formId')
-            ->bind(':formId', $formId, ParameterType::INTEGER);
-        $this->db->setQuery($query);
-        $config = PackedDataHelper::decodePackedData((string) $this->db->loadResult(), [], true);
-
-        if (!is_array($config)) {
-            $config = [];
-        }
-
-        $permissions = is_array($config['permissions_fe'] ?? null)
-            ? $config['permissions_fe']
-            : [];
-        $defaults = $this->defaultPermissionsConfig(true)['permissions_fe'] ?? [];
-        $changed = false;
-
-        foreach ($defaults as $groupId => $groupPermissions) {
-            if (array_key_exists($groupId, $permissions) || array_key_exists((string) $groupId, $permissions)) {
-                continue;
-            }
-
-            $permissions[$groupId] = $groupPermissions;
-            $changed = true;
-        }
-
-        if (!$changed) {
-            return;
-        }
-
-        $config['permissions_fe'] = $permissions;
-        $updateQuery = $this->db->getQuery(true)
-            ->update($this->db->quoteName('#__contentbuilderng_forms'))
-            ->set($this->db->quoteName('config') . ' = :config')
-            ->where($this->db->quoteName('id') . ' = :formId')
-            ->bind(':config', PackedDataHelper::encodePackedData($config))
-            ->bind(':formId', $formId, ParameterType::INTEGER);
-        $this->db->setQuery($updateQuery);
-        $this->db->execute();
     }
 
     /**

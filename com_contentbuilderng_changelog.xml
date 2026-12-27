@@ -3,6 +3,20 @@
     <changelog>
         <element>com_contentbuilderng</element>
         <type>component</type>
+        <version>6.1.23-RC5</version>
+        <security>
+            <item>Keep excluded fields out of ordinary lists when visitors supply embedded value options.</item>
+            <item>Limit new storage wizard views to component administrators and Super Users until permissions are configured. Existing permissions are preserved.</item>
+        </security>
+        <fix>
+            <item>Restore images in record articles for owners who can view only their own records.</item>
+            <item>Send XLSX downloads with the correct Excel file type and prevent PHP notices when closing output buffers.</item>
+            <item>Prevent PHP 8.4 deprecation notices when reading CSV headers and importing records. Existing CSV escaping rules are unchanged.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_contentbuilderng</element>
+        <type>component</type>
         <version>6.1.23-RC4</version>
         <security>
             <item>Keep storage previews on the selected storage even when another view is the active menu item or home page.</item>

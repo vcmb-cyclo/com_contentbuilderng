@@ -198,7 +198,7 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 					$default_title = $data['title_field'];
 					$form_id = $data['form_id'];
 					$record_id = $data['record_id'];
-					$ref_id = $record_id = $data['reference_id'];
+					$ref_id = $data['reference_id'];
 					$ref_type = $data['type'];
 					$ref_published_only = $data['published_only'];
 					$ref_own_only_fe = $data['own_only_fe'];
