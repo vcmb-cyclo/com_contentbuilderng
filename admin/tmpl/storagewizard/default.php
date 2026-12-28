@@ -470,6 +470,7 @@ $wizardStarted = (bool) ($this->wizardState['started'] ?? false);
                                     <?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_DONE_FRONTEND_LINK'); ?>
                                     <span class="fa-solid fa-arrow-up-right-from-square ms-1" aria-hidden="true"></span>
                                 </a>
+                                <div class="form-text"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_DONE_PERMISSIONS_HINT'); ?></div>
                             </li>
                         <?php endif; ?>
                     </ul>

@@ -3,6 +3,20 @@
     <changelog>
         <element>com_contentbuilderng</element>
         <type>component</type>
+        <version>6.1.23-RC6</version>
+        <security>
+            <item>API filter lists now respect the published-only setting for both ContentBuilder and BreezingForms records, including views limited to a user’s own records.</item>
+        </security>
+        <change>
+            <item>The storage wizard explains where to check frontend permissions if a reused view denies access.</item>
+        </change>
+        <note>
+            <item>Review frontend permissions on views created by older storage wizards, especially for guests. This update preserves existing permissions.</item>
+        </note>
+    </changelog>
+    <changelog>
+        <element>com_contentbuilderng</element>
+        <type>component</type>
         <version>6.1.23-RC5</version>
         <security>
             <item>Keep excluded fields out of ordinary lists when visitors supply embedded value options.</item>

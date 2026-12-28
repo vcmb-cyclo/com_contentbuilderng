@@ -466,7 +466,7 @@ class ApiController extends BaseController
     {
         $db = $this->getDatabase();
         $query = $db->getQuery(true)
-            ->select($db->quoteName(['type', 'reference_id', 'own_only_fe']))
+            ->select($db->quoteName(['type', 'reference_id', 'own_only_fe', 'published_only']))
             ->from($db->quoteName('#__contentbuilderng_forms'))
             ->where($db->quoteName('id') . ' = ' . $formId);
         $db->setQuery($query);
@@ -497,7 +497,8 @@ class ApiController extends BaseController
             $fieldReferenceId,
             $whereField,
             $this->input->get('where', '', 'string'),
-            $ownerId
+            $ownerId,
+            (bool) $result['published_only']
         );
         if (is_array($values)) {
             $values = array_slice($values, 0, self::API_MAX_PAGE_SIZE);

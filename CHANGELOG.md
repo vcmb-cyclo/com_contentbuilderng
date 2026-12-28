@@ -1,5 +1,19 @@
 # Changelog
 
+## 6.1.23-RC6 — 2026-12-28
+
+### Security
+
+- API filter lists now respect the published-only setting for both ContentBuilder and BreezingForms records, including views limited to a user’s own records.
+
+### Changed
+
+- The storage wizard explains where to check frontend permissions if a reused view denies access.
+
+### Upgrade note
+
+- Review frontend permissions on views created by older storage wizards, especially for guests. This update preserves existing permissions.
+
 ## 6.1.23-RC5 — 2026-12-26
 
 ### Security
