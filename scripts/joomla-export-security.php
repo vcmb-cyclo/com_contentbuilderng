@@ -197,25 +197,28 @@ try {
         $taskQuery['task'] = 'export.display';
         expectResponse($type . ' direct task denied', request($taskQuery), 403);
 
-        updateFixture($formId, ['own_only_fe' => 1, 'published_only' => 0]);
         $api = [
             'option' => 'com_contentbuilderng', 'task' => 'api.display', 'format' => 'json',
             'id' => $formId, 'action' => 'get-unique-values', 'field_reference_id' => $source['field'],
         ];
         foreach ([
-            [[], ['OWNER-PUBLISHED', 'OWNER-UNPUBLISHED']],
-            [['where_field' => $source['field'], 'where' => 'OWNER-PUBLISHED'], ['OWNER-PUBLISHED']],
-            [['where_field' => $source['field'], 'where' => 'OTHER-PUBLISHED'], []],
-        ] as [$filter, $expected]) {
+            [1, 0, [], ['OWNER-PUBLISHED', 'OWNER-UNPUBLISHED']],
+            [1, 0, ['where_field' => $source['field'], 'where' => 'OWNER-PUBLISHED'], ['OWNER-PUBLISHED']],
+            [1, 0, ['where_field' => $source['field'], 'where' => 'OTHER-PUBLISHED'], []],
+            [0, 1, [], ['OTHER-PUBLISHED', 'OWNER-PUBLISHED']],
+            [0, 1, ['where_field' => $source['field'], 'where' => 'OWNER-UNPUBLISHED'], []],
+            [1, 1, [], ['OWNER-PUBLISHED']],
+        ] as [$ownOnly, $publishedOnly, $filter, $expected]) {
+            updateFixture($formId, ['own_only_fe' => $ownOnly, 'published_only' => $publishedOnly]);
             $response = request($api + $filter, true);
             expectResponse($type . ' API unique values', $response, 200);
             $payload = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
             if (($payload['data']['msg'] ?? null) !== $expected) {
-                throw new RuntimeException($type . ' API unique values do not match the owner filter');
+                throw new RuntimeException($type . ' API unique values do not match the view filters');
             }
         }
 
-        updateFixture($formId, ['published_only' => 1]);
+        updateFixture($formId, ['own_only_fe' => 1, 'published_only' => 1]);
         expectResponse($type . ' owner and published filters', request($query, true), 200, ['OWNER-PUBLISHED'], ['OTHER-PUBLISHED', 'OWNER-UNPUBLISHED']);
 
         $preview = ['cb_preview' => 1, 'cb_preview_until' => time() + 300, 'cb_preview_actor_id' => $userId, 'cb_preview_actor_name' => $name, 'cb_preview_user_id' => $userId];

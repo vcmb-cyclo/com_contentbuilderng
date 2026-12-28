@@ -159,8 +159,13 @@ class contentbuilderng_com_contentbuilderng
         return '';
     }
 
-    public function getUniqueValues($element_id, $where_field = '', $where = '', int $ownerId = -1)
-    {
+    public function getUniqueValues(
+        $element_id,
+        $where_field = '',
+        $where = '',
+        int $ownerId = -1,
+        bool $publishedOnly = false
+    ) {
         $db = RuntimeContextHelper::getDatabase();
         $fieldQuery = $db->getQuery(true)
             ->select($db->quoteName('name'))
@@ -194,6 +199,15 @@ class contentbuilderng_com_contentbuilderng
 
             if ($ownerId >= 0) {
                 $query->where($db->quoteName('user_id') . ' = ' . $ownerId);
+            }
+            if ($publishedOnly) {
+                $published = $db->getQuery(true)
+                    ->select($db->quoteName('record_id'))
+                    ->from($db->quoteName('#__contentbuilderng_records'))
+                    ->where($db->quoteName('type') . ' = ' . $db->quote('com_contentbuilderng'))
+                    ->where($db->quoteName('reference_id') . ' = ' . (int) $this->properties->id)
+                    ->where($db->quoteName('published') . ' = 1');
+                $query->where($db->quoteName('id') . ' IN (' . $published . ')');
             }
             if ($whereName !== '') {
                 $query->where($db->quoteName($whereName) . ' = ' . $db->quote((string) $where));

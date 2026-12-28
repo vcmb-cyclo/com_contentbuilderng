@@ -611,8 +611,13 @@ class contentbuilderng_com_breezingformsng
         return 'Select count(`#__facileforms_records`.`id`) From #__facileforms_records Where form = ' . intval($form_id) . ' And user_id = ' . intval($user_id);
     }
 
-    public function getUniqueValues($element_id, $where_field = '', $where = '', int $ownerId = -1)
-    {
+    public function getUniqueValues(
+        $element_id,
+        $where_field = '',
+        $where = '',
+        int $ownerId = -1,
+        bool $publishedOnly = false
+    ) {
         $db = RuntimeContextHelper::getDatabase();
         $formId = (int) $this->properties->id;
         $valueQuery = $db->getQuery(true)
@@ -625,6 +630,15 @@ class contentbuilderng_com_breezingformsng
             ->order($db->quoteName('s.value'));
         if ($ownerId >= 0) {
             $valueQuery->where($db->quoteName('r.user_id') . ' = ' . $ownerId);
+        }
+        if ($publishedOnly) {
+            $published = $db->getQuery(true)
+                ->select($db->quoteName('record_id'))
+                ->from($db->quoteName('#__contentbuilderng_records'))
+                ->where($db->quoteName('type') . ' = ' . $db->quote('com_breezingformsng'))
+                ->where($db->quoteName('reference_id') . ' = ' . $formId)
+                ->where($db->quoteName('published') . ' = 1');
+            $valueQuery->where($db->quoteName('r.id') . ' IN (' . $published . ')');
         }
         if ($where_field !== '' && $where !== '') {
             $valueQuery->join('INNER', $db->quoteName('#__facileforms_subrecords', 'f')
