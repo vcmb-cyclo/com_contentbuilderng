@@ -63,7 +63,7 @@ $filterStateRaw = strtoupper((string) ($this->lists['filter_state'] ?? ''));
 $filterState = in_array($filterStateRaw, ['P', '1', 'PUBLISHED'], true)
     ? 'P'
     : (in_array($filterStateRaw, ['U', '0', 'UNPUBLISHED'], true) ? 'U' : '');
-$filterTag = (string) ($this->lists['filter_tag'] ?? '');
+$filterCategory = (int) ($this->lists['filter_category'] ?? 0);
 $previewLinks = is_array($this->previewLinks ?? null) ? $this->previewLinks : [];
 $fullOrdering = trim($order . ' ' . strtoupper($orderDir));
 ?>
@@ -104,7 +104,7 @@ document.querySelectorAll('#adminForm .js-stools-column-order').forEach(function
 const clearButton = document.getElementById('cb-forms-clear');
 const searchInput = document.getElementById('filter_search');
 const stateInput = document.getElementById('filter_state');
-const tagInput = document.getElementById('filter_tag');
+const categoryInput = document.getElementById('filter_category');
 
 const updateClearButtonState = () => {
     if (!clearButton) {
@@ -113,8 +113,8 @@ const updateClearButtonState = () => {
 
     const hasSearch = !!String(searchInput && searchInput.defaultValue || '').trim();
     const hasState = !!String(stateInput && stateInput.value || '').trim();
-    const hasTag = !!String(tagInput && tagInput.value || '').trim();
-    const isActive = hasSearch || hasState || hasTag;
+    const hasCategory = !!String(categoryInput && categoryInput.value || '').trim();
+    const isActive = hasSearch || hasState || hasCategory;
 
     clearButton.disabled = !isActive;
     clearButton.classList.toggle('btn-primary', isActive);
@@ -139,7 +139,7 @@ if (clearButton) {
     clearButton.addEventListener('click', function() {
         if (searchInput) searchInput.value = '';
         if (stateInput) stateInput.value = '';
-        if (tagInput) tagInput.value = '';
+        if (categoryInput) categoryInput.value = '';
         filterAndResetPage();
     });
 }
@@ -318,21 +318,15 @@ if (formsTable && formsTable.tBodies.length) {
                         </div>
 
                         <div class="btn-group">
-                            <label for="filter_tag" class="visually-hidden"><?php echo Text::_('COM_CONTENTBUILDERNG_FILTER_TAG'); ?></label>
+                            <label for="filter_category" class="visually-hidden"><?php echo Text::_('COM_CONTENTBUILDERNG_FILTER_TAG'); ?></label>
                             <select
                                 class="form-select form-select-sm js-cb-filter-change"
-                                id="filter_tag"
-                                name="filter_tag">
+                                id="filter_category"
+                                name="filter_category">
                                 <option value="">
                                     <?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_FILTER_TAG_ALL'), ENT_QUOTES, 'UTF-8'); ?>
                                 </option>
-                                <?php foreach ($this->tags as $tag) : ?>
-                                    <option
-                                        value="<?php echo htmlspecialchars($tag->tag, ENT_QUOTES, 'UTF-8'); ?>"
-                                        <?php echo strtolower($filterTag) === strtolower((string) $tag->tag) ? 'selected="selected"' : ''; ?>>
-                                        <?php echo htmlspecialchars($tag->tag, ENT_QUOTES, 'UTF-8'); ?>
-                                    </option>
-                                <?php endforeach; ?>
+                                <?php echo HTMLHelper::_('select.options', $this->categories, 'value', 'text', $filterCategory); ?>
                             </select>
                         </div>
                     </div>
@@ -361,7 +355,7 @@ if (formsTable && formsTable.tBodies.length) {
                         <?php echo HTMLHelper::_('searchtools.sort', 'COM_CONTENTBUILDERNG_VIEW_NAME', 'a.name', $orderDir, $order); ?>
                     </th>
                     <th class="hasTooltip" title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_FORMS_COLUMN_TAG_TIP'), ENT_QUOTES, 'UTF-8'); ?>">
-                        <?php echo HTMLHelper::_('searchtools.sort', 'COM_CONTENTBUILDERNG_TAG', 'a.tag', $orderDir, $order); ?>
+                        <?php echo HTMLHelper::_('searchtools.sort', 'COM_CONTENTBUILDERNG_TAG', 'category_title', $orderDir, $order); ?>
                     </th>
                     <th class="hasTooltip" title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_FORMS_COLUMN_SOURCE_TIP'), ENT_QUOTES, 'UTF-8'); ?>">
                         <?php echo HTMLHelper::_('searchtools.sort', 'COM_CONTENTBUILDERNG_FORM_SOURCE', 'a.title', $orderDir, $order); ?>
@@ -426,7 +420,7 @@ if (formsTable && formsTable.tBodies.length) {
                         </td>
                         <td>
                             <a href="<?php echo $link; ?>">
-                                <?php echo htmlspecialchars((string) $row->tag, ENT_QUOTES, 'UTF-8'); ?>
+                                <?php echo htmlspecialchars((string) ($row->category_title ?? ''), ENT_QUOTES, 'UTF-8'); ?>
                             </a>
                         </td>
                         <td>

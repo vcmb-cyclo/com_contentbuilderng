@@ -119,19 +119,14 @@ class HtmlView extends BaseHtmlView
             $db->setQuery($query);
             $this->storage = $db->loadObject() ?: null;
 
-            $countQuery = $db->getQuery(true)
-                ->select('COUNT(*)')
-                ->from($db->quoteName('#__contentbuilderng_storage_fields'))
-                ->where($db->quoteName('storage_id') . ' = ' . $storageId);
-            $db->setQuery($countQuery);
-            $this->fieldCount = (int) $db->loadResult();
+            $this->fieldCount = $wizardService->countUserFields($db, $storageId);
         }
 
         $formId = CastHelper::toInt($this->wizardState['form_id'] ?? 0);
 
         if ($formId > 0) {
             $formQuery = $db->getQuery(true)
-                ->select($db->quoteName(['id', 'title', 'tag']))
+                ->select($db->quoteName(['id', 'title']))
                 ->from($db->quoteName('#__contentbuilderng_forms'))
                 ->where($db->quoteName('id') . ' = ' . $formId);
             $db->setQuery($formQuery);
@@ -164,6 +159,11 @@ class HtmlView extends BaseHtmlView
             . '.cb-wizard-steps li .cb-wizard-step-num{opacity:.65}'
             . '.cb-wizard-steps li.is-done{background:var(--bs-success,#2e7d32);color:#fff}'
             . '.cb-wizard-steps li.is-active{background:var(--bs-primary,#0d6efd);color:#fff;font-weight:700;z-index:1}'
+            . '.cb-wizard-option{display:grid;grid-template-columns:auto 1fr;gap:.25rem .75rem;align-items:start}'
+            . '.cb-wizard-option>.form-check-input{margin-top:.25rem}'
+            . '.cb-wizard-option>label{cursor:pointer}'
+            . '.cb-wizard-option>.cb-wizard-option-fields{grid-column:2;margin-top:.75rem}'
+            . '.cb-wizard-option>input:not(:checked)~.cb-wizard-option-fields{display:none}'
             . '.cb-wizard>.card{max-height:calc(100vh - 15rem);max-height:calc(100dvh - 15rem);overflow-y:auto}'
         );
     }

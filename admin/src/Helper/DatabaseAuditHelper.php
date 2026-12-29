@@ -225,8 +225,22 @@ use CB\Component\Contentbuilderng\Administrator\Service\FormAuditService;
 final class DatabaseAuditHelper
 {
     /**
-     * @return DatabaseAuditReport
+     * @return array<string, mixed>
      */
+    public static function collectTableStatistics(): array
+    {
+        $db = RuntimeContextHelper::getDatabase();
+        $errors = [];
+        $prefix = $db->getPrefix();
+        $toAlias = [AuditTableSupportHelper::class, 'toAlias'];
+        $tables = AuditTableSupportHelper::collectAuditableTables($db, $errors);
+        $historical = HistoricalAssetAuditHelper::findLegacyContentbuilderTables($tables, $prefix, $toAlias);
+        [$statistics, $statErrors] = HistoricalAssetAuditHelper::collectCbTableStats($db, $tables, $prefix, $historical, $toAlias);
+
+        return ['cb_tables' => $statistics, 'errors' => array_merge($errors, $statErrors)];
+    }
+
+    /** @return DatabaseAuditReport */
     public static function run(): array
     {
         $db = RuntimeContextHelper::getDatabase();

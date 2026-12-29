@@ -44,6 +44,9 @@ use CB\Component\Contentbuilderng\Administrator\Service\ExternalTableService;
 
 class StorageModel extends AdminModel
 {
+    /** Columns managed by ContentBuilder NG itself, never user-defined fields. */
+    public const SYSTEM_FIELD_NAMES = ['id', 'storage_id', 'user_id', 'created', 'created_by', 'modified_user_id', 'modified', 'modified_by'];
+
     /** @var object|null */
     protected ?object $oldItem = null;
 
@@ -895,7 +898,7 @@ class StorageModel extends AdminModel
 
         Logger::info('Sync bytable', ['bytable' => $name, 'storageId' => $storageId, 'isNew' => $isNew]);
 
-        $system_fields = ['id', 'storage_id', 'user_id', 'created', 'created_by', 'modified_user_id', 'modified', 'modified_by'];
+        $system_fields = self::SYSTEM_FIELD_NAMES;
 
         $fields = $tables[$name]; // colonne => type
         $allfields = [];

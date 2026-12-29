@@ -52,21 +52,13 @@ if ($this->page_heading) {
     if ($this->show_tags) {
         ?>
         <div class="cb-pubforms-tag-filter">
-            <label for="filter_tag"><?php echo Text::_('COM_CONTENTBUILDERNG_FILTER_TAG'); ?> :</label>
-            <select id="filter_tag" name="filter_tag" class="form-select form-select-sm w-auto"
+            <label for="filter_category"><?php echo Text::_('COM_CONTENTBUILDERNG_FILTER_TAG'); ?> :</label>
+            <select id="filter_category" name="filter_category" class="form-select form-select-sm w-auto"
                 onchange="document.adminForm.submit();">
                 <option value=""> -
                     <?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_FILTER_TAG_ALL'), ENT_QUOTES, 'UTF-8') ?> -
                 </option>
-                <?php
-                foreach ($this->tags as $tag) {
-                    ?>
-                    <option value="<?php echo htmlspecialchars($tag->tag, ENT_QUOTES, 'UTF-8') ?>" <?php echo strtolower($this->lists['filter_tag']) == strtolower($tag->tag) ? ' selected="selected"' : ''; ?>>
-                        <?php echo htmlspecialchars($tag->tag, ENT_QUOTES, 'UTF-8') ?>
-                    </option>
-                    <?php
-                }
-                ?>
+                <?php echo HTMLHelper::_('select.options', $this->categories, 'value', 'text', $this->lists['filter_category']); ?>
             </select>
             <noscript>
                 <button type="submit" class="btn btn-sm btn-outline-secondary">
@@ -105,7 +97,7 @@ if ($this->page_heading) {
                     ?>
 
                     <<?php echo $th; ?> scope="col" class="align-middle text-nowrap small text-uppercase">
-                        <?php echo HTMLHelper::_('grid.sort', Text::_('COM_CONTENTBUILDERNG_TAG'), 'tag', $this->lists['order_Dir'], $this->lists['order']); ?>
+                        <?php echo HTMLHelper::_('grid.sort', Text::_('COM_CONTENTBUILDERNG_TAG'), 'category_title', $this->lists['order_Dir'], $this->lists['order']); ?>
                     </<?php echo $th; ?>>
 
                     <?php
@@ -203,7 +195,7 @@ if ($this->page_heading) {
                     ?>
 
                     <td class="align-top">
-                        <?php echo htmlspecialchars((string) $row->tag, ENT_QUOTES, 'UTF-8'); ?>
+                        <?php echo htmlspecialchars((string) ($row->category_title ?? ''), ENT_QUOTES, 'UTF-8'); ?>
                     </td>
 
                     <?php

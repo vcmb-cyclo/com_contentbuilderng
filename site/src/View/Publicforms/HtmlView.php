@@ -17,6 +17,7 @@ namespace CB\Component\Contentbuilderng\Site\View\PublicForms;
 \defined('_JEXEC') or die('Restricted access');
 
 use Joomla\CMS\HTML\HTMLHelper;
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\View\Contentbuilderng\HtmlView as BaseHtmlView;
 use CB\Component\Contentbuilderng\Site\Model\PublicformsModel;
 
@@ -40,8 +41,8 @@ class HtmlView extends BaseHtmlView
     public $perms;
     /** @var mixed */
     public $ordering;
-    /** @var mixed */
-    public $tags;
+    /** @var array<int, object> */
+    public $categories;
     /** @var mixed */
     public $lists;
     /** @var mixed */
@@ -66,7 +67,7 @@ class HtmlView extends BaseHtmlView
         $show_permissions_new = $model->getShowPermissionsNew();
         $show_permissions_edit = $model->getShowPermissionsEdit();
         $pagination = $model->getPagination();
-        $tags = $model->getTags();
+        $categories = $model->getCategories();
 
         /** @var \Joomla\CMS\MVC\Model\State $state */
         $state = $model->getState();
@@ -75,7 +76,7 @@ class HtmlView extends BaseHtmlView
         $lists['order'] = $state->get('forms_filter_order') ?? '`name`';
         $lists['state'] = HTMLHelper::_('grid.state', $state->get('forms_filter_state') ?? '');
         $lists['limitstart'] = $state->get('limitstart') ?? 0;
-        $lists['filter_tag'] = $state->get('forms_filter_tag') ?? '';
+        $lists['filter_category'] = CastHelper::toInt($state->get('forms_filter_category') ?? 0);
 
         $ordering = ($lists['order'] == 'ordering');
 
@@ -88,7 +89,7 @@ class HtmlView extends BaseHtmlView
         $this->introtext = $introtext;
         $this->perms = $perms;
         $this->ordering = $ordering;
-        $this->tags = $tags;
+        $this->categories = $categories;
         $this->lists = $lists;
 
         $this->items = $items;
