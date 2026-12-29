@@ -36,6 +36,12 @@ use LogicException;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 
 
+/**
+ * The $registry and $categoryFactory properties belong to the Joomla traits
+ * and are injected by the service provider, not by a constructor.
+ *
+ * @psalm-suppress PropertyNotSetInConstructor
+ */
 final class ContentbuilderngComponent extends MVCComponent implements BootableExtensionInterface, RouterServiceInterface, CategoryServiceInterface
 {
     use CategoryServiceTrait;
