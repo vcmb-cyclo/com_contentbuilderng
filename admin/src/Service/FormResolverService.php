@@ -14,6 +14,11 @@ class FormResolverService
     {
     }
 
+    /**
+     * @param mixed $referenceId
+     * @param mixed $type
+     * @return \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng|null
+     */
     public function getForm($type, $referenceId)
     {
         static $forms;
@@ -67,6 +72,8 @@ class FormResolverService
         if (!is_array($forms)) {
             $forms = [];
         }
+        // Custom types loaded from media/ implement the same methods as the bundled ones.
+        /** @var \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng|null $form */
         $forms[$type][$referenceId] = $form;
 
         return $form;

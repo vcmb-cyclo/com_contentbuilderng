@@ -134,10 +134,14 @@ class com_contentbuilderngInstallerScript
     // Runtime state
     // ---------------------------------------------------------------------
     private bool $criticalFailureDetected = false;
+    /** @var array<mixed> */
     private array $criticalFailureMessages = [];
     private float $installStartedAt = 0.0;
+    /** @var array<mixed> */
     private array $updateHighlights = [];
+    /** @var array<mixed> */
     private array $libraryUpdateHighlights = [];
+    /** @var array<mixed> */
     private array $preUpdatePhpLibraries = [];
     private ?string $incomingPackageSourceRoot = null;
     private const UNKNOWN_INSTALLED_VERSION = 'not installed';
@@ -185,6 +189,10 @@ class com_contentbuilderngInstallerScript
     // ---------------------------------------------------------------------
     // Joomla callbacks
     // ---------------------------------------------------------------------
+    /**
+     * @param mixed $parent
+     * @param mixed $type
+     */
     public function preflight($type, $parent): bool
     {
         $this->resetCriticalFailures();
@@ -274,7 +282,7 @@ class com_contentbuilderngInstallerScript
         }
 
         try {
-            return $this->installAndUpdate($parent, 'install') && !$this->hasCriticalFailure();
+            return $parent && $this->installAndUpdate($parent, 'install') && !$this->hasCriticalFailure();
         } catch (\Throwable $e) {
             $this->log('[ERROR] Install aborted: ' . $e->getMessage(), Log::ERROR);
             return false;
@@ -298,7 +306,7 @@ class com_contentbuilderngInstallerScript
         }
 
         try {
-            return $this->installAndUpdate($parent, 'update') && !$this->hasCriticalFailure();
+            return $parent && $this->installAndUpdate($parent, 'update') && !$this->hasCriticalFailure();
         } catch (\Throwable $e) {
             $this->log('[ERROR] Update aborted: ' . $e->getMessage(), Log::ERROR);
             return false;
@@ -347,6 +355,10 @@ class com_contentbuilderngInstallerScript
         return !$this->hasCriticalFailure();
     }
 
+    /**
+     * @param mixed $parent
+     * @param mixed $type
+     */
     public function postflight($type, $parent): void
     {
         $this->resetCriticalFailures();
@@ -627,6 +639,7 @@ class com_contentbuilderngInstallerScript
         return false;
     }
 
+    /** @return list<string> */
     private function getInstalledWritableCheckPaths(): array
     {
         return [
@@ -665,6 +678,7 @@ class com_contentbuilderngInstallerScript
         ];
     }
 
+    /** @return list<string> */
     private function collectNonWritablePaths(string $path, int $limit): array
     {
         if ($limit <= 0) {
@@ -969,6 +983,10 @@ class com_contentbuilderngInstallerScript
         return Factory::getContainer()->get(DatabaseInterface::class);
     }
 
+    /**
+     * @param mixed $fallback
+     * @return mixed
+     */
     private function safe(callable $fn, $fallback = null)
     {
         try {
@@ -1098,6 +1116,7 @@ class com_contentbuilderngInstallerScript
         $this->schemaService->ensureStorageFieldSizeColumn();
     }
 
+    /** @return array<mixed> */
     private function buildMenuLinkOptionWhereClauses(DatabaseInterface $db, string $option): array
     {
         return $this->migrationService->buildMenuLinkOptionWhereClauses($option);
@@ -1360,6 +1379,7 @@ class com_contentbuilderngInstallerScript
         $this->installerService->removeLegacyAdminMenuBranchByAlias($alias);
     }
 
+    /** @param mixed $parent */
     private function resolveInstallSourcePath($parent): ?string
     {
         return $this->pluginInstallerService->resolveInstallSourcePath($parent);
@@ -1426,6 +1446,7 @@ class com_contentbuilderngInstallerScript
         $this->preUpdatePhpLibraries = $this->readComposerLockLibraries($installedComponentRoot . '/composer.lock');
     }
 
+    /** @return array<string, string> */
     private function readComposerLockLibraries(string $lockPath): array
     {
         if (!is_file($lockPath)) {
@@ -1655,6 +1676,7 @@ class com_contentbuilderngInstallerScript
         return $version !== '' ? $version : self::UNKNOWN_INSTALLED_VERSION;
     }
 
+    /** @param mixed $parent */
     private function verifyInstalledExtensionConsistency($parent): void
     {
         $manifestPath = JPATH_ADMINISTRATOR . '/components/com_contentbuilderng/contentbuilderng.xml';
@@ -1711,6 +1733,7 @@ class com_contentbuilderngInstallerScript
         $this->log('[OK] Installed files consistency verified (manifest present, version ' . $installedVersion . ').');
     }
 
+    /** @param mixed $parent */
     private function getIncomingPackageVersion($parent): string
     {
         try {
@@ -1733,6 +1756,7 @@ class com_contentbuilderngInstallerScript
         return 'unknown';
     }
 
+    /** @param mixed $parent */
     private function getIncomingPackageBuildType($parent): string
     {
         try {
@@ -1753,6 +1777,7 @@ class com_contentbuilderngInstallerScript
         return 'dev';
     }
 
+    /** @param mixed $parent */
     private function getIncomingPackageBuildTimestamp($parent): string
     {
         try {
@@ -1883,13 +1908,15 @@ class com_contentbuilderngInstallerScript
 
         // Rebuild and load the map immediately. Otherwise the installer
         // request keeps its stale in-memory map until a later HTTP request.
-        Factory::getApplication()->createExtensionNamespaceMap();
+        /** @var \Joomla\CMS\Application\CMSApplication $app */
+        $app = Factory::getApplication();
+        $app->createExtensionNamespaceMap();
         $this->log("[OK] Extension namespace map rebuilt during {$context}.");
 
         // 2) Joomla caches
         try {
             $cacheFactory = Factory::getContainer()->get(CacheControllerFactoryInterface::class);
-            if (is_object($cacheFactory)) {
+            if ($cacheFactory instanceof CacheControllerFactoryInterface) {
                 $this->safe(function () use ($cacheFactory) {
                     $cacheFactory->createCacheController('callback', [
                         'defaultgroup' => '_system',
@@ -2084,6 +2111,7 @@ class com_contentbuilderngInstallerScript
     /**
      * Normalize records one by one so legacy aliases that identify the same
      * source record cannot collide with the canonical unique key.
+     * @param list<string> $legacyTypes
      */
     private function normalizeLegacyBreezingFormsRecordTypes(array $legacyTypes, string $targetType): int
     {

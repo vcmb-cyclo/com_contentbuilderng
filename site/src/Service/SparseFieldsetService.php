@@ -15,6 +15,11 @@ namespace CB\Component\Contentbuilderng\Site\Service;
 
 final class SparseFieldsetService
 {
+    /**
+     * @param array<mixed> $payload
+     * @param array<mixed> $requestedFieldsets
+     * @return array<mixed>
+     */
     public function filter(array $payload, array $requestedFieldsets): array
     {
         $fieldsets = $this->normalizeFieldsets($requestedFieldsets);
@@ -37,6 +42,7 @@ final class SparseFieldsetService
     }
 
     /**
+     * @param array<mixed> $requestedFieldsets
      * @return array<string,list<string>>
      */
     private function normalizeFieldsets(array $requestedFieldsets): array
@@ -69,6 +75,8 @@ final class SparseFieldsetService
 
     /**
      * @param list<string> $fields
+     * @param array<mixed> $value
+     * @return array<mixed>
      */
     private function filterResource(string $resource, array $value, array $fields): array
     {
@@ -87,6 +95,8 @@ final class SparseFieldsetService
 
     /**
      * @param list<string> $fields
+     * @param array<mixed> $value
+     * @return array<string, mixed>
      */
     private function filterObject(string $resource, array $value, array $fields): array
     {

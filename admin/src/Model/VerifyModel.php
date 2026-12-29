@@ -52,6 +52,7 @@ class VerifyModel extends BaseDatabaseModel
         return $component;
     }
 
+    /** @return mixed */
     private function createMailer()
     {
         return $this->getComponent()->getContainer()->get(MailerFactoryInterface::class)->createMailer();
@@ -67,6 +68,7 @@ class VerifyModel extends BaseDatabaseModel
         return $this->app->getInput();
     }
 
+    /** @return array<array<mixed>|string> */
     private function decodePackedQueryString(string $encoded): array
     {
         if ($encoded === '') {
@@ -105,6 +107,7 @@ class VerifyModel extends BaseDatabaseModel
         return $fallback;
     }
 
+    /** @param array<string, mixed> $config */
     public function __construct(
         array $config = [],
         ?MVCFactoryInterface $factory = null
@@ -156,6 +159,7 @@ class VerifyModel extends BaseDatabaseModel
 
         if ($setup) {
             parse_str($setup, $out);
+            /** @var array<string, string> $out The setup query string only carries scalar values. */
         }
 
         if (isset($out['plugin']) && $out['plugin'] && isset($out['verification_name']) && $out['verification_name'] && isset($out['verify_view']) && $out['verify_view']) {
@@ -168,6 +172,7 @@ class VerifyModel extends BaseDatabaseModel
         $out['plugin_options'] = isset($out['plugin_options'])
             ? $this->decodePackedQueryString((string) $out['plugin_options'])
             : [];
+        /** @var array<string, mixed> $out */
 
         $_now = (new Date());
 
@@ -205,6 +210,11 @@ class VerifyModel extends BaseDatabaseModel
             }
 
             $form = FormSourceFactory::getForm((string) $formsettings['type'], (string) $formsettings['reference_id']);
+
+            if (!$form) {
+                throw new \Exception(Text::sprintf('COM_CONTENTBUILDERNG_VERIFICATION_SETUP_VIEW_UNAVAILABLE', $out['require_view']), 500);
+            }
+
             $labels = $form->getElementLabels();
 
             $ids = array();
@@ -334,7 +344,7 @@ class VerifyModel extends BaseDatabaseModel
                                 $msg = $verify_result[0]['msg'];
                             } else {
                                 if (isset($out['verification_msg']) && $out['verification_msg']) {
-                                    $msg = urldecode($out['verification_msg']);
+                                    $msg = urldecode((string) $out['verification_msg']);
                                 } else {
                                     $msg = Text::_('COM_CONTENTBUILDERNG_VERIFICATION_SUCCESS');
                                 }
@@ -342,9 +352,9 @@ class VerifyModel extends BaseDatabaseModel
 
                             if ((!$out['client'] && (!isset($out['return-site']) || !$out['return-site'])) || ($out['client'] && (!isset($out['return-admin']) || !$out['return-admin']))) {
                                 if (intval($out['client']) && !$this->app->isClient('administrator')) {
-                                    $redirect_view = Uri::getInstance()->base() . 'administrator/index.php?option=com_contentbuilderng&task=list.display&lang=' . $input->getCmd('lang', '') . '&id=' . $out['verify_view'];
+                                    $redirect_view = Uri::getInstance()->base() . 'administrator/index.php?option=com_contentbuilderng&task=list.display&lang=' . $input->getCmd('lang', '') . '&id=' . (int) $out['verify_view'];
                                 } else {
-                                    $redirect_view = 'index.php?option=com_contentbuilderng&task=list.display&lang=' . $input->getCmd('lang', '') . '&id=' . $out['verify_view'];
+                                    $redirect_view = 'index.php?option=com_contentbuilderng&task=list.display&lang=' . $input->getCmd('lang', '') . '&id=' . (int) $out['verify_view'];
                                 }
                             }
 
@@ -356,7 +366,7 @@ class VerifyModel extends BaseDatabaseModel
                             $this->getDatabase()->setQuery($query);
                             $usertableid = $this->getDatabase()->loadResult();
 
-                            $levels = explode(',', $out['verify_levels']);
+                            $levels = explode(',', (string) $out['verify_levels']);
                             $___now = $_now->toSql();
                             if ($usertableid) {
                                 $query = $this->getDatabase()->getQuery(true)
@@ -448,8 +458,8 @@ class VerifyModel extends BaseDatabaseModel
 
                 $this->app->enqueueMessage($msg, 'warning');
 
-                $returnSite = $this->decodeInternalReturn($out['return-site'] ?? '');
-                $returnAdmin = $this->decodeInternalReturn($out['return-admin'] ?? '');
+                $returnSite = $this->decodeInternalReturn((string) ($out['return-site'] ?? ''));
+                $returnAdmin = $this->decodeInternalReturn((string) ($out['return-admin'] ?? ''));
 
                 if (!$out['client']) {
                     $target = $redirect_view ? $redirect_view : ($returnSite ?: 'index.php');
@@ -464,12 +474,13 @@ class VerifyModel extends BaseDatabaseModel
         }
     }
 
+    /** @return void */
     public function activate_by_admin(string $token)
     {
 
         $user = $this->app->getIdentity();
 
-        if (!$user->authorise('core.create', 'com_users')) {
+        if (!$user?->authorise('core.create', 'com_users')) {
 
             throw new \Exception('You are not allowed to perform this action.', 500);
         }
@@ -556,6 +567,7 @@ class VerifyModel extends BaseDatabaseModel
         $this->app->redirect(Route::_('index.php?option=com_users', false));
     }
 
+    /** @return bool */
     public function activate(string $token)
     {
         $this->app->getLanguage()->load('com_users', JPATH_SITE);
@@ -601,7 +613,10 @@ class VerifyModel extends BaseDatabaseModel
             // Remove administrator/ from activate url in case this method is called from admin
             if ($this->app->isClient('administrator')) {
                 $adminPos = strrpos($data['activate'], 'administrator/');
-                $data['activate'] = substr_replace($data['activate'], '', $adminPos, 14);
+
+                if ($adminPos !== false) {
+                    $data['activate'] = substr_replace($data['activate'], '', $adminPos, 14);
+                }
             }
 
             $data['fromname'] = (string) $this->app->get('fromname');

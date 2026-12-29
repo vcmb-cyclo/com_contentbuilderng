@@ -83,11 +83,13 @@ class StorageModel extends AdminModel
         return $app;
     }
 
+    /** @return \Joomla\Input\Input */
     private function getInput()
     {
         return $this->getApp()->getInput();
     }
 
+    /** @return \Joomla\CMS\User\User|null */
     private function getCurrentIdentity()
     {
         return $this->getApp()->getIdentity();
@@ -175,6 +177,7 @@ class StorageModel extends AdminModel
         return 'field' . mt_rand(0, mt_getrandmax());
     }
 
+    /** @param array<string, mixed> $config */
     public function __construct(
         array $config = [],
         ?MVCFactoryInterface $factory = null
@@ -184,6 +187,7 @@ class StorageModel extends AdminModel
         $this->option = 'com_contentbuilderng';
     }
 
+    /** @param array<string, mixed> $config */
     public function getTable($type = 'Storage', $prefix = 'Administrator', $config = [])
     {
         $table = $this->getMVCFactory()->createTable($type, $prefix, $config);
@@ -198,6 +202,7 @@ class StorageModel extends AdminModel
         return $table;
     }
 
+    /** @param array<mixed> $data */
     public function getForm($data = [], $loadData = true)
     {
         // Intelephense may not resolve inherited AdminModel::loadForm() in this workspace.
@@ -211,6 +216,7 @@ class StorageModel extends AdminModel
         return $form ?: false;
     }
 
+    /** @return array<mixed> */
     protected function loadFormData()
     {
         $data = $this->getItem();
@@ -418,7 +424,7 @@ class StorageModel extends AdminModel
             static fn(array $a, array $b): int => ($b['primary'] <=> $a['primary'])
         );
 
-        return array_values($indexes);
+        return $indexes;
     }
 
     /**
@@ -591,7 +597,7 @@ class StorageModel extends AdminModel
         // Standard Joomla-style audit fields for storages.
         $now = (new Date())->toSql();
         $user = $this->getCurrentIdentity();
-        $actor = trim((string) (($user->username ?? '') !== '' ? $user->username : ($user->name ?? '')));
+        $actor = trim((string) (($user->username ?? '') !== '' ? $user?->username : ($user->name ?? '')));
         if ($actor === '') {
             $actor = 'system';
         }
@@ -1037,9 +1043,9 @@ class StorageModel extends AdminModel
         foreach ($listnames as $field_id => $name) {
             $field_id = (int) $field_id;
 
-            $name = preg_replace("/[^a-zA-Z0-9_\s]/isU", "_", trim((string)$name));
+            $name = (string) preg_replace("/[^a-zA-Z0-9_\s]/isU", "_", trim((string)$name));
             $name = str_replace([' ', "\n", "\r", "\t"], [''], $name);
-            $name = preg_replace("/^([0-9\s])/isU", "field$1$2", $name);
+            $name = (string) preg_replace("/^([0-9\s])/isU", "field$1$2", $name);
             $name = $name === '' ? ('field' . mt_rand(0, mt_getrandmax())) : $name;
 
             $title = trim((string)($listtitles[$field_id] ?? ''));
@@ -1274,6 +1280,7 @@ class StorageModel extends AdminModel
     }
 
 
+    /** @param array<mixed> $file */
     public function storeCsv(array $file, ?int $storageId = null): bool
     {
         $this->lastImportSummary = [];
@@ -1322,7 +1329,7 @@ class StorageModel extends AdminModel
             return false;
         }
 
-        $dest = JPATH_SITE . '/tmp/' . md5(mt_rand(0, mt_getrandmax())) . '_' . $file['name'];
+        $dest = JPATH_SITE . '/tmp/' . md5((string) mt_rand(0, mt_getrandmax())) . '_' . $file['name'];
         $uploaded = File::upload($file['tmp_name'], $dest, false);
 
         if (!$uploaded) {
@@ -1489,7 +1496,7 @@ class StorageModel extends AdminModel
         $spreadsheet = null;
         try {
             $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($sourceFile);
-            $csvPath = JPATH_SITE . '/tmp/' . md5(mt_rand(0, mt_getrandmax())) . '_import.csv';
+            $csvPath = JPATH_SITE . '/tmp/' . md5((string) mt_rand(0, mt_getrandmax())) . '_import.csv';
 
             $writer = new \PhpOffice\PhpSpreadsheet\Writer\Csv($spreadsheet);
             $writer->setSheetIndex(0);
@@ -1528,7 +1535,7 @@ class StorageModel extends AdminModel
             return [];
         }
 
-        $dest = JPATH_SITE . '/tmp/' . md5(mt_rand(0, mt_getrandmax())) . '_' . $safeName;
+        $dest = JPATH_SITE . '/tmp/' . md5((string) mt_rand(0, mt_getrandmax())) . '_' . $safeName;
         $uploaded = File::upload((string) $file['tmp_name'], $dest, false);
         if (!$uploaded) {
             return [];
@@ -1583,7 +1590,7 @@ class StorageModel extends AdminModel
         }
 
         if (!empty($normalized)) {
-            $normalized[0] = preg_replace('/^\xEF\xBB\xBF/', '', $normalized[0]);
+            $normalized[0] = (string) preg_replace('/^\xEF\xBB\xBF/', '', $normalized[0]);
         }
 
         return $normalized;
@@ -1594,9 +1601,14 @@ class StorageModel extends AdminModel
      */
     private function utf8FopenRead(string $fileName, string $encoding)
     {
-        $fc = iconv($encoding, 'UTF-8//TRANSLIT', file_get_contents($fileName));
+        $contents = file_get_contents($fileName);
         $handle = fopen("php://memory", "rw");
-        fwrite($handle, $fc);
+
+        if ($contents === false || $handle === false) {
+            return false;
+        }
+
+        fwrite($handle, (string) iconv($encoding, 'UTF-8//TRANSLIT', $contents));
         fseek($handle, 0);
         return $handle;
     }
@@ -1616,6 +1628,10 @@ class StorageModel extends AdminModel
     }
 
 
+    /**
+     * @param array<mixed> $data
+     * @param int<0, max> $max_line_length
+     */
     private function csvFileToTable(string $source_file, array $data, int $max_line_length = 1000000): int|string
     {
         $options = CsvImportOptions::fromPostData($data);
@@ -1648,13 +1664,13 @@ class StorageModel extends AdminModel
         $droppedArticleLinks = 0;
 
         $columns = fgetcsv($handle, $max_line_length, $options->delimiter, '"', '\\');
-        if ($columns === false || empty($columns)) {
+        if ($columns === false) {
             fclose($handle);
             return Text::_('COM_CONTENTBUILDERNG_CSV_IMPORT_COLUMN_COUNT_ERROR');
         }
 
         foreach ($columns as &$column) {
-            $column = str_replace('.', '', trim($column));
+            $column = str_replace('.', '', trim((string) $column));
         }
         unset($column);
 
@@ -1678,7 +1694,7 @@ class StorageModel extends AdminModel
                 return Text::sprintf('COM_CONTENTBUILDERNG_CSV_IMPORT_EMPTY_COLUMN_HEADER', $index + 1);
             }
 
-            $normalizedColumn = $this->normalizeFieldIdentifier($column);
+            $normalizedColumn = $this->normalizeFieldIdentifier((string) $column);
             $normalizedKey = strtolower($normalizedColumn);
             if ($normalizedKey !== '' && isset($normalizedColumns[$normalizedKey])) {
                 fclose($handle);
@@ -1813,6 +1829,10 @@ class StorageModel extends AdminModel
         return $this->storageId;
     }
 
+    /**
+     * @param array<mixed> $values
+     * @return array<mixed>
+     */
     private function quoteAllArray(array $values): array
     {
         foreach ($values as $key => $value) {
@@ -1836,6 +1856,7 @@ class StorageModel extends AdminModel
     }
 
     // Give the database tables list.
+    /** @return mixed */
     public function getDbTables()
     {
         return $this->getComponent()->getContainer()->get(ExternalTableService::class)->getSelectableTables();

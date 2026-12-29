@@ -20,6 +20,9 @@ use CB\Component\Contentbuilderng\Administrator\View\Contentbuilderng\HtmlView a
 
 class RawView extends BaseHtmlView
 {
+    /** @var mixed */
+    public $data;
+
     public function display($tpl = null)
     {
         // Get data from the model

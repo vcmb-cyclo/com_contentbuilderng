@@ -25,6 +25,7 @@ class TemplateRenderService
     private readonly FormSupportService $formSupportService;
     private readonly RuntimeUtilityService $runtimeUtilityService;
     private readonly TextUtilityService $textUtilityService;
+    /** @var array<mixed> */
     private array $contentPluginImportCache = [];
 
     public function __construct(
@@ -53,6 +54,7 @@ class TemplateRenderService
         return $this->app;
     }
 
+    /** @return \Joomla\Input\Input */
     private function getInput()
     {
         return $this->getApp()->getInput();
@@ -126,6 +128,7 @@ class TemplateRenderService
         return (string) ($this->getApp()->getIdentity()->name ?? '');
     }
 
+    /** @return \Joomla\Event\DispatcherInterface */
     private function getDispatcher()
     {
         return $this->getApp()->getDispatcher();
@@ -136,6 +139,10 @@ class TemplateRenderService
         return 'CB\\Component\\Contentbuilderng\\Administrator\\Helper\\ContentbuilderngHelper';
     }
 
+    /**
+     * @param mixed $arguments
+     * @return mixed
+     */
     private function callContentbuilderngHelper(string $method, ...$arguments)
     {
         $helperClass = $this->helperClassName();
@@ -147,21 +154,36 @@ class TemplateRenderService
         return $helperClass::$method(...$arguments);
     }
 
+    /**
+     * @param mixed $default
+     * @param mixed $raw
+     * @return mixed
+     */
     private function decodePackedData($raw, $default = null, bool $assoc = false)
     {
         return PackedDataHelper::decodePackedData($raw, $default, $assoc);
     }
 
+    /**
+     * @param mixed $referenceId
+     * @param mixed $type
+     * @return mixed
+     */
     private function getForm($type, $referenceId)
     {
         return $this->formResolverService->getForm($type, $referenceId);
     }
 
+    /** @return array<mixed> */
     private function getFormElementsPlugins(): array
     {
         return $this->formSupportService->getFormElementsPlugins();
     }
 
+    /**
+     * @param mixed $result
+     * @return string
+     */
     private function execPhp($result)
     {
         return $this->runtimeUtilityService->execPhp($result);
@@ -179,7 +201,7 @@ class TemplateRenderService
             '/<li>\s*{\/hide}\s*<\/li>/i' => '{/hide}',
         );
 
-        return preg_replace(array_keys($replacements), array_values($replacements), $template);
+        return preg_replace(array_keys($replacements), array_values($replacements), $template) ?? $template;
     }
 
     private function replaceTemplateFieldToken(string $template, string $name, string $token, string $replacement): string
@@ -380,6 +402,7 @@ class TemplateRenderService
         }
     }
 
+    /** @param list<int|string> $knownFieldNames */
     private function removeUnknownTemplateMarkers(int $formId, string $template, array $knownFieldNames): string
     {
         $known = [];
@@ -408,6 +431,7 @@ class TemplateRenderService
         return $template;
     }
 
+    /** @return list<string> */
     private function extractTemplateMarkerNames(string $template): array
     {
         $names = [];
@@ -497,6 +521,8 @@ class TemplateRenderService
      * Options are matched greedily (longest first) against the whole value, so
      * option values containing the separator (commas) or line breaks are
      * recognised as a whole instead of being split apart.
+     * @param list<string> $optionValues
+     * @return list<string>
      */
     private function matchSelectedGroupValues(array $optionValues, string $storedValue): array
     {
@@ -549,6 +575,13 @@ class TemplateRenderService
      * the exact recValues array from the record source (when the source can
      * provide one, e.g. BreezingForms), then a best-effort match against the
      * flattened, comma-joined stored value.
+     * @param mixed $defaultValue
+     * @param mixed $elementReferenceId
+     * @param array<mixed> $failedValues
+     * @param array<mixed> $groupDefinition
+     * @param array<string, mixed> $item
+     * @param array<mixed> $sourceDefaultValues
+     * @return array<mixed>
      */
     private function resolveEditableGroupValues(
         array $groupDefinition,
@@ -577,6 +610,7 @@ class TemplateRenderService
         );
     }
 
+    /** @param array<mixed> $exactValues */
     private function renderReadonlyGroupField(object $form, string $elementId, string $elementType, string $value, ?array $exactValues = null): string
     {
         if (!method_exists($form, 'isGroup') || !method_exists($form, 'getGroupDefinition') || !$form->isGroup($elementId)) {
@@ -627,6 +661,12 @@ class TemplateRenderService
         return $html . '</div>';
     }
 
+    /**
+     * @param int $contentbuilderngFormId
+     * @param \stdClass $form
+     * @param array<mixed> $items
+     * @return array<mixed>
+     */
     public function applyItemWrappers($contentbuilderngFormId, array $items, $form)
     {
         $db = $this->db;
@@ -790,6 +830,7 @@ class TemplateRenderService
         return $items;
     }
 
+    /** @param list<string> $wrapperParts */
     private function importContentPluginsForWrapper(array $wrapperParts): void
     {
         $pluginParts = $wrapperParts;
@@ -816,6 +857,14 @@ class TemplateRenderService
         $this->contentPluginImportCache[$cacheKey] = true;
     }
 
+    /**
+     * @param mixed $contentbuilderngFormId
+     * @param array<mixed> $elementsAllowed
+     * @param bool $quietSkip
+     * @param array<mixed> $record
+     * @param mixed $recordId
+     * @return mixed
+     */
     public function getTemplate($contentbuilderngFormId, $recordId, array $record, array $elementsAllowed, $quietSkip = false)
     {
         $app = $this->getApp();
@@ -1034,6 +1083,14 @@ class TemplateRenderService
         throw new \Exception(Text::_('COM_CONTENTBUILDERNG_TEMPLATE_NOT_FOUND'), 404);
     }
 
+    /**
+     * @param int $contentbuilderngFormId
+     * @param list<mixed> $elementsAllowed
+     * @param bool $isAdmin
+     * @param array<mixed> $record
+     * @param mixed $recordId
+     * @return mixed
+     */
     public function getEmailTemplate($contentbuilderngFormId, $recordId, array $record, array $elementsAllowed, $isAdmin)
     {
         static $_template;
@@ -1146,11 +1203,11 @@ class TemplateRenderService
             $template = preg_replace($regex3, '$4', $template);
 
             $template = str_replace(array('{RECORD_ID}', '{record_id}'), $recordId, $template);
-            $template = str_replace(array('{USER_ID}', '{user_id}'), $this->getCurrentUserId(), $template);
+            $template = str_replace(array('{USER_ID}', '{user_id}'), (string) $this->getCurrentUserId(), $template);
             $template = str_replace(array('{USERNAME}', '{username}'), $this->getCurrentUsername(), $template);
             $template = str_replace(array('{USER_FULL_NAME}', '{user_full_name}'), $this->getCurrentUserFullName(), $template);
             $template = str_replace(array('{VIEW_NAME}', '{view_name}'), $result['name'], $template);
-            $template = str_replace(array('{VIEW_ID}', '{view_id}'), $contentbuilderngFormId, $template);
+            $template = str_replace(array('{VIEW_ID}', '{view_id}'), (string) $contentbuilderngFormId, $template);
             $template = str_replace(array('{IP}', '{ip}'), $_SERVER['REMOTE_ADDR'], $template);
 
             foreach ($items as $key => $item) {
@@ -1166,6 +1223,15 @@ class TemplateRenderService
         return '';
     }
 
+    /**
+     * @param int $contentbuilderngFormId
+     * @param array<mixed> $editableElementsAllowed
+     * @param array<mixed> $elementsAllowed
+     * @param bool $execPrepare
+     * @param array<mixed> $record
+     * @param mixed $recordId
+     * @return string
+     */
     public function getEditableTemplate($contentbuilderngFormId, $recordId, array $record, array $elementsAllowed, $execPrepare = true, ?array $editableElementsAllowed = null)
     {
         $app = $this->getApp();
@@ -1317,11 +1383,11 @@ class TemplateRenderService
         $template = $this->removeUnknownTemplateMarkers((int) $contentbuilderngFormId, $template, array_keys($items));
         $this->addUnclosedHideIfEmptyWarnings((int) $contentbuilderngFormId, $template);
 
-        $sourceEditableTypes = method_exists($form, 'getEditableElementTypes') ? (array) $form->getEditableElementTypes() : [];
-        $sourceRequiredElements = method_exists($form, 'getRequiredElementIds')
+        $sourceEditableTypes = is_object($form) && method_exists($form, 'getEditableElementTypes') ? (array) $form->getEditableElementTypes() : [];
+        $sourceRequiredElements = is_object($form) && method_exists($form, 'getRequiredElementIds')
             ? array_fill_keys(array_map('strval', (array) $form->getRequiredElementIds()), true)
             : [];
-        $sourceVarcharSizes = method_exists($form, 'getVarcharElementSizes')
+        $sourceVarcharSizes = is_object($form) && method_exists($form, 'getVarcharElementSizes')
             ? (array) $form->getVarcharElementSizes()
             : [];
         $item = null;
@@ -1431,7 +1497,7 @@ class TemplateRenderService
             }
 
             $options = $this->decodePackedData($elementOptions, null, false);
-            if (!is_object($options)) {
+            if (!$options instanceof \stdClass) {
                 $options = new \stdClass();
             }
             $isReadOnly = !$isEditable || (bool) ($options->readonly ?? false);
@@ -1510,7 +1576,7 @@ class TemplateRenderService
                     $textareaValue = $normalizeScalarValue($failedValues !== null && isset($failedValues[$element['reference_id']]) ? $failedValues[$element['reference_id']] : ($hasRecords ? $item['value'] : $element['default_value']));
                     if ($options->allow_html || $options->allow_raw) {
                         $editor = Editor::getInstance($app->get('editor'));
-                        $theItem = '<div class="cbFormField cbTextArea">' . $editor->display('cb_' . $item['id'], htmlspecialchars($textareaValue, ENT_QUOTES, 'UTF-8'), $options->width ? $options->width : '100%', $options->height ? $options->height : '550', '75', '20') . '</div>';
+                        $theItem = '<div class="cbFormField cbTextArea">' . $editor->display('cb_' . $item['id'], htmlspecialchars($textareaValue, ENT_QUOTES, 'UTF-8'), $options->width ? $options->width : '100%', $options->height ? $options->height : '550', 75, 20) . '</div>';
                     } else {
                         $textareaPresentation = $this->normalizeEditableFieldPresentation($textareaValue);
                         $textareaStyle = ($options->width || $options->height ? ($options->width ? 'width:' . $options->width . ';' : '') . ($options->height ? 'height:' . $options->height . ';' : '') : '') . $textareaPresentation['style'];
@@ -1526,7 +1592,7 @@ class TemplateRenderService
                     $options->horizontal_length = $options->horizontal_length ?? '';
                     if ($form->isGroup($item['id'])) {
                         $groupdef = $form->getGroupDefinition($item['id']);
-                        $sourceGroupDefaults = method_exists($form, 'getGroupDefaultValues')
+                        $sourceGroupDefaults = is_object($form) && method_exists($form, 'getGroupDefaultValues')
                             ? (array) $form->getGroupDefaultValues($item['id'])
                             : null;
                         $i = 0;
@@ -1551,7 +1617,7 @@ class TemplateRenderService
                     $options->length = $options->length ?? '';
                     if ($form->isGroup($item['id'])) {
                         $groupdef = $form->getGroupDefinition($item['id']);
-                        $sourceGroupDefaults = method_exists($form, 'getGroupDefaultValues')
+                        $sourceGroupDefaults = is_object($form) && method_exists($form, 'getGroupDefaultValues')
                             ? (array) $form->getGroupDefaultValues($item['id'])
                             : null;
                         $multi = $options->multiple;
@@ -1639,11 +1705,11 @@ class TemplateRenderService
                     return $tag;
                 };
 
-                $theItem = preg_replace_callback('/<input\b[^>]*>/i', static fn($m) => $disableControl($m[0], true), $theItem);
-                $theItem = preg_replace_callback('/<textarea\b[^>]*>/i', static fn($m) => $disableControl($m[0], true), $theItem);
-                $theItem = preg_replace_callback('/<select\b[^>]*>/i', static fn($m) => $disableControl($m[0], false), $theItem);
-                $theItem = preg_replace_callback('/<button\b[^>]*>/i', static fn($m) => $disableControl($m[0], false), $theItem);
-                $theItem = preg_replace('/\s+onclick="[^"]*"/i', '', $theItem);
+                $theItem = preg_replace_callback('/<input\b[^>]*>/i', static fn($m) => $disableControl($m[0], true), (string) $theItem);
+                $theItem = preg_replace_callback('/<textarea\b[^>]*>/i', static fn($m) => $disableControl($m[0], true), (string) $theItem);
+                $theItem = preg_replace_callback('/<select\b[^>]*>/i', static fn($m) => $disableControl($m[0], false), (string) $theItem);
+                $theItem = preg_replace_callback('/<button\b[^>]*>/i', static fn($m) => $disableControl($m[0], false), (string) $theItem);
+                $theItem = preg_replace('/\s+onclick="[^"]*"/i', '', (string) $theItem);
             }
 
             if ($isReadOnly && $elementType !== 'hidden' && $theItem !== '') {

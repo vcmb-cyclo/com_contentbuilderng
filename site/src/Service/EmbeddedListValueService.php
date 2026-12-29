@@ -28,7 +28,7 @@ final class EmbeddedListValueService
      *     id: int,
      *     fields: list<string>,
      *     sort: string,
-     *     sort_direction: non-empty-string,
+     *     sort_direction: string,
      *     limit: int|null,
      *     offset: int
      * } $options

@@ -43,6 +43,7 @@ class StoragedataModel extends ListModel
 
     private bool $hasPrimaryKey = false;
 
+    /** @param array<string, mixed> $config */
     public function __construct($config = [], ?MVCFactoryInterface $factory = null)
     {
         $this->context = 'com_contentbuilderng.storagedata';

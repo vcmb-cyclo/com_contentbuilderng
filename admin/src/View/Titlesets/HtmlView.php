@@ -18,6 +18,7 @@ use Joomla\CMS\Factory;
 
 final class HtmlView extends BaseHtmlView
 {
+    /** @var list<array<string, mixed>> */
     protected array $items = [];
 
     public function display($tpl = null): void
@@ -26,7 +27,7 @@ final class HtmlView extends BaseHtmlView
         if (!$app instanceof AdministratorApplication) {
             throw new \RuntimeException('Unexpected application instance.');
         }
-        if (!$app->getIdentity()->authorise('core.manage', 'com_contentbuilderng')) {
+        if (!$app->getIdentity()?->authorise('core.manage', 'com_contentbuilderng')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 

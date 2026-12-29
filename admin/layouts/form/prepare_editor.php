@@ -16,6 +16,7 @@
 use Joomla\CMS\Editor\Editor;
 use Joomla\CMS\Language\Text;
 
+/** @var array<string, mixed> $displayData */
 $snippetOptions = is_array($displayData['snippetOptions'] ?? null) ? $displayData['snippetOptions'] : [];
 $effectOptions = is_array($displayData['effectOptions'] ?? null) ? $displayData['effectOptions'] : [];
 $selectId = (string) ($displayData['selectId'] ?? '');
@@ -119,8 +120,8 @@ echo $editor->display(
     $value,
     '100%',
     '550',
-    '75',
-    '20',
+    75,
+    20,
     false,
     $editorId,
     null,

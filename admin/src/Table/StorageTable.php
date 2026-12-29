@@ -20,15 +20,25 @@ use Joomla\Database\DatabaseDriver;
 
 class StorageTable extends Table
 {
+    /** @var mixed */
     public $id = 0;
+    /** @var mixed */
     public $name = '';
+    /** @var mixed */
     public $title = '';
+    /** @var mixed */
     public $bytable = 0;
+    /** @var mixed */
     public $ordering = 0;
+    /** @var mixed */
     public $created = null;
+    /** @var mixed */
     public $modified = null;
+    /** @var mixed */
     public $created_by = '';
+    /** @var mixed */
     public $modified_by = '';
+    /** @var mixed */
     public $published = 0;
 
     /**

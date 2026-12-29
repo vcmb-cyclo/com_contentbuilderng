@@ -119,6 +119,7 @@ final class FrontendPermissionAuditHelper
                 $params = MenuViewAuditHelper::decodeMenuParams($menu['params'] ?? null);
                 $query = [];
                 parse_str((string) parse_url((string) ($menu['link'] ?? ''), PHP_URL_QUERY), $query);
+                /** @var array<string, string> $query Menu links only carry scalar parameters. */
                 $task = trim((string) ($query['task'] ?? $query['view'] ?? 'list.display'));
                 $requiredAction = match (true) {
                     str_contains($task, 'edit') => ((int) ($query['record_id'] ?? MenuViewAuditHelper::extractMenuParam($params, 'record_id', 0)) > 0 ? 'edit' : 'new'),

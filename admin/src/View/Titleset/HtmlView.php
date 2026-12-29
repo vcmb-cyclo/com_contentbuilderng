@@ -19,12 +19,13 @@ use Joomla\CMS\Toolbar\Toolbar;
 final class HtmlView extends BaseHtmlView
 {
     protected Form $form;
+    /** @var array<string, mixed> */
     protected array $data = [];
 
     public function display($tpl = null): void
     {
         $app = Factory::getApplication();
-        if (!$app->getIdentity()->authorise('core.manage', 'com_contentbuilderng')) {
+        if (!$app->getIdentity()?->authorise('core.manage', 'com_contentbuilderng')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 

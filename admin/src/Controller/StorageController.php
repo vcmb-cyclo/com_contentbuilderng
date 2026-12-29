@@ -51,6 +51,7 @@ class StorageController extends BaseFormController
     protected $view_list = 'storages';
     protected $view_item = 'storage';
 
+    /** @return \Joomla\CMS\Application\CMSWebApplicationInterface */
     private function getApp()
     {
         $app = $this->app;
@@ -77,7 +78,7 @@ class StorageController extends BaseFormController
      */
     private function assertStorageEditAccess(): void
     {
-        if (!$this->getApp()->getIdentity()->authorise('core.edit', 'com_contentbuilderng')) {
+        if (!$this->getApp()->getIdentity()?->authorise('core.edit', 'com_contentbuilderng')) {
             throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
     }
@@ -550,6 +551,9 @@ class StorageController extends BaseFormController
 
     /**
      * Force apply task through this controller custom save flow.
+     * @param mixed $key
+     * @param mixed $urlVar
+     * @return bool
      */
     public function apply($key = null, $urlVar = null)
     {
@@ -587,7 +591,7 @@ class StorageController extends BaseFormController
      */
     public function checkExistingTableColumns(): void
     {
-        if (!$this->getApp()->getIdentity()->authorise('core.manage', 'com_contentbuilderng')) {
+        if (!$this->getApp()->getIdentity()?->authorise('core.manage', 'com_contentbuilderng')) {
             throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
@@ -617,7 +621,7 @@ class StorageController extends BaseFormController
             $known = false;
         }
 
-        echo new JsonResponse(['known' => $known, 'missing' => array_values($missing)]);
+        echo new JsonResponse(['known' => $known, 'missing' => $missing]);
         $this->closeApp();
     }
 
@@ -647,7 +651,7 @@ class StorageController extends BaseFormController
         );
 
         try {
-            if (!$this->getApp()->getIdentity()->authorise('core.edit', 'com_contentbuilderng')) {
+            if (!$this->getApp()->getIdentity()?->authorise('core.edit', 'com_contentbuilderng')) {
                 throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
             }
 
@@ -858,6 +862,7 @@ class StorageController extends BaseFormController
     /**
      * Task: storage.delete (au lieu de remove)
      * Joomla va passer cid[] dans l’input.
+     * @return bool
      */
     public function delete()
     {
@@ -913,13 +918,14 @@ class StorageController extends BaseFormController
 
         $this->setRedirect(
             Route::_('index.php?option=com_contentbuilderng&task=storages.display', false),
-            Text::plural('COM_CONTENTBUILDERNG_N_ITEMS_DELETED', count($cid)),
+            Text::plural('COM_CONTENTBUILDERNG_N_ITEMS_DELETED', count((array) $cid)),
             'message'
         );
 
         return $ok;
     }
 
+    /** @return bool */
     public function save2new()
     {
         /** @var StorageModel|null $model */
@@ -1098,6 +1104,7 @@ class StorageController extends BaseFormController
     }
 
     // Passe par le modèle.
+    /** @return bool */
     private function storagesPublish(int $state, string $successMsgKey)
     {
         try {
@@ -1256,7 +1263,7 @@ class StorageController extends BaseFormController
                 throw new \RuntimeException(Text::_('JERROR_NO_ITEMS_SELECTED'));
             }
 
-            if (!$this->getApp()->getIdentity()->authorise('core.edit.state', 'com_contentbuilderng')) {
+            if (!$this->getApp()->getIdentity()?->authorise('core.edit.state', 'com_contentbuilderng')) {
                 throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
             }
 
@@ -1272,7 +1279,7 @@ class StorageController extends BaseFormController
             if ($tabStartOffset === '') {
                 $tabStartOffset = 'tab1';
             }
-            $this->getApp()->getSession()->set('tabStartOffset', $tabStartOffset, 'com_contentbuilderng');
+            $this->getApp()->getSession()->set('com_contentbuilderng.tabStartOffset', $tabStartOffset);
 
             $wizardParam = $this->input->getBool('wizard', false) ? '&wizard=1' : '';
             $this->setRedirect(
@@ -1311,6 +1318,7 @@ class StorageController extends BaseFormController
         $this->closeApp();
     }
 
+    /** @param array<string, string> $data */
     private function respondAjaxData(bool $success, string $message, array $data): void
     {
         echo new JsonResponse(array_merge(['ok' => $success], $data), $message, !$success);

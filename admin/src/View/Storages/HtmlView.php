@@ -32,10 +32,18 @@ use CB\Component\Contentbuilderng\Administrator\View\Contentbuilderng\HtmlView a
  */
 class HtmlView extends BaseHtmlView
 {
+    /** @var mixed */
+    public $previewLinks;
+
+    /** @var mixed */
     protected $items;
+    /** @var \Joomla\CMS\Pagination\Pagination|null */
     protected $pagination;
+    /** @var mixed */
     protected $state;
+    /** @var mixed */
     protected $lists;
+    /** @var bool|null */
     protected $ordering;
 
     private function getApp(): CMSApplication
@@ -163,6 +171,7 @@ class HtmlView extends BaseHtmlView
 
     /**
      * Ajoute la barre d'outils
+     * @return void
      */
     protected function addToolbar()
     {
@@ -216,6 +225,7 @@ class HtmlView extends BaseHtmlView
 
     /**
      * Ajoute l'icône personnalisée pour le titre de la barre d'outils
+     * @return void
      */
     protected function addToolbarIcon()
     {

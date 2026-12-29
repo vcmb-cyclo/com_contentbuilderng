@@ -16,6 +16,7 @@ namespace CB\Component\Contentbuilderng\Site\Helper;
 
 final class PublishedRecordVisibilityHelper
 {
+    /** @param \stdClass $data */
     public static function shouldRestrictToPublishedOnly(object $data, bool $isAdminPreview): bool
     {
         return !$isAdminPreview && (bool) ($data->published_only ?? false);

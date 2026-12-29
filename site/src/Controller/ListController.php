@@ -137,7 +137,7 @@ class ListController extends BaseController
         if (method_exists($model, 'setIds')) {
             $model->setIds(
                 $this->input->getInt('id', 0),
-                $this->input->getCmd('record_id', 0)
+                (int) $this->input->getCmd('record_id', 0)
             );
         }
 
@@ -204,7 +204,7 @@ class ListController extends BaseController
         if (method_exists($model, 'setIds')) {
             $model->setIds(
                 $this->input->getInt('id', 0),
-                $this->input->getCmd('record_id', 0)
+                (int) $this->input->getCmd('record_id', 0)
             );
         }
 
@@ -285,7 +285,7 @@ class ListController extends BaseController
         if (method_exists($model, 'setIds')) {
             $model->setIds(
                 $this->input->getInt('id', 0),
-                $this->input->getCmd('record_id', 0)
+                (int) $this->input->getCmd('record_id', 0)
             );
         }
 
@@ -358,6 +358,7 @@ class ListController extends BaseController
         }
     }
 
+    /** @param array<mixed> $urlparams */
     #[\Override]
     public function display($cachable = false, $urlparams = [])
     {
@@ -452,6 +453,7 @@ class ListController extends BaseController
         return parent::display($cachable, $urlparams);
     }
 
+    /** @return array<string, int|string> */
     private function resolveListState(): array
     {
         /** @var SiteApplication $app */

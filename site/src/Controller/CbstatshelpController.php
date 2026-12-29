@@ -19,6 +19,7 @@ final class CbstatshelpController extends BaseController
 {
     protected $default_view = 'cbstatshelp';
 
+    /** @param array<mixed> $urlparams */
     #[\Override]
     public function display($cachable = false, $urlparams = [])
     {

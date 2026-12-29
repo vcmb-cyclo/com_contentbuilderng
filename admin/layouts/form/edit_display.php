@@ -16,6 +16,7 @@
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 
+/** @var array<string, mixed> $displayData */
 $item = $displayData['item'] ?? null;
 $form = $displayData['form'] ?? null;
 $renderCheckbox = $displayData['renderCheckbox'] ?? null;

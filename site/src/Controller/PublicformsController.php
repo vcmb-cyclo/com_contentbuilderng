@@ -17,6 +17,7 @@ use Joomla\CMS\MVC\Controller\BaseController;
 
 class PublicformsController extends BaseController
 {
+    /** @param array<mixed> $urlparams */
     public function display($cachable = false, $urlparams = [])
     {
         $this->input->set('tmpl', $this->input->getWord('tmpl', null));
@@ -24,5 +25,7 @@ class PublicformsController extends BaseController
         $this->input->set('view', 'publicforms');
 
         parent::display();
+
+        return $this;
     }
 }

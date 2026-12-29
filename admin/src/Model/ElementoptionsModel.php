@@ -38,6 +38,7 @@ class ElementoptionsModel extends BaseDatabaseModel
 
     private mixed $_data = null;
 
+    /** @var int */
     private $_element_id = 0;
 
     private function getComponent(): ContentbuilderngComponent
@@ -51,21 +52,25 @@ class ElementoptionsModel extends BaseDatabaseModel
         return $component;
     }
 
+    /** @return mixed */
     private function getApp()
     {
         return $this->getComponent()->getContainer()->get(CMSApplicationInterface::class);
     }
 
+    /** @return mixed */
     private function getInput()
     {
         return $this->getApp()->getInput();
     }
 
+    /** @return mixed */
     private function getAppDispatcher()
     {
         return $this->getApp()->getDispatcher();
     }
 
+    /** @param array<string, mixed> $config */
     public function __construct(
         array $config = [],
         ?MVCFactoryInterface $factory = null
@@ -100,6 +105,7 @@ class ElementoptionsModel extends BaseDatabaseModel
         $this->_data = null;
     }
 
+    /** @return \Joomla\Database\QueryInterface */
     private function buildQuery()
     {
         $db = $this->getDatabase();
@@ -109,6 +115,7 @@ class ElementoptionsModel extends BaseDatabaseModel
             ->where($db->quoteName('id') . ' = ' . (int)$this->_element_id);
     }
 
+    /** @return \stdClass|null */
     public function getData()
     {
         // Lets load the data if it doesn't already exist.
@@ -139,7 +146,7 @@ class ElementoptionsModel extends BaseDatabaseModel
             $this->getDatabase()->setQuery($query);
             $row = $this->getDatabase()->loadObject();
 
-            if (is_object($row)) {
+            if ($row instanceof \stdClass) {
                 $decodedOptions = PackedDataHelper::decodePackedData($row->options ?? '', null);
                 if (is_array($decodedOptions)) {
                     $decodedOptions = (object) $decodedOptions;
@@ -154,14 +161,16 @@ class ElementoptionsModel extends BaseDatabaseModel
             }
         }
 
-        return is_object($this->_data) ? $this->_data : null;
+        return $this->_data instanceof \stdClass ? $this->_data : null;
     }
 
+    /** @return array<mixed> */
     public function getValidationRules(): array
     {
         return $this->getComponent()->getContainer()->get(FieldValidationService::class)->getAvailableValidationNames();
     }
 
+    /** @return mixed */
     public function getGroupDefinition()
     {
         if ($this->_data === null) {
@@ -193,6 +202,7 @@ class ElementoptionsModel extends BaseDatabaseModel
         return array();
     }
 
+    /** @return array<string> */
     public function getSourceGroupDefaultValues(): array
     {
         if ($this->_data === null) {
@@ -260,6 +270,7 @@ class ElementoptionsModel extends BaseDatabaseModel
         return trim((string) ($types[(string) $element->reference_id] ?? 'text')) ?: 'text';
     }
 
+    /** @return bool|int */
     public function store()
     {
         $input = $this->getInput();
@@ -622,6 +633,7 @@ class ElementoptionsModel extends BaseDatabaseModel
 
     /**
      * Publie ou dépublie plusieurs Elements.
+     * @param array<mixed> $pks
      */
     public function publish(array $pks, int $value = 1): bool
     {
@@ -663,6 +675,7 @@ class ElementoptionsModel extends BaseDatabaseModel
     }
 
 
+    /** @param array<mixed> $pks */
     public function fieldUpdate(array $pks, string $field, int $value): bool
     {
         $pks = (array) $pks;

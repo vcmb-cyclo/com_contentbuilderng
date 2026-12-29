@@ -26,16 +26,28 @@ use CB\Component\Contentbuilderng\Administrator\Helper\FormSourceFactory;
 
 final class ContentbuilderngRating extends CMSPlugin implements SubscriberInterface
 {
+    /** @return array<string, string> */
     public static function getSubscribedEvents(): array
     {
         return ['onContentPrepare' => 'onContentPrepare'];
     }
 
+    /**
+     * @param \stdClass|null $article
+     * @param mixed $context
+     * @param mixed $form
+     * @param mixed $is_list
+     * @param mixed $item
+     * @param mixed $limitstart
+     * @param mixed $params
+     * @return bool
+     */
     public function onContentPrepare($context = '', $article = null, $params = null, $limitstart = 0, $is_list = false, $form = null, $item = null)
     {
         if ($context instanceof \Joomla\Event\EventInterface) {
             $event = $context;
             $context = (string) ($event->getArgument('context') ?? '');
+            /** @var \stdClass|null $article Joomla passes a table or a plain object, both used as property bags. */
             $article = $event->getArgument('subject') ?? $event->getArgument('article') ?? $event->getArgument('item');
             $params = $event->getArgument('params') ?? $params;
             $limitstart = (int) ($event->getArgument('page') ?? $event->getArgument('limitstart') ?? $limitstart);
@@ -63,7 +75,7 @@ final class ContentbuilderngRating extends CMSPlugin implements SubscriberInterf
 
         // if this content plugin has been called from within list context
         if ($is_list) {
-            if (!trim($article->text)) {
+            if (!$article || !trim($article->text)) {
                 return true;
             }
 
@@ -99,6 +111,7 @@ final class ContentbuilderngRating extends CMSPlugin implements SubscriberInterf
             if ($matches[0] !== []) {
                 $form_id = 0;
                 $record_id = 0;
+                $rating_slots = 0;
 
                 $frontend = true;
                 if (Factory::getApplication()->isClient('administrator')) {
@@ -140,17 +153,19 @@ final class ContentbuilderngRating extends CMSPlugin implements SubscriberInterf
                     $record_id = $data['record_id'];
                     $rating_slots = $data['rating_slots'];
                 } elseif (isset($article->cbrecord) && isset($article->cbrecord->id) && $article->cbrecord->id) {
-                    $form = $article->cbrecord->form;
-                    $form_id = $article->cbrecord->id;
-                    $record_id = $article->cbrecord->record_id;
-                    $rating_slots = $article->cbrecord->rating_slots;
+                    /** @var \stdClass $cbRecord */
+                    $cbRecord = $article->cbrecord;
+                    $form = $cbRecord->form;
+                    $form_id = $cbRecord->id;
+                    $record_id = $cbRecord->record_id;
+                    $rating_slots = $cbRecord->rating_slots;
                 }
 
                 $rating = 0;
                 $rating_count = 0;
                 $rating_sum = 0;
 
-                if (!is_object($form)) {
+                if (!is_object($form) || !method_exists($form, 'getRecord')) {
                     return true;
                 }
 
@@ -193,7 +208,7 @@ final class ContentbuilderngRating extends CMSPlugin implements SubscriberInterf
 
                     $out = RatingHelper::getRating($form_id, $record_id, $rating, $rating_slots, Factory::getApplication()->getInput()->getCmd('lang', ''), $rating_allowed, $rating_count, $rating_sum);
 
-                    $article->text = str_replace($matches[0][$i], $out, $article->text);
+                    $article->text = str_replace($matches[0][$i], (string) $out, $article->text);
 
                     $i++;
                 }

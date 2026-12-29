@@ -19,6 +19,7 @@ final class CblisthelpController extends BaseController
 {
     protected $default_view = 'cblisthelp';
 
+    /** @param array<mixed> $urlparams */
     #[\Override]
     public function display($cachable = false, $urlparams = [])
     {

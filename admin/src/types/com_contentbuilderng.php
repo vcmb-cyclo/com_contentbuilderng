@@ -27,14 +27,23 @@ use CB\Component\Contentbuilderng\Administrator\Helper\StorageSystemFieldHelper;
 
 class contentbuilderng_com_contentbuilderng
 {
+    /** @var mixed */
     public $properties = null;
+    /** @var mixed */
     public $elements = null;
+    /** @var mixed */
     public $view_elements = null;
+    /** @var int */
     private $total = 0;
+    /** @var bool|string */
     private $bytable = false;
+    /** @var array<string, bool>|null */
     private ?array $sourceColumns = null;
+    /** @var list<mixed>|null */
     private ?array $sortableElements = null;
+    /** @var bool */
     public $exists = false;
+    /** @var int */
     public $form_id = 0;
 
     private static function decodeStoredDisplayValue(mixed $value): mixed
@@ -45,6 +54,10 @@ class contentbuilderng_com_contentbuilderng
     }
 
 
+    /**
+     * @param mixed $id
+     * @param mixed $published
+     */
     function __construct($id, $published = true)
     {
         $db = RuntimeContextHelper::getDatabase();
@@ -74,9 +87,10 @@ class contentbuilderng_com_contentbuilderng
         }
     }
 
+    /** @return void */
     public function synchRecords(?int $contentbuilderngFormId = null)
     {
-        if (!is_object($this->properties))
+        if (!$this->properties instanceof \stdClass)
             return;
 
         $db = RuntimeContextHelper::getDatabase();
@@ -130,6 +144,11 @@ class contentbuilderng_com_contentbuilderng
         } while (count($reference_ids) === $syncBatchSize);
     }
 
+    /**
+     * @param mixed $form_id
+     * @param mixed $user_id
+     * @return string
+     */
     public static function getNumRecordsQuery($form_id, $user_id)
     {
         $db = RuntimeContextHelper::getDatabase();
@@ -159,6 +178,12 @@ class contentbuilderng_com_contentbuilderng
         return '';
     }
 
+    /**
+     * @param mixed $element_id
+     * @param mixed $where
+     * @param mixed $where_field
+     * @return mixed
+     */
     public function getUniqueValues(
         $element_id,
         $where_field = '',
@@ -219,6 +244,7 @@ class contentbuilderng_com_contentbuilderng
         return array();
     }
 
+    /** @return array<mixed> */
     public function getAllElements()
     {
         $db = RuntimeContextHelper::getDatabase();
@@ -239,6 +265,7 @@ class contentbuilderng_com_contentbuilderng
         return $elements;
     }
 
+    /** @return array<mixed> */
     private function getSortableElements(): array
     {
         if ($this->sortableElements !== null) {
@@ -273,6 +300,7 @@ class contentbuilderng_com_contentbuilderng
         return $this->sortableElements;
     }
 
+    /** @return mixed */
     public function getReferenceId()
     {
         if ($this->properties) {
@@ -281,6 +309,7 @@ class contentbuilderng_com_contentbuilderng
         return 0;
     }
 
+    /** @return string */
     public function getTitle()
     {
         if ($this->properties) {
@@ -289,6 +318,10 @@ class contentbuilderng_com_contentbuilderng
         return '';
     }
 
+    /**
+     * @param mixed $record_id
+     * @return \stdClass
+     */
     public function getRecordMetadata($record_id)
     {
         $data = new \stdClass();
@@ -340,10 +373,10 @@ class contentbuilderng_com_contentbuilderng
         if ($obj) {
             $data->created_id = (int) ($obj->user_id ?? 0);
             $data->created = (string) ($obj->created ?? '');
-            $data->created_by = strpos($this->bytable, '#__') !== 0 ? '' : (string) ($obj->created_by ?? '');
+            $data->created_by = strpos((string) $this->bytable, '#__') !== 0 ? '' : (string) ($obj->created_by ?? '');
             $data->modified_id = (int) ($obj->modified_user_id ?? 0);
             $data->modified = (string) ($obj->modified ?? '');
-            $data->modified_by = strpos($this->bytable, '#__') !== 0 ? '' : (string) ($obj->modified_by ?? '');
+            $data->modified_by = strpos((string) $this->bytable, '#__') !== 0 ? '' : (string) ($obj->modified_by ?? '');
         }
 
         // Fallback: if the storage table does not track modified fields,
@@ -359,6 +392,13 @@ class contentbuilderng_com_contentbuilderng
         return $data;
     }
 
+    /**
+     * @param mixed $own_only
+     * @param mixed $published_only
+     * @param mixed $record_id
+     * @param mixed $show_all_languages
+     * @return array<int, \stdClass>
+     */
     public function getRecord(
         $record_id,
         $published_only = false,
@@ -441,6 +481,32 @@ class contentbuilderng_com_contentbuilderng
         return $out;
     }
 
+    /**
+     * @param mixed $act_as_registration
+     * @param mixed $article_category_filter
+     * @param mixed $calculateTotal
+     * @param mixed $filter
+     * @param mixed $force_filter
+     * @param mixed $form
+     * @param array<mixed> $ids
+     * @param mixed $init_order_by
+     * @param mixed $init_order_by2
+     * @param mixed $init_order_by3
+     * @param mixed $lang_code
+     * @param mixed $limit
+     * @param mixed $limitstart
+     * @param mixed $order
+     * @param mixed $order_Dir
+     * @param mixed $order_types
+     * @param mixed $own_only
+     * @param mixed $published
+     * @param mixed $published_only
+     * @param mixed $record_id
+     * @param mixed $searchable_elements
+     * @param mixed $show_all_languages
+     * @param mixed $state
+     * @return mixed
+     */
     public function getListRecords(
         array $ids,
         $filter = '',
@@ -858,6 +924,12 @@ class contentbuilderng_com_contentbuilderng
             : 'r.storage_id';
     }
 
+    /**
+     * @param mixed $filter
+     * @param array<mixed> $ids
+     * @param mixed $searchable_elements
+     * @return mixed
+     */
     public function getListRecordsTotal(array $ids, $filter = '', $searchable_elements = array())
     {
         if (!count($ids)) {
@@ -866,6 +938,7 @@ class contentbuilderng_com_contentbuilderng
         return $this->total;
     }
 
+    /** @return array<string> */
     public function getElements()
     {
         $elements = array();
@@ -877,6 +950,7 @@ class contentbuilderng_com_contentbuilderng
         return $elements;
     }
 
+    /** @return array<mixed> */
     public function getElementNames()
     {
         $elements = array();
@@ -888,6 +962,7 @@ class contentbuilderng_com_contentbuilderng
         return $elements;
     }
 
+    /** @return array<mixed> */
     public function getElementLabels()
     {
         $elements = array();
@@ -1047,11 +1122,13 @@ class contentbuilderng_com_contentbuilderng
         return $types;
     }
 
+    /** @return mixed */
     public function getPageTitle()
     {
         return $this->properties->title;
     }
 
+    /** @return array<string> */
     public static function getFormsList()
     {
         $list = array();
@@ -1073,6 +1150,8 @@ class contentbuilderng_com_contentbuilderng
      *
      * NEW AS OF Content Builder
      * 
+     * @param mixed $element_id
+     * @return bool
      */
 
     public function isGroup($element_id)
@@ -1092,6 +1171,10 @@ class contentbuilderng_com_contentbuilderng
         return false;
     }
 
+    /**
+     * @param mixed $element_id
+     * @return array<string, string>
+     */
     public function getGroupDefinition($element_id)
     {
         $return = array();
@@ -1128,11 +1211,19 @@ class contentbuilderng_com_contentbuilderng
         return array();
     }
 
+    /** @param mixed $result */
     public static function execPhp($result): string
     {
         return PhpTemplateHelper::evaluate((string) $result);
     }
 
+    /**
+     * @param mixed $fullname
+     * @param mixed $record_id
+     * @param mixed $user_id
+     * @param mixed $username
+     * @return void
+     */
     public function saveRecordUserData($record_id, $user_id, $fullname, $username)
     {
         if (intval($user_id) <= 0) {
@@ -1148,6 +1239,10 @@ class contentbuilderng_com_contentbuilderng
         $db->execute();
     }
 
+    /**
+     * @param mixed $record_id
+     * @return void
+     */
     public function clearDirtyRecordUserData($record_id)
     {
         $db = RuntimeContextHelper::getDatabase();
@@ -1159,6 +1254,11 @@ class contentbuilderng_com_contentbuilderng
         $db->execute();
     }
 
+    /**
+     * @param array<mixed> $cleaned_values
+     * @param mixed $record_id
+     * @return mixed
+     */
     public function saveRecord($record_id, array $cleaned_values)
     {
         $record_id = intval($record_id);
@@ -1239,10 +1339,12 @@ class contentbuilderng_com_contentbuilderng
                     if (is_array($options)) {
                         $options = (object) $options;
                     }
-                    if (!is_object($options)) {
+                    if (!$options instanceof \stdClass) {
                         $options = new \stdClass();
                     }
                 }
+
+                $options ??= new \stdClass();
 
                 if (!isset($options->seperator)) {
 
@@ -1298,7 +1400,7 @@ class contentbuilderng_com_contentbuilderng
             $bindValues = [];
             $i = 0;
             foreach ($names as $id => $keys) {
-                $columns[] = (string) $keys['name'];
+                $columns[] = (string) ($keys['name'] ?? '');
                 $placeholders[] = ':fieldValue' . $i;
                 $fieldValue = (string) $keys['value'];
                 $isEmptyTypedValue = $fieldValue === ''
@@ -1340,7 +1442,7 @@ class contentbuilderng_com_contentbuilderng
                 $isEmptyTypedValue = $fieldValue === ''
                     && in_array($sqlTypeById[$id] ?? '', ['date', 'datetime', 'int', 'decimal', 'boolean'], true);
                 $bindValues[$i] = $isEmptyTypedValue ? null : $fieldValue;
-                $query->set($db->quoteName((string) $keys['name']) . ' = :fieldValue' . $i);
+                $query->set($db->quoteName((string) ($keys['name'] ?? '')) . ' = :fieldValue' . $i);
                 $query->bind(':fieldValue' . $i, $bindValues[$i], $isEmptyTypedValue ? ParameterType::NULL : ParameterType::STRING);
                 $i++;
             }
@@ -1355,12 +1457,15 @@ class contentbuilderng_com_contentbuilderng
     /**
      * @param int|null $restrictToUserId When set, only rows owned by that user
      *                                   are deleted (owner-scoped permission).
+     * @param mixed $form_id
+     * @param mixed $items
+     * @return bool
      */
     function delete($items, $form_id, ?int $restrictToUserId = null)
     {
         $db = RuntimeContextHelper::getDatabase();
         ArrayHelper::toInteger($items);
-        if (!is_object($this->properties) || trim((string) ($this->properties->name ?? '')) === '') {
+        if (!$this->properties instanceof \stdClass || trim((string) ($this->properties->name ?? '')) === '') {
             throw new \RuntimeException('Storage source is not available for delete action.');
         }
         $tableName = trim((string) ($this->bytable . $this->properties->name));
@@ -1445,6 +1550,11 @@ class contentbuilderng_com_contentbuilderng
         return true;
     }
 
+    /**
+     * @param mixed $record_id
+     * @param mixed $user_id
+     * @return bool
+     */
     function isOwner($user_id, $record_id)
     {
         if ((int) $user_id <= 0 || !$this->hasSourceColumn('user_id')) {
@@ -1461,6 +1571,7 @@ class contentbuilderng_com_contentbuilderng
         return $db->loadResult() !== null ? true : false;
     }
 
+    /** @return array<mixed> */
     private function getSourceColumns(): array
     {
         if ($this->sourceColumns !== null) {

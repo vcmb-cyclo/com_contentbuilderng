@@ -18,6 +18,7 @@ use CB\Component\Contentbuilderng\Administrator\Field\ListlimitField as ListLimi
 use CB\Component\Contentbuilderng\Administrator\Helper\ListLimitHelper;
 use Joomla\CMS\Form\Form;
 
+/** @var array<string, mixed> $displayData */
 $item = $displayData['item'] ?? null;
 $elements = is_array($displayData['elements'] ?? null) ? $displayData['elements'] : [];
 $referencingMenuItems = is_array($displayData['referencingMenuItems'] ?? null) ? $displayData['referencingMenuItems'] : [];
@@ -99,7 +100,7 @@ $advancedDefaults = [
                     id="cb-reset-advanced-options"
                     title="<?php echo Text::_('COM_CONTENTBUILDERNG_RESET_MENU_OPTIONS_TOOLTIP'); ?>"
                     aria-label="<?php echo Text::_('COM_CONTENTBUILDERNG_RESET_MENU_OPTIONS_TOOLTIP'); ?>"
-                    data-defaults="<?php echo htmlspecialchars(json_encode($advancedDefaults, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8'); ?>"
+                    data-defaults="<?php echo htmlspecialchars((string) json_encode($advancedDefaults, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8'); ?>"
                     data-confirm="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_RESET_MENU_OPTIONS_CONFIRM'), ENT_QUOTES, 'UTF-8'); ?>"
                 >
                     <span class="fa-solid fa-rotate-left" aria-hidden="true"></span>

@@ -89,6 +89,7 @@ class ListlimitField extends FormField
         );
     }
 
+    /** @param list<int> $choices */
     private function getDisplayValue(
         string $storedValue,
         string $mode,

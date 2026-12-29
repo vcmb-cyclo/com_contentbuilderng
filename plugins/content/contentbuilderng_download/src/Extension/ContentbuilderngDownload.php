@@ -88,11 +88,16 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
         $this->db->execute();
     }
 
+    /** @return array<string, string> */
     public static function getSubscribedEvents(): array
     {
         return ['onContentPrepare' => 'onContentPrepare'];
     }
 
+    /**
+     * @param string $filename
+     * @return string|false
+     */
     function mime_content_type($filename)
     {
 
@@ -157,7 +162,7 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
             return $mime_types[$ext];
         } elseif (function_exists('finfo_open')) {
             $finfo = finfo_open(FILEINFO_MIME);
-            $mimetype = finfo_file($finfo, $filename);
+            $mimetype = $finfo !== false ? finfo_file($finfo, $filename) : false;
             // finfo_close($finfo);
             return $mimetype;
         } else {
@@ -165,17 +170,28 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
         }
     }
 
+	/**
+	 * @param \stdClass|null $article
+	 * @param mixed $context
+	 * @param mixed $form
+	 * @param mixed $is_list
+	 * @param mixed $item
+	 * @param mixed $limitstart
+	 * @param mixed $params
+	 * @return bool
+	 */
 	function onContentPrepare($context = '', $article = null, $params = null, $limitstart = 0, $is_list = false, $form = null, $item = null)
     {
 
          if ($context instanceof \Joomla\Event\EventInterface) {
             $event = $context;
             $context = (string) ($event->getArgument('context') ?? '');
+            /** @var \stdClass|null $article Joomla passes a table or a plain object, both used as property bags. */
             $article = $event->getArgument('subject') ?? $event->getArgument('article') ?? $event->getArgument('item');
             $params = $event->getArgument('params') ?? $params;
             $limitstart = (int) ($event->getArgument('page') ?? $event->getArgument('limitstart') ?? $limitstart);
         }
-        
+
         $protect = false;
 
         $plugin = PluginHelper::getPlugin('content', 'contentbuilderng_download');
@@ -201,7 +217,7 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
         // if this content plugin has been called from within list context
         if ($is_list) {
 
-            if (!trim($article->text)) {
+            if (!$article || !trim($article->text)) {
                 return true;
             }
 
@@ -294,13 +310,14 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
                     $type = $data['type'];
 
                 } else if (isset($article->cbrecord) && isset($article->cbrecord->id) && $article->cbrecord->id) {
-
-                    $protect = $article->cbrecord->protect_upload_directory;
-                    $record = $article->cbrecord->items;
-                    $default_title = $article->cbrecord->title_field;
-                    $form_id = $article->cbrecord->id;
-                    $record_id = $article->cbrecord->record_id;
-                    $type = $article->cbrecord->type;
+                    /** @var \stdClass $cbRecord */
+                    $cbRecord = $article->cbrecord;
+                    $protect = $cbRecord->protect_upload_directory;
+                    $record = $cbRecord->items;
+                    $default_title = $cbRecord->title_field;
+                    $form_id = $cbRecord->id;
+                    $record_id = $cbRecord->record_id;
+                    $type = $cbRecord->type;
 
                 }
 
@@ -387,7 +404,7 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
 
                     $is_series = false;
 
-                    if ($field && isset($record) && $record !== null && is_array($record)) {
+                    if ($field && is_array($record)) {
 
                         foreach ($record as $item) {
                             if ($default_title == $item->recElementId) {
@@ -425,7 +442,7 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
 
                                             if (function_exists('finfo_open')) {
                                                 $finfo = finfo_open(FILEINFO_MIME_TYPE);
-                                                $mime = finfo_file($finfo, $the_value);
+                                                $mime = $finfo !== false ? finfo_file($finfo, $the_value) : false;
                                                 // finfo_close($finfo);
                                             } else {
                                                 $mime = $this->mime_content_type($the_value);
@@ -436,7 +453,7 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
                                                 $download_name = basename(OutputFilter::stringURLSafe($default_title) . '_' . $the_value);
                                                 $file_id = md5($type . $item->recElementId . $the_value);
 
-                                                if (!$this->app->getSession()->get('downloaded' . $type . $item->recElementId . $file_id, false, 'com_contentbuilderng.plugin.download')) {
+                                                if (!$this->app->getSession()->get('com_contentbuilderng.plugin.download.downloaded' . $type . $item->recElementId . $file_id, false)) {
 
                                                     $this->incrementResourceHits(
                                                         (string) $type,
@@ -446,7 +463,7 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
                                                     );
                                                 }
 
-                                                $this->app->getSession()->set('downloaded' . $type . $item->recElementId . $file_id, true, 'com_contentbuilderng.plugin.download');
+                                                $this->app->getSession()->set('com_contentbuilderng.plugin.download.downloaded' . $type . $item->recElementId . $file_id, true);
 
                                                 // clean up before displaying
                                                 @ob_end_clean();
@@ -542,6 +559,10 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
         return true;
     }
 
+    /**
+     * @param string $filename
+     * @return bool
+     */
     function readfile_chunked($filename)
     {
         $chunksize = 1 * (1024 * 1024); // how many bytes per chunk

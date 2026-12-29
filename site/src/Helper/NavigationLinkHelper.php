@@ -19,6 +19,7 @@ use Joomla\CMS\Uri\Uri;
 
 final class NavigationLinkHelper
 {
+    /** @param array<mixed> $query */
     public static function buildRouteLink(array $query, string $suffix = ''): string
     {
         $base = 'index.php';
@@ -112,6 +113,10 @@ final class NavigationLinkHelper
         return '';
     }
 
+    /**
+     * @param array<mixed> $list
+     * @return array<string, int|string|null>
+     */
     public static function resolveListState(
         CMSApplication $app,
         array $list,

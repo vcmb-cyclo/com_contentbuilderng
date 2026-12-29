@@ -34,6 +34,7 @@ final class DebugPermissionHelper
     ];
 
     /**
+     * @param mixed $app
      * @return array<string, bool>
      */
     public static function resolvePermissions(
@@ -60,6 +61,7 @@ final class DebugPermissionHelper
             : $permissionService->authorize($action);
     }
 
+    /** @param mixed $app */
     private static function authorizeNewForForm(PermissionService $permissionService, $app, int $formId, bool $frontend): bool
     {
         $session = $app->getSession();

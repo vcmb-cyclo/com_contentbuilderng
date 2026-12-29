@@ -16,7 +16,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use CB\Component\Contentbuilderng\Administrator\Helper\ListLimitHelper;
 
-/** @var array $displayData */
+/** @var array<string, mixed> $displayData */
 $storageId   = (int) ($displayData['storageId'] ?? 0);
 $item        = $displayData['item'] ?? null;
 $records     = is_iterable($displayData['records'] ?? null) ? $displayData['records'] : [];
@@ -173,7 +173,7 @@ $truncate = static function ($value): string {
                                             class="btn btn-danger group-remove"
                                             title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_STORAGE_DATA_DELETE_RECORD'), ENT_QUOTES, 'UTF-8'); ?>"
                                             aria-label="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_STORAGE_DATA_DELETE_RECORD'), ENT_QUOTES, 'UTF-8'); ?>"
-                                            onclick="return cbDeleteStorageRecord(<?php echo $recordId; ?>, <?php echo htmlspecialchars(json_encode($rowLabel, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8'); ?>);">
+                                            onclick="return cbDeleteStorageRecord(<?php echo $recordId; ?>, <?php echo htmlspecialchars((string) json_encode($rowLabel, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8'); ?>);">
                                             <span class="icon-minus" aria-hidden="true"></span>
                                         </button>
                                     </div>

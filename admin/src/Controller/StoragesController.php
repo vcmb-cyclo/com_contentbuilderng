@@ -42,8 +42,10 @@ final class StoragesController extends AdminController
      * Nom de la vue liste et item (convention Joomla 6).
      */
     protected $view_list = 'storages';
+    /** @var mixed */
     protected $view_item = 'storage';
 
+    /** @param array<string, mixed> $config */
     public function __construct(
         array $config = [],
         ?MVCFactoryInterface $factory = null,
@@ -62,9 +64,9 @@ final class StoragesController extends AdminController
      *
      * @param   string  $name    The model name. Optional.
      * @param   string  $prefix  The class prefix. Optional.
-     * @param   array   $config  Configuration array for model. Optional.
+     * @param   array<string, mixed>   $config  Configuration array for model. Optional.
      *
-     * @return  \Joomla\CMS\MVC\Model\BaseDatabaseModel|false  Model object on success; otherwise false on failure.
+     * @return  \Joomla\CMS\MVC\Model\BaseDatabaseModel|bool  Model object on success; otherwise false on failure.
      */
 
     #[\Override]
@@ -77,12 +79,15 @@ final class StoragesController extends AdminController
     /**
      * Retourne les conditions pour limiter le reorder aux enregistrements du même groupe
      * Si tu veux que TOUS les storages soient réordonnés ensemble (pas de groupe), retourne un tableau vide ou ['1 = 1']
+     * @param mixed $table
+     * @return array<mixed>
      */
     protected function getReorderConditions($table): array
     {
         return [];
     }
 
+    /** @param array<mixed> $urlparams */
     #[\Override]
     public function display($cachable = false, $urlparams = []): static
     {
@@ -108,7 +113,7 @@ final class StoragesController extends AdminController
         ]);
 
         $model = $this->getModel('Storage', 'Administrator', ['ignore_request' => true]);
-        if (!$model) {
+        if (!is_object($model) || !method_exists($model, 'copy')) {
             throw new \RuntimeException('StorageModel introuvable');
         }
 

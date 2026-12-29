@@ -65,7 +65,9 @@ final class RuntimeContextHelper
     {
         if (self::$db === null) {
             try {
-                self::$db = Factory::getContainer()->get(DatabaseInterface::class);
+                /** @var DatabaseInterface $db */
+                $db = Factory::getContainer()->get(DatabaseInterface::class);
+                self::$db = $db;
             } catch (\Throwable $exception) {
                 throw new LogicException('Runtime database context has not been initialized.', 0, $exception);
             }

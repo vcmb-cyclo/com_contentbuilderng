@@ -92,6 +92,10 @@ final class EditorialCardService
         }
 
         foreach ($grids as $grid) {
+            if (!$grid instanceof DOMElement) {
+                continue;
+            }
+
             $children = [];
             foreach ($grid->childNodes as $child) {
                 $children[] = $child;

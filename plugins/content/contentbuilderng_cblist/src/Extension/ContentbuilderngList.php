@@ -31,6 +31,7 @@ final class ContentbuilderngList extends CMSPlugin implements SubscriberInterfac
     /** @var array<int, bool> */
     private static array $viewExistence = [];
 
+    /** @return array<string, string> */
     public static function getSubscribedEvents(): array
     {
         return ['onContentPrepare' => 'onContentPrepare'];

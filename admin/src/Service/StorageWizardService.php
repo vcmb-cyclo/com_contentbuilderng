@@ -70,6 +70,7 @@ class StorageWizardService
     {
     }
 
+    /** @return array<string, int|string|false> */
     public function createState(): array
     {
         return [
@@ -85,6 +86,7 @@ class StorageWizardService
         ];
     }
 
+    /** @return array<mixed> */
     public function getState(): array
     {
         $state = $this->app->getUserState(self::STATE_KEY, []);
@@ -96,6 +98,7 @@ class StorageWizardService
         return $state;
     }
 
+    /** @param array<mixed> $state */
     public function saveState(array $state): void
     {
         $this->app->setUserState(self::STATE_KEY, $state);
@@ -106,6 +109,10 @@ class StorageWizardService
         $this->app->setUserState(self::STATE_KEY, $this->createState());
     }
 
+    /**
+     * @param array<mixed> $state
+     * @return array<mixed>
+     */
     public function advanceTo(array $state, string $step): array
     {
         $state['current_step'] = in_array($step, self::STEPS, true) ? $step : self::STEP_STORAGE;

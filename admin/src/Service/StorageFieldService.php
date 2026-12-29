@@ -15,6 +15,7 @@ class StorageFieldService
     ) {
     }
 
+    /** @param array<string, int|string> $fieldData */
     public function addField(int $storageId, array $fieldData): void
     {
         Logger::info("Demande d'ajout du champ " . json_encode($fieldData) . " dont la table a un storageId $storageId.");
@@ -44,9 +45,9 @@ class StorageFieldService
 
         // 2) Normalize the field name using the established storage format
         $rawName = trim((string) ($fieldData['name'] ?? ''));
-        $name = preg_replace("/[^a-zA-Z0-9_\s]/isU", "_", $rawName);
+        $name = (string) preg_replace("/[^a-zA-Z0-9_\s]/isU", "_", $rawName);
         $name = str_replace([' ', "\n", "\r", "\t"], ['_'], $name);
-        $name = preg_replace("/^([0-9\s])/isU", "field$1$2", $name);
+        $name = (string) preg_replace("/^([0-9\s])/isU", "field$1$2", $name);
         $name = $name === '' ? ('field' . mt_rand(0, mt_getrandmax())) : $name;
 
         $title = trim((string) ($fieldData['title'] ?? ''));

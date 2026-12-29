@@ -44,8 +44,10 @@ class FormModel extends AdminModel
 {
     protected int $formId = 0;
 
+    /** @var array<mixed> */
     private array $_default_list_states = [];
 
+    /** @param array<string, mixed> $config */
     public function __construct(
         array $config,
         ?MVCFactoryInterface $factory
@@ -78,6 +80,7 @@ class FormModel extends AdminModel
         return $app;
     }
 
+    /** @return \Joomla\Input\Input */
     private function getInput()
     {
         return $this->getApp()->getInput();
@@ -98,6 +101,7 @@ class FormModel extends AdminModel
         return (int) $this->getState($this->getName() . '.id');
     }
 
+    /** @return list<mixed> */
     private function getSelectedElementIdsFromRequest(): array
     {
         $items = $this->getInput()->post->get('cid', [], 'array');
@@ -106,6 +110,7 @@ class FormModel extends AdminModel
         return array_values(array_filter($items, static fn(int $item): bool => $item > 0));
     }
 
+    /** @return list<array<string, int|string>> */
     private function buildDefaultListStates(): array
     {
         $states = [];
@@ -146,6 +151,13 @@ class FormModel extends AdminModel
         return $hex;
     }
 
+    /**
+     * @param array<mixed> $itemWrapper
+     * @param array<mixed> $labels
+     * @param array<mixed> $order
+     * @param array<mixed> $orderTypes
+     * @param array<mixed> $wordwrap
+     */
     private function saveElementListSettings(
         int $formId,
         array $labels,
@@ -206,6 +218,7 @@ class FormModel extends AdminModel
         }
     }
 
+    /** @param array<mixed> $labels */
     private function formatSyncFieldList(array $labels, int $totalCount, int $maxPreview = 8): string
     {
         $clean = array();
@@ -232,6 +245,7 @@ class FormModel extends AdminModel
         return $list;
     }
 
+    /** @param array<mixed> $syncReport */
     private function enqueueSourceSchemaSyncWarning(array $syncReport): void
     {
         $added = (array) ($syncReport['added'] ?? array());
@@ -299,6 +313,7 @@ class FormModel extends AdminModel
         return true;
     }
 
+    /** @param array<mixed> $data */
     public function getForm($data = [], $loadData = true)
     {
         // Intelephense may not resolve inherited AdminModel::loadForm() in this workspace.
@@ -335,6 +350,7 @@ class FormModel extends AdminModel
     }
 
 
+    /** @return array<mixed> */
     protected function loadFormData()
     {
         /** @var CMSApplication $app */
@@ -345,6 +361,7 @@ class FormModel extends AdminModel
     }
 
 
+    /** @return void */
     public function setListEditable()
     {
         $formId = $this->getCurrentFormId();
@@ -366,6 +383,7 @@ class FormModel extends AdminModel
         }
     }
 
+    /** @return void */
     public function setListListInclude()
     {
         $formId = $this->getCurrentFormId();
@@ -386,6 +404,7 @@ class FormModel extends AdminModel
         }
     }
 
+    /** @return void */
     public function setListSearchInclude()
     {
         $formId = (int) $this->getState($this->getName() . '.id');
@@ -406,6 +425,7 @@ class FormModel extends AdminModel
         }
     }
 
+    /** @return void */
     public function setListNotLinkable()
     {
         $formId = $this->getCurrentFormId();
@@ -426,6 +446,7 @@ class FormModel extends AdminModel
         }
     }
 
+    /** @return void */
     public function setListNotEditable()
     {
         $formId = $this->getCurrentFormId();
@@ -446,6 +467,7 @@ class FormModel extends AdminModel
         }
     }
 
+    /** @return void */
     public function setListNoListInclude()
     {
         $formId = $this->getCurrentFormId();
@@ -466,6 +488,7 @@ class FormModel extends AdminModel
         }
     }
 
+    /** @return void */
     public function setListNoSearchInclude()
     {
         $formId = $this->getCurrentFormId();
@@ -486,6 +509,7 @@ class FormModel extends AdminModel
         }
     }
 
+    /** @return mixed */
     public function getListStatesActionPlugins()
     {
         $db = $this->getDatabase();
@@ -499,6 +523,7 @@ class FormModel extends AdminModel
         return $res;
     }
 
+    /** @return list<string> */
     public function getThemePlugins()
     {
         $db = $this->getDatabase();
@@ -536,6 +561,7 @@ class FormModel extends AdminModel
         return $themes;
     }
 
+    /** @return mixed */
     public function getVerificationPlugins()
     {
         $db = $this->getDatabase();
@@ -811,6 +837,7 @@ class FormModel extends AdminModel
             $data->forms = $formSupportService->getForms($data->type);
         }
 
+        /** @var \stdClass $data */
         $data->form = null;
         if ($data->type && $data->reference_id) {
             $data->form = FormSourceFactory::getForm((string) $data->type, (string) $data->reference_id);
@@ -869,6 +896,7 @@ class FormModel extends AdminModel
         return $data;
     }
 
+    /** @return mixed */
     private function getOptions()
     {
         // Initialise variables.
@@ -931,7 +959,7 @@ class FormModel extends AdminModel
                 $table->created = $now;
             }
             if (empty($table->created_by)) {
-                $table->created_by = (int) $user->id;
+                $table->created_by = (int) $user?->id;
             }
 
             // En création, tu peux laisser modified vide (standard) ou l'aligner sur created
@@ -940,10 +968,11 @@ class FormModel extends AdminModel
         } else {
             // Modification
             $table->modified = $now;
-            $table->modified_by = (int) $user->id;
+            $table->modified_by = (int) $user?->id;
         }
     }
 
+    /** @param array<mixed> $data */
     #[\Override]
     public function save($data): bool
     {
@@ -1621,6 +1650,7 @@ class FormModel extends AdminModel
     }
 
 
+    /** @param array<mixed> $pks */
     #[\Override]
     public function delete(&$pks)
     {
@@ -1635,6 +1665,7 @@ class FormModel extends AdminModel
         return $this->deleteByIds($pks);
     }
 
+    /** @param array<int> $cids */
     private function deleteByIds(array $cids): bool
     {
         $row = $this->getTable('Form', '');
@@ -1802,6 +1833,7 @@ class FormModel extends AdminModel
 
 
 
+    /** @param list<int> $pks */
     public function copy(array $pks): bool
     {
         if (empty($pks)) {
@@ -1815,6 +1847,7 @@ class FormModel extends AdminModel
         return $this->copyByIds($pks);
     }
 
+    /** @param array<int> $cids */
     private function copyByIds(array $cids): bool
     {
         $cids = array_values((array) $cids);
@@ -1842,7 +1875,7 @@ class FormModel extends AdminModel
 
             // $obj->created = (new Date())->toSql();
             $obj->modified = (new Date())->toSql();
-            $obj->modified_by = $this->getApp()->getIdentity()->id;
+            $obj->modified_by = $this->getApp()->getIdentity()?->id;
 
             $db->insertObject('#__contentbuilderng_forms', $obj);
             $insertId = $db->insertid();

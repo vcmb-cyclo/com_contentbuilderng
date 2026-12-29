@@ -57,6 +57,7 @@ class FormsModel extends ListModel
         return $app;
     }
 
+    /** @param array<string, mixed> $config */
     public function __construct(
         array $config = [],
         ?MVCFactoryInterface $factory = null
@@ -170,7 +171,7 @@ class FormsModel extends ListModel
         $values = [
             (int) $userId,
             $db->quote($profileKey),
-            $db->quote(json_encode($value, JSON_UNESCAPED_SLASHES)),
+            $db->quote((string) json_encode($value, JSON_UNESCAPED_SLASHES)),
             1,
         ];
 
@@ -253,14 +254,15 @@ class FormsModel extends ListModel
 
     /**
      * Adds a resolved source title for list rendering.
+     * @return array<mixed>
      */
     #[\Override]
     public function getItems(): array
     {
         $items = parent::getItems();
 
-        if (!$items) {
-            return $items;
+        if (!is_array($items)) {
+            return [];
         }
 
         foreach ($items as $item) {
@@ -285,6 +287,7 @@ class FormsModel extends ListModel
     /**
      * Supprime plusieurs formulaires
      * Appelée automatiquement par AdminController
+     * @param mixed $pks
      */
     public function delete($pks = null): bool
     {
@@ -320,6 +323,7 @@ class FormsModel extends ListModel
      */
 
     // Tag non standard.
+    /** @return mixed */
     public function getTags()
     {
         $db = $this->getDatabase();

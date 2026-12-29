@@ -24,6 +24,12 @@ use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 
 class UserModel extends BaseDatabaseModel
 {
+    /** @var mixed */
+    protected $_id;
+    /** @var mixed */
+    protected $_data;
+
+    /** @var int */
     private $_form_id = 0;
 
     private function getComponent(): ContentbuilderngComponent
@@ -37,11 +43,13 @@ class UserModel extends BaseDatabaseModel
         return $component;
     }
 
+    /** @return mixed */
     private function getApp()
     {
         return $this->getComponent()->getContainer()->get(CMSApplicationInterface::class);
     }
 
+    /** @return mixed */
     private function getInput()
     {
         return $this->getApp()->getInput();
@@ -52,6 +60,7 @@ class UserModel extends BaseDatabaseModel
         return (int) $this->getInput()->getInt('form_id', 0);
     }
 
+    /** @return array<mixed> */
     private function getSelectedUserIds(): array
     {
         $items = (array) $this->getInput()->post->get('cid', [], 'array');
@@ -82,6 +91,7 @@ class UserModel extends BaseDatabaseModel
         }
     }
 
+    /** @param array<string, mixed> $config */
     public function __construct(array $config = [])
     {
         parent::__construct($config);
@@ -102,11 +112,13 @@ class UserModel extends BaseDatabaseModel
         $this->_data = null;
     }
 
+    /** @return string */
     private function buildQuery()
     {
         return 'Select users.*, contentbuilderng_users.limit_edit, contentbuilderng_users.limit_add, contentbuilderng_users.id As cb_id, contentbuilderng_users.form_id, contentbuilderng_users.verification_date_edit, contentbuilderng_users.verification_date_new, contentbuilderng_users.verification_date_view, contentbuilderng_users.verified_view, contentbuilderng_users.verified_new, contentbuilderng_users.verified_edit, contentbuilderng_users.records, contentbuilderng_users.published From #__users As users Left Join #__contentbuilderng_users As contentbuilderng_users On ( users.id = contentbuilderng_users.userid And contentbuilderng_users.form_id = ' . $this->getCurrentFormId() . ' ) Where users.id = ' . $this->_id;
     }
 
+    /** @return void */
     public function setListVerifiedView()
     {
         $items = $this->getSelectedUserIds();
@@ -126,6 +138,7 @@ class UserModel extends BaseDatabaseModel
         }
     }
 
+    /** @return void */
     public function setListNotVerifiedView()
     {
         $items = $this->getSelectedUserIds();
@@ -145,6 +158,7 @@ class UserModel extends BaseDatabaseModel
         }
     }
 
+    /** @return void */
     public function setListVerifiedNew()
     {
         $items = $this->getSelectedUserIds();
@@ -164,6 +178,7 @@ class UserModel extends BaseDatabaseModel
         }
     }
 
+    /** @return void */
     public function setListNotVerifiedNew()
     {
         $items = $this->getSelectedUserIds();
@@ -183,6 +198,7 @@ class UserModel extends BaseDatabaseModel
         }
     }
 
+    /** @return void */
     public function setListVerifiedEdit()
     {
         $items = $this->getSelectedUserIds();
@@ -202,6 +218,7 @@ class UserModel extends BaseDatabaseModel
         }
     }
 
+    /** @return void */
     public function setListNotVerifiedEdit()
     {
         $items = $this->getSelectedUserIds();
@@ -221,6 +238,7 @@ class UserModel extends BaseDatabaseModel
         }
     }
 
+    /** @return mixed */
     public function getData()
     {
         // Lets load the data if it doesn't already exist
@@ -238,6 +256,7 @@ class UserModel extends BaseDatabaseModel
         return null;
     }
 
+    /** @return bool */
     public function store()
     {
         $insert = 0;

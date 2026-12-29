@@ -120,6 +120,7 @@ final class SchemaService
      * removes the others. MySQL's DELETE with ORDER BY + LIMIT is deterministic:
      * ordering DESC and deleting the first (duplicateCount - 1) rows always leaves
      * the single smallest value behind.
+     * @param list<string> $columns
      */
     private function removeDuplicateRows(DatabaseInterface $db, string $tableAlias, array $columns, string $orderColumn): void
     {
@@ -158,6 +159,7 @@ final class SchemaService
         }
     }
 
+    /** @param list<string> $columns */
     private function ensureUniqueIndex(DatabaseInterface $db, string $tableAlias, string $indexName, array $columns): void
     {
         $tableName = $db->quoteName($tableAlias);
@@ -595,6 +597,7 @@ final class SchemaService
         };
     }
 
+    /** @return array<mixed> */
     private function getStoragesTableColumnsLower(): array
     {
         $db = $this->db();
@@ -728,6 +731,7 @@ final class SchemaService
         }
     }
 
+    /** @return array<string, bool> */
     private function getIndexedColumns(DatabaseInterface $db, string $tableQN): array
     {
         $indexed = [];
@@ -750,6 +754,7 @@ final class SchemaService
         return $indexed;
     }
 
+    /** @return array<string, array<string, array<int, mixed>|int|string>> */
     private function getTableIndexes(DatabaseInterface $db, string $tableQN): array
     {
         $indexMap = [];
@@ -805,6 +810,7 @@ final class SchemaService
         return $indexMap;
     }
 
+    /** @param array<string, mixed> $indexDefinition */
     private function indexDefinitionSignature(array $indexDefinition): string
     {
         $parts = [];

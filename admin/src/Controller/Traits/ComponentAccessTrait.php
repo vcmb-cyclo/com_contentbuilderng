@@ -52,7 +52,7 @@ trait ComponentAccessTrait
             throw new \RuntimeException('Unexpected application instance');
         }
 
-        if (!$app->getIdentity()->authorise('core.manage', 'com_contentbuilderng')) {
+        if (!$app->getIdentity()?->authorise('core.manage', 'com_contentbuilderng')) {
             throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
     }

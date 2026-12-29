@@ -47,9 +47,10 @@ class ExportModel extends BaseDatabaseModel
 
     private readonly RuntimeUtilityService $runtimeUtilityService;
     private readonly ListSupportService $listSupportService;
+    /** @var bool */
     private $frontend = false;
 
-    /** @var array<string, list<string>> */
+    /** @var array<int|string, list<string>> */
     private array $recordFilters = [];
 
     /** @var array<string, int|string> */
@@ -57,9 +58,11 @@ class ExportModel extends BaseDatabaseModel
 
     protected int $_id = 0;
 
+    /** @var array<\stdClass>|null */
     protected ?array $_data = null;
     private SiteApplication $app;
 
+    /** @param array<string, mixed> $config */
     public function __construct($config)
     {
         parent::__construct($config);
@@ -119,6 +122,10 @@ class ExportModel extends BaseDatabaseModel
         $app->getSession()->set($option . 'formsd_id', $this->_id);
     }
 
+    /**
+     * @param int $id
+     * @return void
+     */
     public function setId($id)
     {
         // Set id and wipe data
@@ -142,7 +149,7 @@ class ExportModel extends BaseDatabaseModel
 
     /**
      * Gets the currencies
-     * @return object|null
+     * @return \stdClass|null
      */
     public function getData()
     {
@@ -174,7 +181,7 @@ class ExportModel extends BaseDatabaseModel
                 $data->form_id = $this->_id;
                 if ($data->type && $data->reference_id) {
                     $data->form = \CB\Component\Contentbuilderng\Administrator\Helper\FormSourceFactory::getForm($data->type, $data->reference_id);
-                    if (!$data->form->exists) {
+                    if (!$data->form?->exists) {
                         throw new \Exception(Text::_('COM_CONTENTBUILDERNG_FORM_NOT_FOUND'), 404);
                     }
                     $searchable_elements = $this->listSupportService->getListSearchableElements($this->_id);

@@ -120,26 +120,17 @@ fichiers modifiés d'une PR, ce qui empêche la dette de croître sans la résor
    `code-style` est désormais une dépendance du job `package`, ce qu'il
    n'était pas avant faute de pouvoir tourner de façon inconditionnelle.
 
-3. **PHPStan : monter le niveau un cran à la fois — pas commencé.** À chaque
-   cran, regénérer
-   la baseline puis la résorber, ne jamais l'agrandir :
-
-   | Niveau | Ce qu'il ajoute | Charge estimée |
-   |---|---|---:|
-   | 3 | types de retour, propriétés | 1 j |
-   | 4 | code mort, conditions toujours vraies | 2 j |
-   | 5 | types des arguments passés | 3 j |
-   | 6 | **types manquants** (le vrai saut) | 5 – 8 j |
-
-   S'arrêter à 6. Les niveaux 7-8 exigent une couverture de typage que le
-   code legacy (`types/`, `EditModel`) ne pourra pas offrir avant D et F.
+3. ✅ **Fait (2026-12-29). PHPStan au niveau 8**, passé directement depuis le
+   niveau 2. La baseline est ramenée de 237 erreurs à 11 : constructeur de
+   `Router` imposé par Joomla, gardes d'application défensives des vues et
+   valeurs modifiables par le code `eval` des gabarits. Les signatures Joomla
+   imprécises sont corrigées dans `phpstan-stubs/`, pas par des exceptions.
 
 4. **Ajouter un garde anti-régression de baseline — pas commencé.** En CI :
    échouer si le nombre de lignes de `phpstan-baseline.neon` augmente.
 
-**Livrable.** PSR-12 vérifié en gate global ✅ (2026-08-01), PHPStan niveau 6
-❌, baseline strictement décroissante ❌. Charge restante : 11 – 16 j
-(étapes 3-4 seules).
+**Livrable.** PSR-12 vérifié en gate global ✅ (2026-08-01), PHPStan niveau 8
+✅ (2026-12-29), baseline strictement décroissante ❌ (étape 4 seule restante).
 
 ---
 
@@ -642,6 +633,6 @@ wc -l phpstan-baseline.neon
 cd admin && vendor/bin/phpunit --coverage-text
 ```
 
-**Critère de sortie global :** aucune méthode > 150 lignes, PHPStan niveau 6
+**Critère de sortie global :** aucune méthode > 150 lignes, PHPStan niveau 8
 sans baseline, PSR-12 sans exclusion, couverture du chemin de soumission
 d'enregistrement.

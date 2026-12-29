@@ -1,0 +1,108 @@
+<?php
+
+/**
+ * Joomla documents quoteName() as returning "array|string, same type of $name".
+ * These stubs express that relation so PHPStan can resolve each call.
+ */
+
+namespace Joomla\Database;
+
+interface DatabaseInterface
+{
+    /**
+     * Drivers cast scalars and null to string before escaping them.
+     *
+     * @param array<string|int|float|null>|string|int|float|null $text
+     * @param bool $escape
+     *
+     * @return string
+     */
+    public function quote($text, $escape = true);
+
+    /**
+     * @param array<string>|string      $name
+     * @param array<string|null>|string|null $as
+     *
+     * @return ($name is array ? array<string> : string)
+     */
+    public function quoteName($name, $as = null);
+}
+
+abstract class DatabaseDriver implements DatabaseInterface
+{
+    /**
+     * Drivers cast scalars and null to string before escaping them.
+     *
+     * @param array<string|int|float|null>|string|int|float|null $text
+     * @param bool $escape
+     *
+     * @return string
+     */
+    public function quote($text, $escape = true);
+
+    /**
+     * @param array<string>|string      $name
+     * @param array<string|null>|string|null $as
+     *
+     * @return ($name is array ? array<string> : string)
+     */
+    public function quoteName($name, $as = null);
+
+    /**
+     * @param array<string>|string      $name
+     * @param array<string|null>|string|null $as
+     *
+     * @return ($name is array ? array<string> : string)
+     */
+    public function qn($name, $as = null);
+}
+
+interface QueryInterface
+{
+    /**
+     * Drivers cast scalars and null to string before escaping them.
+     *
+     * @param array<string|int|float|null>|string|int|float|null $text
+     * @param bool $escape
+     *
+     * @return string
+     */
+    public function quote($text, $escape = true);
+
+    /**
+     * @param array<string>|string      $name
+     * @param array<string|null>|string|null $as
+     *
+     * @return ($name is array ? array<string> : string)
+     */
+    public function quoteName($name, $as = null);
+}
+
+abstract class DatabaseQuery implements QueryInterface
+{
+    /**
+     * Drivers cast scalars and null to string before escaping them.
+     *
+     * @param array<string|int|float|null>|string|int|float|null $text
+     * @param bool $escape
+     *
+     * @return string
+     */
+    public function quote($text, $escape = true);
+
+    /**
+     * @param array<string>|string      $name
+     * @param array<string|null>|string|null $as
+     *
+     * @return ($name is array ? array<string> : string)
+     */
+    public function quoteName($name, $as = null);
+
+    /**
+     * @param array<string>|string      $name
+     * @param array<string|null>|string|null $as
+     *
+     * @return ($name is array ? array<string> : string)
+     */
+    public function qn($name, $as = null);
+}

@@ -24,6 +24,8 @@ use Joomla\CMS\Event\GenericEvent as Event;
 use Joomla\Event\SubscriberInterface;
 use CB\Component\Contentbuilderng\Administrator\Helper\Logger;
 use CB\Component\Contentbuilderng\Administrator\Helper\TemplateFieldOrderHelper;
+use CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng;
+use CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng;
 
 final class Dark extends CMSPlugin implements SubscriberInterface
 {
@@ -36,6 +38,7 @@ final class Dark extends CMSPlugin implements SubscriberInterface
         return $requestedTheme === '' || $requestedTheme === self::THEME_NAME;
     }
 
+    /** @return array<string, string> */
     public static function getSubscribedEvents(): array
     {
         return [
@@ -66,10 +69,14 @@ final class Dark extends CMSPlugin implements SubscriberInterface
      * CSS / JS events
      * ========================= */
 
+    /**
+     * @param mixed $event
+     * @return string|null
+     */
     public function onContentTemplateJavascript($event = null)
     {
         if ($event instanceof Event && !$this->acceptsThemeEvent($event)) {
-            return;
+            return null;
         }
 
         $out = '';
@@ -77,49 +84,61 @@ final class Dark extends CMSPlugin implements SubscriberInterface
         // Event dispatch mode.
         if ($event instanceof Event) {
             $this->pushEventResult($event, $out);
-            return;
+            return null;
         }
 
         // Direct return mode.
         return $out;
     }
 
+    /**
+     * @param mixed $event
+     * @return string|null
+     */
     public function onEditableTemplateJavascript($event = null)
     {
         if ($event instanceof Event && !$this->acceptsThemeEvent($event)) {
-            return;
+            return null;
         }
 
         $out = '';
 
         if ($event instanceof Event) {
             $this->pushEventResult($event, $out);
-            return;
+            return null;
         }
 
         return $out;
     }
 
+    /**
+     * @param mixed $event
+     * @return string|null
+     */
     public function onListViewJavascript($event = null)
     {
         if ($event instanceof Event && !$this->acceptsThemeEvent($event)) {
-            return;
+            return null;
         }
 
         $out = '';
 
         if ($event instanceof Event) {
             $this->pushEventResult($event, $out);
-            return;
+            return null;
         }
 
         return $out;
     }
 
+    /**
+     * @param mixed $event
+     * @return string|null
+     */
     public function onContentTemplateCss($event = null)
     {
         if ($event instanceof Event && !$this->acceptsThemeEvent($event)) {
-            return;
+            return null;
         }
 
         $thothBase = \JPATH_PLUGINS . '/contentbuilderng_themes/thoth/css/content.css';
@@ -129,12 +148,16 @@ final class Dark extends CMSPlugin implements SubscriberInterface
 
         if ($event instanceof Event) {
             $this->pushEventResult($event, $out);
-            return;
+            return null;
         }
 
         return $out;
     }
 
+    /**
+     * @param mixed $event
+     * @return mixed
+     */
     public function onEditableTemplateCss($event = null)
     {
         if ($event instanceof Event && !$this->acceptsThemeEvent($event)) {
@@ -145,10 +168,14 @@ final class Dark extends CMSPlugin implements SubscriberInterface
         return $this->onContentTemplateCss($event);
     }
 
+    /**
+     * @param mixed $event
+     * @return string|null
+     */
     public function onListViewCss($event = null)
     {
         if ($event instanceof Event && !$this->acceptsThemeEvent($event)) {
-            return;
+            return null;
         }
 
         $thothBase = \JPATH_PLUGINS . '/contentbuilderng_themes/thoth/css/list.css';
@@ -159,7 +186,7 @@ final class Dark extends CMSPlugin implements SubscriberInterface
 
         if ($event instanceof Event) {
             $this->pushEventResult($event, $out);
-            return;
+            return null;
         }
 
         return $out;
@@ -169,13 +196,18 @@ final class Dark extends CMSPlugin implements SubscriberInterface
      * Template samples
      * ========================= */
 
+    /**
+     * @param mixed $arg0
+     * @param mixed $arg1
+     * @return string|null
+     */
     public function onContentTemplateSample($arg0, $arg1 = null)
     {
         // Event dispatch mode: dispatch(new Event('onContentTemplateSample', [$id, $form]))
         if ($arg0 instanceof Event) {
             $event = $arg0;
             if (!$this->acceptsThemeEvent($event)) {
-                return;
+                return null;
             }
             $args  = $event->getArguments();
 
@@ -184,7 +216,7 @@ final class Dark extends CMSPlugin implements SubscriberInterface
 
             $out = $this->buildContentTemplateSample($contentbuilderng_form_id, $form);
             $this->pushEventResult($event, $out);
-            return;
+            return null;
         }
 
         // Direct call mode: onContentTemplateSample($id, $form)
@@ -194,9 +226,10 @@ final class Dark extends CMSPlugin implements SubscriberInterface
         return $this->buildContentTemplateSample($contentbuilderng_form_id, $form);
     }
 
+    /** @param mixed $form */
     private function buildContentTemplateSample(int $contentbuilderng_form_id, $form): string
     {
-        if (!$contentbuilderng_form_id || !is_object($form)) {
+        if (!$contentbuilderng_form_id || (!$form instanceof contentbuilderng_com_breezingformsng && !$form instanceof contentbuilderng_com_contentbuilderng)) {
             return '';
         }
 
@@ -220,12 +253,17 @@ final class Dark extends CMSPlugin implements SubscriberInterface
         return $out;
     }
 
+    /**
+     * @param mixed $arg0
+     * @param mixed $arg1
+     * @return string|null
+     */
     public function onEditableTemplateSample($arg0, $arg1 = null)
     {
         if ($arg0 instanceof Event) {
             $event = $arg0;
             if (!$this->acceptsThemeEvent($event)) {
-                return;
+                return null;
             }
             $args  = $event->getArguments();
 
@@ -234,7 +272,7 @@ final class Dark extends CMSPlugin implements SubscriberInterface
 
             $out = $this->buildEditableTemplateSample($contentbuilderng_form_id, $form);
             $this->pushEventResult($event, $out);
-            return;
+            return null;
         }
 
         $contentbuilderng_form_id = (int) $arg0;
@@ -243,9 +281,10 @@ final class Dark extends CMSPlugin implements SubscriberInterface
         return $this->buildEditableTemplateSample($contentbuilderng_form_id, $form);
     }
 
+    /** @param mixed $form */
     private function buildEditableTemplateSample(int $contentbuilderng_form_id, $form): string
     {
-        if (!$contentbuilderng_form_id || !is_object($form)) {
+        if (!$contentbuilderng_form_id || (!$form instanceof contentbuilderng_com_breezingformsng && !$form instanceof contentbuilderng_com_contentbuilderng)) {
             return '';
         }
 
@@ -286,6 +325,7 @@ final class Dark extends CMSPlugin implements SubscriberInterface
         return $out;
     }
 
+    /** @return array<mixed> */
     private function fetchElementTypes(DatabaseInterface $db, int $contentbuilderng_form_id, bool $editableOnly, bool $detailOnly = false): array
     {
         $query = $db->getQuery(true)

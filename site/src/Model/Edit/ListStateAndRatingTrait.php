@@ -21,6 +21,10 @@ namespace CB\Component\Contentbuilderng\Site\Model\Edit;
  */
 trait ListStateAndRatingTrait
 {
+    /**
+     * @param \stdClass $data
+     * @return \stdClass
+     */
     private function appendListStateData(object $data): object
     {
         $data->cb_record_id = $this->listSupportService->getInternalRecordId(
@@ -52,6 +56,10 @@ trait ListStateAndRatingTrait
         return $data;
     }
 
+    /**
+     * @param \stdClass $data
+     * @return \stdClass
+     */
     private function appendRatingData(object $data): object
     {
         $data->list_rating = (int) ($data->list_rating ?? 0);

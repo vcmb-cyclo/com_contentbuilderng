@@ -22,6 +22,7 @@ use CB\Component\Contentbuilderng\Administrator\Service\PermissionService;
 use CB\Component\Contentbuilderng\Administrator\Helper\FormSourceFactory;
 final class ContentbuilderngPermissionObserver extends CMSPlugin implements SubscriberInterface
 {
+    /** @return array<string, string> */
     public static function getSubscribedEvents(): array
     {
         return ['onContentPrepare' => 'onContentPrepare'];
@@ -29,6 +30,13 @@ final class ContentbuilderngPermissionObserver extends CMSPlugin implements Subs
 
 
 
+    /**
+     * @param mixed $article
+     * @param mixed $context
+     * @param mixed $limitstart
+     * @param mixed $params
+     * @return bool
+     */
     public function onContentPrepare($context = '', $article = null, $params = null, $limitstart = 0)
     {
         if ($context instanceof \Joomla\Event\EventInterface) {
@@ -38,6 +46,8 @@ final class ContentbuilderngPermissionObserver extends CMSPlugin implements Subs
             $params = $event->getArgument('params') ?? $params;
             $limitstart = (int) ($event->getArgument('page') ?? $event->getArgument('limitstart') ?? $limitstart);
         }
+
+        /** @var \stdClass|null $article Joomla passes a table or a plain object, both used as property bags. */
 
         if (isset($article->id) && $article->id) {
             $frontend = true;

@@ -15,6 +15,7 @@
 
 use Joomla\CMS\Language\Text;
 
+/** @var array<string, mixed> $displayData */
 $item = $displayData['item'] ?? null;
 $renderCheckbox = $displayData['renderCheckbox'] ?? null;
 $listStatesActionPlugins = is_array($displayData['listStatesActionPlugins'] ?? null) ? $displayData['listStatesActionPlugins'] : [];

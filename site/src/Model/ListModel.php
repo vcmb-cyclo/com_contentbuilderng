@@ -51,6 +51,7 @@ class ListModel extends BaseListModel
 
     protected int $_id = 0;
 
+    /** @var array<\stdClass>|null */
     protected ?array $_data = null; // si tu veux être propre avec _data aussi
 
     protected bool $directStorageMode = false;
@@ -63,26 +64,33 @@ class ListModel extends BaseListModel
      */
     private $_total = null;
 
+    /** @var bool */
     private $_menu_item = false;
 
+    /** @var bool */
     private $frontend = true;
 
-    /** @var array<string, list<string>> */
+    /** @var array<int|string, list<string>> */
     private array $recordFilters = [];
 
     /** @var array<string, int|string> */
     private array $recordFilterOrder = [];
 
+    /** @var bool|int */
     private $_show_page_heading = true;
 
+    /** @var mixed */
     private $_page_class = '';
 
+    /** @var mixed */
     private $_page_title = '';
 
+    /** @var mixed */
     private $_page_heading = '';
 
     private AdministratorApplication|SiteApplication $app;
 
+    /** @param array<string, mixed> $config */
     public function __construct(
         array $config = [],
         ?MVCFactoryInterface $factory = null
@@ -218,10 +226,11 @@ class ListModel extends BaseListModel
             if (is_object($item)) {
                 $resolvedMenuParams = $menu->getParams((int) $item->id);
                 $rawShowPageHeading = $item->getParams()->get('show_page_heading', null);
-                $resolvedShowPageHeading = $app->getParams()->get(
-                    'show_page_heading',
-                    $resolvedMenuParams?->get('show_page_heading', null)
-                );
+                $menuShowPageHeading = $resolvedMenuParams?->get('show_page_heading', null);
+                // Only the site application exposes merged page parameters.
+                $resolvedShowPageHeading = method_exists($app, 'getParams')
+                    ? $app->getParams()->get('show_page_heading', $menuShowPageHeading)
+                    : $menuShowPageHeading;
                 $this->_show_page_heading = MenuParamHelper::resolvePageHeadingToggle(
                     $app,
                     $rawShowPageHeading ?? '',
@@ -345,7 +354,10 @@ class ListModel extends BaseListModel
         return $limit >= 1 && $limit <= 5000 ? $limit : null;
     }
 
-    /** @param array<int, object> $items @return array<int, object> */
+    /**
+     * @param array<int, object> $items
+     * @return array<int, object>
+     */
     private function applyEmbeddedResultLimit(array $items): array
     {
         $limit = $this->getEmbeddedResultLimit();
@@ -442,6 +454,7 @@ class ListModel extends BaseListModel
         $session->remove('com_contentbuilderng.filter_article_categories.' . $this->_id);
     }
 
+    /** @return \stdClass */
     protected function loadDirectStorageDefinition(): object
     {
         $storageId = $this->getDirectStorageId();
@@ -492,6 +505,7 @@ class ListModel extends BaseListModel
         return $storage;
     }
 
+    /** @return \stdClass */
     protected function getDirectStorageListSubject(): object
     {
         $app = $this->app;
@@ -665,7 +679,7 @@ class ListModel extends BaseListModel
 
     /**
      * Gets the currencies
-     * @return object|null
+     * @return \stdClass|null
      */
     function getData()
     {
@@ -732,7 +746,7 @@ class ListModel extends BaseListModel
                 $data->form_id = $this->_id;
                 if ($data->type && $data->reference_id) {
                     $data->form = FormSourceFactory::getForm($data->type, $data->reference_id);
-                    if (!$data->form->exists) {
+                    if (!$data->form?->exists) {
                         throw new \Exception(Text::_('COM_CONTENTBUILDERNG_FORM_NOT_FOUND'), 404);
                     }
                     $isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
@@ -1256,7 +1270,7 @@ class ListModel extends BaseListModel
                     if ($tagPos == 0) {
                         $introtext = $data->intro_text;
                     } else {
-                        list($introtext, $fulltext) = preg_split($pattern, $data->intro_text, 2);
+                        list($introtext, $fulltext) = preg_split($pattern, $data->intro_text, 2) ?: [$data->intro_text, ''];
                     }
 
                     $data->intro_text = $introtext . ($fulltext ? '<br/><br/>' . $fulltext : '');

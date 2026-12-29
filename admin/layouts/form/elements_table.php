@@ -17,6 +17,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use CB\Component\Contentbuilderng\Administrator\Helper\ContentbuilderngHelper;
 
+/** @var array<string, mixed> $displayData */
 $elements = is_array($displayData['elements'] ?? null) ? $displayData['elements'] : [];
 $pagination = $displayData['pagination'] ?? null;
 $ordering = (bool) ($displayData['ordering'] ?? false);

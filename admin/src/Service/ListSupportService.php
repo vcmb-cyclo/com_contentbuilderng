@@ -19,6 +19,11 @@ class ListSupportService
         return new self(RuntimeContextHelper::getDatabase());
     }
 
+    /**
+     * @param array<mixed> $items
+     * @param mixed $referenceId
+     * @return array<string, array<mixed>>
+     */
     public function getListRecordMeta(array $items, int $formId, string $type, $referenceId): array
     {
         $recordIds = $this->collectRecordIds($items);
@@ -93,6 +98,10 @@ class ListSupportService
         return $meta;
     }
 
+    /**
+     * @param mixed $recordId
+     * @param mixed $referenceId
+     */
     public function getInternalRecordId(string $type, $referenceId, $recordId): int
     {
         if ($type === '' || !$referenceId || $recordId === null || $recordId === '') {
@@ -111,6 +120,7 @@ class ListSupportService
         return (int) $this->db->loadResult();
     }
 
+    /** @return array<mixed> */
     public function getListSearchableElements(int $formId): array
     {
         $db = $this->db;
@@ -126,6 +136,7 @@ class ListSupportService
         return (array) $db->loadColumn();
     }
 
+    /** @return array<mixed> */
     public function getListLinkableElements(int $formId): array
     {
         $db = $this->db;
@@ -140,6 +151,7 @@ class ListSupportService
         return (array) $db->loadColumn();
     }
 
+    /** @return array<mixed> */
     public function getListEditableElements(int $formId): array
     {
         $db = $this->db;
@@ -155,6 +167,7 @@ class ListSupportService
         return (array) $db->loadColumn();
     }
 
+    /** @return array<mixed> */
     public function getListNonEditableElements(int $formId): array
     {
         $db = $this->db;
@@ -168,6 +181,7 @@ class ListSupportService
         return (array) $db->loadColumn();
     }
 
+    /** @return array<mixed> */
     public function getListStates(int $formId): array
     {
         $db = $this->db;
@@ -182,6 +196,10 @@ class ListSupportService
         return (array) $db->loadAssocList();
     }
 
+    /**
+     * @param list<\stdClass> $items
+     * @return array<mixed>
+     */
     public function getStateColors(array $items, int $formId): array
     {
         $recordIds = $this->collectRecordIds($items);
@@ -216,6 +234,10 @@ class ListSupportService
         return $out;
     }
 
+    /**
+     * @param list<\stdClass> $items
+     * @return array<int>
+     */
     public function getStateIds(array $items, int $formId): array
     {
         $recordIds = $this->collectRecordIds($items);
@@ -250,6 +272,10 @@ class ListSupportService
         return $out;
     }
 
+    /**
+     * @param list<\stdClass> $items
+     * @return array<mixed>
+     */
     public function getStateTitles(array $items, int $formId): array
     {
         $recordIds = $this->collectRecordIds($items);
@@ -284,6 +310,11 @@ class ListSupportService
         return $out;
     }
 
+    /**
+     * @param array<mixed> $items
+     * @param mixed $referenceId
+     * @return array<mixed>
+     */
     public function getRecordsPublishInfo(array $items, string $type, $referenceId): array
     {
         if (!$referenceId) {
@@ -316,6 +347,11 @@ class ListSupportService
         return $out;
     }
 
+    /**
+     * @param array<mixed> $items
+     * @param mixed $referenceId
+     * @return array<mixed>
+     */
     public function getRecordsLanguage(array $items, string $type, $referenceId): array
     {
         if (!$referenceId) {
@@ -347,6 +383,10 @@ class ListSupportService
         return $out;
     }
 
+    /**
+     * @param array<mixed> $items
+     * @return list<string>
+     */
     private function collectRecordIds(array $items): array
     {
         $recordIds = [];

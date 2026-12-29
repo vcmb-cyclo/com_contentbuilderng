@@ -36,6 +36,7 @@ class Dispatcher extends ComponentDispatcher
     public function dispatch(): void
     {
         $input = $this->input;
+        /** @var \Joomla\CMS\Application\SiteApplication $app */
         $app = $this->app;
         $storageId = $input->getInt('storage_id', 0);
 
@@ -110,7 +111,7 @@ class Dispatcher extends ComponentDispatcher
         $itemId = $input->getInt('Itemid', 0);
         $item = $itemId > 0 ? $menu->getItem($itemId) : $menu->getActive();
 
-        if ($itemId === 0 && is_object($item) && isset($item->id)) {
+        if ($itemId === 0 && is_object($item)) {
             $itemId = (int) $item->id;
             $input->set('Itemid', $itemId);
         }
@@ -129,7 +130,7 @@ class Dispatcher extends ComponentDispatcher
             }
         }
 
-        if (is_object($item)) {
+        if (is_object($item) && method_exists($item, 'getParams')) {
             $params = $item->getParams();
             $queryView = (string) ($item->query['view'] ?? '');
             $requestView = $input->getCmd('view', '');

@@ -65,6 +65,7 @@ final class MenuViewAuditHelper
             $params = self::decodeMenuParams($menu['params'] ?? null);
             $query = [];
             parse_str((string) parse_url($link, PHP_URL_QUERY), $query);
+            /** @var array<string, string> $query Menu links only carry scalar parameters. */
 
             $target = trim((string) ($query['task'] ?? $query['view'] ?? 'list.display'));
             $formIdFromLink = (int) ($query['id'] ?? 0);
@@ -142,6 +143,7 @@ final class MenuViewAuditHelper
     }
 
     /**
+     * @param mixed $params
      * @return array<string,mixed>
      */
     public static function decodeMenuParams($params): array

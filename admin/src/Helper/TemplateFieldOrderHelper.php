@@ -8,6 +8,10 @@ use Joomla\Database\DatabaseInterface;
 
 final class TemplateFieldOrderHelper
 {
+    /**
+     * @param \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng $form
+     * @return array<string, mixed>
+     */
     public static function getOrderedNames(DatabaseInterface $db, int $formId, object $form): array
     {
         $sourceNames = (array) $form->getElementNames();

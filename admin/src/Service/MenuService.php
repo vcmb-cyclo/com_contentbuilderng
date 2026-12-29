@@ -13,11 +13,21 @@ class MenuService
     ) {
     }
 
+    /**
+     * @param mixed $contentbuilderngFormId
+     * @param mixed $name
+     * @param mixed $update
+     */
     public function createBackendMenuItem($contentbuilderngFormId, $name, $update): void
     {
         $this->createBackendMenuItem3($contentbuilderngFormId, $name, $update);
     }
 
+    /**
+     * @param mixed $contentbuilderngFormId
+     * @param mixed $name
+     * @param mixed $update
+     */
     public function createBackendMenuItem15($contentbuilderngFormId, $name, $update): void
     {
         $db = $this->db;
@@ -115,6 +125,11 @@ class MenuService
         }
     }
 
+    /**
+     * @param mixed $contentbuilderngFormId
+     * @param mixed $name
+     * @param mixed $update
+     */
     public function createBackendMenuItem16($contentbuilderngFormId, $name, $update): void
     {
         if (!trim((string) $name)) {
@@ -255,6 +270,11 @@ class MenuService
         }
     }
 
+    /**
+     * @param mixed $contentbuilderngFormId
+     * @param mixed $name
+     * @param mixed $update
+     */
     public function createBackendMenuItem3($contentbuilderngFormId, $name, $update): void
     {
         if (!trim((string) $name)) {

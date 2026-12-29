@@ -2,7 +2,7 @@ includes:
     - phpstan-baseline.neon
 
 parameters:
-    level: 4
+    level: 8
     phpVersion:
         min: 80300
         max: 80500
@@ -21,6 +21,9 @@ parameters:
     # Point "joomla-stubs" at a Joomla 6 root (symlink locally, checkout in CI).
     scanDirectories:
         - joomla-stubs/libraries
+    stubFiles:
+        - phpstan-stubs/joomla-cms.stub
+        - phpstan-stubs/joomla-database.stub
     treatPhpDocTypesAsCertain: false
     # Include paths are built from JPATH_* constants and only resolve in a
     # deployed Joomla install, not in the repository layout.

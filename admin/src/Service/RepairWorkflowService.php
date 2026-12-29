@@ -64,6 +64,7 @@ class RepairWorkflowService
     ) {
     }
 
+    /** @return array<string, list<array<string, mixed>>|bool|int|string> */
     public function createWorkflowState(): array
     {
         $steps = [];
@@ -134,12 +135,17 @@ class RepairWorkflowService
         ];
     }
 
+    /** @return array<mixed> */
     public function getWorkflowState(AdministratorApplication $app): array
     {
         $workflow = $app->getUserState(self::WORKFLOW_STATE_KEY, []);
         return is_array($workflow) ? $workflow : [];
     }
 
+    /**
+     * @param array<mixed> $workflow
+     * @return array<mixed>
+     */
     public function advanceToNextPendingStep(array $workflow, int $currentIndex): array
     {
         $steps = array_values((array) ($workflow['steps'] ?? []));
@@ -164,6 +170,7 @@ class RepairWorkflowService
         return $workflow;
     }
 
+    /** @return array<mixed> */
     public function executeStep(string $stepId): array
     {
         return match ($stepId) {
@@ -186,11 +193,13 @@ class RepairWorkflowService
         };
     }
 
+    /** @return array<string, array<int, array<string, mixed>|string>|int> */
     private function repairBfFieldSync(DatabaseInterface $db): array
     {
         return BfFieldSyncAuditHelper::repair($db, $this->formSupportService);
     }
 
+    /** @param array<mixed> $result */
     public function logStepResult(string $stepId, string $action, array $result): void
     {
         $level = strtolower((string) ($result['level'] ?? 'info'));
@@ -226,6 +235,7 @@ class RepairWorkflowService
         $this->logStructuredReport('Audit repair completed', $blockLines, $context, 'info');
     }
 
+    /** @param array<string, array<array<mixed>|int|string>|int|string> $report */
     public function logAuditReport(array $report): void
     {
         $summary = (array) ($report['summary'] ?? []);
@@ -396,6 +406,7 @@ class RepairWorkflowService
         });
     }
 
+    /** @return array<string, array<string, mixed>> */
     private function buildPrechecks(DatabaseInterface $db): array
     {
         $prechecks = [];
@@ -764,6 +775,10 @@ class RepairWorkflowService
         return $prechecks;
     }
 
+    /**
+     * @param array<string, mixed> $summary
+     * @return array<string, list<string>|string>
+     */
     private function buildDuplicateIndexStepResult(array $summary): array
     {
         $scanned = (int) ($summary['scanned'] ?? 0);
@@ -808,6 +823,10 @@ class RepairWorkflowService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $summary
+     * @return array<string, list<string>|string>
+     */
     private function buildHistoricalTablesStepResult(array $summary): array
     {
         $scanned = (int) ($summary['scanned'] ?? 0);
@@ -843,6 +862,10 @@ class RepairWorkflowService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $summary
+     * @return array<string, list<string>|string>
+     */
     private function buildTableEncodingStepResult(array $summary): array
     {
         $supported = (bool) ($summary['supported'] ?? false);
@@ -905,6 +928,10 @@ class RepairWorkflowService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $summary
+     * @return array<string, list<string>|string>
+     */
     private function buildPackedDataStepResult(array $summary): array
     {
         $lines = [];
@@ -947,6 +974,10 @@ class RepairWorkflowService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $summary
+     * @return array<string, list<string>|string>
+     */
     private function buildAuditColumnsStepResult(array $summary): array
     {
         $lines = [];
@@ -984,6 +1015,10 @@ class RepairWorkflowService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $summary
+     * @return array<string, list<string>|string>
+     */
     private function buildFormAuditColumnsStepResult(array $summary): array
     {
         $lines = [];
@@ -1021,6 +1056,10 @@ class RepairWorkflowService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $summary
+     * @return array<string, list<string>|string>
+     */
     private function buildPluginDuplicateStepResult(array $summary): array
     {
         $lines = [];
@@ -1059,6 +1098,10 @@ class RepairWorkflowService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $summary
+     * @return array<string, list<string>|string>
+     */
     private function buildHistoricalMenuStepResult(array $summary): array
     {
         $lines = [];
@@ -1094,6 +1137,10 @@ class RepairWorkflowService
         ];
     }
 
+    /**
+     * @param array<mixed> $repairSummary
+     * @return array<string, list<string>|string>
+     */
     private function buildBfFieldSyncStepResult(array $repairSummary): array
     {
         $scanned        = (int) ($repairSummary['scanned'] ?? 0);
@@ -1159,6 +1206,10 @@ class RepairWorkflowService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $summary
+     * @return array<string, list<string>|string>
+     */
     private function buildElementReferenceConsistencyStepResult(array $summary): array
     {
         $lines = [];
@@ -1214,6 +1265,10 @@ class RepairWorkflowService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $summary
+     * @return array<string, list<string>|string>
+     */
     private function buildContentRecordDuplicatesStepResult(array $summary): array
     {
         $lines = [];
@@ -1257,6 +1312,10 @@ class RepairWorkflowService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $summary
+     * @return array<string, list<string>|string>
+     */
     private function buildBfContentRecordOrphansStepResult(array $summary): array
     {
         $lines = [];
@@ -1296,6 +1355,10 @@ class RepairWorkflowService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $summary
+     * @return array<string, list<string>|string>
+     */
     private function buildGeneratedArticleCategoryStepResult(array $summary): array
     {
         $lines = [];
@@ -1346,6 +1409,10 @@ class RepairWorkflowService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $summary
+     * @return array<string, list<string>|string>
+     */
     private function buildStaleLanguageFilesStepResult(array $summary): array
     {
         $lines = [];
@@ -1374,6 +1441,10 @@ class RepairWorkflowService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $summary
+     * @return array<string, list<string>|string>
+     */
     private function buildStaleInstallerTempStepResult(array $summary): array
     {
         $lines = [];
@@ -1402,6 +1473,10 @@ class RepairWorkflowService
         ];
     }
 
+    /**
+     * @param array<string, int|string> $context
+     * @param list<string> $lines
+     */
     private function logStructuredReport(string $title, array $lines, array $context = [], string $level = 'info'): void
     {
         $message = $title;

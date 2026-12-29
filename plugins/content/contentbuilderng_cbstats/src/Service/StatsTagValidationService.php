@@ -32,6 +32,7 @@ final class StatsTagValidationService
     /**
      * @param array<string, string> $attributes
      *
+     * @param array<string, bool> $quoted
      * @return list<array{code: string, parameter: string, value: string, detail: string}>
      */
     public static function validationErrors(array $attributes, int $fallbackId = 0, array $quoted = []): array

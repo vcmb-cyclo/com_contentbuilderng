@@ -78,9 +78,9 @@ final class CbStatsTitleSetService
     }
 
     /**
-     * @param array<string, string> $titleSetMappings
-     * @param array<string, string> $inlineMappings
-     * @return array<string, string>
+     * @param array<int|string, string> $titleSetMappings
+     * @param array<int|string, string> $inlineMappings
+     * @return array<int|string, string>
      */
     public static function merge(array $titleSetMappings, array $inlineMappings): array
     {

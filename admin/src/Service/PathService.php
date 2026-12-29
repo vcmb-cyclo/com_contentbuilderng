@@ -6,6 +6,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 class PathService
 {
+    /** @param string $path */
     public function makeSafeFolder($path): string
     {
         $path = $this->normalizePathSeparators((string) $path);

@@ -29,19 +29,35 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
 {
     protected $autoloadLanguage = true;
 
+    /** @var bool */
     private $test = false;
+    /** @var string */
     private $url = 'https://www.paypal.com';
+    /** @var mixed */
     private $business = '';
+    /** @var mixed */
     private $token = '';
+    /** @var string */
     private $locale = 'EN';
+    /** @var string */
     private $curreny = 'USD';
+    /** @var mixed */
     private $tax = 0;
+    /** @var bool */
     private $ipn = false;
+    /** @var mixed */
     private $item_number = 1;
+    /** @var mixed */
     private $name = 'Item';
+    /** @var float|int|string */
     private $amount = 0;
+    /** @var string */
     private $cancel_url = '';
 
+    /**
+     * @param array<string, mixed> $config
+     * @param mixed $subject
+     */
     public function __construct($subject, array $config = [])
     {
         parent::__construct($subject, $config);
@@ -60,6 +76,7 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
         }
     }
 
+    /** @return array<string, string> */
     public static function getSubscribedEvents(): array
     {
         return [
@@ -76,8 +93,6 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
      *
      * By that things like coupon codes may be implemented.
      *
-     * @param string $link the link that points to the verifier
-     * @param string $plugin_settings A query string with the plugin options
      * @return string empty for nothing (default) or a string to render instead of the default
      */
     public function onViewport(Event $event): string
@@ -92,8 +107,6 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
     /**
      * Will always be called by the verifier
      *
-     * @param type $return_url
-     * @param type $options
      * @return string empty if everything is ok, else a message describing the problem
      */
     public function onSetup(Event $event): string
@@ -120,8 +133,6 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
     /**
      * Will be called on forward, right after setup IF there is no verification yet
      *
-     * @param string $return_url
-     * @param array $options
      */
     public function onForward(Event $event): void
     {
@@ -171,8 +182,6 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
     /**
      * Will be called on verification
      *
-     * @param string $return_url
-     * @param array $options
      * @return mixed boolean false on errors or an array with the payment data
      */
     public function onVerify(Event $event)
@@ -208,7 +217,7 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
 
             curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
             curl_setopt($ch, CURLOPT_URL, $paypal . '/cgi-bin/webscr');
-            curl_setopt($ch, CURLOPT_POST, 1);
+            curl_setopt($ch, CURLOPT_POST, true);
             curl_setopt($ch, CURLOPT_POSTFIELDS, $req);
 
             ob_start();
@@ -219,18 +228,20 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
         } else {
             // try fsockopen
             $fp = fsockopen($paypal, 80, $errno, $errstr, 30);
-            fputs($fp, $header . $req);
             $res = '';
-            $headerdone = false;
-            while (!feof($fp)) {
-                $line = fgets($fp, 1024);
-                if (strcmp($line, "\r\n") == 0) {
-                    $headerdone = true;
-                } elseif ($headerdone) {
-                    $res .= $line;
+
+            if ($fp !== false) {
+                fputs($fp, $header . $req);
+                $headerdone = false;
+                while (($line = fgets($fp, 1024)) !== false) {
+                    if (strcmp($line, "\r\n") == 0) {
+                        $headerdone = true;
+                    } elseif ($headerdone) {
+                        $res .= $line;
+                    }
                 }
+                fclose($fp);
             }
-            fclose($fp);
         }
 
         $lines = explode("\n", $res);
@@ -262,7 +273,7 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
     /**
      *
      * @param string $return_url
-     * @param array $options
+     * @param array<mixed> $options
      * @return mixed boolean false on error, else an array with information about the payment
      */
     public function verifyIpn($return_url, $options)
@@ -301,7 +312,7 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
             $pointer = $ch;
             curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
             curl_setopt($ch, CURLOPT_URL, $paypal . '/cgi-bin/webscr');
-            curl_setopt($ch, CURLOPT_POST, 1);
+            curl_setopt($ch, CURLOPT_POST, true);
             curl_setopt($ch, CURLOPT_POSTFIELDS, $req);
 
             ob_start();
@@ -311,14 +322,16 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
             // try fsockopen
             $fp = fsockopen($paypal, 80, $errno, $errstr, 30);
             $pointer = $fp;
-            fputs($fp, $header . $req);
-            $headerdone = false;
-            while (!feof($fp)) {
-                $line = fgets($fp, 1024);
-                if (strcmp($line, "\r\n") == 0) {
-                    $headerdone = true;
-                } elseif ($headerdone) {
-                    $res .= $line;
+
+            if ($fp !== false) {
+                fputs($fp, $header . $req);
+                $headerdone = false;
+                while (($line = fgets($fp, 1024)) !== false) {
+                    if (strcmp($line, "\r\n") == 0) {
+                        $headerdone = true;
+                    } elseif ($headerdone) {
+                        $res .= $line;
+                    }
                 }
             }
         }
@@ -346,9 +359,11 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
 
         // should be kept open until sending the status headers
         if (function_exists('curl_init')) {
-            curl_close($pointer);
+            if ($pointer instanceof \CurlHandle) {
+                curl_close($pointer);
+            }
             ob_end_clean();
-        } else {
+        } elseif (is_resource($pointer)) {
             fclose($pointer);
         }
 

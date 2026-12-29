@@ -77,7 +77,7 @@ final class FormSourceFactory
      * @param   string     $type
      * @param   int|string $referenceId
      *
-     * @return  object|null
+     * @return  \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng|null
      */
     public static function getForm(string $type, $referenceId)
     {
@@ -106,6 +106,7 @@ final class FormSourceFactory
 
     /**
      * Instantiate known source type classes directly.
+     * @return \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng|null
      */
     private static function createKnownTypeForm(string $type, int $referenceId)
     {

@@ -132,7 +132,11 @@ final class CbStatsConfigService
             : ['values' => $values, 'status' => 'ok', 'source' => ''];
     }
 
-    /** @param array<string, string> $inline @param array<string, string> $configured @return array<string, string> */
+    /**
+     * @param array<string, string> $configured
+     * @param array<string, string> $inline
+     * @return array<string, string>
+     */
     public static function merge(array $configured, array $inline): array
     {
         $configLabels = array_intersect_key($configured, array_flip(self::SECTIONS['labels']));

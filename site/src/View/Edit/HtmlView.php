@@ -38,32 +38,58 @@ use CB\Component\Contentbuilderng\Administrator\Service\PermissionService;
 
 class HtmlView extends BaseHtmlView
 {
+    /** @var string */
     public $theme_css = '';
+    /** @var string */
     public $theme_js = '';
+    /** @var mixed */
     public $show_page_heading = false;
+    /** @var string */
     public $form_name = '';
+    /** @var mixed */
     public $page_title = '';
+    /** @var \stdClass|null */
     public $event;
+    /** @var int */
     public $record_id = 0;
+    /** @var mixed */
     public $edit_by_type = false;
     public bool $editable_template_configured = false;
+    /** @var mixed */
     public $latest = false;
+    /** @var mixed */
     public $back_button = false;
+    /** @var mixed */
     public $created = null;
+    /** @var mixed */
     public $created_by = null;
+    /** @var mixed */
     public $modified = null;
+    /** @var mixed */
     public $modified_by = null;
+    /** @var mixed */
     public $create_articles = false;
+    /** @var mixed */
     public $apply_button_title = '';
+    /** @var mixed */
     public $save_button_title = '';
+    /** @var int */
     public $id = 0;
+    /** @var mixed */
     public $article_options = null;
+    /** @var mixed */
     public $article_settings = null;
+    /** @var mixed */
     public $limited_options = false;
+    /** @var mixed */
     public $show_id_column = 0;
+    /** @var string|null */
     public $toc = null;
+    /** @var mixed */
     public $tpl = null;
+    /** @var int */
     public $prev_record_id = 0;
+    /** @var int */
     public $next_record_id = 0;
     public int $prev_record_start = 0;
     public int $next_record_start = 0;
@@ -84,9 +110,13 @@ class HtmlView extends BaseHtmlView
     public int $debug_show_cb_id = 0;
     public int $cb_record_id = 0;
     public int $list_state = 0;
+    /** @var array<mixed> */
     public array $states = [];
+    /** @var array<mixed> */
     public array $state_ids = [];
+    /** @var array<mixed> */
     public array $state_titles = [];
+    /** @var array<mixed> */
     public array $state_colors = [];
     public int $list_rating = 0;
     public int $rating_slots = 0;
@@ -95,9 +125,13 @@ class HtmlView extends BaseHtmlView
     public int $rating_sum = 0;
     public float $render_time_ms = 0;
 
+    /** @var mixed */
     protected $state;
+    /** @var mixed */
     protected $item;
+    /** @var mixed */
     protected $form;
+    /** @var array<mixed> */
     private array $breezingFormsRenderCache = [];
     private ?bool $frontendEditAllowedForNavigation = null;
     private ?bool $ownerEditNavigationEnabled = null;
@@ -143,7 +177,7 @@ class HtmlView extends BaseHtmlView
         if ($this->frontendEditAllowedForNavigation === null) {
             $permissions = $this->getStoredFrontendPermissions();
             $user = $this->getApp()->getIdentity();
-            $groups = method_exists($user, 'getAuthorisedGroups') ? (array) $user->getAuthorisedGroups() : [];
+            $groups = (array) $user?->getAuthorisedGroups();
 
             $this->frontendEditAllowedForNavigation = false;
             if ($this->canUseEditPermissionBase($permissions)) {
@@ -159,6 +193,7 @@ class HtmlView extends BaseHtmlView
         return $this->frontendEditAllowedForNavigation;
     }
 
+    /** @param array<mixed> $permissions */
     private function canUseEditPermissionBase(array $permissions): bool
     {
         return ($permissions['published'] ?? false) === true
@@ -220,6 +255,7 @@ class HtmlView extends BaseHtmlView
             && (bool) $this->form->isOwner($this->getOwnerEditNavigationUserId(), $recordId);
     }
 
+    /** @param array<mixed> $recordIds */
     private function findEditableRecordId(array $recordIds): int
     {
         foreach ($recordIds as $recordId) {
@@ -233,6 +269,10 @@ class HtmlView extends BaseHtmlView
         return 0;
     }
 
+    /**
+     * @return array<string, int>
+     * @param \stdClass $subject
+     */
     private function resolveSiblingRecordIdsByRecordId(object $subject, int $currentRecordId): array
     {
         $app = $this->getApp();
@@ -287,6 +327,7 @@ class HtmlView extends BaseHtmlView
         return ['previous' => $previous, 'next' => $next];
     }
 
+    /** @return array<string, string> */
     private function getListPaginationStateKeys(int $formId): array
     {
         $app = $this->getApp();
@@ -306,6 +347,10 @@ class HtmlView extends BaseHtmlView
         ];
     }
 
+    /**
+     * @return array<mixed>
+     * @param \stdClass $subject
+     */
     private function resolveSiblingRecordIds(object $subject): array
     {
         $app = $this->getApp();
@@ -340,7 +385,7 @@ class HtmlView extends BaseHtmlView
             $factory = $app->bootComponent('com_contentbuilderng')->getMVCFactory();
             $listModel = $factory->createModel('List', 'Site', ['ignore_request' => false]);
 
-            if (!$listModel || !method_exists($listModel, 'getData')) {
+            if (!is_object($listModel) || !method_exists($listModel, 'getData')) {
                 return $fallback;
             }
 
@@ -462,6 +507,7 @@ class HtmlView extends BaseHtmlView
         return (bool) preg_match('/\{BreezingForms\s*:/i', $markup);
     }
 
+    /** @return array<mixed> */
     private function resolveBreezingFormsComponent(): ?array
     {
         static $resolved = false;
@@ -510,6 +556,7 @@ class HtmlView extends BaseHtmlView
         return null;
     }
 
+    /** @param \Joomla\Event\DispatcherInterface $dispatcher */
     private function dispatchContentPrepare($dispatcher, \Joomla\CMS\Table\Content $table, Registry $registry, int $page): void
     {
         $dispatcher->dispatch(
@@ -687,6 +734,7 @@ class HtmlView extends BaseHtmlView
             $table->text = $this->renderBreezingFormsShortcodes((string) ($table->text ?? ''));
         }
 
+        $this->event ??= new \stdClass();
         $eventResult = $dispatcher->dispatch(
             'onContentAfterTitle',
             new \Joomla\CMS\Event\Content\AfterTitleEvent('onContentAfterTitle', [
@@ -759,7 +807,7 @@ class HtmlView extends BaseHtmlView
                 'afterDisplayContent' => '',
             ];
 
-            if (is_object($this->item)) {
+            if ($this->item instanceof \stdClass) {
                 $props = [
                     'theme_css', 'theme_js', 'show_page_heading', 'page_title', 'record_id',
                     'edit_by_type', 'editable_template_configured', 'latest', 'back_button', 'created', 'created_by',

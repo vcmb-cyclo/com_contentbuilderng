@@ -18,6 +18,7 @@ use Joomla\Database\DatabaseInterface;
 
 final class MigrationService
 {
+    /** @param array<string, string> $legacyTableRenames */
     public function __construct(
         private readonly \Closure $dbProvider,
         private readonly \Closure $logger,
@@ -26,6 +27,7 @@ final class MigrationService
     ) {
     }
 
+    /** @return list<string> */
     public function buildMenuLinkOptionWhereClauses(string $option): array
     {
         $db = $this->db();
