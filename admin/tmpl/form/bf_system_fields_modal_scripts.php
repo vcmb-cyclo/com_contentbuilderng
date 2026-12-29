@@ -10,7 +10,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
  * Ajax toggle + sortable-columns script for the BF system fields modal (#cbBfSystemFieldModal).
- * Depends on globals declared earlier in edit_init_scripts.php: cbFormId, cbSaveFailedMessage.
+ * Depends on window.cbFormEditConfig, declared earlier in edit_init_scripts.php (formId, text.saveFailed).
  * Wrapped in DOMContentLoaded because this <script> is output before the modal HTML in the page.
  */
 
@@ -123,7 +123,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var tokenName = getCsrfTokenName();
         if (tokenName) { fd.set(tokenName, '1'); }
         fd.set('option', 'com_contentbuilderng');
-        fd.set('id', String(cbFormId));
+        fd.set('id', String(window.cbFormEditConfig.formId));
         fd.set('cb_ajax', '1');
 
         if (adding) {
@@ -159,7 +159,7 @@ document.addEventListener('DOMContentLoaded', function () {
         .catch(function (err) {
             checkbox.checked = !adding;
             if (errEl) {
-                errEl.textContent = err.message || cbSaveFailedMessage;
+                errEl.textContent = err.message || window.cbFormEditConfig.text.saveFailed;
                 errEl.classList.remove('d-none');
             }
         })

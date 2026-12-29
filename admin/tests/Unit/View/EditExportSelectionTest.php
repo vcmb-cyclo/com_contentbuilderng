@@ -15,7 +15,7 @@ final class EditExportSelectionTest extends TestCase
         $migration = (string) \file_get_contents($root . '/admin/sql/updates/mysql/6.1.10-RC11-B6.sql');
         $layout = (string) \file_get_contents($root . '/admin/layouts/form/elements_table.php');
         $controller = (string) \file_get_contents($root . '/admin/src/Controller/FormController.php');
-        $formScript = (string) \file_get_contents($root . '/media/js/form-edit-init.js');
+        $formScript = (string) implode("\n", array_map('file_get_contents', glob($root . '/media/js/form-edit-*.js')));
         $exportModel = (string) \file_get_contents($root . '/site/src/Model/ExportModel.php');
 
         self::assertStringContainsString('export_include', $install);
@@ -63,7 +63,7 @@ final class EditExportSelectionTest extends TestCase
     public function testEveryAjaxElementToggleReloadsServerDerivedState(): void
     {
         $root = \dirname(__DIR__, 4);
-        $formScript = (string) \file_get_contents($root . '/media/js/form-edit-init.js');
+        $formScript = (string) implode("\n", array_map('file_get_contents', glob($root . '/media/js/form-edit-*.js')));
 
         self::assertStringNotContainsString('cbReloadAfterLockedEditableChange', $formScript);
         self::assertSame(2, substr_count($formScript, 'cbReloadForDebugToggle(rowId);'));

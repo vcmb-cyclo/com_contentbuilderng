@@ -24,7 +24,7 @@ final class ContextualHelpTest extends TestCase
     public function testHelpButtonTransmitsTheActiveTab(): void
     {
         $root = dirname(__DIR__, 4);
-        $script = file_get_contents($root . '/media/js/form-edit-init.js');
+        $script = implode("\n", array_map('file_get_contents', glob($root . '/media/js/form-edit-*.js')));
         $config = file_get_contents($root . '/admin/tmpl/form/edit_init_scripts.php');
 
         self::assertIsString($script);

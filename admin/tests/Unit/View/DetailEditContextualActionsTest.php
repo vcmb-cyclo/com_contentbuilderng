@@ -27,7 +27,7 @@ final class DetailEditContextualActionsTest extends TestCase
 
     public function testJavascriptScopesActionsAndImplementsEveryResetLevel(): void
     {
-        $source = file_get_contents(dirname(__DIR__, 4) . '/media/js/form-edit-init.js');
+        $source = implode("\n", array_map('file_get_contents', glob(dirname(__DIR__, 4) . '/media/js/form-edit-*.js')));
 
         self::assertIsString($source);
         self::assertStringContainsString("var isDetailsTab = tabId === 'tab3';", $source);

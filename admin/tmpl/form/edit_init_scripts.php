@@ -43,14 +43,14 @@ $cbFormEditConfig = [
     ),
 ];
 
-$cbFormEditInitScriptPath = JPATH_ROOT . '/media/com_contentbuilderng/js/form-edit-init.js';
-$cbFormEditInitScriptVersion = is_file($cbFormEditInitScriptPath) ? (string) filemtime($cbFormEditInitScriptPath) : '1';
+$cbFormEditWebAssets = \CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper::getApplication()->getDocument()->getWebAssetManager();
+$cbFormEditWebAssets->getRegistry()->addExtensionRegistryFile('com_contentbuilderng');
+$cbFormEditWebAssets->useScript('com_contentbuilderng.form-edit-init');
 ?>
 
 <script>
     window.cbFormEditConfig = <?php echo json_encode($cbFormEditConfig, JSON_UNESCAPED_UNICODE); ?>;
 </script>
-<script src="<?php echo htmlspecialchars(Uri::root(true) . '/media/com_contentbuilderng/js/form-edit-init.js?' . $cbFormEditInitScriptVersion, ENT_QUOTES, 'UTF-8'); ?>"></script>
 
 <?php if ($isBreezingFormsType && (int) ($this->item->id ?? 0) > 0) : ?>
 <?php require __DIR__ . '/bf_system_fields_modal_scripts.php'; ?>
