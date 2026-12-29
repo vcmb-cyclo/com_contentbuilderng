@@ -213,4 +213,28 @@ final class AuditHardeningTest extends TestCase
             \substr($source, $start, 4000)
         );
     }
+
+    public function testStorageImportSanitisesTheUploadedFileName(): void
+    {
+        $source = self::source('admin/src/Model/StorageModel.php');
+
+        self::assertStringContainsString("\$fileName = File::makeSafe(CastHelper::toString(\$file['name'] ?? ''));", $source);
+    }
+
+    public function testEditRedirectsEncodeTitleTemplateAndLayout(): void
+    {
+        $source = self::source('site/src/Controller/EditController.php');
+
+        foreach (['title', 'tmpl', 'layout'] as $key) {
+            self::assertStringNotContainsString("&{$key}=' . \$this->siteApp->getInput()->getString('{$key}', '')", $source, $key);
+        }
+    }
+
+    public function testDownloadPluginNoLongerCreatesFoldersOnEachRender(): void
+    {
+        $source = self::source('plugins/content/contentbuilderng_download/src/Extension/ContentbuilderngDownload.php');
+
+        self::assertStringNotContainsString('media/contentbuilderng/plugins/download', $source);
+        self::assertStringNotContainsString('Folder::create(', $source);
+    }
 }

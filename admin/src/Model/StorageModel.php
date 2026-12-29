@@ -1291,7 +1291,7 @@ class StorageModel extends AdminModel
         $this->lastImportSummary = [];
         $start = microtime(true);
         $data = (array) $this->getInput()->post->getArray();
-        $fileName = CastHelper::toString($file['name'] ?? '');
+        $fileName = File::makeSafe(CastHelper::toString($file['name'] ?? ''));
 
         $resolvedStorageId = (int) ($storageId ?? 0);
         if ($resolvedStorageId <= 0) {

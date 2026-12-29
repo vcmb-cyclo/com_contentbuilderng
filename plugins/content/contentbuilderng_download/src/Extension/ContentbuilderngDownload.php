@@ -14,8 +14,6 @@ namespace CB\Plugin\Content\ContentbuilderngDownload\Extension;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
-use Joomla\Filesystem\Folder;
-use Joomla\Filesystem\File;
 use Joomla\Filter\OutputFilter;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Router\Route;
@@ -298,27 +296,6 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
             $listFieldName = $item->recName;
 
         }
-
-        if (!is_dir(JPATH_SITE .'/media/contentbuilderng')) {
-            Folder::create(JPATH_SITE .'/media/contentbuilderng');
-        }
-
-        if (!file_exists(JPATH_SITE .'/media/contentbuilderng/index.html'))
-            File::write(JPATH_SITE .'/media/contentbuilderng/index.html', $def = '');
-
-        if (!is_dir(JPATH_SITE .'/media/contentbuilderng/plugins')) {
-            Folder::create(JPATH_SITE .'/media/contentbuilderng/plugins');
-        }
-
-        if (!file_exists(JPATH_SITE .'/media/contentbuilderng/plugins/index.html'))
-            File::write(JPATH_SITE .'/media/contentbuilderng/plugins/index.html', $def = '');
-
-        if (!is_dir(JPATH_SITE .'/media/contentbuilderng/plugins/download')) {
-            Folder::create(JPATH_SITE .'/media/contentbuilderng/plugins/download');
-        }
-
-        if (!file_exists(JPATH_SITE .'/media/contentbuilderng/plugins/download/index.html'))
-            File::write(JPATH_SITE .'/media/contentbuilderng/plugins/download/index.html', $def = '');
 
         if (isset($article->id) || isset($article->cbrecord)) {
 
