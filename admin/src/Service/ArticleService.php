@@ -236,22 +236,8 @@ class ArticleService
         $createdByAlias = '';
         $createdArticle = null;
         $_now = (new Date());
-        $createdUp = $publishUpRecord;
-        $createdDown = $publishDownRecord;
-
-        if (is_array($article) && isset($article['article_id']) && (int) $form['default_publish_up_days'] != 0) {
-            $date = (new Date((string) strtotime((($createdUp !== null) ? $createdUp : $_now) . ' +' . (int) $form['default_publish_down_days'] . ' days')));
-            $createdUp = $date->toSql();
-        }
-
-        $publishUp = $createdUp;
-
-        if (is_array($article) && isset($article['article_id']) && (int) $form['default_publish_down_days'] != 0) {
-            $date = (new Date((string) strtotime(($createdUp !== null ? $createdUp : $_now) . ' +' . (int) $form['default_publish_down_days'] . ' days')));
-            $createdDown = $date->toSql();
-        }
-
-        $publishDown = $createdDown;
+        $publishUp = $publishUpRecord;
+        $publishDown = $publishDownRecord;
         $featured = $form['default_featured'];
         $ignoreLangCode = '*';
 
