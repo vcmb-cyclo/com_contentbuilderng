@@ -257,6 +257,46 @@
         });
     });
 
+    function initializeTableSorting() {
+        document.querySelectorAll('[data-cb-sortable-table]').forEach(function (table) {
+            var buttons = table.querySelectorAll('[data-cb-table-sort]');
+            var body = table.tBodies[0];
+
+            if (!body) {
+                return;
+            }
+
+            buttons.forEach(function (button, index) {
+                button.addEventListener('click', function () {
+                    var direction = button.parentElement.getAttribute('aria-sort') === 'ascending' ? -1 : 1;
+                    var numeric = button.dataset.cbTableSort === 'number';
+                    var rows = Array.from(body.rows).map(function (row, position) {
+                        var cell = row.cells[index];
+                        var value = cell ? (cell.dataset.cbSortValue || cell.textContent.trim()) : '';
+
+                        return { row: row, position: position, value: value };
+                    });
+
+                    rows.sort(function (left, right) {
+                        var comparison = numeric
+                            ? Number(left.value) - Number(right.value)
+                            : left.value.localeCompare(right.value, undefined, { sensitivity: 'base', numeric: true });
+
+                        return comparison === 0 ? left.position - right.position : comparison * direction;
+                    });
+
+                    rows.forEach(function (item) {
+                        body.appendChild(item.row);
+                    });
+                    buttons.forEach(function (otherButton) {
+                        otherButton.parentElement.setAttribute('aria-sort', otherButton === button && direction === 1 ? 'ascending' : otherButton === button ? 'descending' : 'none');
+                    });
+                });
+            });
+        });
+    }
+
     initializeTooltips();
+    initializeTableSorting();
     initializeEasterEgg();
 }());

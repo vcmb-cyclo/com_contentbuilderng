@@ -181,7 +181,6 @@ if (($bfFieldSyncMissingTotal === 0 || $bfFieldSyncOrphanTotal === 0) && $bfFiel
 }
 $cbTableStats = is_array($auditReport['cb_tables'] ?? null) ? $auditReport['cb_tables'] : [];
 $cbTableSummary = (array) ($cbTableStats['summary'] ?? []);
-$cbTableDetails = (array) ($cbTableStats['tables'] ?? []);
 $cbMissingNgTables = (array) ($cbTableStats['missing_ng_tables'] ?? []);
 $auditErrors = (array) ($auditReport['errors'] ?? []);
 $auditGeneratedAtDisplay = (string) ($auditReport['generated_at'] ?? Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE'));
@@ -386,11 +385,7 @@ $renderAuditTitle = static function (string $label, bool $hasIssues): string {
 // the summary rows are actually rendered, so the column stays sequential and
 // the titles stay in sync when rows are added, moved or removed.
 $auditSectionNumberStore = [];
-$auditSectionNumberAliases = [
-    // Sections that have no summary row of their own reuse the number of the
-    // first summary row that belongs to them.
-    'cb_table_stats' => 'cb_tables_total',
-];
+$auditSectionNumberAliases = [];
 $auditSummaryRowNumber = static function (string $sectionId) use (&$auditSectionNumberStore): int {
     if (!isset($auditSectionNumberStore[$sectionId])) {
         $auditSectionNumberStore[$sectionId] = count($auditSectionNumberStore) + 1;

@@ -21,6 +21,8 @@ namespace CB\Component\Contentbuilderng\Administrator\Extension;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Categories\CategoryServiceInterface;
+use Joomla\CMS\Categories\CategoryServiceTrait;
 use Joomla\CMS\Extension\BootableExtensionInterface;
 use Joomla\CMS\Component\Router\RouterServiceInterface;
 use Joomla\CMS\Component\Router\RouterServiceTrait;
@@ -34,8 +36,9 @@ use LogicException;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 
 
-class ContentbuilderngComponent extends MVCComponent implements BootableExtensionInterface, RouterServiceInterface
+class ContentbuilderngComponent extends MVCComponent implements BootableExtensionInterface, RouterServiceInterface, CategoryServiceInterface
 {
+    use CategoryServiceTrait;
     use HTMLRegistryAwareTrait;
     use RouterServiceTrait;
 
@@ -75,5 +78,16 @@ class ContentbuilderngComponent extends MVCComponent implements BootableExtensio
         }
 
         return $this->container;
+    }
+
+    /** Table the category manager counts the views of. */
+    protected function getTableNameForSection(?string $section = null): string
+    {
+        return 'contentbuilderng_forms';
+    }
+
+    protected function getStateColumnForSection(?string $section = null): string
+    {
+        return 'published';
     }
 }

@@ -21,6 +21,7 @@ use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 \defined('_JEXEC') or die('Restricted access');
 
 use Joomla\CMS\Application\CMSApplicationInterface;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\CMS\Application\SiteApplication;
@@ -123,8 +124,8 @@ class PublicformsModel extends ListModel
         $filter_state = $app->getUserStateFromRequest($option . 'forms_filter_state', 'filter_state', '', 'word');
         $this->setState('forms_filter_state', $filter_state);
 
-        $filter_tag = $app->getUserStateFromRequest($option . 'forms_filter_tag', 'filter_tag', '', 'string');
-        $this->setState('forms_filter_tag', $filter_tag);
+        $filter_category = $app->getUserStateFromRequest($option . 'forms_filter_category', 'filter_category', 0, 'int');
+        $this->setState('forms_filter_category', max(0, CastHelper::toInt($filter_category)));
 
         $this->frontend = $app->isClient('site');
 
@@ -203,8 +204,9 @@ class PublicformsModel extends ListModel
 
         $filter_state = '';
 
-        if ($this->getState('forms_filter_tag') != '') {
-            $filter_state .= ' And Lower(`tag`) Like ' . $this->getDatabase()->quote(strtolower(CastHelper::toString($this->getState('forms_filter_tag')))) . ' ';
+        $filterCategory = CastHelper::toInt($this->getState('forms_filter_category'));
+        if ($filterCategory > 0) {
+            $filter_state .= ' And `catid` = ' . $filterCategory . ' ';
         }
 
         $in = '';
@@ -212,7 +214,7 @@ class PublicformsModel extends ListModel
             $in = ' id In (' . implode(',', $this->forms) . ') And ';
         }
 
-        return 'Select * From #__contentbuilderng_forms Where ' . $in . ' published = 1 ' . $filter_state . $this->buildOrderBy();
+        return 'Select *, (Select `title` From #__categories Where `id` = `catid`) As `category_title` From #__contentbuilderng_forms Where ' . $in . ' published = 1 ' . $filter_state . $this->buildOrderBy();
     }
 
     /** @return mixed */
@@ -275,17 +277,13 @@ class PublicformsModel extends ListModel
         return $perms;
     }
 
-    /** @return mixed */
-    public function getTags()
+    /** @return array<int, object> */
+    public function getCategories(): array
     {
-        $db = $this->getDatabase();
-        $query = $db->getQuery(true)
-            ->select('DISTINCT ' . $db->quoteName('tag'))
-            ->from($db->quoteName('#__contentbuilderng_forms'))
-            ->where($db->quoteName('published') . ' = 1')
-            ->order($db->quoteName('tag') . ' ASC');
-        $db->setQuery($query);
-        return $this->getDatabase()->loadObjectList();
+        /** @var array<int, object> $categories */
+        $categories = HTMLHelper::_('category.options', 'com_contentbuilderng');
+
+        return $categories;
     }
 
     /**

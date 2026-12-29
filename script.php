@@ -32,6 +32,7 @@ use CB\Component\Contentbuilderng\Administrator\Service\InstallerService;
 use CB\Component\Contentbuilderng\Administrator\Service\MigrationService;
 use CB\Component\Contentbuilderng\Administrator\Service\PathService;
 use CB\Component\Contentbuilderng\Administrator\Service\PluginInstallerService;
+use CB\Component\Contentbuilderng\Administrator\Service\FormCategoryService;
 use CB\Component\Contentbuilderng\Administrator\Service\SchemaService;
 
 $serviceBasePath = __DIR__ . '/admin/src/Service';
@@ -61,6 +62,8 @@ class_exists(PluginInstallerService::class, false)
     || require_once $serviceBasePath . '/PluginInstallerService.php';
 class_exists(SchemaService::class, false)
     || require_once $serviceBasePath . '/SchemaService.php';
+class_exists(FormCategoryService::class, false)
+    || require_once $serviceBasePath . '/FormCategoryService.php';
 class_exists(PathService::class, false)
     || require_once $serviceBasePath . '/PathService.php';
 class_exists(ContentbuilderngHelper::class, false)
@@ -403,6 +406,8 @@ class com_contentbuilderngInstallerScript
                 $this->schemaService->ensureUniqueConstraints();
                 $this->schemaService->normalizeExternalStorageModes();
                 $this->ensureFormsDisplayColumns();
+                $this->ensureFormsCategoryColumn();
+                $this->fileFormsInCategories();
                 $this->ensureFormsFilterExactMatchDefault();
                 $this->ensureElementsLinkableDefault();
                 $this->ensureElementsDetailIncludeColumn();
@@ -1143,6 +1148,22 @@ class com_contentbuilderngInstallerScript
     private function ensureFormsDisplayColumns(): void
     {
         $this->schemaService->ensureFormsDisplayColumns();
+    }
+
+    private function ensureFormsCategoryColumn(): void
+    {
+        $this->schemaService->ensureFormsCategoryColumn();
+    }
+
+    /** Files the views that have no Joomla category yet; replayable, nothing is deleted. */
+    private function fileFormsInCategories(): void
+    {
+        $this->safe(function (): void {
+            $categories = new FormCategoryService($this->db());
+            $title = $this->installerText('JGLOBAL_UNCATEGORISED', 'Uncategorised');
+            $categories->fileByTag($title);
+            $categories->refileOrphans($title);
+        });
     }
 
     private function ensureFormsFilterExactMatchDefault(): void

@@ -281,7 +281,7 @@ const cbFieldRequiredLabel = <?php echo json_encode(Text::_('COM_CONTENTBUILDERN
 const cbFieldConfirmLabel = <?php echo json_encode(Text::_('JSAVE'), JSON_UNESCAPED_UNICODE); ?>;
 const cbFieldCancelLabel = <?php echo json_encode(Text::_('JCANCEL'), JSON_UNESCAPED_UNICODE); ?>;
 const cbStorageId = <?php echo (int) $storageId; ?>;
-const cbStorageEditUrl = <?php echo json_encode('index.php?option=com_contentbuilderng&view=storage&layout=edit&id=' . $storageId . '&tabStartOffset=tab0#tab0', JSON_UNESCAPED_SLASHES); ?>;
+const cbStorageEditUrl = <?php echo json_encode('index.php?option=com_contentbuilderng&view=storage&layout=edit&id=' . $storageId . ($this->wizardReturnUrl !== '' ? '&wizard=1' : '') . '&tabStartOffset=tab0#tab0', JSON_UNESCAPED_SLASHES); ?>;
 let cbAjaxBusy = false;
 let cbSaveButtonTimer = null;
 let cbStorageDirtyState = false;

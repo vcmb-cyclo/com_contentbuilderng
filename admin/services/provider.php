@@ -19,6 +19,8 @@ use Joomla\CMS\Dispatcher\ComponentDispatcherFactoryInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Component\Router\RouterFactoryInterface;
 use Joomla\CMS\Extension\ComponentInterface;
+use Joomla\CMS\Categories\CategoryFactoryInterface;
+use Joomla\CMS\Extension\Service\Provider\CategoryFactory;
 use Joomla\CMS\Extension\Service\Provider\ComponentDispatcherFactory;
 use Joomla\CMS\Extension\Service\Provider\MVCFactory;
 use Joomla\CMS\Extension\Service\Provider\RouterFactory;
@@ -53,6 +55,7 @@ return new class implements ServiceProviderInterface
     {
         $namespace = '\\CB\\Component\\Contentbuilderng';
 
+        $container->registerServiceProvider(new CategoryFactory($namespace));
         $container->registerServiceProvider(new MVCFactory($namespace));
         $container->registerServiceProvider(new ComponentDispatcherFactory($namespace));
         $container->registerServiceProvider(new RouterFactory($namespace));
@@ -171,6 +174,9 @@ return new class implements ServiceProviderInterface
                     $container->get(ComponentDispatcherFactoryInterface::class)
                 );
 
+                $component->setCategoryFactory(
+                    $container->get(CategoryFactoryInterface::class)
+                );
                 $component->setMVCFactory(
                     $container->get(MVCFactoryInterface::class)
                 );
