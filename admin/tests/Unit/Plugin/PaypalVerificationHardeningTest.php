@@ -49,14 +49,10 @@ final class PaypalVerificationHardeningTest extends TestCase
         self::assertStringContainsString("->where(\$db->quoteName('verification_date') . ' IS NOT NULL')", $source);
     }
 
-    public function testProviderInjectsTheDatabase(): void
+    public function testDuplicateCheckReadsTheDatabaseFromTheContainer(): void
     {
         self::assertStringContainsString(
-            '$plugin->setDatabase($container->get(DatabaseInterface::class));',
-            self::source('services/provider.php')
-        );
-        self::assertStringContainsString(
-            'implements SubscriberInterface, DatabaseAwareInterface',
+            '$db = Factory::getContainer()->get(DatabaseInterface::class);',
             self::source('src/Extension/Paypal.php')
         );
     }

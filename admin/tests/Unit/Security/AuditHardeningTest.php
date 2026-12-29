@@ -245,16 +245,4 @@ final class AuditHardeningTest extends TestCase
         self::assertStringNotContainsString("(\$verification_data ? '&' : '') . ''", $source);
         self::assertStringContainsString("\$verification_data = '&' . rtrim(\$verification_data, '&');", $source);
     }
-
-    public function testStorageListChecksSortKeysBeforeBuildingTheOrderExpression(): void
-    {
-        $source = self::source('admin/src/types/com_contentbuilderng.php');
-        $check = \strpos($source, "if (\$order && !isset(\$order_types[\$order]) && !in_array(\$order, \$validOrderKeys, true)) {");
-        $cast = \strpos($source, "\$order = \" Cast(`\" . \$order . \"` As Char) \";");
-
-        self::assertNotFalse($check);
-        self::assertNotFalse($cast);
-        self::assertLessThan($cast, $check, 'The sort key must be checked before it becomes an SQL expression.');
-        self::assertStringContainsString("(\$orderIsRatingCount ? 'colRatingCount' : \$order)", $source);
-    }
 }

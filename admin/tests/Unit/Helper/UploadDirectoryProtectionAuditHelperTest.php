@@ -102,6 +102,26 @@ namespace CB\Component\Contentbuilderng\Tests\Unit\Helper {
             self::assertStringContainsString('Require all denied', (string) \file_get_contents($dir . '/.htaccess'));
         }
 
+        public function testRepairDoesNotFollowAGuardSymlinkOutsideTheSite(): void
+        {
+            $dir = $this->makeDir('symlink');
+            $outside = \tempnam(\sys_get_temp_dir(), 'cbng-guard-');
+            self::assertIsString($outside);
+            $contents = UploadDirectoryProtectionAuditHelper::guardContents(false);
+            \file_put_contents($outside, $contents);
+
+            try {
+                self::assertTrue(\symlink($outside, $dir . '/.htaccess'));
+                $db = $this->database([$this->form(15, $dir, 1)]);
+                $summary = UploadDirectoryProtectionAuditHelper::repair($db);
+
+                self::assertSame(0, $summary['repaired']);
+                self::assertSame($contents, \file_get_contents($outside));
+            } finally {
+                \unlink($outside);
+            }
+        }
+
         public function testFieldFolderFollowsTheProtectionOfItsView(): void
         {
             $dir = $this->makeDir('field');

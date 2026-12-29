@@ -305,6 +305,15 @@ final class UploadDirectoryProtectionAuditHelper
      * Expand the {cbsite} token and strip the per-record path tokens, keeping
      * the deepest static ancestor: token segments only ever create
      * subdirectories of it.
+     *
+     * The result is a realpath(): an existing local directory, never a URL or
+     * stream wrapper. Callers confine it to the site before writing to it.
+     *
+     * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_component
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_scheme
+     * @psalm-taint-escape file
      */
     private static function resolvePath(string $configured): string
     {
@@ -354,24 +363,52 @@ final class UploadDirectoryProtectionAuditHelper
         $target = $path . '/' . self::GUARD_FILENAME;
 
         if (!file_exists($target)) {
-            return true;
+            return !is_link($target);
         }
 
         if (!$protect || !self::isOwnGuard($target)) {
             return false;
         }
 
-        return !str_contains((string) file_get_contents($target), 'Require all denied');
+        $localTarget = self::localGuardPath($target);
+
+        return $localTarget !== null
+            && !str_contains((string) file_get_contents($localTarget), 'Require all denied');
     }
 
     private static function isOwnGuard(string $target): bool
     {
-        if (!is_file($target)) {
+        $localTarget = self::localGuardPath($target);
+
+        if ($localTarget === null) {
             return false;
         }
 
-        $head = file_get_contents($target, false, null, 0, strlen(self::GUARD_MARKER));
+        $head = file_get_contents($localTarget, false, null, 0, strlen(self::GUARD_MARKER));
 
         return $head === self::GUARD_MARKER;
+    }
+
+    /**
+     * Canonical local file checked immediately before reading. In particular,
+     * a .htaccess symlink must not point outside the installed site.
+     *
+     * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_component
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_scheme
+     * @psalm-taint-escape file
+     */
+    private static function localGuardPath(string $target): ?string
+    {
+        $real = realpath($target);
+
+        if ($real === false || !is_file($real)) {
+            return null;
+        }
+
+        $real = str_replace('\\', '/', $real);
+
+        return self::isInsideWebRoot($real) ? $real : null;
     }
 }
