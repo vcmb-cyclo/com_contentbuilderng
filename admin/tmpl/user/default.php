@@ -34,17 +34,7 @@ $wa->getRegistry()->addExtensionRegistryFile('com_contentbuilderng');
 $wa->useStyle('com_contentbuilderng.admin-user');
 ?>
 
-<div style="float:right" class="mb-3">
-    <input type="button" class="btn btn-sm btn-primary w-25" value="<?php echo Text::_('COM_CONTENTBUILDERNG_SAVE'); ?>"
-        onclick="document.adminForm.task.value='users.save';document.adminForm.submit();" />
-    <input type="button" class="btn btn-sm btn-primary w-25"
-        value="<?php echo Text::_('COM_CONTENTBUILDERNG_CANCEL'); ?>"
-        onclick="document.adminForm.task.value='users.cancel';document.adminForm.submit();" />
-</div>
-
 <form action="index.php" method="post" name="adminForm" id="adminForm">
-    <div style="clear:both;"></div>
-
     <div class="w-100">
         <table class="table table-striped">
             <tr>
