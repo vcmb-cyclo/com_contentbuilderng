@@ -4,6 +4,7 @@ namespace CB\Component\Contentbuilderng\Site\Dispatcher;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Site\Helper\MenuParamHelper;
 use CB\Component\Contentbuilderng\Site\Helper\MenuListConfigurationHelper;
 use CB\Component\Contentbuilderng\Site\Helper\MenuViewDefaultsHelper;
@@ -54,7 +55,7 @@ class Dispatcher extends ComponentDispatcher
                     trim($input->getString('cb_preview_actor_name', '')),
                     $input->getInt('cb_preview_user_id', 0),
                     $input->getString('cb_preview_sig', ''),
-                    (string) $app->get('secret')
+                    CastHelper::toString($app->get('secret'))
                 )
             )
         ) {
@@ -141,7 +142,7 @@ class Dispatcher extends ComponentDispatcher
             $hasRequestTask = $requestTask !== '';
             $hasRequestRecordId = $requestRecordId !== '';
 
-            $formId = (int) MenuParamHelper::getMenuParam($params, 'form_id', 0);
+            $formId = CastHelper::toInt(MenuParamHelper::getMenuParam($params, 'form_id', 0));
             if ($storageId <= 0 && $requestFormId <= 0 && $formId > 0) {
                 $input->set('id', $formId);
             }
@@ -163,7 +164,7 @@ class Dispatcher extends ComponentDispatcher
                 }
             }
 
-            $input->set('cb_category_id', (int) MenuParamHelper::getMenuParam($params, 'cb_category_id', 0));
+            $input->set('cb_category_id', CastHelper::toInt(MenuParamHelper::getMenuParam($params, 'cb_category_id', 0)));
             $input->set('cb_controller', MenuParamHelper::getMenuParam($params, 'cb_controller', null));
             if (MenuListConfigurationHelper::isNewListMenu($item)) {
                 $newListConfig = MenuListConfigurationHelper::decode(
@@ -172,7 +173,7 @@ class Dispatcher extends ComponentDispatcher
                 $viewDefaults = MenuViewDefaultsHelper::get($formId);
                 $newListRequestParameters = MenuListConfigurationHelper::requestParameters(
                     $newListConfig,
-                    (int) ($viewDefaults['cb_maximum_records'] ?? 0)
+                    CastHelper::toInt($viewDefaults['cb_maximum_records'] ?? 0)
                 );
             } else {
                 $newListRequestParameters = [];
@@ -195,7 +196,7 @@ class Dispatcher extends ComponentDispatcher
 
             $list = (array) $input->get('list', [], 'array');
             $menuListLimitRaw = MenuParamHelper::getMenuParam($params, 'cb_list_limit', null);
-            $menuListLimit = (int) $menuListLimitRaw;
+            $menuListLimit = CastHelper::toInt($menuListLimitRaw);
             $currentListLimit = array_key_exists('limit', $list) ? (int) $list['limit'] : 0;
             if (
                 !$requestListLimitSubmitted

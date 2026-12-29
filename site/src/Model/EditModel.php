@@ -558,6 +558,7 @@ class EditModel extends BaseDatabaseModel
                             ->where($db->quoteName('published') . ' = 1')
                             ->order($db->quoteName('ordering'));
                         $db->setQuery($query);
+                        /** @var array<array{reference_id: int|string, ...}> $rows */
                         $rows = $db->loadAssocList();
                         $ids = array();
                         foreach ($rows as $row) {
@@ -862,6 +863,7 @@ var contentbuilderng = new function(){
                         ->where($db->quoteName('published') . ' = 1')
                         ->where($db->quoteName('editable') . ' = 1');
                     $db->setQuery($query);
+                    /** @var array<array{reference_id: int|string, type: string, options: string|null, custom_action_script: string|null, custom_validation_script: string|null, ...}> $fields */
                     $fields = $db->loadAssocList();
                     $viewEditableIds = array_column($fields, 'reference_id');
                     $menuPublishedIds = MenuListConfigurationHelper::filterSearchableElements(
@@ -907,7 +909,7 @@ var contentbuilderng = new function(){
                                         $options = new \stdClass();
                                     }
                                     $special_field['options'] = $options;
-                                    $the_upload_fields[$special_field['reference_id']] = $special_field;
+                                    $the_upload_fields[(string) $special_field['reference_id']] = $special_field;
                                 } else if ($special_field['type'] == 'captcha') {
                                     $options = PackedDataHelper::decodePackedData($special_field['options'], null, false);
                                     if (!is_object($options)) {
@@ -922,11 +924,11 @@ var contentbuilderng = new function(){
                                     }
                                     $special_field['options'] = $options;
                                     if (isset($special_field['options']->allow_html) && $special_field['options']->allow_html) {
-                                        $the_html_fields[$special_field['reference_id']] = $special_field;
+                                        $the_html_fields[(string) $special_field['reference_id']] = $special_field;
                                     } else {
-                                        $the_fields[$special_field['reference_id']] = $special_field;
+                                        $the_fields[(string) $special_field['reference_id']] = $special_field;
                                     }
-                                } else if ($special_field['type'] == 'text') {
+                                } else {
                                     $options = PackedDataHelper::decodePackedData($special_field['options'], null, false);
                                     if (!is_object($options)) {
                                         $options = new \stdClass();
@@ -945,7 +947,7 @@ var contentbuilderng = new function(){
                                     } else if ($data->act_as_registration && $data->registration_email_repeat_field == $special_field['reference_id']) {
                                         $the_email_repeat_field = $special_field;
                                     } else {
-                                        $the_fields[$special_field['reference_id']] = $special_field;
+                                        $the_fields[(string) $special_field['reference_id']] = $special_field;
                                     }
                                 }
                                 break;
@@ -955,7 +957,7 @@ var contentbuilderng = new function(){
                                     $options = new \stdClass();
                                 }
                                 $special_field['options'] = $options;
-                                $the_fields[$special_field['reference_id']] = $special_field;
+                                $the_fields[(string) $special_field['reference_id']] = $special_field;
                         }
                     }
 
@@ -981,7 +983,7 @@ var contentbuilderng = new function(){
                             $this->app->getInput()->set('cb_submission_failed', 1);
                             $this->app->enqueueMessage(Text::_('COM_CONTENTBUILDERNG_CAPTCHA_FAILED'), 'error');
                         }
-                        $values[$the_captcha_field['reference_id']] = $cap_value;
+                        $values[(string) $the_captcha_field['reference_id']] = $cap_value;
                         $noneditable_fields[] = $the_captcha_field['reference_id'];
                     }
 
@@ -1092,20 +1094,20 @@ var contentbuilderng = new function(){
 
                             } else {
 
-                                $the_failed_registration_fields[$the_name_field['reference_id']] = $the_name_field;
+                                $the_failed_registration_fields[(string) $the_name_field['reference_id']] = $the_name_field;
                                 //$the_failed_registration_fields[$the_password_field['reference_id']] = $the_password_field;
                                 //$the_failed_registration_fields[$the_password_repeat_field['reference_id']] = $the_password_repeat_field;
-                                $the_failed_registration_fields[$the_email_field['reference_id']] = $the_email_field;
-                                $the_failed_registration_fields[$the_email_repeat_field['reference_id']] = $the_email_repeat_field;
-                                $the_failed_registration_fields[$the_username_field['reference_id']] = $the_username_field;
+                                $the_failed_registration_fields[(string) $the_email_field['reference_id']] = $the_email_field;
+                                $the_failed_registration_fields[(string) $the_email_repeat_field['reference_id']] = $the_email_repeat_field;
+                                $the_failed_registration_fields[(string) $the_username_field['reference_id']] = $the_username_field;
                             }
                         } else {
-                            $the_failed_registration_fields[$the_name_field['reference_id']] = $the_name_field;
+                            $the_failed_registration_fields[(string) $the_name_field['reference_id']] = $the_name_field;
                             //$the_failed_registration_fields[$the_password_field['reference_id']] = $the_password_field;
                             //$the_failed_registration_fields[$the_password_repeat_field['reference_id']] = $the_password_repeat_field;
-                            $the_failed_registration_fields[$the_email_field['reference_id']] = $the_email_field;
-                            $the_failed_registration_fields[$the_email_repeat_field['reference_id']] = $the_email_repeat_field;
-                            $the_failed_registration_fields[$the_username_field['reference_id']] = $the_username_field;
+                            $the_failed_registration_fields[(string) $the_email_field['reference_id']] = $the_email_field;
+                            $the_failed_registration_fields[(string) $the_email_repeat_field['reference_id']] = $the_email_repeat_field;
+                            $the_failed_registration_fields[(string) $the_username_field['reference_id']] = $the_username_field;
                         }
                     }
 
@@ -1369,8 +1371,8 @@ var contentbuilderng = new function(){
                                         $the_upload_fields[$id]['orig_value'] = File::makeSafe($file['name']);
                                     }
 
-                                    if (trim($the_upload_fields[$id]['custom_validation_script'])) {
-                                        $msg = self::customValidate(trim($the_upload_fields[$id]['custom_validation_script']), $the_upload_fields[$id], array_merge($the_upload_fields, $the_fields, $the_html_fields), $this->app->getInput()->getCmd('record_id', 0), $data->form, isset($values[$id]) ? $values[$id] : '');
+                                    if (trim($the_upload_fields[$id]['custom_validation_script'] ?? '')) {
+                                        $msg = self::customValidate(trim($the_upload_fields[$id]['custom_validation_script'] ?? ''), $the_upload_fields[$id], array_merge($the_upload_fields, $the_fields, $the_html_fields), $this->app->getInput()->getCmd('record_id', 0), $data->form, isset($values[$id]) ? $values[$id] : '');
                                         $msg = trim($msg);
                                         if (!empty($msg)) {
                                             $this->app->getInput()->set('cb_submission_failed', 1);
@@ -1425,6 +1427,7 @@ var contentbuilderng = new function(){
                                 }
 
                                 $f = null;
+                                $value = null;
 
                                 if (isset($the_html_fields[$id])) {
                                     $value = $this->app->getInput()->post->get('cb_' . $id, '', 'html');
@@ -1464,7 +1467,7 @@ var contentbuilderng = new function(){
                                 if ($f !== null) {
 
                                     if (trim($f['custom_validation_script'] ?? '')) {
-                                        $msg = self::customValidate(trim($f['custom_validation_script']), $f, array_merge($the_upload_fields, $the_fields, $the_html_fields), $this->app->getInput()->getCmd('record_id', 0), $data->form, $value);
+                                        $msg = self::customValidate(trim($f['custom_validation_script'] ?? ''), $f, array_merge($the_upload_fields, $the_fields, $the_html_fields), $this->app->getInput()->getCmd('record_id', 0), $data->form, $value);
                                         $msg = trim($msg);
                                         if (!empty($msg)) {
                                             $this->app->getInput()->set('cb_submission_failed', 1);
@@ -1492,7 +1495,7 @@ var contentbuilderng = new function(){
                                         }
                                     } else {
 
-                                        \Joomla\CMS\Plugin\PluginHelper::importPlugin('contentbuilderng_form_elements', $f['type']);
+                                        \Joomla\CMS\Plugin\PluginHelper::importPlugin('contentbuilderng_form_elements', (string) $f['type']);
 
                                         $dispatcher = $this->app->getDispatcher();
                                         $eventResult = $dispatcher->dispatch(
@@ -1723,10 +1726,10 @@ var contentbuilderng = new function(){
                                 '',
                                 '',
                                 (int) $meta->created_id,
-                                $this->app->getInput()->post->get('cb_' . $the_name_field['reference_id'], '', 'raw'),
-                                $this->app->getInput()->post->get('cb_' . $the_username_field['reference_id'], '', 'raw'),
-                                $this->app->getInput()->post->get('cb_' . $the_email_field['reference_id'], '', 'raw'),
-                                $this->app->getInput()->post->get('cb_' . $the_password_field['reference_id'], '', 'raw')
+                                $this->app->getInput()->post->get('cb_' . ($the_name_field['reference_id'] ?? ''), '', 'raw'),
+                                $this->app->getInput()->post->get('cb_' . ($the_username_field['reference_id'] ?? ''), '', 'raw'),
+                                $this->app->getInput()->post->get('cb_' . ($the_email_field['reference_id'] ?? ''), '', 'raw'),
+                                $this->app->getInput()->post->get('cb_' . ($the_password_field['reference_id'] ?? ''), '', 'raw')
                             );
 
                             if (intval($user_id) > 0) {
@@ -1736,8 +1739,8 @@ var contentbuilderng = new function(){
                                 $data->form->saveRecordUserData(
                                     $record_return,
                                     $user_id,
-                                    $this->app->getInput()->post->get('cb_' . $the_name_field['reference_id'], '', 'raw'),
-                                    $this->app->getInput()->post->get('cb_' . $the_username_field['reference_id'], '', 'raw')
+                                    $this->app->getInput()->post->get('cb_' . ($the_name_field['reference_id'] ?? ''), '', 'raw'),
+                                    $this->app->getInput()->post->get('cb_' . ($the_username_field['reference_id'] ?? ''), '', 'raw')
                                 );
                             } else {
 
@@ -1770,10 +1773,10 @@ var contentbuilderng = new function(){
                                 $verification_name,
                                 $verification_id,
                                 (int) $meta->created_id,
-                                $this->app->getInput()->post->get('cb_' . $the_name_field['reference_id'], '', 'raw'),
-                                $this->app->getInput()->post->get('cb_' . $the_username_field['reference_id'], '', 'raw'),
-                                $this->app->getInput()->post->get('cb_' . $the_email_field['reference_id'], '', 'raw'),
-                                $this->app->getInput()->post->get('cb_' . $the_password_field['reference_id'], '', 'raw')
+                                $this->app->getInput()->post->get('cb_' . ($the_name_field['reference_id'] ?? ''), '', 'raw'),
+                                $this->app->getInput()->post->get('cb_' . ($the_username_field['reference_id'] ?? ''), '', 'raw'),
+                                $this->app->getInput()->post->get('cb_' . ($the_email_field['reference_id'] ?? ''), '', 'raw'),
+                                $this->app->getInput()->post->get('cb_' . ($the_password_field['reference_id'] ?? ''), '', 'raw')
                             );
 
                             if (intval($user_id) > 0) {
@@ -1783,8 +1786,8 @@ var contentbuilderng = new function(){
                                 $data->form->saveRecordUserData(
                                     $record_return,
                                     $user_id,
-                                    $this->app->getInput()->post->get('cb_' . $the_name_field['reference_id'], '', 'raw'),
-                                    $this->app->getInput()->post->get('cb_' . $the_username_field['reference_id'], '', 'raw')
+                                    $this->app->getInput()->post->get('cb_' . ($the_name_field['reference_id'] ?? ''), '', 'raw'),
+                                    $this->app->getInput()->post->get('cb_' . ($the_username_field['reference_id'] ?? ''), '', 'raw')
                                 );
                             } else {
 
@@ -1950,7 +1953,7 @@ var contentbuilderng = new function(){
                         } else {
                             $db = $this->getDatabase();
                             $languageValue = (string) $language;
-                            $sefValue = trim($sef ?? '');
+                            $sefValue = trim((string) ($sef ?? ''));
                             $query = $db->getQuery(true)
                                 ->update($db->quoteName('#__contentbuilderng_records'))
                                 ->set($db->quoteName('last_update') . ' = :lastUpdate')
@@ -2092,8 +2095,8 @@ var contentbuilderng = new function(){
                     $submit_after_result = $dispatcher->dispatch('onAfterSubmit', new \Joomla\CMS\Event\GenericEvent('onAfterSubmit', array($record_return, $article_id, $data->form, $cleanedValues)));
 
                     foreach ($fields as $actionField) {
-                        if (trim($actionField['custom_action_script'] ?? '')) {
-                            self::customAction(trim($actionField['custom_action_script']), $record_return, $article_id, $data->form, $actionField, $fields, $cleanedValues);
+                        if (trim((string) ($actionField['custom_action_script'] ?? ''))) {
+                            self::customAction(trim((string) $actionField['custom_action_script']), $record_return, $article_id, $data->form, $actionField, $fields, $cleanedValues);
                         }
                     }
 
@@ -2818,7 +2821,7 @@ var contentbuilderng = new function(){
             return 0;
         }
 
-        PluginHelper::importPlugin('contentbuilderng_listaction', $res['action']);
+        PluginHelper::importPlugin('contentbuilderng_listaction', (string) $res['action']);
 
         $dispatcher = $this->app->getDispatcher();
         $eventResult = $dispatcher->dispatch('onBeforeAction', new \Joomla\CMS\Event\GenericEvent('onBeforeAction', array($this->_id, $items)));
@@ -3101,7 +3104,7 @@ var contentbuilderng = new function(){
         $select_ids = $this->getDatabase()->loadResult();
         $affected_articles = [];
         if ($select_ids) {
-            $affected_articles = explode(',', $select_ids);
+            $affected_articles = explode(',', (string) $select_ids);
         }
         $this->cleanComponentCaches();
 

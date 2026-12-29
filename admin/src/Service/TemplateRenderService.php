@@ -706,7 +706,7 @@ class TemplateRenderService
                 $wrapper = $wrapperMap[$key];
                 $newValue = '';
 
-                if (strpos(trim($wrapper['item_wrapper'] ?? ''), '$') === 0) {
+                if (strpos(trim((string) ($wrapper['item_wrapper'] ?? '')), '$') === 0) {
                     $article->id = 0;
                     $w = explode('$', (string) $wrapper['item_wrapper']);
 
@@ -944,14 +944,14 @@ class TemplateRenderService
             $labels_ = $db->loadAssocList();
 
             foreach ($labels_ as $label_) {
-                $labels[$label_['reference_id']] = $label_['label'];
+                $labels[(string) $label_['reference_id']] = $label_['label'];
                 $opts = $this->decodePackedData($label_['options'], null, false);
                 if (is_object($opts) && ((isset($opts->allow_html) && $opts->allow_html) || (isset($opts->allow_raw) && $opts->allow_raw))) {
-                    $allowHtml[$label_['reference_id']] = $opts;
+                    $allowHtml[(string) $label_['reference_id']] = $opts;
                 }
             }
 
-            $template = $this->normalizeTemplateMarkers($result['details_template']);
+            $template = $this->normalizeTemplateMarkers((string) $result['details_template']);
             $items = array();
             $hasLabels = count($labels);
             $seenElementIds = array();
@@ -1044,7 +1044,7 @@ class TemplateRenderService
                     : nl2br($textUtilityService->allhtmlspecialchars($this->callContentbuilderngHelper('cbinternal', $item['value']))));
             }
 
-            $detailsPrepare = $result['details_prepare'] ?? '';
+            $detailsPrepare = (string) ($result['details_prepare'] ?? '');
             TemplatePrepareHelper::execute(
                 $this->getApp(),
                 $detailsPrepare,
@@ -1150,14 +1150,14 @@ class TemplateRenderService
             $labels_ = $db->loadAssocList();
 
             foreach ($labels_ as $label_) {
-                $labels[$label_['reference_id']] = $label_['label'];
+                $labels[(string) $label_['reference_id']] = $label_['label'];
                 $opts = $this->decodePackedData($label_['options'], null, false);
                 if (is_object($opts) && isset($opts->allow_html) && $opts->allow_html) {
-                    $allowHtml[$label_['reference_id']] = $opts;
+                    $allowHtml[(string) $label_['reference_id']] = $opts;
                 }
             }
 
-            $template = $isAdmin ? $result['email_admin_template'] : $result['email_template'];
+            $template = (string) ($isAdmin ? $result['email_admin_template'] : $result['email_template']);
             $html = $isAdmin ? $result['email_admin_html'] : $result['email_html'];
             $items = array();
             $hasLabels = count($labels);
@@ -1188,25 +1188,25 @@ class TemplateRenderService
 
                 if (isset($matches[2]) && in_array($item->recValue, $matches[2])) {
                     $regex3 = "/([\{]hide-if-matches " . $item->recName . " " . trim($item->recValue) . "[\}])(.*)([\{][\/]-if-matches[\}])/isU";
-                    $template = preg_replace($regex3, "", $template);
+                    $template = (string) preg_replace($regex3, "", $template);
                 }
 
                 if ($item->recValue == '') {
-                    $template = preg_replace($regex, "", $template);
+                    $template = (string) preg_replace($regex, "", $template);
                 } else {
-                    $template = preg_replace($regex, '$2', $template);
-                    $template = preg_replace($regex2, '$2', $template);
+                    $template = (string) preg_replace($regex, '$2', $template);
+                    $template = (string) preg_replace($regex2, '$2', $template);
                 }
             }
 
             $regex3 = "/([\{]hide-if-matches (.*) (.*)[\}])(.*)([\{][\/]-if-matches[\}])/isU";
-            $template = preg_replace($regex3, '$4', $template);
+            $template = (string) preg_replace($regex3, '$4', $template);
 
             $template = str_replace(array('{RECORD_ID}', '{record_id}'), $recordId, $template);
             $template = str_replace(array('{USER_ID}', '{user_id}'), (string) $this->getCurrentUserId(), $template);
             $template = str_replace(array('{USERNAME}', '{username}'), $this->getCurrentUsername(), $template);
             $template = str_replace(array('{USER_FULL_NAME}', '{user_full_name}'), $this->getCurrentUserFullName(), $template);
-            $template = str_replace(array('{VIEW_NAME}', '{view_name}'), $result['name'], $template);
+            $template = str_replace(array('{VIEW_NAME}', '{view_name}'), (string) $result['name'], $template);
             $template = str_replace(array('{VIEW_ID}', '{view_id}'), (string) $contentbuilderngFormId, $template);
             $template = str_replace(array('{IP}', '{ip}'), $_SERVER['REMOTE_ADDR'], $template);
 
@@ -1311,8 +1311,8 @@ class TemplateRenderService
             $db->setQuery($query);
             $labels_ = $db->loadAssocList();
             foreach ($labels_ as $label_) {
-                $labels[$label_['reference_id']] = $label_['label'];
-                $validations[$label_['reference_id']] = $label_['validations'];
+                $labels[(string) $label_['reference_id']] = $label_['label'];
+                $validations[(string) $label_['reference_id']] = $label_['validations'];
             }
         }
 
@@ -1320,7 +1320,7 @@ class TemplateRenderService
         $formType = $result['type'];
         $formReferenceId = $result['reference_id'];
         $form = $this->getForm($formType, $formReferenceId);
-        $template = $result['editable_template'];
+        $template = (string) $result['editable_template'];
         $items = array();
 
         foreach ($record as $item) {
@@ -1392,7 +1392,7 @@ class TemplateRenderService
             : [];
         $item = null;
         if ($execPrepare) {
-            $editablePrepare = $result['editable_prepare'] ?? '';
+            $editablePrepare = (string) ($result['editable_prepare'] ?? '');
             TemplatePrepareHelper::execute(
                 $this->getApp(),
                 $editablePrepare,

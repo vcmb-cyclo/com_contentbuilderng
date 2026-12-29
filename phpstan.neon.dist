@@ -2,7 +2,7 @@ includes:
     - phpstan-baseline.neon
 
 parameters:
-    level: 8
+    level: 9
     phpVersion:
         min: 80300
         max: 80500
@@ -24,11 +24,32 @@ parameters:
     stubFiles:
         - phpstan-stubs/joomla-cms.stub
         - phpstan-stubs/joomla-database.stub
+        - phpstan-stubs/joomla-di.stub
     treatPhpDocTypesAsCertain: false
     # Include paths are built from JPATH_* constants and only resolve in a
     # deployed Joomla install, not in the repository layout.
     ignoreErrors:
         - '#^Path in (require|include)(_once)?\(\) ".*" is not a file or it does not exist\.$#'
+        # Level 9 is rolled out zone by zone: every error it adds is about "mixed".
+        # Remove a path from this list once its zone is clean, never add one.
+        -
+            message: '#\bmixed\b#'
+            paths:
+                - admin/layouts
+                - admin/src/Controller
+                - admin/src/Helper
+                - admin/src/Model
+                - admin/src/Service
+                - admin/src/View
+                - admin/src/types
+                - site/layouts
+                - site/src/Controller
+                - site/src/Field
+                - site/src/Helper
+                - site/src/Model
+                - site/src/Service
+                - site/src/View
+                - script.php
     # Tolerate baseline entries that no longer match: the analysed Joomla core
     # (local install vs CI docker image) may differ slightly in version.
     reportUnmatchedIgnoredErrors: false

@@ -35,7 +35,8 @@ final class Khepri extends CMSPlugin implements SubscriberInterface
 
     private function acceptsThemeEvent(Event $event): bool
     {
-        $requestedTheme = trim((string) ($event->getArgument('theme') ?? ''));
+        $requestedTheme = $event->getArgument('theme');
+        $requestedTheme = is_string($requestedTheme) ? trim($requestedTheme) : '';
 
         return $requestedTheme === '' || $requestedTheme === self::THEME_NAME;
     }
@@ -215,7 +216,7 @@ final class Khepri extends CMSPlugin implements SubscriberInterface
             $contentbuilderng_form_id = (int) ($args[0] ?? 0);
             $form = $args[1] ?? null;
         } else {
-            $contentbuilderng_form_id = (int) $arg0;
+            $contentbuilderng_form_id = is_numeric($arg0) ? (int) $arg0 : 0;
             $form = $arg1;
         }
 
@@ -275,7 +276,7 @@ final class Khepri extends CMSPlugin implements SubscriberInterface
             $contentbuilderng_form_id = (int) ($args[0] ?? 0);
             $form = $args[1] ?? null;
         } else {
-            $contentbuilderng_form_id = (int) $arg0;
+            $contentbuilderng_form_id = is_numeric($arg0) ? (int) $arg0 : 0;
             $form = $arg1;
         }
 

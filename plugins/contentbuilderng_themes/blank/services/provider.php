@@ -7,7 +7,6 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
-use Joomla\Event\DispatcherInterface;
 use CB\Plugin\ContentbuilderngThemes\Blank\Extension\Blank;
 
 return new class implements ServiceProviderInterface {
@@ -17,7 +16,6 @@ return new class implements ServiceProviderInterface {
             PluginInterface::class,
             static function (Container $container) {
                 $plugin = new Blank(
-                    $container->get(DispatcherInterface::class),
                     (array) PluginHelper::getPlugin('contentbuilderng_themes', 'blank')
                 );
                 $plugin->setApplication(Factory::getApplication());

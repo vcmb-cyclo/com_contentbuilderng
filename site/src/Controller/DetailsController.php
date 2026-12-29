@@ -112,7 +112,7 @@ class DetailsController extends BaseController
                 throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_FORM_NOT_FOUND'), 404);
             }
 
-            $form = FormSourceFactory::getForm($form['type'], $form['reference_id']);
+            $form = FormSourceFactory::getForm((string) $form['type'], (string) $form['reference_id']);
 
             if (!$form) {
                 throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_FORM_NOT_FOUND'), 404);

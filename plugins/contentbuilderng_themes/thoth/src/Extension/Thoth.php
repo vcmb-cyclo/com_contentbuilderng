@@ -52,7 +52,8 @@ final class Thoth extends CMSPlugin implements SubscriberInterface
 
     private function acceptsThemeEvent(Event $event): bool
     {
-        $requestedTheme = trim((string) ($event->getArgument('theme') ?? ''));
+        $requestedTheme = $event->getArgument('theme');
+        $requestedTheme = is_string($requestedTheme) ? trim($requestedTheme) : '';
 
         return $requestedTheme === '' || $requestedTheme === self::THEME_NAME;
     }
@@ -233,7 +234,7 @@ final class Thoth extends CMSPlugin implements SubscriberInterface
         }
 
         // Direct call mode: onContentTemplateSample($id, $form)
-        $contentbuilderng_form_id = (int) $arg0;
+        $contentbuilderng_form_id = is_numeric($arg0) ? (int) $arg0 : 0;
         $form = $arg1;
 
         return $this->buildContentTemplateSample($contentbuilderng_form_id, $form);
@@ -288,7 +289,7 @@ final class Thoth extends CMSPlugin implements SubscriberInterface
             return null;
         }
 
-        $contentbuilderng_form_id = (int) $arg0;
+        $contentbuilderng_form_id = is_numeric($arg0) ? (int) $arg0 : 0;
         $form = $arg1;
 
         return $this->buildEditableTemplateSample($contentbuilderng_form_id, $form);
@@ -418,7 +419,7 @@ final class Thoth extends CMSPlugin implements SubscriberInterface
             if (!isset($row['reference_id'])) {
                 continue;
             }
-            $elementTypes[$row['reference_id']] = $row['type'] ?? '';
+            $elementTypes[(string) $row['reference_id']] = $row['type'] ?? '';
         }
 
         return $elementTypes;

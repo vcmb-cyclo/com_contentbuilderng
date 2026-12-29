@@ -35,9 +35,9 @@ final class ContentbuilderngRating extends CMSPlugin implements SubscriberInterf
     /**
      * @param \stdClass|null $article
      * @param mixed $context
-     * @param mixed $form
+     * @param \stdClass|null $form
      * @param mixed $is_list
-     * @param mixed $item
+     * @param \stdClass|null $item
      * @param mixed $limitstart
      * @param mixed $params
      * @return bool
@@ -46,15 +46,18 @@ final class ContentbuilderngRating extends CMSPlugin implements SubscriberInterf
     {
         if ($context instanceof \Joomla\Event\EventInterface) {
             $event = $context;
-            $context = (string) ($event->getArgument('context') ?? '');
+            $eventContext = $event->getArgument('context');
+            $context = is_string($eventContext) ? $eventContext : '';
             /** @var \stdClass|null $article Joomla passes a table or a plain object, both used as property bags. */
             $article = $event->getArgument('subject') ?? $event->getArgument('article') ?? $event->getArgument('item');
             $params = $event->getArgument('params') ?? $params;
-            $limitstart = (int) ($event->getArgument('page') ?? $event->getArgument('limitstart') ?? $limitstart);
+            $page = ($event->getArgument('page') ?? $event->getArgument('limitstart') ?? $limitstart);
+            $limitstart = is_numeric($page) ? (int) $page : 0;
         }
 
         $protect = false;
 
+        /** @var \stdClass $plugin */
         $plugin = PluginHelper::getPlugin('content', 'contentbuilderng_rating');
         $pluginParams = (new Registry())->loadString($plugin->params);
 
@@ -75,7 +78,7 @@ final class ContentbuilderngRating extends CMSPlugin implements SubscriberInterf
 
         // if this content plugin has been called from within list context
         if ($is_list) {
-            if (!$article || !trim($article->text)) {
+            if (!$article || !$form || !$item || !trim($article->text)) {
                 return true;
             }
 

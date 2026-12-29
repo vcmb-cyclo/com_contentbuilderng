@@ -1040,7 +1040,7 @@ class ListModel extends BaseListModel
                         $ids = array();
                         foreach ($rows as $row) {
                             // cleaned up, in desired order
-                            $data->labels[$row['reference_id']] = $row['label'];
+                            $data->labels[(string) $row['reference_id']] = $row['label'];
                             $ids[] = $row['reference_id'];
                             $order_types['col' . $row['reference_id']] = $row['order_type'];
                         }

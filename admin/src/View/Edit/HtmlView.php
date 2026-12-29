@@ -166,8 +166,8 @@ class HtmlView extends BaseHtmlView
             $installed = (array) $db->loadColumn();
 
             foreach ($installed as $option) {
-                if (isset($candidates[$option]) && is_file($candidates[$option])) {
-                    $component = ['option' => $option, 'entry' => $candidates[$option]];
+                if (isset($candidates[(string) $option]) && is_file($candidates[(string) $option])) {
+                    $component = ['option' => (string) $option, 'entry' => $candidates[(string) $option]];
                     return $component;
                 }
             }

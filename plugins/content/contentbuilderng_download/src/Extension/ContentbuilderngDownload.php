@@ -173,9 +173,9 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
 	/**
 	 * @param \stdClass|null $article
 	 * @param mixed $context
-	 * @param mixed $form
+	 * @param \stdClass|null $form
 	 * @param mixed $is_list
-	 * @param mixed $item
+	 * @param \stdClass|null $item
 	 * @param mixed $limitstart
 	 * @param mixed $params
 	 * @return bool
@@ -185,15 +185,18 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
 
          if ($context instanceof \Joomla\Event\EventInterface) {
             $event = $context;
-            $context = (string) ($event->getArgument('context') ?? '');
+            $eventContext = $event->getArgument('context');
+            $context = is_string($eventContext) ? $eventContext : '';
             /** @var \stdClass|null $article Joomla passes a table or a plain object, both used as property bags. */
             $article = $event->getArgument('subject') ?? $event->getArgument('article') ?? $event->getArgument('item');
             $params = $event->getArgument('params') ?? $params;
-            $limitstart = (int) ($event->getArgument('page') ?? $event->getArgument('limitstart') ?? $limitstart);
+            $page = ($event->getArgument('page') ?? $event->getArgument('limitstart') ?? $limitstart);
+            $limitstart = is_numeric($page) ? (int) $page : 0;
         }
 
         $protect = false;
 
+        /** @var \stdClass $plugin */
         $plugin = PluginHelper::getPlugin('content', 'contentbuilderng_download');
     //    $params = new Registry;
     //    $pluginParams = $params->loadString($plugin->params);
@@ -215,9 +218,10 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
         }
 
         // if this content plugin has been called from within list context
+        $listFieldName = '';
         if ($is_list) {
 
-            if (!$article || !trim($article->text)) {
+            if (!$article || !$form || !$item || !trim($article->text)) {
                 return true;
             }
 
@@ -225,6 +229,7 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
             $article->cbrecord->items = array();
             $article->cbrecord->items[0] = $item;
             $article->cbrecord->record_id = $item->colRecord;
+            $listFieldName = $item->recName;
 
         }
 
@@ -354,7 +359,7 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
                 foreach ($matches[1] as $match) {
 
                     $out = '';
-                    $field = $is_list ? $article->cbrecord->items[0]->recName : '';
+                    $field = $is_list ? $listFieldName : '';
                     $box_style = 'border-width:thin::border-color:#000000::border-style:dashed::padding:5px::';
                     $info_style = '';
                     $align = '';
@@ -406,6 +411,7 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
 
                     if ($field && is_array($record)) {
 
+                        /** @var \stdClass $item */
                         foreach ($record as $item) {
                             if ($default_title == $item->recElementId) {
                                 $default_title = $item->recValue;
@@ -413,6 +419,7 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
                             }
                         }
 
+                        /** @var \stdClass $item */
                         foreach ($record as $item) {
 
                             if ($item->recName == $field) {

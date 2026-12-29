@@ -17,6 +17,7 @@ namespace CB\Plugin\System\ContentbuilderngSystem\Extension;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Language\Text;
@@ -224,10 +225,14 @@ JS);
         if ($option === 'com_kunena' || $option === 'com_contentbuilderng') {
             $pluginParams = $this->params;
 
-            if (intval($pluginParams->get('is_auto_groups', 0)) == 1 && count($pluginParams->get('auto_groups', array()))) {
+            $isAutoGroups = $pluginParams->get('is_auto_groups', 0);
+            $autoGroups = array_map('intval', array_filter((array) $pluginParams->get('auto_groups', []), 'is_scalar'));
+
+            if (is_numeric($isAutoGroups) && (int) $isAutoGroups === 1 && $autoGroups !== []) {
                 $operateViews = array();
-                if ($pluginParams->get('auto_groups_limit_views', '') != '') {
-                    $operateViews = explode(',', $pluginParams->get('auto_groups_limit_views', ''));
+                $limitViews = $pluginParams->get('auto_groups_limit_views', '');
+                if (is_scalar($limitViews) && (string) $limitViews !== '') {
+                    $operateViews = explode(',', (string) $limitViews);
                     $operateViewsCnt = count($operateViews);
                     for ($i = 0; $i < $operateViewsCnt; $i++) {
                         $operateViews[$i] = intval($operateViews[$i]);
@@ -241,8 +246,8 @@ JS);
                 }
 
                 $db = $this->db;
-                $autoGroupsIntList = implode(',', array_map('intval', $pluginParams->get('auto_groups', [])));
-                $autoGroupsRawList = implode(',', array_map('intval', $pluginParams->get('auto_groups', [])));
+                $autoGroupsIntList = implode(',', $autoGroups);
+                $autoGroupsRawList = implode(',', $autoGroups);
                 $query = $db->getQuery(true)
                     ->select([
                         $db->quoteName('cv.userid'),
@@ -272,13 +277,12 @@ JS);
                 $users = $this->db->loadAssocList();
 
                 foreach ($users as $user) {
-                    $groups = $pluginParams->get('auto_groups', array());
-                    foreach ($groups as $group) {
+                    foreach ($autoGroups as $group) {
                         $db = $this->db;
                         $query = $db->getQuery(true)
                             ->insert($db->quoteName('#__user_usergroup_map'))
                             ->columns([$db->quoteName('user_id'), $db->quoteName('group_id')])
-                            ->values((int)$user['userid'] . ',' . (int)$group);
+                            ->values((int)$user['userid'] . ',' . $group);
                         $db->setQuery($query);
                         $db->execute();
                         if ($kill_kunena_session) {
@@ -291,7 +295,7 @@ JS);
                     }
                 }
 
-                $autoGroupsIntList2 = implode(',', array_map('intval', $pluginParams->get('auto_groups', [])));
+                $autoGroupsIntList2 = implode(',', $autoGroups);
                 $query2 = $db->getQuery(true)
                     ->select([
                         $db->quoteName('cv.id'),
@@ -338,7 +342,8 @@ JS);
             $document = $this->app->getDocument();
 
             if ($document instanceof \Joomla\CMS\Document\HtmlDocument) {
-                $body = (string) $document->getBuffer('component');
+                $body = $document->getBuffer('component');
+                $body = is_string($body) ? $body : '';
             } else {
                 return;
             }
@@ -376,7 +381,7 @@ JS);
                 $themes = $this->db->loadColumn();
                 foreach ($themes as $theme) {
                     if ($theme) {
-                        if (!PluginHelper::importPlugin('contentbuilderng_themes', $theme)) {
+                        if (!PluginHelper::importPlugin('contentbuilderng_themes', (string) $theme)) {
                             PluginHelper::importPlugin('contentbuilderng_themes', 'thoth');
                         }
                         $dispatcher = $this->app->getDispatcher();
@@ -385,8 +390,8 @@ JS);
                         $results_css = $eventresults_css->getArgument('result');
                         $results_js = $eventresults_js->getArgument('result');
 
-                        $css = is_array($results_css) ? implode('', $results_css) : (string) $results_css;
-                        $js  = is_array($results_js)  ? implode('', $results_js)  : (string) $results_js;
+                        $css = implode('', array_filter((array) $results_css, 'is_string'));
+                        $js = implode('', array_filter((array) $results_js, 'is_string'));
 
                         if ($css !== '') {
                             $wa->addInlineStyle($css);
@@ -403,10 +408,10 @@ JS);
             $view = $app->getInput()->getCmd('view', '');
             $task = $app->getInput()->getCmd('task', '');
             $layout = $app->getInput()->getCmd('layout', '');
-            $id = $app->getInput()->get('id', 0, 'string');
+            $id = $app->getInput()->getString('id', '0');
             $id = explode(':', $id);
             $id = intval($id[0]);
-            $a_id = $app->getInput()->get('a_id', 0, 'string');
+            $a_id = $app->getInput()->getString('a_id', '0');
             $a_id = explode(':', $a_id);
             $a_id = intval($a_id[0]);
 
@@ -461,7 +466,7 @@ JS);
             foreach ($views as $view) {
                 if (!isset($typeview[$view['type'] . $view['reference_id']])) {
                     $typeview[$view['type'] . $view['reference_id']] = true;
-                    $form = FormSourceFactory::getForm($view['type'], $view['reference_id']);
+                    $form = FormSourceFactory::getForm((string) $view['type'], (string) $view['reference_id']);
                     if (is_object($form)) {
                         $form->synchRecords();
                     }
@@ -497,7 +502,7 @@ JS);
         }
 
         // Keep logout return URLs stable when the return target points to com_contentbuilderng.
-        $enc = base64_decode($app->getInput()->get('return', '', 'string'), true);
+        $enc = base64_decode($app->getInput()->getString('return', ''), true);
         if (is_string($enc) && $enc !== '') {
             $enc = explode('?', $enc);
             count($enc) > 1 ? parse_str($enc[1], $out) : $out = array();
@@ -634,6 +639,7 @@ JS);
         $db = $this->db;
         $pluginParams = $this->params;
 
+        $limitPerTurn = $pluginParams->def('limit_per_turn', 50);
         $syncQuery = $db->getQuery(true)
             ->select([
                 $db->quoteName('form.id', 'form_id'),
@@ -678,7 +684,7 @@ JS);
                     . $db->quoteName('form.id') . ' IS NOT NULL AND ' . $db->quoteName('records.id') . ' IS NOT NULL AND ' . $db->quoteName('content.id') . ' IS NULL AND ' . $db->quoteName('article.id') . ' IS NULL'
                     . '))',
             ])
-            ->setLimit((int) $pluginParams->def('limit_per_turn', 50));
+            ->setLimit(is_numeric($limitPerTurn) ? (int) $limitPerTurn : 50);
         $this->db->setQuery($syncQuery);
         $list = $this->db->loadAssocList();
 
@@ -693,14 +699,13 @@ JS);
                 continue;
             }
 
-            $form = FormSourceFactory::getForm($data['type'], $data['reference_id']);
+            $form = FormSourceFactory::getForm((string) $data['type'], (string) $data['reference_id']);
             if (!$form || !$form->exists) {
                 continue;
             }
 
-            $data['labels'] = $form->getElementLabels();
             $ids = array();
-            foreach ($data['labels'] as $reference_id => $label) {
+            foreach ($form->getElementLabels() as $reference_id => $label) {
                 $ids[] = $this->db->Quote($reference_id);
             }
 
@@ -722,16 +727,18 @@ JS);
                 }
             }
 
-            $data['items'] = $form->getRecord($data['record_id'], false, -1, true);
+            $recordItems = $form->getRecord($data['record_id'], false, -1, true);
 
-            $article_id = $this->app->bootComponent('com_contentbuilderng')->getContainer()->get(ArticleService::class)->createArticle($data['form_id'], $data['record_id'], $data['items'], $ids, $data['title_field'], $form->getRecordMetadata($data['record_id']), array(), false, 1, $data['default_category']);
+            /** @var ArticleService $articleService */
+            $articleService = $this->app->bootComponent('com_contentbuilderng')->getContainer()->get(ArticleService::class);
+            $article_id = $articleService->createArticle((int) $data['form_id'], (int) $data['record_id'], $recordItems, $ids, $data['title_field'], $form->getRecordMetadata($data['record_id']), array(), false, 1, $data['default_category']);
 
             if ($article_id) {
                 $updateArticleQuery = $this->db->getQuery(true)
                     ->update($this->db->quoteName('#__contentbuilderng_articles'))
                     ->set($this->db->quoteName('last_update') . ' = ' . $this->db->quote($now))
                     ->where([
-                        $this->db->quoteName('article_id') . ' = ' . $this->db->quote($article_id),
+                        $this->db->quoteName('article_id') . ' = ' . $this->db->quote(CastHelper::toString($article_id)),
                         $this->db->quoteName('record_id') . ' = ' . $this->db->quote($data['record_id']),
                         $this->db->quoteName('form_id') . ' = ' . $this->db->quote($data['form_id']),
                     ]);

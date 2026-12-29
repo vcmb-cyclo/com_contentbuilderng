@@ -309,6 +309,7 @@ class ExportModel extends BaseDatabaseModel
                             ->where($db->quoteName('type') . ' <> ' . $db->quote('hidden'))
                             ->order($db->quoteName('ordering'));
                         $db->setQuery($query);
+                        /** @var array<array{reference_id: int|string, label: string|null, order_type: string|null, ...}> $rows */
                         $rows = $this->getDatabase()->loadAssocList();
                         $ids = array();
                         foreach ($rows as $row) {

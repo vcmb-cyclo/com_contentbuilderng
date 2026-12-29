@@ -53,6 +53,7 @@ class ContentbuilderngComponent extends MVCComponent implements BootableExtensio
         if (!$app instanceof CMSWebApplicationInterface) {
             throw new LogicException('ContentBuilder NG can only boot behind the site or administrator web application.');
         }
+        /** @var DatabaseInterface $db */
         $db = $container->get(DatabaseInterface::class);
         RuntimeContextHelper::initialize($app, $db);
 

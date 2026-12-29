@@ -499,7 +499,7 @@ class ElementoptionsModel extends BaseDatabaseModel
                 $opt_upload_directory = $pathService->makeSafeFolder($opt_upload_directory);
 
 
-                $protect = $setup['protect_upload_directory'];
+                $protect = $setup['protect_upload_directory'] ?? null;
 
                 if ($optionUploadDirectory === '') {
                     if ($upload_directory !== '' && !is_dir($upload_directory)) {

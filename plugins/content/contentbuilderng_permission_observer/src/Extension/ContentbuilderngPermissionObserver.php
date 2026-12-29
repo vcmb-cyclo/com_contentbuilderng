@@ -41,10 +41,12 @@ final class ContentbuilderngPermissionObserver extends CMSPlugin implements Subs
     {
         if ($context instanceof \Joomla\Event\EventInterface) {
             $event = $context;
-            $context = (string) ($event->getArgument('context') ?? '');
+            $eventContext = $event->getArgument('context');
+            $context = is_string($eventContext) ? $eventContext : '';
             $article = $event->getArgument('subject') ?? $event->getArgument('article') ?? $event->getArgument('item');
             $params = $event->getArgument('params') ?? $params;
-            $limitstart = (int) ($event->getArgument('page') ?? $event->getArgument('limitstart') ?? $limitstart);
+            $page = ($event->getArgument('page') ?? $event->getArgument('limitstart') ?? $limitstart);
+            $limitstart = is_numeric($page) ? (int) $page : 0;
         }
 
         /** @var \stdClass|null $article Joomla passes a table or a plain object, both used as property bags. */
