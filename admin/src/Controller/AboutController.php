@@ -895,7 +895,7 @@ final class AboutController extends BaseController
             }
 
             if (!$done) {
-                $this->setMessage(Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_TRASH_FAILED', $this->safeErrorMessage(new \RuntimeException((string) $model->getError()))), 'error');
+                $this->setMessage(Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_TRASH_FAILED', Text::_('JERROR_AN_ERROR_HAS_OCCURRED')), 'error');
 
                 return;
             }
