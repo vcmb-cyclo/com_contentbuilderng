@@ -19,9 +19,9 @@ HTMLHelper::_('bootstrap.collapse');
                 aria-expanded="false" aria-controls="cb-about-version-collapse"
                 title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_VERSION_INFORMATION'), ENT_QUOTES, 'UTF-8'); ?>">
                 <span class="icon-chevron-down cb-collapse-icon" aria-hidden="true"></span>
-                <span class="cb-about-version-badge">
+                <span class="cb-about-platform-badge cb-about-platform-badge--version">
                     <span><?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_JS_LIBRARY_VERSION') . ' ' . $versionValue, ENT_QUOTES, 'UTF-8'); ?></span>
-                    <span class="cb-about-version-date"><?php echo htmlspecialchars($creationDateValue, ENT_QUOTES, 'UTF-8'); ?></span>
+                    <span class="cb-about-version-date"><?php echo htmlspecialchars($creationDateDisplay, ENT_QUOTES, 'UTF-8'); ?></span>
                 </span>
             </button>
         </h3>
@@ -46,7 +46,7 @@ HTMLHelper::_('bootstrap.collapse');
             <div class="col-12 col-md-6 col-lg-3">
                 <div class="cb-about-version-tile cb-about-version-tile--date">
                     <span class="cb-about-version-icon"><?php echo Text::_('COM_CONTENTBUILDERNG_CREATION_DATE_LABEL'); ?></span>
-                    <p class="cb-about-version-value"><?php echo htmlspecialchars($creationDateValue, ENT_QUOTES, 'UTF-8'); ?></p>
+                    <p class="cb-about-version-value"><?php echo htmlspecialchars($creationDateDisplay, ENT_QUOTES, 'UTF-8'); ?></p>
                 </div>
             </div>
             <div class="col-12 col-md-6 col-lg-3">

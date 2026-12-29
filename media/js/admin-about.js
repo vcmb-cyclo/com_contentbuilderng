@@ -300,6 +300,27 @@
         });
     }
 
+    // The number of GitHub stars, shown when the public API answers; the link works without it.
+    function initializeGithubStars() {
+        var link = document.querySelector('[data-cb-github-stars]');
+        var counter = link ? link.querySelector('[data-cb-github-stars-count]') : null;
+        var badge = link ? link.querySelector('.cb-about-github-stars') : null;
+
+        if (!link || !counter || !badge || typeof window.fetch !== 'function') {
+            return;
+        }
+
+        window.fetch('https://api.github.com/repos/' + link.dataset.cbGithubStars, { headers: { Accept: 'application/vnd.github+json' } })
+            .then(function (response) { return response.ok ? response.json() : null; })
+            .then(function (repository) {
+                if (repository && Number.isInteger(repository.stargazers_count)) {
+                    counter.textContent = new Intl.NumberFormat(document.documentElement.lang || undefined).format(repository.stargazers_count);
+                    badge.hidden = false;
+                }
+            })
+            .catch(function () {});
+    }
+
     // The presentation block can be hidden; the choice is kept in this browser.
     function initializePresentationVisibility() {
         var block = document.querySelector('[data-cb-about-top]');
@@ -361,4 +382,5 @@
     initializeEasterEgg();
     initializeTableSorting();
     initializePresentationVisibility();
+    initializeGithubStars();
 }());

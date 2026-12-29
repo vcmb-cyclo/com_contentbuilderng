@@ -744,3 +744,104 @@
 #cb-about-log {
     min-width: 0;
 }
+
+/* Presentation like the BreezingForms NG dashboard: the name stands as a logo beside the piranha,
+   the links under it; the version is a blue badge (version, date below) beside the platform badges. */
+.cb-about-top > .cb-about-intro {
+    align-items: flex-start;
+    position: relative;
+}
+.cb-about-intro > .cb-about-intro-media {
+    z-index: 1;
+}
+.cb-about-intro-content > p {
+    left: 9.25rem;
+    position: absolute !important;
+    top: -.75rem;
+    white-space: nowrap;
+    z-index: 0;
+}
+.cb-about-intro-content > .cb-about-intro-links {
+    margin-top: 3.25rem;
+}
+.cb-about-wordmark {
+    display: block;
+    height: auto;
+    max-width: 100%;
+    overflow: visible;
+    width: 18rem;
+}
+.cb-about-wordmark-text,
+.cb-about-wordmark-wave,
+.cb-about-wordmark-heart {
+    paint-order: stroke;
+    stroke: #fff;
+    stroke-linejoin: round;
+}
+.cb-about-wordmark-text {
+    fill: #0b2f6e;
+    font-family: Montserrat, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 40px;
+    font-style: italic;
+    font-weight: 900;
+    stroke-width: 7px;
+}
+.cb-about-wordmark-accent,
+.cb-about-wordmark-heart {
+    fill: #f57c14;
+}
+.cb-about-wordmark-wave {
+    fill: #0b2f6e;
+    stroke-width: 3px;
+}
+.cb-about-wordmark-heart {
+    stroke-width: 3px;
+}
+.cb-about-intro-link--github {
+    background: none;
+    border: 0;
+    color: var(--bs-link-color, inherit);
+}
+.cb-about-github-stars {
+    margin-inline-start: .35rem;
+}
+.cb-about-github-stars[hidden] {
+    display: none;
+}
+@media (max-width: 767.98px) {
+    .cb-about-intro-content > p {
+        left: auto;
+        position: static !important;
+        white-space: normal;
+    }
+    .cb-about-intro-content > .cb-about-intro-links {
+        margin-top: .35rem;
+    }
+}
+.cb-about-version-accordion .cb-about-version-header {
+    align-items: flex-start;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    padding: .95rem 1rem 0;
+}
+.cb-about-version-accordion .cb-about-platform-badge {
+    background-color: var(--bs-success-bg-subtle, #d1e7dd);
+    border: 0;
+    border-radius: .25rem;
+    color: var(--bs-success-text-emphasis, #0f5132);
+    padding: .4rem .6rem;
+}
+.cb-about-version-accordion .cb-about-platform-badge::before {
+    content: none;
+}
+.cb-about-version-accordion .cb-about-platform-badge--version {
+    background-color: var(--bs-primary-bg-subtle, #cfe2ff);
+    color: var(--bs-primary-text-emphasis, #052c65);
+    flex-direction: column;
+    gap: .2rem;
+    padding: .45rem .75rem;
+}
+.cb-about-version-date {
+    font-weight: 400;
+}

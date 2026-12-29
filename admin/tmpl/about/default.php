@@ -52,6 +52,25 @@ $buildTypeDisplay = $buildTimestampDisplay !== ''
     ? $buildTypeLabel . ' · ' . $buildTimestampDisplay
     : $buildTypeLabel;
 $licenseUrl = 'https://www.gnu.org/licenses/gpl-2.0.html';
+$githubOwner = 'vcmb-cyclo';
+$githubRepo = 'com_contentbuilderng';
+$creationDateDisplay = $creationDateValue;
+
+if (trim((string) $this->componentCreationDate) !== '') {
+    try {
+        $creationDateDisplay = (new \IntlDateFormatter(
+            str_replace('-', '_', \CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper::getApplication()->getLanguage()->getTag()),
+            \IntlDateFormatter::NONE,
+            \IntlDateFormatter::NONE,
+            'UTC',
+            \IntlDateFormatter::GREGORIAN,
+            'd MMMM y'
+        ))->format(new \DateTimeImmutable((string) $this->componentCreationDate, new \DateTimeZone('UTC'))) ?: $creationDateValue;
+    } catch (\Throwable) {
+        $creationDateDisplay = $creationDateValue;
+    }
+}
+
 $tooltipAudit = Text::_('COM_CONTENTBUILDERNG_ABOUT_TOOLTIP_AUDIT');
 $tooltipLinkVcmb = Text::_('COM_CONTENTBUILDERNG_ABOUT_TOOLTIP_LINK_VCMB');
 $tooltipLinkLicense = Text::_('COM_CONTENTBUILDERNG_ABOUT_TOOLTIP_LINK_LICENSE');
@@ -424,7 +443,17 @@ $renderNumberedAuditTitle = static function (string $sectionId, string $label, b
         </div>
         <div class="cb-about-intro-content">
             <p class="mb-0">
-                <?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_DESC'); ?>
+                <svg class="cb-about-wordmark" viewBox="0 10 340 80" role="img" focusable="false"
+                    aria-label="<?php echo htmlspecialchars(trim(strip_tags(Text::_('COM_CONTENTBUILDERNG_ABOUT_DESC'))), ENT_QUOTES, 'UTF-8'); ?>">
+                    <text class="cb-about-wordmark-text" x="12" y="48" textLength="312" lengthAdjust="spacingAndGlyphs">Content<tspan class="cb-about-wordmark-accent">Builder</tspan>-NG</text>
+                    <g class="cb-about-wordmark-wave">
+                        <path d="M14 76C55 62 120 59 173 66C122 66 65 68 14 76Z"/>
+                        <path d="M76 80C108 71 144 70 174 74C142 74 108 76 76 80Z"/>
+                        <path d="M326 62C297 76 255 77 219 68C255 70 292 68 326 62Z"/>
+                        <path d="M296 78C272 84 244 82 218 76C245 77 270 77 296 78Z"/>
+                    </g>
+                    <path class="cb-about-wordmark-heart" d="M196 82C190 77 183 72 183 66C183 59 192 57 196 63C200 57 209 59 209 66C209 72 202 77 196 82Z"/>
+                </svg>
             </p>
             <div class="cb-about-intro-links">
                 <a
@@ -435,15 +464,14 @@ $renderNumberedAuditTitle = static function (string $sectionId, string $label, b
                     title="<?php echo htmlspecialchars($tooltipLinkVcmb, ENT_QUOTES, 'UTF-8'); ?>"
                     aria-label="<?php echo htmlspecialchars($tooltipLinkVcmb, ENT_QUOTES, 'UTF-8'); ?>"
                 ><?php echo Text::_('COM_CONTENTBUILDERNG_BREEZINGFORMS_NG_LINK'); ?></a>
-                <iframe
-                    src="https://ghbtns.com/github-btn.html?user=vcmb-cyclo&amp;repo=com_contentbuilderng&amp;type=star&amp;count=true&amp;size=large"
-                    frameborder="0"
-                    scrolling="0"
-                    width="125"
-                    height="30"
-                    title="GitHub Stars"
-                    style="display:block;align-self:center;"
-                ></iframe>
+                <a
+                    class="cb-about-intro-link cb-about-intro-link--github"
+                    data-cb-github-stars="<?php echo htmlspecialchars($githubOwner . '/' . $githubRepo, ENT_QUOTES, 'UTF-8'); ?>"
+                    href="<?php echo htmlspecialchars('https://github.com/' . $githubOwner . '/' . $githubRepo, ENT_QUOTES, 'UTF-8'); ?>"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_ABOUT_TOOLTIP_LINK_GITHUB'), ENT_QUOTES, 'UTF-8'); ?>"
+                ><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_GITHUB_LINK'); ?><span class="cb-about-github-stars" hidden title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_ABOUT_GITHUB_STARS'), ENT_QUOTES, 'UTF-8'); ?>"><span aria-hidden="true">★</span> <span data-cb-github-stars-count></span></span></a>
                 <a
                     class="cb-about-intro-link cb-about-intro-link--license"
                     href="<?php echo htmlspecialchars($licenseUrl, ENT_QUOTES, 'UTF-8'); ?>"
