@@ -1,15 +1,42 @@
 <?php
 
-\defined('_JEXEC') or die;
+/**
+ * @package     ContentBuilderNG
+ * @author      XDA+GIL
+ * @link        https://breezingforms-ng.vcmb.fr
+ * @license     GNU General Public License version 2 or later; see LICENSE.txt
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
 
+\defined('_JEXEC') or die('Restricted access');
+
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Language\Text;
+
+/*
+ * About / Log: the tail of the latest log, loaded by the Show log tile (task about.showLog).
+ */
+
+$notAvailable = Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE');
+$logReport = is_array($this->logReport ?? null) ? $this->logReport : [];
+$logFileName = CastHelper::toString($logReport['file'] ?? $notAvailable);
+$logSize = CastHelper::toInt($logReport['size'] ?? 0);
+$logLoadedAt = CastHelper::toString($logReport['loaded_at'] ?? $notAvailable);
+$logContent = CastHelper::toString($logReport['content'] ?? '');
+$logTruncated = CastHelper::toInt($logReport['truncated'] ?? 0) === 1;
+$logTailBytes = CastHelper::toInt($logReport['tail_bytes'] ?? 0);
+
+// Newest line first.
+$logLines = $logContent === '' ? [] : (preg_split('/\r\n|\r|\n/', $logContent) ?: []);
+$logDisplayContent = implode(PHP_EOL, array_reverse($logLines));
 ?>
 
-<div class="card mt-3">
+<div class="card mt-3" id="cb-about-log">
     <div class="card-body">
-        <h3 class="h6 card-title mb-3"><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_LOG_TITLE'); ?></h3>
+        <h2 class="h5 card-title mb-3"><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_LOG_TITLE'); ?></h2>
 
-        <?php if (!$hasLogReport) : ?>
+        <?php if ($logReport === []) : ?>
             <div class="alert alert-info mb-0">
                 <?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_LOG_EMPTY'); ?>
             </div>
@@ -34,7 +61,7 @@ use Joomla\CMS\Language\Text;
                     <?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_LOG_NO_CONTENT'); ?>
                 </div>
             <?php else : ?>
-                <pre class="bg-body-tertiary text-body p-3 border rounded small mb-0" style="max-height: 420px; overflow: auto;"><?php echo htmlspecialchars($logDisplayContent, ENT_QUOTES, 'UTF-8'); ?></pre>
+                <pre class="cb-about-log-content bg-body-tertiary text-body p-3 border rounded small mb-0"><?php echo htmlspecialchars($logDisplayContent, ENT_QUOTES, 'UTF-8'); ?></pre>
             <?php endif; ?>
         <?php endif; ?>
     </div>
