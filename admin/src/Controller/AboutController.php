@@ -827,7 +827,7 @@ final class AboutController extends BaseController
             $this->setMessage(Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_LOG_LOAD_FAILED', $this->safeErrorMessage($e)), 'error');
         }
 
-        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=about', false));
+        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=about&layout=log', false));
     }
 
     // -------------------------------------------------------------------------
