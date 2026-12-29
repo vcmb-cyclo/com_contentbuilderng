@@ -9,8 +9,8 @@ require JPATH_BASE . '/includes/defines.php';
 require JPATH_BASE . '/libraries/bootstrap.php';
 
 $registry = new Joomla\CMS\WebAsset\WebAssetRegistry();
-$registry->addRegistryFile(JPATH_ROOT . '/media/system/joomla.asset.json');
-$registry->addRegistryFile(JPATH_ROOT . '/media/com_contentbuilderng/joomla.asset.json');
+$registry->addRegistryFile('media/system/joomla.asset.json');
+$registry->addRegistryFile('media/com_contentbuilderng/joomla.asset.json');
 $manager = new Joomla\CMS\WebAsset\WebAssetManager($registry);
 $manager->useScript('com_contentbuilderng.form-edit-init');
 $assets = $manager->getAssets('script', true);
