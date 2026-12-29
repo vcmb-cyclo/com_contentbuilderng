@@ -112,12 +112,23 @@ final class TrashInventoryService
     /** Forgets the link of the generated articles that were deleted for good. */
     public function forgetDeletedArticles(): void
     {
-        $query = $this->database->getQuery(true)
+        $orphans = $this->database->getQuery(true)
+            ->select($this->database->quoteName('a.id'))
+            ->from($this->database->quoteName('#__contentbuilderng_articles', 'a'))
+            ->join('LEFT', $this->database->quoteName('#__content', 'c'), 'c.id = a.article_id')
+            ->where($this->database->quoteName('c.id') . ' IS NULL');
+        $ids = array_map(
+            static fn(mixed $id): int => CastHelper::toInt($id),
+            (array) $this->database->setQuery($orphans)->loadColumn()
+        );
+
+        if ($ids === []) {
+            return;
+        }
+
+        $delete = $this->database->getQuery(true)
             ->delete($this->database->quoteName('#__contentbuilderng_articles'))
-            ->where($this->database->quoteName('article_id') . ' NOT IN ('
-                . $this->database->getQuery(true)
-                    ->select($this->database->quoteName('id'))
-                    ->from($this->database->quoteName('#__content')) . ')');
-        $this->database->setQuery($query)->execute();
+            ->whereIn($this->database->quoteName('id'), $ids);
+        $this->database->setQuery($delete)->execute();
     }
 }
