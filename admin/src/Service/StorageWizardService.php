@@ -18,8 +18,8 @@ use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Date\Date;
 
 /**
- * Session state for the "Assistant" (Storage creation wizard): Storage ->
- * Fields (CSV import or manual) -> Formulaire. Mirrors the
+ * Session state for the "Assistant": one Storage screen (new table, existing
+ * table or resume) -> Fields (CSV import or manual) -> Formulaire. Mirrors the
  * getUserState()/setUserState() pattern already used by
  * RepairWorkflowService, but for a simple linear flow instead of an
  * audit/repair checklist.
@@ -40,31 +40,20 @@ class StorageWizardService
         self::STEP_DONE,
     ];
 
-    /**
-     * Sub-steps walked through inside STEP_STORAGE before a storage_id is
-     * settled: pick whether to resume an existing storage or start a new
-     * one, then (new storage only) how it should be created, then its
-     * name/title.
-     */
-    public const SUBSTEP_MODE = 'mode';
-    public const SUBSTEP_PICK_EXISTING = 'pick_existing';
-    public const SUBSTEP_CREATION_MODE = 'creation_mode';
-    public const SUBSTEP_INITIALIZATION_MODE = 'initialization_mode';
-    public const SUBSTEP_NAME = 'name';
+    /** Source choices offered on the single "storage" screen. */
+    public const SOURCE_NEW = 'new';
+    public const SOURCE_EXISTING_TABLE = 'existing_table';
+    public const SOURCE_RESUME = 'resume';
 
-    public const MODE_RESUME = 'resume';
-    public const MODE_NEW = 'new';
-
-    public const CREATION_MODE_EXISTING_TABLE = 'existing_table';
-    public const CREATION_MODE_MANUAL = 'manual';
-    public const CREATION_MODE_FILE = 'file';
-    public const STORAGE_SOURCE_INTERNAL = 'internal';
-
-    public const CREATION_MODES = [
-        self::CREATION_MODE_EXISTING_TABLE,
-        self::CREATION_MODE_MANUAL,
-        self::CREATION_MODE_FILE,
+    public const SOURCES = [
+        self::SOURCE_NEW,
+        self::SOURCE_EXISTING_TABLE,
+        self::SOURCE_RESUME,
     ];
+
+    /** How the columns of a new internal table are created. */
+    public const FIELDS_MANUAL = 'manual';
+    public const FIELDS_FILE = 'file';
 
     public function __construct(private readonly AdministratorApplication $app)
     {
@@ -76,10 +65,6 @@ class StorageWizardService
         return [
             'started' => false,
             'current_step' => self::STEP_STORAGE,
-            'storage_substep' => self::SUBSTEP_MODE,
-            'storage_mode' => '',
-            'storage_source' => '',
-            'creation_mode' => '',
             'storage_id' => 0,
             'form_id' => 0,
             'started_at' => (new Date())->toSql(),
