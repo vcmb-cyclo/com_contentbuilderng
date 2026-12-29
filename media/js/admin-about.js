@@ -257,6 +257,99 @@
         });
     });
 
+    // Sortable tables (Libraries screen): a click on a header sorts by that column, again to reverse.
+    function initializeTableSorting() {
+        document.querySelectorAll('[data-cb-sortable-table]').forEach(function (table) {
+            var buttons = table.querySelectorAll('[data-cb-table-sort]');
+            var body = table.tBodies[0];
+
+            if (!body) {
+                return;
+            }
+
+            buttons.forEach(function (button, index) {
+                button.addEventListener('click', function () {
+                    var direction = button.parentElement.getAttribute('aria-sort') === 'ascending' ? -1 : 1;
+                    var rows = Array.from(body.rows).map(function (row, position) {
+                        var cell = row.cells[index];
+
+                        return {
+                            row: row,
+                            position: position,
+                            value: cell ? (cell.dataset.cbSortValue || cell.textContent.trim()) : ''
+                        };
+                    });
+
+                    rows.sort(function (left, right) {
+                        var comparison = left.value.localeCompare(right.value, undefined, { sensitivity: 'base', numeric: true });
+
+                        return comparison === 0 ? left.position - right.position : comparison * direction;
+                    });
+
+                    rows.forEach(function (item) {
+                        body.appendChild(item.row);
+                    });
+                    buttons.forEach(function (otherButton) {
+                        otherButton.parentElement.setAttribute(
+                            'aria-sort',
+                            otherButton !== button ? 'none' : (direction === 1 ? 'ascending' : 'descending')
+                        );
+                    });
+                });
+            });
+        });
+    }
+
+    // The presentation block can be hidden; the choice is kept in this browser.
+    function initializePresentationVisibility() {
+        var block = document.querySelector('[data-cb-about-top]');
+        var restore = document.querySelector('[data-cb-about-restore]');
+        var hide = document.querySelector('[data-cb-about-hide]');
+        var show = document.querySelector('[data-cb-about-show]');
+        var key = 'cbng.about.presentationHidden';
+
+        if (!block || !restore || !hide || !show) {
+            return;
+        }
+
+        var apply = function (hidden) {
+            block.hidden = hidden;
+            restore.hidden = !hidden;
+        };
+        var store = function (hidden) {
+            try {
+                if (hidden) {
+                    window.localStorage.setItem(key, '1');
+                } else {
+                    window.localStorage.removeItem(key);
+                }
+            } catch {
+                // Storage can be blocked: the block is then hidden for this visit only.
+            }
+        };
+        var remembered = false;
+
+        try {
+            remembered = window.localStorage.getItem(key) === '1';
+        } catch {
+            // Without storage nothing is remembered: the block is shown.
+        }
+
+        apply(remembered);
+        hide.addEventListener('click', function () {
+            apply(true);
+            store(true);
+            show.focus();
+        });
+        show.addEventListener('click', function () {
+            apply(false);
+            store(false);
+            hide.focus();
+        });
+    }
+
     initializeTooltips();
     initializeEasterEgg();
+    initializeTableSorting();
+    initializePresentationVisibility();
 }());
