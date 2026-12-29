@@ -856,6 +856,12 @@ class StorageController extends BaseFormController
             $append .= '&' . $urlVar . '=' . (int) $recordId;
         }
 
+        // Le core ne reprend pas ce paramètre : sans cela, « Enregistrer »
+        // (apply) depuis l'assistant fait retomber l'écran hors de son fil.
+        if ($this->input->getBool('wizard', false)) {
+            $append .= '&wizard=1';
+        }
+
         return $append;
     }
 

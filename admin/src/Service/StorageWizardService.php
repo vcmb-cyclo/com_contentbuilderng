@@ -15,7 +15,10 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Application\AdministratorApplication;
+use CB\Component\Contentbuilderng\Administrator\Model\StorageModel;
 use Joomla\CMS\Date\Date;
+use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
 
 /**
  * Session state for the "Assistant": one Storage screen (new table, existing
@@ -110,5 +113,22 @@ class StorageWizardService
         $index = array_search($step, self::STEPS, true);
 
         return $index === false ? 0 : (int) $index;
+    }
+
+    /**
+     * Number of user-defined fields of a storage. The system columns created
+     * with every table (id, created, ...) do not count: a storage that only
+     * has them is still empty and cannot produce an editable form.
+     */
+    public function countUserFields(DatabaseInterface $db, int $storageId): int
+    {
+        $query = $db->getQuery(true)
+            ->select('COUNT(*)')
+            ->from($db->quoteName('#__contentbuilderng_storage_fields'))
+            ->where($db->quoteName('storage_id') . ' = ' . $storageId)
+            ->whereNotIn($db->quoteName('name'), StorageModel::SYSTEM_FIELD_NAMES, ParameterType::STRING);
+        $db->setQuery($query);
+
+        return (int) $db->loadResult();
     }
 }

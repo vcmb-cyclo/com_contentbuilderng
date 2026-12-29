@@ -119,19 +119,14 @@ class HtmlView extends BaseHtmlView
             $db->setQuery($query);
             $this->storage = $db->loadObject() ?: null;
 
-            $countQuery = $db->getQuery(true)
-                ->select('COUNT(*)')
-                ->from($db->quoteName('#__contentbuilderng_storage_fields'))
-                ->where($db->quoteName('storage_id') . ' = ' . $storageId);
-            $db->setQuery($countQuery);
-            $this->fieldCount = (int) $db->loadResult();
+            $this->fieldCount = $wizardService->countUserFields($db, $storageId);
         }
 
         $formId = CastHelper::toInt($this->wizardState['form_id'] ?? 0);
 
         if ($formId > 0) {
             $formQuery = $db->getQuery(true)
-                ->select($db->quoteName(['id', 'title', 'tag']))
+                ->select($db->quoteName(['id', 'title']))
                 ->from($db->quoteName('#__contentbuilderng_forms'))
                 ->where($db->quoteName('id') . ' = ' . $formId);
             $db->setQuery($formQuery);

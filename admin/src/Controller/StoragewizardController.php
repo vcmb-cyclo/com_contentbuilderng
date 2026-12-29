@@ -443,12 +443,7 @@ final class StoragewizardController extends BaseController
         }
 
         $db = $this->getComponent()->getContainer()->get(DatabaseInterface::class);
-        $query = $db->getQuery(true)
-            ->select('COUNT(*)')
-            ->from($db->quoteName('#__contentbuilderng_storage_fields'))
-            ->where($db->quoteName('storage_id') . ' = ' . (int) $storageId);
-        $db->setQuery($query);
-        $fieldCount = (int) $db->loadResult();
+        $fieldCount = $wizardService->countUserFields($db, $storageId);
 
         if ($fieldCount < 1) {
             $this->redirectToWizard(Text::_('COM_CONTENTBUILDERNG_WIZARD_NO_FIELDS'), 'error');
