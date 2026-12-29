@@ -2408,6 +2408,14 @@ var contentbuilderng = new function(){
 
         $params = ComponentHelper::getParams('com_users');
 
+        // A view must not open the registration that com_users closed, unless the
+        // current user may create users anyway (as in Joomla's own user manager).
+        if (CastHelper::toInt($params->get('allowUserRegistration', 0)) !== 1 && !$this->app->getIdentity()?->authorise('core.create', 'com_users')) {
+            $this->app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'error');
+
+            return false;
+        }
+
         // Initialise the table with User.
         $user = new User;
         $data = array();

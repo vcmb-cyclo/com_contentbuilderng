@@ -201,4 +201,16 @@ final class AuditHardeningTest extends TestCase
         self::assertStringContainsString("if (!\$is_list || \$this->app->getInput()->get->getString('contentbuilderng_download_file', '') !== '') {", $source);
         self::assertStringContainsString("\$this->db->quoteName('form.upload_directory')", $source);
     }
+
+    public function testViewRegistrationHonoursTheClosedUserRegistrationOfComUsers(): void
+    {
+        $source = self::source('site/src/Model/EditModel.php');
+        $start = \strpos($source, 'private function register(');
+
+        self::assertNotFalse($start);
+        self::assertStringContainsString(
+            "CastHelper::toInt(\$params->get('allowUserRegistration', 0)) !== 1 && !\$this->app->getIdentity()?->authorise('core.create', 'com_users')",
+            \substr($source, $start, 4000)
+        );
+    }
 }
