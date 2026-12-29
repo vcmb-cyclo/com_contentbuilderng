@@ -47,7 +47,7 @@ try {
     $root = $db->setQuery($db->createQuery()->select('parent_id')->from('#__categories')->where('id = ' . $sourceId))->loadResult();
     $roots[] = (int) $root;
     $table = new Category($db);
-    $check($table->delete((int) $root), 'Could not remove source fixture.');
+    $check($table->load((int) $root) && $table->delete(), 'Could not remove source fixture.');
 
     [$target] = $service->remapImportedForms([['name' => 'test', 'catid' => $sourceId, '_category_path' => $exported]]);
     $targetId = (int) $target['catid'];
