@@ -32,7 +32,7 @@ $db = $container->get(DatabaseInterface::class);
 $adminId = (int) $db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id = 8')->loadResult();
 $app->loadIdentity($container->get(UserFactoryInterface::class)->loadUserById($adminId));
 $component = $app->bootComponent('com_contentbuilderng');
-$controller = new AboutController([], $component->getMVCFactory(), $app, $app->getInput());
+$controller = new AboutController(['base_path' => JPATH_ADMINISTRATOR . '/components/com_contentbuilderng'], $component->getMVCFactory(), $app, $app->getInput());
 $trash = new TrashInventoryService($db);
 $ids = [];
 $check = static function (bool $ok, string $message): void {
