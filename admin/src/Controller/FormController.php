@@ -22,6 +22,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Controller;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Language\Text;
@@ -115,9 +116,9 @@ class FormController extends BaseFormController
 
             // Remap cid[] -> id si besoin
             if (!$input->getInt('id')) {
-                $cid = $input->get('cid', [], 'array');
+                $cid = (array) $input->get('cid', [], 'array');
                 if (!empty($cid)) {
-                    $input->set('id', (int) $cid[0]);
+                    $input->set('id', CastHelper::toInt($cid[0]));
                 }
             }
 
@@ -194,8 +195,8 @@ class FormController extends BaseFormController
         // Si le core ne passe pas l'id, on tente de le retrouver
         if (!$recordId) {
             // 1) depuis jform (POST)
-            $jform = $this->input->post->get('jform', [], 'array');
-            $recordId = (int) ($jform[$urlVar] ?? 0);
+            $jform = (array) $this->input->post->get('jform', [], 'array');
+            $recordId = CastHelper::toInt($jform[$urlVar] ?? 0);
 
             // 2) depuis l'input (GET/POST)
             if (!$recordId) {
@@ -206,7 +207,7 @@ class FormController extends BaseFormController
             if (!$recordId) {
                 $model = $this->getModel($this->view_item, '', ['ignore_request' => true]);
                 if ($model) {
-                    $recordId = (int) $model->getState($model->getName() . '.id', 0);
+                    $recordId = CastHelper::toInt($model->getState($model->getName() . '.id', 0));
                 }
             }
         }
@@ -244,7 +245,7 @@ class FormController extends BaseFormController
 
         try {
             $jform = (array) $this->input->post->get('jform', [], 'array');
-            $jform['id'] = (int) ($jform['id'] ?? $this->input->getInt('id', 0));
+            $jform['id'] = CastHelper::toInt($jform['id'] ?? $this->input->getInt('id', 0));
 
             // This task does not go through parent::save(), so the core ACL
             // gate (allowSave -> allowAdd/allowEdit) has to be applied here.
@@ -253,7 +254,7 @@ class FormController extends BaseFormController
             }
 
             $ok = $model->save($jform);
-            $id = (int) $model->getState($model->getName() . '.id', 0);
+            $id = CastHelper::toInt($model->getState($model->getName() . '.id', 0));
 
             if (!$ok || !$id) {
                 throw new \RuntimeException('Store failed (no id returned)');
@@ -278,7 +279,7 @@ class FormController extends BaseFormController
     // ==================================================================
     // Ces tâches agissent sur les éléments sélectionnés dans l'édition d'un form
     // Elles doivent utiliser Elements
-    /** @return array<mixed> */
+    /** @return array<int, array{type: string, message: string}> */
     private function resyncLockedTemplatesAfterElementChange(int $formId): array
     {
         if ($formId <= 0) {
@@ -297,15 +298,15 @@ class FormController extends BaseFormController
     /**
      * Keep the Joomla message type returned by template resynchronization.
      *
-     * @param array<mixed> $resyncMessages
+     * @param array<int, array{type: string, message: string}> $resyncMessages
      * @return list<array<string, string>>
      */
     private function buildResyncMessageBundle(string $successMessage, array $resyncMessages): array
     {
         return array_merge(
             [['type' => 'message', 'message' => $successMessage]],
-            array_values(array_filter($resyncMessages, static fn($message): bool =>
-                is_array($message) && trim((string) ($message['message'] ?? '')) !== ''))
+            array_values(array_filter($resyncMessages, static fn(array $message): bool =>
+                trim($message['message']) !== ''))
         );
     }
 
@@ -332,7 +333,7 @@ class FormController extends BaseFormController
         $model = $this->getElementsModelForListActions();
         $model->move(-1); // ou utilise reorder si tu préfères
         foreach ($this->resyncLockedTemplatesAfterElementChange($formId) as $resyncMessage) {
-            $this->getApp()->enqueueMessage((string) ($resyncMessage['message'] ?? ''), (string) ($resyncMessage['type'] ?? 'message'));
+            $this->getApp()->enqueueMessage($resyncMessage['message'], $resyncMessage['type']);
         }
         $this->setRedirect($this->getEditRedirectUrl($formId));
     }
@@ -349,7 +350,7 @@ class FormController extends BaseFormController
         $model = $this->getElementsModelForListActions();
         $model->move(1);
         foreach ($this->resyncLockedTemplatesAfterElementChange($formId) as $resyncMessage) {
-            $this->getApp()->enqueueMessage((string) ($resyncMessage['message'] ?? ''), (string) ($resyncMessage['type'] ?? 'message'));
+            $this->getApp()->enqueueMessage($resyncMessage['message'], $resyncMessage['type']);
         }
         $this->setRedirect($this->getEditRedirectUrl($formId));
     }
@@ -390,7 +391,7 @@ class FormController extends BaseFormController
         } else {
             $this->setMessage(Text::_('JLIB_APPLICATION_SAVE_SUCCESS'));
             foreach ($this->resyncLockedTemplatesAfterElementChange($formId) as $resyncMessage) {
-                $this->getApp()->enqueueMessage((string) ($resyncMessage['message'] ?? ''), (string) ($resyncMessage['type'] ?? 'message'));
+                $this->getApp()->enqueueMessage($resyncMessage['message'], $resyncMessage['type']);
             }
         }
 
@@ -408,7 +409,7 @@ class FormController extends BaseFormController
     {
         $elementsModel = $this->getElementsModelForListActions(true);
 
-        $orderMap = $this->input->post->get('order', [], 'array'); // [id => ordering]
+        $orderMap = (array) $this->input->post->get('order', [], 'array'); // [id => ordering]
         if (empty($orderMap)) {
             return;
         }
@@ -733,7 +734,7 @@ class FormController extends BaseFormController
             if ($formId <= 0) {
                 $cids = (array) $this->input->get('cid', [], 'array');
                 ArrayHelper::toInteger($cids);
-                $formId = (int) ($cids[0] ?? 0);
+                $formId = CastHelper::toInt($cids[0] ?? 0);
             }
 
             if ($formId <= 0) {
@@ -782,7 +783,7 @@ class FormController extends BaseFormController
         $formId = $this->input->getInt('id');
 
         try {
-            $cids = $this->input->get('cid', [], 'array');
+            $cids = (array) $this->input->get('cid', [], 'array');
             ArrayHelper::toInteger($cids);
 
             if (empty($cids)) {
@@ -1057,7 +1058,7 @@ class FormController extends BaseFormController
                 ]));
             $db->setQuery($insertQuery);
             $db->execute();
-            $newElementId = (int) $db->insertid();
+            $newElementId = CastHelper::toInt($db->insertid());
 
             $this->respondAjaxData(
                 true,
@@ -1168,7 +1169,7 @@ class FormController extends BaseFormController
         $this->checkToken();
 
         try {
-            $cids = $this->input->get('cid', [], 'array');
+            $cids = (array) $this->input->get('cid', [], 'array');
             ArrayHelper::toInteger($cids);
 
             $formId = (int) $this->input->getInt('id');
@@ -1234,7 +1235,7 @@ class FormController extends BaseFormController
             if ($formId <= 0) {
                 $cids = (array) $this->input->get('cid', [], 'array');
                 ArrayHelper::toInteger($cids);
-                $formId = (int) ($cids[0] ?? 0);
+                $formId = CastHelper::toInt($cids[0] ?? 0);
             }
 
             if ($formId <= 0) {
@@ -1296,8 +1297,7 @@ class FormController extends BaseFormController
      */
     private function filterEditableSystemFieldIds(array $cids, int $formId): array
     {
-        ArrayHelper::toInteger($cids);
-        $cids = array_values(array_filter($cids));
+        $cids = array_values(array_filter(array_map(CastHelper::toInt(...), $cids)));
 
         if ($cids === [] || $formId <= 0) {
             return [];
@@ -1308,11 +1308,11 @@ class FormController extends BaseFormController
             ->select($db->quoteName('id'))
             ->from($db->quoteName('#__contentbuilderng_elements'))
             ->where($db->quoteName('form_id') . ' = ' . $formId)
-            ->where($db->quoteName('id') . ' IN (' . implode(',', array_map('intval', $cids)) . ')')
+            ->where($db->quoteName('id') . ' IN (' . implode(',', $cids) . ')')
             ->where($db->quoteName('reference_id') . ' >= 0');
         $db->setQuery($query);
 
-        return array_map('intval', (array) $db->loadColumn());
+        return array_map(CastHelper::toInt(...), (array) $db->loadColumn());
     }
 
     private function resolveFormId(): int
@@ -1321,7 +1321,7 @@ class FormController extends BaseFormController
 
         if ($formId <= 0) {
             $jform = (array) $this->input->post->get('jform', [], 'array');
-            $formId = (int) ($jform['id'] ?? 0);
+            $formId = CastHelper::toInt($jform['id'] ?? 0);
         }
 
         return $formId;
@@ -1353,12 +1353,12 @@ class FormController extends BaseFormController
         }
 
         $list = (array) $this->input->get('list', [], 'array');
-        $ordering = (string) ($list['ordering'] ?? $this->input->getCmd('filter_order', ''));
+        $ordering = CastHelper::toString($list['ordering'] ?? $this->input->getCmd('filter_order', ''));
         if ($ordering !== '') {
             $query[] = 'list[ordering]=' . rawurlencode($ordering);
         }
 
-        $direction = strtoupper((string) ($list['direction'] ?? $this->input->getCmd('filter_order_Dir', '')));
+        $direction = strtoupper(CastHelper::toString($list['direction'] ?? $this->input->getCmd('filter_order_Dir', '')));
         if ($direction !== '') {
             $query[] = 'list[direction]=' . rawurlencode($direction);
         }

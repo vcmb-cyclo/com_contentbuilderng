@@ -28,7 +28,7 @@ final class PackedDataHelper
             return $default;
         }
 
-        $decoded = base64_decode((string) $raw, true);
+        $decoded = base64_decode(CastHelper::toString($raw), true);
         if ($decoded === false) {
             return $default;
         }

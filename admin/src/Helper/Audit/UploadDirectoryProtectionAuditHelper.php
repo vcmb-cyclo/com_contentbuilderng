@@ -14,6 +14,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Helper\Audit;
 
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\ContentbuilderngHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\PackedDataHelper;
 use Joomla\Database\DatabaseInterface;
@@ -185,7 +186,7 @@ final class UploadDirectoryProtectionAuditHelper
                 $directory = '';
 
                 if (is_array($options)) {
-                    $directory = trim((string) ($options['upload_directory'] ?? ''));
+                    $directory = trim(CastHelper::toString($options['upload_directory'] ?? ''));
                 } elseif (is_object($options)) {
                     $directory = trim((string) ($options->upload_directory ?? ''));
                 }

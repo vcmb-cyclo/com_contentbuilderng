@@ -1162,7 +1162,7 @@ var contentbuilderng = new function(){
                                 }
                             }
                             if (!$isGroupField && !$missingFromPost && isset($the_fields[$id]['options']->format, $the_fields[$id]['options']->transfer_format)) {
-                                $value = ContentbuilderngHelper::convertDate($value, $the_fields[$id]['options']->format, $the_fields[$id]['options']->transfer_format);
+                                $value = ContentbuilderngHelper::convertDate(CastHelper::toString($value), $the_fields[$id]['options']->format, $the_fields[$id]['options']->transfer_format);
                             }
 
                             if (isset($the_html_fields[$id])) {
@@ -1460,7 +1460,7 @@ var contentbuilderng = new function(){
                                         $value = $this->app->getInput()->post->get('cb_' . $id, '', 'raw');
                                     }
                                     if (!$isGroupField && isset($the_fields[$id]['options']->format, $the_fields[$id]['options']->transfer_format)) {
-                                        $value = ContentbuilderngHelper::convertDate($value, $the_fields[$id]['options']->format, $the_fields[$id]['options']->transfer_format);
+                                        $value = ContentbuilderngHelper::convertDate(CastHelper::toString($value), $the_fields[$id]['options']->format, $the_fields[$id]['options']->transfer_format);
                                     }
                                     $f = $the_fields[$id];
                                     $the_fields[$id]['value'] = $value;

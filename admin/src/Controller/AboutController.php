@@ -14,6 +14,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Controller;
 
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\DatabaseAuditHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\Audit\DebugModeAuditHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\Audit\GeneratedArticleCategoryAuditHelper;
@@ -131,7 +132,7 @@ final class AboutController extends BaseController
     private function getJoomlaLocalDateTime(): string
     {
         $app = $this->getApp();
-        $offset = (string) $app->get('offset', 'UTC');
+        $offset = CastHelper::toString($app->get('offset', 'UTC'));
 
         try {
             $timezone = new \DateTimeZone($offset !== '' ? $offset : 'UTC');
@@ -162,7 +163,7 @@ final class AboutController extends BaseController
         $this->checkToken();
 
         $app = $this->getAuthorizedApplication();
-        $issue = trim((string) $this->input->post->get('repair_issue', '', 'cmd'));
+        $issue = trim(CastHelper::toString($this->input->post->get('repair_issue', '', 'cmd')));
 
         try {
             if (!in_array($issue, self::DIRECT_AUDIT_REPAIR_ISSUES, true)) {
@@ -176,12 +177,12 @@ final class AboutController extends BaseController
             $app->setUserState('com_contentbuilderng.about.audit', $report);
             $service->logStepResult($issue, 'apply', $result);
 
-            $message = trim((string) ($result['summary'] ?? ''));
+            $message = trim(CastHelper::toString($result['summary'] ?? ''));
             if ($message === '') {
                 $message = Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_REPAIR_COMPLETED');
             }
 
-            $level = strtolower((string) ($result['level'] ?? 'message'));
+            $level = strtolower(CastHelper::toString($result['level'] ?? 'message'));
             if ($this->isAjaxCall()) {
                 $this->respondAjax(!in_array($level, ['error', 'danger'], true), $message);
                 return;
@@ -575,7 +576,7 @@ final class AboutController extends BaseController
 
         $app = $this->getAuthorizedApplication();
         $formIds = array_values(array_unique(array_filter(
-            array_map('intval', (array) $this->input->post->get('form_ids', [], 'array')),
+            array_map(CastHelper::toInt(...), (array) $this->input->post->get('form_ids', [], 'array')),
             static fn(int $formId): bool => $formId > 0
         )));
 
@@ -595,15 +596,15 @@ final class AboutController extends BaseController
 
             $message = Text::sprintf(
                 'COM_CONTENTBUILDERNG_GENERATED_ARTICLE_CATEGORIES_REPAIR_SUMMARY',
-                (int) ($summary['scanned'] ?? 0),
-                (int) ($summary['issues'] ?? 0),
-                (int) ($summary['repaired'] ?? 0),
-                (int) ($summary['unchanged'] ?? 0),
-                (int) ($summary['forms_updated'] ?? 0),
-                (int) ($summary['articles_updated'] ?? 0),
-                (int) ($summary['assets_updated'] ?? 0),
-                (int) ($summary['workflows_updated'] ?? 0),
-                (int) ($summary['errors'] ?? 0)
+                CastHelper::toInt($summary['scanned'] ?? 0),
+                CastHelper::toInt($summary['issues'] ?? 0),
+                CastHelper::toInt($summary['repaired'] ?? 0),
+                CastHelper::toInt($summary['unchanged'] ?? 0),
+                CastHelper::toInt($summary['forms_updated'] ?? 0),
+                CastHelper::toInt($summary['articles_updated'] ?? 0),
+                CastHelper::toInt($summary['assets_updated'] ?? 0),
+                CastHelper::toInt($summary['workflows_updated'] ?? 0),
+                CastHelper::toInt($summary['errors'] ?? 0)
             );
 
             if ($this->isAjaxCall()) {
@@ -611,7 +612,7 @@ final class AboutController extends BaseController
                 return;
             }
 
-            $this->setMessage($message, (int) ($summary['errors'] ?? 0) > 0 ? 'warning' : 'message');
+            $this->setMessage($message, CastHelper::toInt($summary['errors'] ?? 0) > 0 ? 'warning' : 'message');
         } catch (\Throwable $e) {
             $message = Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_AUDIT_GENERATED_ARTICLE_CATEGORIES_REPAIR_FAILED', $this->safeErrorMessage($e));
             if ($this->isAjaxCall()) {
@@ -634,7 +635,7 @@ final class AboutController extends BaseController
         // Accepts the per-row button (single form_id) and the bulk button
         // (checkbox selection). An empty selection is rejected rather than
         // silently disabling debug mode on every view at once.
-        $formIds = array_map('intval', (array) $this->input->post->get('form_ids', [], 'array'));
+        $formIds = array_map(CastHelper::toInt(...), (array) $this->input->post->get('form_ids', [], 'array'));
         $singleFormId = (int) $this->input->post->getInt('form_id', 0);
         if ($singleFormId > 0) {
             $formIds[] = $singleFormId;
@@ -695,7 +696,7 @@ final class AboutController extends BaseController
         // (checkbox selection). Each path is revalidated against the current
         // stale list by the helper before anything is removed from disk.
         $paths = array_map(
-            static fn($path): string => trim((string) $path),
+            static fn($path): string => trim(CastHelper::toString($path)),
             (array) $this->input->post->get('stale_installer_temp_paths', [], 'array')
         );
         $singlePath = trim((string) $this->input->post->getString('stale_installer_temp_path', ''));
@@ -936,8 +937,8 @@ final class AboutController extends BaseController
 
             $importMode = $this->getImportMode();
             $upload = (array) $app->getInput()->files->get('cb_config_import_file', [], 'array');
-            $tmpName = (string) ($upload['tmp_name'] ?? '');
-            $errorCode = (int) ($upload['error'] ?? UPLOAD_ERR_NO_FILE);
+            $tmpName = CastHelper::toString($upload['tmp_name'] ?? '');
+            $errorCode = CastHelper::toInt($upload['error'] ?? UPLOAD_ERR_NO_FILE);
 
             if ($errorCode !== UPLOAD_ERR_OK || $tmpName === '' || !is_uploaded_file($tmpName)) {
                 throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION_SELECT_FILE'));
@@ -953,7 +954,8 @@ final class AboutController extends BaseController
                 throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION_INVALID'));
             }
 
-            $format = (string) ($payload['meta']['format'] ?? '');
+            $meta = (array) ($payload['meta'] ?? []);
+            $format = $meta['format'] ?? '';
             if ($format !== '' && $format !== 'cbng-config-export-v1') {
                 throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION_INVALID'));
             }
@@ -1017,7 +1019,7 @@ final class AboutController extends BaseController
         $selected = [];
 
         foreach ($selectedRaw as $sectionKey) {
-            $key = strtolower((string) $sectionKey);
+            $key = strtolower(CastHelper::toString($sectionKey));
             $key = preg_replace('/[^a-z0-9_]/', '', $key) ?? '';
             if ($key !== '') {
                 $selected[] = $key;
@@ -1047,6 +1049,12 @@ final class AboutController extends BaseController
         $selected = [];
 
         foreach ($selectedRaw as $selectedName) {
+            // An empty selection means "import everything": a malformed name must
+            // not be dropped silently.
+            if (!is_scalar($selectedName)) {
+                throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_API_ERROR_INVALID_REQUEST'), 400);
+            }
+
             $name = trim((string) $selectedName);
             if ($name !== '') {
                 $selected[] = $name;
@@ -1063,7 +1071,7 @@ final class AboutController extends BaseController
         $selected = [];
 
         foreach ($selectedRaw as $selectedId) {
-            $id = (int) $selectedId;
+            $id = CastHelper::toInt($selectedId);
             if ($id > 0) {
                 $selected[] = $id;
             }
@@ -1124,7 +1132,7 @@ final class AboutController extends BaseController
             $storageIds = $this->normalizeInputIntArray((array) ($postData['cb_config_storage_ids'] ?? []));
         }
 
-        $includeStorageContent = (int) ($previous['include_storage_content'] ?? 0) === 1;
+        $includeStorageContent = CastHelper::toInt($previous['include_storage_content'] ?? 0) === 1;
         if (array_key_exists('cb_export_storage_content', $postData)) {
             $includeStorageContent = (int) ($postData['cb_export_storage_content'] ?? 0) === 1;
         } elseif (((string) ($postData['task'] ?? '')) === 'about.exportConfiguration') {
@@ -1149,7 +1157,7 @@ final class AboutController extends BaseController
         $clean = [];
 
         foreach ($values as $value) {
-            $key = strtolower((string) $value);
+            $key = strtolower(CastHelper::toString($value));
             $key = preg_replace('/[^a-z0-9_]/', '', $key) ?? '';
             if ($key !== '') {
                 $clean[] = $key;
@@ -1168,7 +1176,7 @@ final class AboutController extends BaseController
         $clean = [];
 
         foreach ($values as $value) {
-            $id = (int) $value;
+            $id = CastHelper::toInt($value);
             if ($id > 0) {
                 $clean[] = $id;
             }
@@ -1210,7 +1218,7 @@ final class AboutController extends BaseController
     private function resolveLogDirectory(): string
     {
         $app = $this->getApp();
-        $configuredPath = trim((string) $app->get('log_path', ''));
+        $configuredPath = trim(CastHelper::toString($app->get('log_path', '')));
 
         if ($configuredPath === '') {
             $configuredPath = JPATH_ROOT . '/logs';

@@ -36,11 +36,8 @@ parameters:
             message: '#\bmixed\b#'
             paths:
                 - admin/layouts
-                - admin/src/Controller
-                - admin/src/Helper
                 - admin/src/Model
                 - admin/src/Service
-                - admin/src/View
                 - admin/src/types
     # Tolerate baseline entries that no longer match: the analysed Joomla core
     # (local install vs CI docker image) may differ slightly in version.

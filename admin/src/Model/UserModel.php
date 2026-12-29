@@ -238,7 +238,7 @@ class UserModel extends BaseDatabaseModel
         }
     }
 
-    /** @return mixed */
+    /** @return \stdClass|null */
     public function getData()
     {
         // Lets load the data if it doesn't already exist

@@ -33,10 +33,10 @@ use Joomla\CMS\Filter\InputFilter;
 
 if (!function_exists('mb_wordwrap')) {
     /**
-     * @param mixed $break
-     * @param mixed $str
-     * @param mixed $width
-     * @return mixed
+     * @param string $break
+     * @param string $str
+     * @param int $width
+     * @return string
      */
     function mb_wordwrap($str, $width = 74, $break = "\r\n")
     {
@@ -100,12 +100,12 @@ if (!function_exists('mb_wordwrap')) {
 class ContentbuilderngHelper
 {
     /**
-     * @param mixed $break
+     * @param string $break
      * @param mixed $charset
-     * @param mixed $cut
-     * @param mixed $str
-     * @param mixed $width
-     * @return mixed
+     * @param bool $cut
+     * @param string $str
+     * @param int $width
+     * @return string
      */
     public static function contentbuilderng_wordwrap($str, $width = 75, $break = "\n", $cut = false, $charset = null)
     {
@@ -132,7 +132,7 @@ class ContentbuilderngHelper
      */
     public static function is_internal_path($path)
     {
-        $path = (string) $path;
+        $path = CastHelper::toString($path);
 
         if (strpos(strtolower($path), '{cbsite}') === 0) {
             $path = str_replace(array('{cbsite}', '{CBSite}'), array(JPATH_SITE, JPATH_SITE), $path);
@@ -177,7 +177,7 @@ class ContentbuilderngHelper
         $nl = '';
         $out = '';
         // XDA-GIL - Deprecated NULL values
-        $values = explode("\n", '' . $value);
+        $values = explode("\n", CastHelper::toString($value));
         $length = count($values);
         $i = 0;
         foreach ($values as $_value) {
@@ -195,7 +195,7 @@ class ContentbuilderngHelper
 
     /**
      * @param mixed $checkDNS
-     * @param mixed $email
+     * @param string $email
      * @return bool
      */
     public static function isEmail($email, $checkDNS = false)
@@ -484,10 +484,10 @@ class ContentbuilderngHelper
 
 
     /**
-     * @param mixed $format
-     * @param mixed $srcFormat
-     * @param mixed $value
-     * @return mixed
+     * @param string $format
+     * @param string $srcFormat
+     * @param string $value
+     * @return string
      */
     public static function convertDate($value, $srcFormat = 'YYYY-mm-dd', $format = 'YYYY-mm-dd')
     {
@@ -617,7 +617,7 @@ class ContentbuilderngHelper
      * @param int $i
      * @param mixed $prefix
      * @param mixed $publish_icon
-     * @param mixed $row
+     * @param object|null $row
      * @param mixed $unpublish_icon
      * @return string
      */
@@ -626,7 +626,7 @@ class ContentbuilderngHelper
         return self::renderBooleanStateToggle(
             !empty($row->list_include),
             (int) $i,
-            (string) $prefix . (string) $domain . '.',
+            CastHelper::toString($prefix) . CastHelper::toString($domain) . '.',
             'list_include',
             'no_list_include',
             'COM_CONTENTBUILDERNG_LIST_INCLUDE',
@@ -639,7 +639,7 @@ class ContentbuilderngHelper
      * @param int $i
      * @param mixed $prefix
      * @param mixed $publish_icon
-     * @param mixed $row
+     * @param object|null $row
      * @param mixed $unpublish_icon
      * @return string
      */
@@ -648,7 +648,7 @@ class ContentbuilderngHelper
         return self::renderBooleanStateToggle(
             !empty($row->search_include),
             (int) $i,
-            (string) $prefix . (string) $domain . '.',
+            CastHelper::toString($prefix) . CastHelper::toString($domain) . '.',
             'search_include',
             'no_search_include',
             'COM_CONTENTBUILDERNG_SEARCH_INCLUDE',
@@ -661,7 +661,7 @@ class ContentbuilderngHelper
      * @param int $i
      * @param mixed $prefix
      * @param mixed $publish_icon
-     * @param mixed $row
+     * @param object|null $row
      * @param mixed $unpublish_icon
      * @return string
      */
@@ -670,7 +670,7 @@ class ContentbuilderngHelper
         return self::renderBooleanStateToggle(
             !empty($row->export_include),
             (int) $i,
-            (string) $prefix . (string) $domain . '.',
+            CastHelper::toString($prefix) . CastHelper::toString($domain) . '.',
             'export_include',
             'no_export_include',
             'COM_CONTENTBUILDERNG_EXPORT_INCLUDE',
@@ -683,7 +683,7 @@ class ContentbuilderngHelper
      * @param int $i
      * @param mixed $prefix
      * @param mixed $publish_icon
-     * @param mixed $row
+     * @param object|null $row
      * @param mixed $unpublish_icon
      * @return string
      */
@@ -692,7 +692,7 @@ class ContentbuilderngHelper
         return self::renderBooleanStateToggle(
             !empty($row->linkable),
             (int) $i,
-            (string) $prefix . (string) $domain . '.',
+            CastHelper::toString($prefix) . CastHelper::toString($domain) . '.',
             'linkable',
             'not_linkable',
             'COM_CONTENTBUILDERNG_LINKABLE',
@@ -705,7 +705,7 @@ class ContentbuilderngHelper
      * @param int $i
      * @param mixed $prefix
      * @param mixed $publish_icon
-     * @param mixed $row
+     * @param object|null $row
      * @param mixed $unpublish_icon
      * @return string
      */
@@ -714,7 +714,7 @@ class ContentbuilderngHelper
         return self::renderBooleanStateToggle(
             !empty($row->detail_include),
             (int) $i,
-            (string) $prefix . (string) $domain . '.',
+            CastHelper::toString($prefix) . CastHelper::toString($domain) . '.',
             'detail_include',
             'no_detail_include',
             'COM_CONTENTBUILDERNG_DETAIL_INCLUDE',
@@ -727,7 +727,7 @@ class ContentbuilderngHelper
      * @param int $i
      * @param mixed $prefix
      * @param mixed $publish_icon
-     * @param mixed $row
+     * @param object|null $row
      * @param mixed $unpublish_icon
      * @return string
      */
@@ -736,7 +736,7 @@ class ContentbuilderngHelper
         return self::renderBooleanStateToggle(
             !empty($row->editable),
             (int) $i,
-            (string) $prefix . (string) $domain . '.',
+            CastHelper::toString($prefix) . CastHelper::toString($domain) . '.',
             'editable',
             'not_editable',
             'COM_CONTENTBUILDERNG_EDITABLE',
@@ -749,7 +749,7 @@ class ContentbuilderngHelper
      * @param int $i
      * @param mixed $prefix
      * @param mixed $publish_icon
-     * @param mixed $row
+     * @param object|null $row
      * @param mixed $unpublish_icon
      * @return string
      */
@@ -758,7 +758,7 @@ class ContentbuilderngHelper
         return self::renderBooleanStateToggle(
             !empty($row->api_allowed),
             (int) $i,
-            (string) $prefix . (string) $domain . '.',
+            CastHelper::toString($prefix) . CastHelper::toString($domain) . '.',
             'api_allowed',
             'not_api_allowed',
             'COM_CONTENTBUILDERNG_API_ALLOWED',
@@ -771,7 +771,7 @@ class ContentbuilderngHelper
      * @param mixed $i
      * @param mixed $prefix
      * @param mixed $publish_icon
-     * @param mixed $row
+     * @param object|null $row
      * @param mixed $unpublish_icon
      * @return string
      */
@@ -779,8 +779,8 @@ class ContentbuilderngHelper
     {
         return self::renderBooleanStateToggle(
             !empty($row->verified_view),
-            (int) $i,
-            (string) $prefix . (string) $domain . '.',
+            CastHelper::toInt($i),
+            CastHelper::toString($prefix) . CastHelper::toString($domain) . '.',
             'verified_view',
             'not_verified_view',
             'COM_CONTENTBUILDERNG_VERIFIED_VIEW',
@@ -793,7 +793,7 @@ class ContentbuilderngHelper
      * @param mixed $i
      * @param mixed $prefix
      * @param mixed $publish_icon
-     * @param mixed $row
+     * @param object|null $row
      * @param mixed $unpublish_icon
      * @return string
      */
@@ -801,8 +801,8 @@ class ContentbuilderngHelper
     {
         return self::renderBooleanStateToggle(
             !empty($row->verified_new),
-            (int) $i,
-            (string) $prefix . (string) $domain . '.',
+            CastHelper::toInt($i),
+            CastHelper::toString($prefix) . CastHelper::toString($domain) . '.',
             'verified_new',
             'not_verified_new',
             'COM_CONTENTBUILDERNG_VERIFIED_NEW',
@@ -815,7 +815,7 @@ class ContentbuilderngHelper
      * @param mixed $i
      * @param mixed $prefix
      * @param mixed $publish_icon
-     * @param mixed $row
+     * @param object|null $row
      * @param mixed $unpublish_icon
      * @return string
      */
@@ -823,8 +823,8 @@ class ContentbuilderngHelper
     {
         return self::renderBooleanStateToggle(
             !empty($row->verified_edit),
-            (int) $i,
-            (string) $prefix . (string) $domain . '.',
+            CastHelper::toInt($i),
+            CastHelper::toString($prefix) . CastHelper::toString($domain) . '.',
             'verified_edit',
             'not_verified_edit',
             'COM_CONTENTBUILDERNG_VERIFIED_EDIT',
@@ -837,7 +837,7 @@ class ContentbuilderngHelper
      * @param mixed $i
      * @param mixed $prefix
      * @param mixed $publish_icon
-     * @param mixed $row
+     * @param object|null $row
      * @param mixed $unpublish_icon
      * @return mixed
      */
@@ -852,8 +852,8 @@ class ContentbuilderngHelper
             'jgrid.state',
             $states,
             !empty($row->published) ? 1 : 0,
-            (int) $i,
-            (string) $prefix . (string) $domain . '.',
+            CastHelper::toInt($i),
+            CastHelper::toString($prefix) . CastHelper::toString($domain) . '.',
             true,
             true,
             'cb'
@@ -864,7 +864,7 @@ class ContentbuilderngHelper
      * @param mixed $domain
      * @param mixed $i
      * @param mixed $prefix
-     * @param mixed $row
+     * @param object|null $row
      * @return string
      */
     public static function listDebug($domain, $row, $i, $prefix = '')
@@ -872,8 +872,8 @@ class ContentbuilderngHelper
         $enabled = !empty($row->debug_mode);
         $toggle = self::renderBooleanStateToggle(
             $enabled,
-            (int) $i,
-            (string) $prefix . (string) $domain . '.',
+            CastHelper::toInt($i),
+            CastHelper::toString($prefix) . CastHelper::toString($domain) . '.',
             'debug_on',
             'debug_off',
             'COM_CONTENTBUILDERNG_DEBUG_ON',
@@ -899,7 +899,7 @@ class ContentbuilderngHelper
     public static function publishButton($published, $url_publish, $url_unpublish, $imgY = 'tick.png', $imgX = 'publish_x.png', $allowed = true)
     {
         $isPublished = (bool) $published;
-        $url = $isPublished ? (string) $url_unpublish : (string) $url_publish;
+        $url = $isPublished ? CastHelper::toString($url_unpublish) : CastHelper::toString($url_publish);
         $action = $isPublished ? Text::_('COM_CONTENTBUILDERNG_UNPUBLISH') : Text::_('COM_CONTENTBUILDERNG_PUBLISH');
         $iconClass = $isPublished ? 'publish' : 'unpublish';
         $iconHtml = '<span class="fa-' . $iconClass . '" aria-hidden="true"></span>'
@@ -929,7 +929,7 @@ class ContentbuilderngHelper
             0 => [$enableTask, '', $enableTitleKey, '', false, 'unpublish', 'unpublish'],
         ];
 
-        return HTMLHelper::_('jgrid.state', $states, $value ? 1 : 0, $i, $prefix, true, true, 'cb');
+        return CastHelper::toString(HTMLHelper::_('jgrid.state', $states, $value ? 1 : 0, $i, $prefix, true, true, 'cb'));
     }
 
     /**

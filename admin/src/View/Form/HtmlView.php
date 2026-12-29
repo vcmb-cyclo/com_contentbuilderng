@@ -12,6 +12,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\Form;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -41,7 +42,7 @@ class HtmlView extends BaseHtmlView
     public $all_elements;
     /** @var mixed */
     public $pagination;
-    /** @var mixed */
+    /** @var \Joomla\Registry\Registry|null */
     public $state;
     /** @var mixed */
     public $listOrder;
@@ -170,7 +171,9 @@ class HtmlView extends BaseHtmlView
                 $this->elements   = $elementsModel->getItems();
                 $this->all_elements = $elementsModel->getAllElements($formId) ?? [];
                 $this->pagination = $elementsModel->getPagination();
-                $this->state      = $elementsModel->getState();
+                /** @var \Joomla\Registry\Registry $state */
+                $state            = $elementsModel->getState();
+                $this->state      = $state;
 
                 if ($this->pagination) {
                     $this->pagination->setAdditionalUrlParam('option', 'com_contentbuilderng');
@@ -437,7 +440,7 @@ class HtmlView extends BaseHtmlView
             }
             $previewUserId = (int) ($identity->id ?? 0);
             $previewPayload = PreviewLinkHelper::buildPayload((string) $formId, $previewUntil, $previewActorId, $previewActorName, $previewUserId);
-            $previewSig = hash_hmac('sha256', $previewPayload, (string) $app->get('secret'));
+            $previewSig = hash_hmac('sha256', $previewPayload, CastHelper::toString($app->get('secret')));
             $previewUrl = Route::link(
                 'site',
                 'index.php?option=com_contentbuilderng&view=list&id=' . $formId
@@ -467,8 +470,8 @@ class HtmlView extends BaseHtmlView
         );
 
         // Compat template / listes
-        $this->listOrder = (string) $this->state?->get('list.ordering', 'ordering');
-        $this->listDirn  = (string) $this->state?->get('list.direction', 'ASC');
+        $this->listOrder = CastHelper::toString($this->state?->get('list.ordering', 'ordering'));
+        $this->listDirn  = CastHelper::toString($this->state?->get('list.direction', 'ASC'));
 
         $lists['order']     = $this->listOrder;
         $lists['order_Dir'] = $this->listDirn;
@@ -587,7 +590,7 @@ class HtmlView extends BaseHtmlView
 
         $registry = new Registry();
         $registry->loadString($paramsJson);
-        $formId = (int) $registry->get('form_id', 0);
+        $formId = CastHelper::toInt($registry->get('form_id', 0));
 
         if ($formId > 0) {
             return $formId;
@@ -607,6 +610,6 @@ class HtmlView extends BaseHtmlView
             return (int) $settings->form_id;
         }
 
-        return (int) $registry->get('settings.form_id', 0);
+        return CastHelper::toInt($registry->get('settings.form_id', 0));
     }
 }

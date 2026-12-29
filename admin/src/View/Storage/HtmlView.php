@@ -13,6 +13,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\Storage;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\Logger;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -48,9 +49,9 @@ class HtmlView extends BaseHtmlView
     public $pagination;
     /** @var bool|null */
     public $ordering;
-    /** @var mixed */
+    /** @var \stdClass|null */
     public $item;
-    /** @var mixed */
+    /** @var \Joomla\Registry\Registry|null */
     public $state;
     public bool $frontend = false;
     public ?int $storageRecordsCount = null;
@@ -156,11 +157,13 @@ class HtmlView extends BaseHtmlView
         $this->form = $model->getForm();
 
         // Données (l’item)
-        $this->item = $model->getItem();
+        /** @var \stdClass|false $item */
+        $item = $model->getItem();
+        $this->item = $item ?: null;
         if ($this->item) {
             $this->loadStorageTableStatus($this->item);
         }
-        $this->storageRecordsCount = $this->getStorageRecordsCount($this->item);
+        $this->storageRecordsCount = $this->item ? $this->getStorageRecordsCount($this->item) : null;
 
         $storageName = trim((string) ($this->item->name ?? ''));
         $isBytableStorage = ((int) ($this->item->bytable ?? 0) > 0);
@@ -175,9 +178,9 @@ class HtmlView extends BaseHtmlView
         $this->tables = $this->get('DbTables');
         $externalTableService = $this->getComponent()->getContainer()->get(ExternalTableService::class);
         foreach ((array) $this->tables as $tableName) {
-            $this->tableModes[(string) $tableName] = $externalTableService->getBytableMode((string) $tableName);
-            $this->tableSourceTypes[(string) $tableName] = $externalTableService->getSourceType((string) $tableName);
-            $this->tableSourceLabels[(string) $tableName] = $externalTableService->getSourceLabel((string) $tableName);
+            $this->tableModes[CastHelper::toString($tableName)] = $externalTableService->getBytableMode(CastHelper::toString($tableName));
+            $this->tableSourceTypes[CastHelper::toString($tableName)] = $externalTableService->getSourceType(CastHelper::toString($tableName));
+            $this->tableSourceLabels[CastHelper::toString($tableName)] = $externalTableService->getSourceLabel(CastHelper::toString($tableName));
         }
         if ($isBytableStorage && $storageName !== '') {
             $this->tableSourceType = $externalTableService->getSourceType($storageName);
@@ -213,7 +216,9 @@ class HtmlView extends BaseHtmlView
                 // Charge les items
                 $this->fields     = $fieldsModel->getItems();
                 $this->pagination = $fieldsModel->getPagination();
-                $this->state      = $fieldsModel->getState();
+                /** @var \Joomla\Registry\Registry $state */
+                $state            = $fieldsModel->getState();
+                $this->state      = $state;
                 $this->ordering   = ($this->state && $this->state->get('list.ordering') === 'ordering');
             }
         } catch (\Throwable $e) {
@@ -235,15 +240,17 @@ class HtmlView extends BaseHtmlView
 
                     if ($dataModel->isReadable()) {
                         $this->showDataTab = true;
-                        $this->recordItems = (array) $dataModel->getItems();
+                        /** @var array<int, object> $recordItems */
+                        $recordItems = (array) $dataModel->getItems();
+                        $this->recordItems = $recordItems;
                         $this->recordColumnLabels = $dataModel->getColumnLabels();
                         $this->recordsHavePrimaryKey = $dataModel->hasPrimaryKey();
                         $this->recordPagination = $dataModel->getPagination();
-                        $this->recordListLimit = (int) $dataModel->getState('list.limit', 20);
-                        $this->recordListStart = (int) $dataModel->getState('list.start', 0);
-                        $this->recordSearch = (string) $dataModel->getState('data.search', '');
-                        $this->recordOrdering = (string) $dataModel->getState('list.ordering', '');
-                        $this->recordDirection = strtolower((string) $dataModel->getState('list.direction', 'asc')) === 'desc'
+                        $this->recordListLimit = CastHelper::toInt($dataModel->getState('list.limit', 20));
+                        $this->recordListStart = CastHelper::toInt($dataModel->getState('list.start', 0));
+                        $this->recordSearch = CastHelper::toString($dataModel->getState('data.search', ''));
+                        $this->recordOrdering = CastHelper::toString($dataModel->getState('list.ordering', ''));
+                        $this->recordDirection = strtolower(CastHelper::toString($dataModel->getState('list.direction', 'asc'))) === 'desc'
                             ? 'desc'
                             : 'asc';
                     }
@@ -419,7 +426,7 @@ class HtmlView extends BaseHtmlView
                 $previewActorName,
                 $previewUserId
             );
-            $previewSig = hash_hmac('sha256', $previewPayload, (string) $app->get('secret'));
+            $previewSig = hash_hmac('sha256', $previewPayload, CastHelper::toString($app->get('secret')));
             $previewSignedQuery = PreviewLinkHelper::buildQuery(
                 $previewUntil,
                 $previewActorId,

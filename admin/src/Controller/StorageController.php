@@ -21,6 +21,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Controller;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\MVC\Controller\FormController as BaseFormController;
@@ -136,9 +137,9 @@ class StorageController extends BaseFormController
 
             // Remap cid[] -> id si besoin
             if (!$input->getInt('id')) {
-                $cid = $input->get('cid', [], 'array');
+                $cid = (array) $input->get('cid', [], 'array');
                 if (!empty($cid)) {
-                    $input->set('id', (int) $cid[0]);
+                    $input->set('id', CastHelper::toInt($cid[0]));
                 }
             }
 
@@ -164,7 +165,7 @@ class StorageController extends BaseFormController
         $file = $this->input->files->get('csv_file', null, 'array');
 
         // Ensure required fields exist when using bytable (name/title may be disabled in the form).
-        $data = $this->input->post->get('jform', [], 'array');
+        $data = (array) $this->input->post->get('jform', [], 'array');
         if (!empty($data['bytable'])) {
             if (empty($data['name'])) {
                 $data['name'] = $data['bytable'];
@@ -175,8 +176,8 @@ class StorageController extends BaseFormController
             $this->input->post->set('jform', $data);
         }
 
-        $postedName = trim((string) ($data['name'] ?? ''));
-        $postedId = (int) ($data['id'] ?? 0);
+        $postedName = trim(CastHelper::toString($data['name'] ?? ''));
+        $postedId = CastHelper::toInt($data['id'] ?? 0);
 
         // La table physique est "<préfixe><name>" : MySQL/MariaDB limite un
         // identifiant à 64 caractères, tout dépassement échoue à la création
@@ -233,7 +234,7 @@ class StorageController extends BaseFormController
         }
 
         // Pas de CSV → core
-        if (!is_array($file) || empty($file['name']) || (int) ($file['size'] ?? 0) <= 0) {
+        if (!is_array($file) || empty($file['name']) || CastHelper::toInt($file['size'] ?? 0) <= 0) {
             $isNew = empty($data['id']);
             /** @var \CB\Component\Contentbuilderng\Administrator\Model\StorageModel $model */
             $model = $this->getModel('Storage', 'Administrator', ['ignore_request' => true]);
@@ -241,7 +242,7 @@ class StorageController extends BaseFormController
             // Conserver le nom de la table data existante pour permettre un RENAME lors d'un changement de nom.
             $oldName = null;
             if (!$isNew && $model) {
-                $existing = $model->getItem((int) $data['id']);
+                $existing = $model->getItem(CastHelper::toInt($data['id']));
                 if ($existing && (int) ($existing->bytable ?? 0) === 0) {
                     $oldName = (string) ($existing->name ?? '');
                 }
@@ -255,11 +256,11 @@ class StorageController extends BaseFormController
             // Récupère l'id réellement sauvegardé (création: id n'est pas dans le POST initial).
             $id = 0;
             if ($model) {
-                $id = (int) $model->getState($model->getName() . '.id', 0);
+                $id = CastHelper::toInt($model->getState($model->getName() . '.id', 0));
             }
             if (!$id) {
-                $jform = $this->input->post->get('jform', [], 'array');
-                $id = (int) ($jform['id'] ?? 0);
+                $jform = (array) $this->input->post->get('jform', [], 'array');
+                $id = CastHelper::toInt($jform['id'] ?? 0);
             }
             if (!$id) {
                 $id = (int) $this->input->getInt('id');
@@ -282,10 +283,10 @@ class StorageController extends BaseFormController
                     $lookupBytable = null;
 
                     if (!empty($data['bytable'])) {
-                        $lookupName = (string) $data['bytable'];
+                        $lookupName = CastHelper::toString($data['bytable']);
                         $lookupBytable = 1;
                     } elseif (!empty($data['name'])) {
-                        $lookupName = (string) $data['name'];
+                        $lookupName = CastHelper::toString($data['name']);
                         $lookupBytable = 0;
                     }
 
@@ -357,7 +358,7 @@ class StorageController extends BaseFormController
             }
 
             if (!empty($data['bytable'])) {
-                $externalTableName = trim((string) ($data['name'] ?? ''));
+                $externalTableName = trim(CastHelper::toString($data['name'] ?? ''));
 
                 if ($externalTableName !== '') {
                     try {
@@ -387,11 +388,11 @@ class StorageController extends BaseFormController
         }
 
         // File import (CSV/Excel) → 1) core save storage, 2) import
-        $file['name'] = File::makeSafe($file['name']);
+        $file['name'] = File::makeSafe(CastHelper::toString($file['name']));
 
         try {
             // (A) Sauver l'item via le core (ça gère jform + table + hooks)
-            $data  = $this->input->post->get('jform', [], 'array');
+            $data  = (array) $this->input->post->get('jform', [], 'array');
             /** @var StorageModel $model */
             $model = $this->getModel('Storage', 'Administrator', ['ignore_request' => true]);
             if (!$model) {
@@ -402,7 +403,7 @@ class StorageController extends BaseFormController
             $saved = $model->save($data);
             if (!$saved) {
                     $this->setRedirect(
-                        $this->storageEditLink((int) ($data['id'] ?? 0)),
+                        $this->storageEditLink(CastHelper::toInt($data['id'] ?? 0)),
                         Text::_('COM_CONTENTBUILDERNG_SAVE_FAILED'),
                         'error'
                     );
@@ -411,9 +412,9 @@ class StorageController extends BaseFormController
 
             // IMPORTANT: AdminModel::save() returns bool, not the saved id.
             // Resolve the effective storage id to avoid importing into an unrelated row (e.g. id=1).
-            $id = (int) $model->getState($model->getName() . '.id', 0);
+            $id = CastHelper::toInt($model->getState($model->getName() . '.id', 0));
             if (!$id) {
-                $id = (int) ($data['id'] ?? 0);
+                $id = CastHelper::toInt($data['id'] ?? 0);
             }
             if (!$id) {
                 $id = (int) $this->input->getInt('id');
@@ -424,10 +425,10 @@ class StorageController extends BaseFormController
                     $lookupBytable = null;
 
                     if (!empty($data['bytable'])) {
-                        $lookupName = (string) $data['bytable'];
+                        $lookupName = CastHelper::toString($data['bytable']);
                         $lookupBytable = 1;
                     } elseif (!empty($data['name'])) {
-                        $lookupName = (string) $data['name'];
+                        $lookupName = CastHelper::toString($data['name']);
                         $lookupBytable = 0;
                     }
 
@@ -484,32 +485,32 @@ class StorageController extends BaseFormController
                 $summaryParts = [];
                 $summaryParts[] = Text::sprintf(
                     'COM_CONTENTBUILDERNG_STORAGE_IMPORT_SUMMARY',
-                    (int) ($importSummary['rows_imported'] ?? 0),
-                    (int) ($importSummary['rows_read'] ?? 0),
-                    (int) ($importSummary['columns'] ?? 0),
-                    (string) ($importSummary['file_format'] ?? 'CSV')
+                    CastHelper::toInt($importSummary['rows_imported'] ?? 0),
+                    CastHelper::toInt($importSummary['rows_read'] ?? 0),
+                    CastHelper::toInt($importSummary['columns'] ?? 0),
+                    CastHelper::toString($importSummary['file_format'] ?? 'CSV')
                 );
 
                 if (!empty($importSummary['drop_records'])) {
                     $summaryParts[] = Text::sprintf(
                         'COM_CONTENTBUILDERNG_STORAGE_IMPORT_SUMMARY_DROPPED',
-                        (int) ($importSummary['dropped_data_records'] ?? 0),
-                        (int) ($importSummary['dropped_meta_records'] ?? 0),
-                        (int) ($importSummary['dropped_article_links'] ?? 0)
+                        CastHelper::toInt($importSummary['dropped_data_records'] ?? 0),
+                        CastHelper::toInt($importSummary['dropped_meta_records'] ?? 0),
+                        CastHelper::toInt($importSummary['dropped_article_links'] ?? 0)
                     );
                 }
 
                 if (!empty($importSummary['rows_skipped_empty'])) {
                     $summaryParts[] = Text::plural(
                         'COM_CONTENTBUILDERNG_STORAGE_IMPORT_SUMMARY_SKIPPED_EMPTY',
-                        (int) $importSummary['rows_skipped_empty']
+                        CastHelper::toInt($importSummary['rows_skipped_empty'])
                     );
                 }
 
                 if (!empty($importSummary['duration_ms'])) {
                     $summaryParts[] = Text::sprintf(
                         'COM_CONTENTBUILDERNG_STORAGE_IMPORT_SUMMARY_DURATION',
-                        (int) $importSummary['duration_ms']
+                        CastHelper::toInt($importSummary['duration_ms'])
                     );
                 }
 
@@ -536,8 +537,8 @@ class StorageController extends BaseFormController
             $link = Route::_('index.php?option=com_contentbuilderng&view=storagewizard', false);
         } else {
             $return = $this->input->get('return', null, 'base64');
-            $link = (!is_null($return) && Uri::isInternal(base64_decode((string) $return)))
-                ? Route::_(base64_decode((string) $return), false)
+            $link = (!is_null($return) && Uri::isInternal(base64_decode(CastHelper::toString($return))))
+                ? Route::_(base64_decode(CastHelper::toString($return)), false)
                 : Route::_('index.php?option=com_contentbuilderng&task=storages.display', false);
         }
 
@@ -551,8 +552,8 @@ class StorageController extends BaseFormController
 
     /**
      * Force apply task through this controller custom save flow.
-     * @param mixed $key
-     * @param mixed $urlVar
+     * @param string|null $key
+     * @param string|null $urlVar
      * @return bool
      */
     public function apply($key = null, $urlVar = null)
@@ -640,7 +641,7 @@ class StorageController extends BaseFormController
 
         $storageId = (int) $this->input->getInt('id', 0);
         $recordIds = array_values(array_unique(array_filter(
-            array_map('intval', (array) $this->input->get('cid', [], 'array')),
+            array_map(CastHelper::toInt(...), (array) $this->input->get('cid', [], 'array')),
             static fn (int $v): bool => $v > 0
         )));
 
@@ -733,8 +734,8 @@ class StorageController extends BaseFormController
     {
         $this->checkToken();
 
-        $jform = $this->input->post->get('jform', [], 'array');
-        $storageId = (int) ($jform['id'] ?? $this->input->getInt('id'));
+        $jform = (array) $this->input->post->get('jform', [], 'array');
+        $storageId = CastHelper::toInt($jform['id'] ?? $this->input->getInt('id'));
 
         /** @var \CB\Component\Contentbuilderng\Administrator\Model\StorageModel $model */
         $model = $this->getModel('Storage', 'Administrator', ['ignore_request' => true]);
@@ -769,9 +770,9 @@ class StorageController extends BaseFormController
     {
         $this->checkToken();
 
-        $jform = $this->input->post->get('jform', [], 'array');
-        $storageId = (int) ($jform['id'] ?? $this->input->getInt('id'));
-        $column = trim((string) ($jform['index_column'] ?? ''));
+        $jform = (array) $this->input->post->get('jform', [], 'array');
+        $storageId = CastHelper::toInt($jform['id'] ?? $this->input->getInt('id'));
+        $column = trim(CastHelper::toString($jform['index_column'] ?? ''));
 
         /** @var \CB\Component\Contentbuilderng\Administrator\Model\StorageModel $model */
         $model = $this->getModel('Storage', 'Administrator', ['ignore_request' => true]);
@@ -829,8 +830,8 @@ class StorageController extends BaseFormController
         // Si le core ne passe pas l'id, on tente de le retrouver
         if (!$recordId) {
             // 1) depuis jform (POST)
-            $jform = $this->input->post->get('jform', [], 'array');
-            $recordId = (int) ($jform[$urlVar] ?? 0);
+            $jform = (array) $this->input->post->get('jform', [], 'array');
+            $recordId = CastHelper::toInt($jform[$urlVar] ?? 0);
 
             // 2) depuis l'input (GET/POST)
             if (!$recordId) {
@@ -841,7 +842,7 @@ class StorageController extends BaseFormController
             if (!$recordId) {
                 $model = $this->getModel($this->view_item, '', ['ignore_request' => true]);
                 if ($model) {
-                    $recordId = (int) $model->getState($model->getName() . '.id', 0);
+                    $recordId = CastHelper::toInt($model->getState($model->getName() . '.id', 0));
                 }
             }
         }
@@ -870,8 +871,7 @@ class StorageController extends BaseFormController
 
         $input = $this->getApp()->getInput();
 
-        $cid = $input->get('cid', [], 'array');
-        ArrayHelper::toInteger($cid);
+        $cid = array_values(array_filter(array_map(CastHelper::toInt(...), (array) $input->get('cid', [], 'array'))));
 
         if (!$cid) {
             $this->setRedirect(
@@ -964,8 +964,8 @@ class StorageController extends BaseFormController
 
         $storageId = (int) $this->input->getInt('id', 0);
         if ($storageId <= 0) {
-            $jform = $this->input->post->get('jform', [], 'array');
-            $storageId = (int) ($jform['id'] ?? 0);
+            $jform = (array) $this->input->post->get('jform', [], 'array');
+            $storageId = CastHelper::toInt($jform['id'] ?? 0);
         }
 
         $tabStartOffset = trim((string) $this->input->getString('tabStartOffset', 'tab0'));
@@ -1037,8 +1037,7 @@ class StorageController extends BaseFormController
     {
         $this->checkToken();
 
-        $cids = $this->input->get('cid', [], 'array');
-        ArrayHelper::toInteger($cids);
+        $cids = array_values(array_filter(array_map(CastHelper::toInt(...), (array) $this->input->get('cid', [], 'array'))));
 
         $storageId = (int) $this->input->getInt('id');
 
@@ -1108,8 +1107,7 @@ class StorageController extends BaseFormController
     private function storagesPublish(int $state, string $successMsgKey)
     {
         try {
-            $cids = $this->input->get('cid', [], 'array');
-            ArrayHelper::toInteger($cids);
+            $cids = array_values(array_filter(array_map(CastHelper::toInt(...), (array) $this->input->get('cid', [], 'array'))));
 
             $storageId = (int) $this->input->getInt('id');
 
@@ -1181,8 +1179,8 @@ class StorageController extends BaseFormController
 
         $storageId = (int) $this->input->getInt('id', 0);
         if ($storageId <= 0) {
-            $jform = $this->input->post->get('jform', [], 'array');
-            $storageId = (int) ($jform['id'] ?? 0);
+            $jform = (array) $this->input->post->get('jform', [], 'array');
+            $storageId = CastHelper::toInt($jform['id'] ?? 0);
         }
 
         $tabStartOffset = trim((string) $this->input->getString('tabStartOffset', 'tab0'));
@@ -1195,8 +1193,7 @@ class StorageController extends BaseFormController
                 throw new \RuntimeException(Text::_('JERROR_NO_ITEMS_SELECTED'));
             }
 
-            $cids = (array) $this->input->get('cid', [], 'array');
-            ArrayHelper::toInteger($cids);
+            $cids = array_values(array_filter(array_map(CastHelper::toInt(...), (array) $this->input->get('cid', [], 'array'))));
 
             if (empty($cids)) {
                 throw new \RuntimeException(Text::_('JERROR_NO_ITEMS_SELECTED'));
@@ -1249,14 +1246,13 @@ class StorageController extends BaseFormController
             $storageId = (int) $this->input->getInt('id', 0);
 
             if ($storageId <= 0) {
-                $jform = $this->input->post->get('jform', [], 'array');
-                $storageId = (int) ($jform['id'] ?? 0);
+                $jform = (array) $this->input->post->get('jform', [], 'array');
+                $storageId = CastHelper::toInt($jform['id'] ?? 0);
             }
 
             if ($storageId <= 0) {
-                $cids = (array) $this->input->get('cid', [], 'array');
-                ArrayHelper::toInteger($cids);
-                $storageId = (int) ($cids[0] ?? 0);
+                $cids = array_values(array_filter(array_map(CastHelper::toInt(...), (array) $this->input->get('cid', [], 'array'))));
+                $storageId = CastHelper::toInt($cids[0] ?? 0);
             }
 
             if ($storageId <= 0) {
@@ -1336,8 +1332,8 @@ class StorageController extends BaseFormController
         $this->checkToken();
         $this->assertStorageEditAccess();
 
-        $jform = $this->input->post->get('jform', [], 'array');
-        $storageId = (int) ($jform['id'] ?? $this->input->getInt('id'));
+        $jform = (array) $this->input->post->get('jform', [], 'array');
+        $storageId = CastHelper::toInt($jform['id'] ?? $this->input->getInt('id'));
 
         try {
             /** @var StorageModel|null $model */

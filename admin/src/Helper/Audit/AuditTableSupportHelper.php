@@ -14,6 +14,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Helper\Audit;
 
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\Database\DatabaseInterface;
 
 final class AuditTableSupportHelper
@@ -155,16 +156,17 @@ final class AuditTableSupportHelper
         $columnParts = [];
 
         foreach ((array) ($indexDefinition['columns'] ?? []) as $columnDefinition) {
+            $columnDefinition = (array) $columnDefinition;
             $columnParts[] = implode(':', [
-                (string) ($columnDefinition['name'] ?? ''),
-                (string) ($columnDefinition['sub_part'] ?? ''),
-                (string) ($columnDefinition['collation'] ?? ''),
+                CastHelper::toString($columnDefinition['name'] ?? ''),
+                CastHelper::toString($columnDefinition['sub_part'] ?? ''),
+                CastHelper::toString($columnDefinition['collation'] ?? ''),
             ]);
         }
 
         return implode('|', [
-            (string) ($indexDefinition['non_unique'] ?? 1),
-            strtoupper((string) ($indexDefinition['index_type'] ?? 'BTREE')),
+            CastHelper::toString($indexDefinition['non_unique'] ?? 1),
+            strtoupper(CastHelper::toString($indexDefinition['index_type'] ?? 'BTREE')),
             implode(',', $columnParts),
         ]);
     }

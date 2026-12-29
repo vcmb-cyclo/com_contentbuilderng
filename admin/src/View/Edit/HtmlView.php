@@ -16,6 +16,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\Edit;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use CB\Component\Contentbuilderng\Administrator\Extension\ContentbuilderngComponent;
 use Joomla\CMS\Application\CMSApplicationInterface;
@@ -83,7 +84,7 @@ class HtmlView extends BaseHtmlView
     /** @var mixed */
     protected $article_options;
     private bool $frontend;
-    /** @var array<mixed> */
+    /** @var array<string, string> */
     private array $breezingFormsRenderCache = [];
 
     private function getApp(): CMSApplicationInterface
@@ -266,8 +267,8 @@ class HtmlView extends BaseHtmlView
             $_GET['ff_frame'] = 0;
             $_REQUEST['ff_module_id'] = 0;
             $_GET['ff_module_id'] = 0;
-            $_REQUEST['ff_contentid'] = (int) $this->id;
-            $_GET['ff_contentid'] = (int) $this->id;
+            $_REQUEST['ff_contentid'] = CastHelper::toInt($this->id);
+            $_GET['ff_contentid'] = CastHelper::toInt($this->id);
 
             if (ctype_digit($formReference)) {
                 $_REQUEST['ff_form'] = (int) $formReference;
@@ -414,7 +415,7 @@ class HtmlView extends BaseHtmlView
                     'page'    => $limitstart ? $limitstart : $start,
                 ])
             );
-            $results = $eventResult->getArgument('result') ?: [];
+            $results = array_map(CastHelper::toString(...), (array) $eventResult->getArgument('result'));
             $event->afterDisplayTitle = trim(implode("\n", $results));
 
             $eventResult = $dispatcher->dispatch(
@@ -426,7 +427,7 @@ class HtmlView extends BaseHtmlView
                     'page'    => $limitstart ? $limitstart : $start,
                 ])
             );
-            $results = $eventResult->getArgument('result') ?: [];
+            $results = array_map(CastHelper::toString(...), (array) $eventResult->getArgument('result'));
             $event->beforeDisplayContent = trim(implode("\n", $results));
 
             $eventResult = $dispatcher->dispatch(
@@ -438,7 +439,7 @@ class HtmlView extends BaseHtmlView
                     'page'    => $limitstart ? $limitstart : $start,
                 ])
             );
-            $results = $eventResult->getArgument('result') ?: [];
+            $results = array_map(CastHelper::toString(...), (array) $eventResult->getArgument('result'));
 
             // if the slug has been used, we would like to stay in COM_CONTENTBUILDERNG, so we re-arrange the resulting url a little
             if (strstr($subject->template, 'contentbuilderng_slug_used') !== false) {
@@ -502,13 +503,13 @@ class HtmlView extends BaseHtmlView
         }
         $dispatcher = $this->getDispatcher();
         $eventResult = $dispatcher->dispatch('onEditableTemplateCss', new \Joomla\CMS\Event\GenericEvent('onEditableTemplateCss', ['theme' => $themePlugin]));
-        $results = $eventResult->getArgument('result') ?: [];
+        $results = array_map(CastHelper::toString(...), (array) $eventResult->getArgument('result'));
         $theme_css = implode('', $results);
         $this->theme_css = $theme_css;
 
             $dispatcher = $this->getDispatcher();
         $eventResult = $dispatcher->dispatch('onEditableTemplateJavascript', new \Joomla\CMS\Event\GenericEvent('onEditableTemplateJavascript', ['theme' => $themePlugin]));
-        $results = $eventResult->getArgument('result') ?: [];
+        $results = array_map(CastHelper::toString(...), (array) $eventResult->getArgument('result'));
         $theme_js = implode('', $results);
         $this->theme_js = $theme_js;
 

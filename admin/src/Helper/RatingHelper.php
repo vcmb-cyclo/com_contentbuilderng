@@ -35,6 +35,13 @@ final class RatingHelper
     {
         static $cssLoaded;
         static $scriptRendered;
+
+        $form_id = CastHelper::toInt($form_id);
+        $record_id = CastHelper::toString($record_id);
+        $colRating = (float) CastHelper::toString($colRating);
+        $rating_slots = CastHelper::toInt($rating_slots);
+        $rating_count = CastHelper::toInt($rating_count);
+
         /** @var \Joomla\CMS\Application\CMSWebApplicationInterface $app */
         $app = RuntimeContextHelper::getApplication();
 
@@ -233,7 +240,7 @@ final class RatingHelper
                                     </div>
                                     <div class="cbRatingClear"></div>
                                     <div class="cbRatingVotes text-center">
-                                    <?php echo Text::plural('COM_CONTENTBUILDERNG_N_VOTES', (int) $rating_count); ?>
+                                    <?php echo Text::plural('COM_CONTENTBUILDERNG_N_VOTES', $rating_count); ?>
                                     </div>
                                 </div>
                                 <?php
@@ -248,7 +255,7 @@ final class RatingHelper
                                     <?php echo $rating_count; ?>
                                     </div>
                                     <div class="cbRatingVotes text-center">
-                                    <?php echo Text::plural('COM_CONTENTBUILDERNG_N_VOTES_LABEL', (int) $rating_count); ?>
+                                    <?php echo Text::plural('COM_CONTENTBUILDERNG_N_VOTES_LABEL', $rating_count); ?>
                                     </div>
                                 </div>
                             <?php
@@ -275,7 +282,7 @@ final class RatingHelper
                                     </div>
                                     <div class="cbRatingClear"></div>
                                     <div class="cbRatingVotes text-center">
-                                    <?php echo Text::plural('COM_CONTENTBUILDERNG_N_VOTES', (int) $rating_count); ?>
+                                    <?php echo Text::plural('COM_CONTENTBUILDERNG_N_VOTES', $rating_count); ?>
                                     </div>
                                 </div>
                                 <?php
@@ -288,7 +295,7 @@ final class RatingHelper
                                     <?php echo $rating_count; ?>
                                     </div>
                                     <div class="cbRatingVotes text-center">
-                                    <?php echo Text::plural('COM_CONTENTBUILDERNG_N_VOTES_LABEL', (int) $rating_count); ?>
+                                    <?php echo Text::plural('COM_CONTENTBUILDERNG_N_VOTES_LABEL', $rating_count); ?>
                                     </div>
                                 </div>
                             <?php
@@ -302,7 +309,7 @@ final class RatingHelper
                 </div>
                 <div class="cbRatingStarsClear"></div>
                 <div class="cbRatingVotes text-center">
-                    <?php echo Text::plural('COM_CONTENTBUILDERNG_N_VOTES', (int) $rating_count); ?>
+                    <?php echo Text::plural('COM_CONTENTBUILDERNG_N_VOTES', $rating_count); ?>
                 </div>
             </div>
             <?php

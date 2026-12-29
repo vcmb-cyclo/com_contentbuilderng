@@ -16,6 +16,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\Forms;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -131,18 +132,20 @@ class HtmlView extends BaseHtmlView
 
         /** @var \CB\Component\Contentbuilderng\Administrator\Model\FormsModel $model */
         $model      = $this->getModel();
+        /** @var array<int, object> $items */
         $items      = $model->getItems();
         $pagination = $model->getPagination();
+        /** @var \Joomla\Registry\Registry $state */
         $state      = $model->getState();
 
         $tags = $model->getTags();
 
-        $lists['order']      = (string) $state->get('list.ordering', 'a.ordering');
-        $lists['order_Dir']  = (string) $state->get('list.direction', 'ASC');
-        $lists['state']      = HTMLHelper::_('grid.state', (string) $state->get('filter.state', ''));
-        $lists['filter_state'] = (string) $state->get('filter.state', '');
-        $lists['filter_search'] = (string) $state->get('filter.search', '');
-        $lists['filter_tag'] = (string) $state->get('filter.tag', '');
+        $lists['order']      = CastHelper::toString($state->get('list.ordering', 'a.ordering'));
+        $lists['order_Dir']  = CastHelper::toString($state->get('list.direction', 'ASC'));
+        $lists['state']      = HTMLHelper::_('grid.state', CastHelper::toString($state->get('filter.state', '')));
+        $lists['filter_state'] = CastHelper::toString($state->get('filter.state', ''));
+        $lists['filter_search'] = CastHelper::toString($state->get('filter.search', ''));
+        $lists['filter_tag'] = CastHelper::toString($state->get('filter.tag', ''));
 
         $ordering = ($lists['order'] === 'a.ordering' && strtoupper($lists['order_Dir']) === 'ASC');
 
@@ -165,7 +168,7 @@ class HtmlView extends BaseHtmlView
     {
         $app = $this->getApp();
         $identity = $app->getIdentity();
-        $secret = (string) $app->get('secret');
+        $secret = CastHelper::toString($app->get('secret'));
 
         if ($secret === '') {
             return [];
