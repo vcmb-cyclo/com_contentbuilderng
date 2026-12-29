@@ -113,9 +113,9 @@ class ElementoptionsController extends AdminController
         $this->checkToken();
 
         $model = $this->getElementoptionsModelForSave();
-        $id = $model->store();
+        $saved = (bool) $model->store();
 
-        if ($id) {
+        if ($saved) {
             $msg = Text::_('COM_CONTENTBUILDERNG_SAVED');
             $resyncMessages = $this->resyncLockedTemplatesAfterSave($model);
             $msgType = 'message';
@@ -133,7 +133,7 @@ class ElementoptionsController extends AdminController
         }
 
         // Check the table in so it can be edited.... we are done with it anyway
-        $close_url = $closeWindow && $id ? '&close=1' : '';
+        $close_url = $closeWindow && $saved ? '&close=1' : '';
         $link = Route::_('index.php?option=com_contentbuilderng&view=elementoptions&tabStartOffset=' . $this->input->getInt('tabStartOffset', 0) . '&tmpl=component&element_id=' . $this->input->getInt('element_id', 0) . '&id=' . $this->input->getInt('id', 0) . $type_change_url . $close_url, false);
         $this->setRedirect($link, $msg, $msgType);
 

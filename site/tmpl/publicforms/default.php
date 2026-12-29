@@ -20,9 +20,9 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\HTML\HTMLHelper;
-use Joomla\CMS\Application\CMSApplication;
 
-$wa = \CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper::getApplication()->getDocument()->getWebAssetManager();
+$document = \CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper::getApplication()->getDocument();
+$wa = $document->getWebAssetManager();
 $wa->getRegistry()->addExtensionRegistryFile('com_contentbuilderng');
 $wa->useStyle('com_contentbuilderng.frontend');
 
@@ -41,7 +41,7 @@ $th = 'th';
 if ($this->page_heading) {
     ?>
     <h1 class="display-6 mb-4">
-        <?php $app = \CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper::getApplication();/** @var CMSApplication $app */ echo $this->escape((string) $app->getDocument()->getTitle()); ?>
+        <?php echo $this->escape($document->getTitle()); ?>
     </h1>
     <?php
 }
