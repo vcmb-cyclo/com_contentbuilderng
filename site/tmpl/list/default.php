@@ -654,7 +654,7 @@ $cbListInitScriptVersion = is_file($cbListInitScriptPath) ? (string) filemtime($
                     </small>
                 <?php endif; ?>
 			</span>
-			<a class="btn btn-sm btn-outline-secondary" href="<?php echo $adminReturnUrl; ?>" data-cb-close-preview>
+			<a class="btn btn-sm btn-outline-secondary" href="<?php echo htmlspecialchars($adminReturnUrl, ENT_QUOTES, 'UTF-8'); ?>" data-cb-close-preview>
 				<span class="fa-solid fa-xmark me-1" aria-hidden="true"></span>
 				<?php echo Text::_('COM_CONTENTBUILDERNG_CLOSE_PREVIEW'); ?>
 			</a>
@@ -1722,7 +1722,7 @@ $cbListInitScriptVersion = is_file($cbListInitScriptPath) ? (string) filemtime($
 		<?php
 		if (\CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper::getApplication()->getInput()->get('tmpl', '', 'string') != '') {
 	?>
-		<input type="hidden" name="tmpl" value="<?php echo \CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper::getApplication()->getInput()->get('tmpl', '', 'string'); ?>" />
+		<input type="hidden" name="tmpl" value="<?php echo htmlspecialchars(\CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper::getApplication()->getInput()->get('tmpl', '', 'string'), ENT_QUOTES, 'UTF-8'); ?>" />
 	<?php
 	}
 		if ($previewQuery !== '') {
