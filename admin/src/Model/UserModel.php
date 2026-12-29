@@ -293,9 +293,21 @@ class UserModel extends BaseDatabaseModel
         $data['verified_edit'] = $input->getInt('verified_edit', 0);
         $data['published'] = $input->getInt('published', 0);
 
+        // Both limits are empty in the form until the user has a record for this view.
+        $data['limit_add'] = $input->getInt('limit_add', 0);
+        $data['limit_edit'] = $input->getInt('limit_edit', 0);
+
+        // An empty date field means "no verification date".
+        foreach (['verification_date_view', 'verification_date_new', 'verification_date_edit'] as $dateColumn) {
+            if (($data[$dateColumn] ?? '') === '') {
+                $data[$dateColumn] = null;
+            }
+        }
+
         $row = $this->getTable('Cbuser');
 
-        if (!$row->bind($data)) {
+        // Load first: storing null dates must not reset the columns missing from the form.
+        if (!$row->load($data['id']) || !$row->bind($data)) {
             return false;
         }
 
@@ -303,7 +315,7 @@ class UserModel extends BaseDatabaseModel
             return false;
         }
 
-        $storeRes = $row->store();
+        $storeRes = $row->store(true);
 
         if (!$storeRes) {
             return false;

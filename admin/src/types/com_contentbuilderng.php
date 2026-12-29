@@ -283,10 +283,6 @@ class contentbuilderng_com_contentbuilderng
 
         $elements = [];
         foreach ($rows as $element) {
-            if ((int) ($element['is_group'] ?? 0) === 1) {
-                continue;
-            }
-
             $name = (string) ($element['name'] ?? '');
             if ($name === '' || !$this->hasSourceColumn($name)) {
                 continue;

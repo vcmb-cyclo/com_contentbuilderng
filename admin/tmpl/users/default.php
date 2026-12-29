@@ -192,7 +192,7 @@ $wa->useStyle('com_contentbuilderng.admin-users');
             <tbody>
                 <?php foreach ($this->items as $i => $item):
                     $checked = '<input class="form-check-input" type="checkbox" id="cb' . (int) $i . '" name="cid[]" value="' . (int) $item->id . '" onclick="Joomla.isChecked(this.checked);">';
-                    $link = Route::_('index.php?option=com_contentbuilderng&task=user.edit&form_id=' . $formId . '&joomla_userid=' . (int) $item->id);
+                    $link = Route::_('index.php?option=com_contentbuilderng&task=users.edit&form_id=' . $formId . '&tmpl=' . $app->getInput()->getCmd('tmpl', '') . '&joomla_userid=' . (int) $item->id);
                     if ($item->published === null) {
                         $item->published = 1;
                     }
