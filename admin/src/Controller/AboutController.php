@@ -126,7 +126,7 @@ final class AboutController extends BaseController
         $app = $this->getApp();
         $user = $app->getIdentity();
 
-        if (!$user?->authorise('core.manage', 'com_contentbuilderng')) {
+        if (!$user?->authorise('core.admin', 'com_contentbuilderng')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
@@ -768,7 +768,7 @@ final class AboutController extends BaseController
         $app = $this->getApp();
         $user = $app->getIdentity();
 
-        if (!$user?->authorise('core.manage', 'com_contentbuilderng')) {
+        if (!$user?->authorise('core.admin', 'com_contentbuilderng')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
@@ -814,7 +814,7 @@ final class AboutController extends BaseController
         $app = $this->getApp();
         $user = $app->getIdentity();
 
-        if (!$user?->authorise('core.manage', 'com_contentbuilderng')) {
+        if (!$user?->authorise('core.admin', 'com_contentbuilderng')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
@@ -845,7 +845,7 @@ final class AboutController extends BaseController
         $selectedStorageIds = [];
         $includeStorageContent = false;
 
-        if (!$user?->authorise('core.manage', 'com_contentbuilderng')) {
+        if (!$user?->authorise('core.admin', 'com_contentbuilderng')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
@@ -925,7 +925,7 @@ final class AboutController extends BaseController
         $selectedSections = [];
         $importMode = ConfigImportService::MODE_MERGE;
 
-        if (!$user?->authorise('core.manage', 'com_contentbuilderng')) {
+        if (!$user?->authorise('core.admin', 'com_contentbuilderng')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 

@@ -145,4 +145,14 @@ final class AuditHardeningTest extends TestCase
             $file . ' ' . $signature
         );
     }
+
+    public function testAuditLogRepairAndConfigurationTransferNeedTheConfigurationPermission(): void
+    {
+        foreach (['admin/src/Controller/AboutController.php', 'admin/src/Controller/ConfigtransferController.php'] as $file) {
+            $source = self::source($file);
+
+            self::assertStringContainsString("authorise('core.admin', 'com_contentbuilderng')", $source, $file);
+            self::assertStringNotContainsString("authorise('core.manage', 'com_contentbuilderng')", $source, $file);
+        }
+    }
 }

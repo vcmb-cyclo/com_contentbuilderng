@@ -58,7 +58,7 @@ final class ConfigtransferController extends BaseController
         $app = $this->getApp();
         $user = $app->getIdentity();
 
-        if (!$user?->authorise('core.manage', 'com_contentbuilderng')) {
+        if (!$user?->authorise('core.admin', 'com_contentbuilderng')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
@@ -71,7 +71,7 @@ final class ConfigtransferController extends BaseController
         $app = $this->getApp();
         $user = $app->getIdentity();
 
-        if (!$user?->authorise('core.manage', 'com_contentbuilderng')) {
+        if (!$user?->authorise('core.admin', 'com_contentbuilderng')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
