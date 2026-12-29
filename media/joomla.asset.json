@@ -90,6 +90,14 @@
             }
         },
         {
+            "name": "com_contentbuilderng.elementoptions-close",
+            "type": "script",
+            "uri": "com_contentbuilderng/elementoptions-close.js",
+            "attributes": {
+                "defer": true
+            }
+        },
+        {
             "name": "com_contentbuilderng.elementoptions",
             "type": "style",
             "uri": "com_contentbuilderng/elementoptions.css"

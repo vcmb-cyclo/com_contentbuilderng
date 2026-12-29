@@ -88,8 +88,27 @@ class ElementoptionsController extends AdminController
         return $this;
     }
 
-    /** @return void */
+    /**
+     * Save the element options and keep the modal window open.
+     *
+     * @return void
+     */
+    public function apply()
+    {
+        $this->storeAndRedirect(false);
+    }
+
+    /**
+     * Save the element options, then close the modal window.
+     *
+     * @return void
+     */
     public function save()
+    {
+        $this->storeAndRedirect(true);
+    }
+
+    private function storeAndRedirect(bool $closeWindow): void
     {
         $this->checkToken();
 
@@ -114,7 +133,8 @@ class ElementoptionsController extends AdminController
         }
 
         // Check the table in so it can be edited.... we are done with it anyway
-        $link = Route::_('index.php?option=com_contentbuilderng&view=elementoptions&tabStartOffset=' . $this->input->getInt('tabStartOffset', 0) . '&tmpl=component&element_id=' . $this->input->getInt('element_id', 0) . '&id=' . $this->input->getInt('id', 0) . $type_change_url, false);
+        $close_url = $closeWindow && $id ? '&close=1' : '';
+        $link = Route::_('index.php?option=com_contentbuilderng&view=elementoptions&tabStartOffset=' . $this->input->getInt('tabStartOffset', 0) . '&tmpl=component&element_id=' . $this->input->getInt('element_id', 0) . '&id=' . $this->input->getInt('id', 0) . $type_change_url . $close_url, false);
         $this->setRedirect($link, $msg, $msgType);
 
         foreach ($resyncMessages as $resyncMessage) {

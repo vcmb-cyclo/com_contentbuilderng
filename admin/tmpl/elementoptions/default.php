@@ -24,6 +24,10 @@ $wa = \CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper::
 $wa->getRegistry()->addExtensionRegistryFile('com_contentbuilderng');
 $wa->useStyle('com_contentbuilderng.elementoptions');
 
+if ($this->closeWindow) {
+    $wa->useScript('com_contentbuilderng.elementoptions-close');
+}
+
 
 $element = $this->element ?? null;
 if (!is_object($element) || empty($element->id)) {
@@ -197,9 +201,13 @@ $typeIconMap = [
                     ?>
                 </div>
             </div>
-            <button type="submit" class="btn btn-sm btn-primary" onclick="document.getElementById('task').value='elementoptions.save';">
+            <button type="submit" class="btn btn-sm btn-primary" onclick="document.getElementById('task').value='elementoptions.apply';">
                 <span class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></span>
-                <?php echo Text::_('COM_CONTENTBUILDERNG_SAVE'); ?>
+                <?php echo Text::_('JTOOLBAR_APPLY'); ?>
+            </button>
+            <button type="submit" class="btn btn-sm btn-primary" onclick="document.getElementById('task').value='elementoptions.save';">
+                <span class="fa-solid fa-check me-1" aria-hidden="true"></span>
+                <?php echo Text::_('JTOOLBAR_SAVE'); ?>
             </button>
             <button
                 type="button"
@@ -1104,7 +1112,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             if (taskField) {
-                taskField.value = 'elementoptions.save';
+                taskField.value = 'elementoptions.apply';
             }
 
             if (typeof adminForm.requestSubmit === 'function') {

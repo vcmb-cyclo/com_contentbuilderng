@@ -20,6 +20,7 @@ ini_set('display_errors', 1);
 // error_reporting(E_ALL);
 
 use Joomla\CMS\Uri\Uri;
+use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use CB\Component\Contentbuilderng\Administrator\Model\ElementoptionsModel;
 use CB\Component\Contentbuilderng\Administrator\View\Contentbuilderng\HtmlView as BaseHtmlView;
 
@@ -36,6 +37,8 @@ class HtmlView extends BaseHtmlView
     /** @var array<mixed> */
     public array $sourceGroupDefaultValues = [];
 
+    public bool $closeWindow = false;
+
     #[\Override]
     public function display($tpl = null)
     {
@@ -50,6 +53,7 @@ class HtmlView extends BaseHtmlView
         $this->sourceGroupDefaultValues = $model->getSourceGroupDefaultValues();
         $groupdef = $model->getGroupDefinition();
         $this->group_definition = $groupdef;
+        $this->closeWindow = RuntimeContextHelper::getApplication()->getInput()->getInt('close', 0) === 1;
         parent::display($tpl);
     }
 }
