@@ -58,14 +58,15 @@ $creationDateDisplay = $creationDateValue;
 
 if (trim((string) $this->componentCreationDate) !== '') {
     try {
-        $creationDateDisplay = (new \IntlDateFormatter(
+        $formattedDate = (new \IntlDateFormatter(
             str_replace('-', '_', \CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper::getApplication()->getLanguage()->getTag()),
             \IntlDateFormatter::NONE,
             \IntlDateFormatter::NONE,
             'UTC',
             \IntlDateFormatter::GREGORIAN,
             'd MMMM y'
-        ))->format(new \DateTimeImmutable((string) $this->componentCreationDate, new \DateTimeZone('UTC'))) ?: $creationDateValue;
+        ))->format(new \DateTimeImmutable((string) $this->componentCreationDate, new \DateTimeZone('UTC')));
+        $creationDateDisplay = is_string($formattedDate) && $formattedDate !== '' ? $formattedDate : $creationDateValue;
     } catch (\Throwable) {
         $creationDateDisplay = $creationDateValue;
     }
