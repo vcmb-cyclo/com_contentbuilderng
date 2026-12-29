@@ -959,8 +959,9 @@ final class AboutController extends BaseController
             }
 
             $meta = (array) ($payload['meta'] ?? []);
+            // Every export carries its format: a file without it is not one.
             $format = $meta['format'] ?? '';
-            if ($format !== '' && $format !== 'cbng-config-export-v1') {
+            if ($format !== 'cbng-config-export-v1') {
                 throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION_INVALID'));
             }
 

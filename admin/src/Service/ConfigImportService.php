@@ -33,6 +33,36 @@ class ConfigImportService
     ) {
     }
 
+    /**
+     * Names of the options declared in the component's config.xml.
+     *
+     * @return list<string>
+     */
+    public static function componentParamKeys(string $configFile): array
+    {
+        if (!is_file($configFile)) {
+            return [];
+        }
+
+        $xml = simplexml_load_file($configFile);
+
+        if ($xml === false) {
+            return [];
+        }
+
+        $keys = [];
+
+        foreach ($xml->xpath('//field[@name]') ?: [] as $field) {
+            $name = (string) $field['name'];
+
+            if ($name !== '' && $name !== 'rules') {
+                $keys[] = $name;
+            }
+        }
+
+        return array_values(array_unique($keys));
+    }
+
     /** @return array<mixed> */
     private function sectionList(mixed $section, string $key): array
     {
@@ -258,7 +288,11 @@ class ConfigImportService
                         continue;
                     }
 
-                    $params = is_array($sectionPayload['params'] ?? null) ? $sectionPayload['params'] : [];
+                    // Only the options the component declares are imported.
+                    $params = array_intersect_key(
+                        is_array($sectionPayload['params'] ?? null) ? $sectionPayload['params'] : [],
+                        array_flip(self::componentParamKeys(JPATH_ADMINISTRATOR . '/components/com_contentbuilderng/config.xml'))
+                    );
                     $query = $db->getQuery(true)
                         ->update($db->quoteName('#__extensions'))
                         ->set($db->quoteName('params') . ' = ' . $db->quote((string) json_encode($params)))
