@@ -64,13 +64,7 @@ trait ComponentAccessTrait
      */
     protected function assertComponentPermission(string $action): void
     {
-        $app = $this->app;
-
-        if (!$app instanceof CMSApplicationInterface) {
-            throw new \RuntimeException('Unexpected application instance');
-        }
-
-        if (!$app->getIdentity()?->authorise($action, 'com_contentbuilderng')) {
+        if (!$this->app->getIdentity()?->authorise($action, 'com_contentbuilderng')) {
             throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
     }
