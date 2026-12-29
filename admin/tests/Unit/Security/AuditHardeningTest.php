@@ -191,4 +191,14 @@ final class AuditHardeningTest extends TestCase
         self::assertStringNotContainsString("->allow_raw) {\n                                \$value = \$this->app->getInput()->post->get('cb_' . \$id, null, 'raw');", $source);
         self::assertSame(2, \substr_count($source, '$this->allowRawInputFilter()'));
     }
+
+    public function testDownloadPluginConfinesFilesToTheUploadDirectoryAndChecksPermissionInLists(): void
+    {
+        $source = self::source('plugins/content/contentbuilderng_download/src/Extension/ContentbuilderngDownload.php');
+
+        self::assertStringContainsString('$this->isInsideUploadDirectory($the_value, (int) $item->recElementId, $formUploadDirectory)', $source);
+        self::assertStringContainsString('private function isInsideUploadDirectory(', $source);
+        self::assertStringContainsString("if (!\$is_list || \$this->app->getInput()->get->getString('contentbuilderng_download_file', '') !== '') {", $source);
+        self::assertStringContainsString("\$this->db->quoteName('form.upload_directory')", $source);
+    }
 }
