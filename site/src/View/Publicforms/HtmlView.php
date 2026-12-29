@@ -67,13 +67,14 @@ class HtmlView extends BaseHtmlView
         $pagination = $model->getPagination();
         $tags = $model->getTags();
 
+        /** @var \Joomla\CMS\MVC\Model\State $state */
         $state = $model->getState();
 
-        $lists['order_Dir'] = $state?->get('forms_filter_order_Dir') ?? 'desc';
-        $lists['order'] = $state?->get('forms_filter_order') ?? '`name`';
-        $lists['state'] = HTMLHelper::_('grid.state', $state?->get('forms_filter_state') ?? '');
-        $lists['limitstart'] = $state?->get('limitstart') ?? 0;
-        $lists['filter_tag'] = $state?->get('forms_filter_tag') ?? '';
+        $lists['order_Dir'] = $state->get('forms_filter_order_Dir') ?? 'desc';
+        $lists['order'] = $state->get('forms_filter_order') ?? '`name`';
+        $lists['state'] = HTMLHelper::_('grid.state', $state->get('forms_filter_state') ?? '');
+        $lists['limitstart'] = $state->get('limitstart') ?? 0;
+        $lists['filter_tag'] = $state->get('forms_filter_tag') ?? '';
 
         $ordering = ($lists['order'] == 'ordering');
 

@@ -120,7 +120,7 @@ class ListSupportService
         return (int) $this->db->loadResult();
     }
 
-    /** @return array<mixed> */
+    /** @return array<int|string> */
     public function getListSearchableElements(int $formId): array
     {
         $db = $this->db;
@@ -133,10 +133,13 @@ class ListSupportService
             ->where($db->quoteName('form_id') . ' = ' . (int) $formId);
         $db->setQuery($query);
 
-        return (array) $db->loadColumn();
+        /** @var array<int|string> $referenceIds */
+        $referenceIds = (array) $db->loadColumn();
+
+        return $referenceIds;
     }
 
-    /** @return array<mixed> */
+    /** @return array<int|string> */
     public function getListLinkableElements(int $formId): array
     {
         $db = $this->db;
@@ -148,10 +151,13 @@ class ListSupportService
             ->where($db->quoteName('form_id') . ' = ' . (int) $formId);
         $db->setQuery($query);
 
-        return (array) $db->loadColumn();
+        /** @var array<int|string> $referenceIds */
+        $referenceIds = (array) $db->loadColumn();
+
+        return $referenceIds;
     }
 
-    /** @return array<mixed> */
+    /** @return array<int|string> */
     public function getListEditableElements(int $formId): array
     {
         $db = $this->db;
@@ -164,10 +170,13 @@ class ListSupportService
             ->where($db->quoteName('form_id') . ' = ' . (int) $formId);
         $db->setQuery($query);
 
-        return (array) $db->loadColumn();
+        /** @var array<int|string> $referenceIds */
+        $referenceIds = (array) $db->loadColumn();
+
+        return $referenceIds;
     }
 
-    /** @return array<mixed> */
+    /** @return array<int|string> */
     public function getListNonEditableElements(int $formId): array
     {
         $db = $this->db;
@@ -178,7 +187,10 @@ class ListSupportService
             ->where($db->quoteName('form_id') . ' = ' . (int) $formId);
         $db->setQuery($query);
 
-        return (array) $db->loadColumn();
+        /** @var array<int|string> $referenceIds */
+        $referenceIds = (array) $db->loadColumn();
+
+        return $referenceIds;
     }
 
     /** @return array<mixed> */

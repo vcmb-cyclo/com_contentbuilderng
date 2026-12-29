@@ -16,6 +16,7 @@ namespace CB\Component\Contentbuilderng\Site\Model;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Application\CMSApplicationInterface;
@@ -35,6 +36,7 @@ use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Form\Form;
+use Joomla\CMS\Mail\Mail;
 use Joomla\CMS\Mail\MailerFactoryInterface;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Plugin\PluginHelper;
@@ -155,10 +157,10 @@ class EditModel extends BaseDatabaseModel
     /** @var mixed */
     private $_latest = false;
 
-    /** @var mixed */
+    /** @var string */
     private $_page_title = '';
 
-    /** @var mixed */
+    /** @var string */
     private $_page_heading = '';
 
     /**
@@ -221,7 +223,7 @@ class EditModel extends BaseDatabaseModel
 
             if (is_object($item)) {
                 $params = $item->getParams();
-                $this->app->getInput()->set('cb_category_id', (int) MenuParamHelper::getMenuParam($params, 'cb_category_id', 0));
+                $this->app->getInput()->set('cb_category_id', CastHelper::toInt(MenuParamHelper::getMenuParam($params, 'cb_category_id', 0)));
 
                 if ($this->app->getInput()->getString('cb_controller', '') == 'edit') {
                     $this->_show_back_button = MenuParamHelper::getResolvedMenuToggle(
@@ -246,11 +248,11 @@ class EditModel extends BaseDatabaseModel
                 }
 
                 if ($item->getParams()->get('page_title', null) !== null) {
-                    $this->_page_title = $item->getParams()->get('page_title', null);
+                    $this->_page_title = CastHelper::toString($item->getParams()->get('page_title', null));
                 }
 
                 if ($item->getParams()->get('page_heading', null) !== null) {
-                    $this->_page_heading = $item->getParams()->get('page_heading', null);
+                    $this->_page_heading = CastHelper::toString($item->getParams()->get('page_heading', null));
                 }
             }
         }
@@ -272,8 +274,8 @@ class EditModel extends BaseDatabaseModel
 
     /**
      * @param array<string,mixed> $field
-     * @param array<string,array<string,mixed>> $fields
-     * @return array<mixed>
+     * @param array<array<string,mixed>> $fields
+     * @return array<string>
      */
     private function validateField(
         array $field,
@@ -300,20 +302,21 @@ class EditModel extends BaseDatabaseModel
                 [$field, $fields, $recordId, $form, $value]
             )
         );
-        $externalResults = $eventResult->getArgument('result') ?: [];
-        if (!is_array($externalResults)) {
-            $externalResults = [$externalResults];
-        }
+        $externalResults = (array) $eventResult->getArgument('result');
+        // A plugin may return several messages at once: none of them may be lost.
+        array_walk_recursive($externalResults, static function (mixed $message) use (&$results): void {
+            $results[] = CastHelper::toString($message);
+        });
 
-        return array_merge($results, $externalResults);
+        return $results;
     }
 
     /** @param array<mixed> $field */
     private function enqueueFieldValidationMessage(array $field, string $message): void
     {
-        $fieldName = trim((string) ($field['label'] ?? ''));
+        $fieldName = trim(CastHelper::toString($field['label'] ?? ''));
         if ($fieldName === '') {
-            $fieldName = trim((string) ($field['name'] ?? ''));
+            $fieldName = trim(CastHelper::toString($field['name'] ?? ''));
         }
 
         $badge = '<span class="badge text-bg-secondary me-1">'
@@ -348,7 +351,7 @@ class EditModel extends BaseDatabaseModel
     private function sanitizeGroupSubmissionValues(array $values): array
     {
         return array_map(
-            static fn($value): string => str_replace(["\x00", "\x1F"], '', (string) $value),
+            static fn($value): string => str_replace(["\x00", "\x1F"], '', CastHelper::toString($value)),
             $values
         );
     }
@@ -372,8 +375,7 @@ class EditModel extends BaseDatabaseModel
         return trim((string) $db->loadResult()) !== '';
     }
 
-    /** @return mixed */
-    private function createMailer()
+    private function createMailer(): Mail
     {
         return $this->getComponent()->getContainer()->get(MailerFactoryInterface::class)->createMailer();
     }
@@ -481,7 +483,7 @@ class EditModel extends BaseDatabaseModel
                                         'data'    => $item,
                                     ])
                                 );
-                                $results = $eventResult->getArgument('result') ?: [];
+                                $results = array_map(CastHelper::toString(...), (array) $eventResult->getArgument('result'));
 
                                 // Keep event results for compatibility; exceptions are handled upstream.
 
@@ -644,7 +646,7 @@ class EditModel extends BaseDatabaseModel
                     $api_names = $data->form->getElementNames();
                     $cntItems = count($api_names);
                     foreach ($api_names as $reference_id => $api_name) {
-                        $api_items .= '"' . addslashes($api_name) . '": "' . addslashes($reference_id) . '"' . ($i + 1 < $cntItems ? ',' : '');
+                        $api_items .= '"' . addslashes($api_name) . '": "' . addslashes((string) $reference_id) . '"' . ($i + 1 < $cntItems ? ',' : '');
                         $i++;
                     }
                     $items = $api_items;
@@ -979,7 +981,7 @@ var contentbuilderng = new function(){
 
                         $securimage = new \Securimage();
                         $cap_value = $this->app->getInput()->post->get('cb_' . $the_captcha_field['reference_id'], null, 'raw');
-                        if ($securimage->check($cap_value) == false) {
+                        if ($securimage->check(CastHelper::toString($cap_value)) == false) {
                             $this->app->getInput()->set('cb_submission_failed', 1);
                             $this->app->enqueueMessage(Text::_('COM_CONTENTBUILDERNG_CAPTCHA_FAILED'), 'error');
                         }
@@ -991,12 +993,12 @@ var contentbuilderng = new function(){
                     // make sure to wait for previous errors
                     if ($data->act_as_registration && $the_name_field !== null && $the_email_field !== null && $the_email_repeat_field !== null && $the_password_field !== null && $the_password_repeat_field !== null && $the_username_field !== null) {
 
-                        $pw1 = $this->app->getInput()->post->get('cb_' . $the_password_field['reference_id'], '', 'raw');
-                        $pw2 = $this->app->getInput()->post->get('cb_' . $the_password_repeat_field['reference_id'], '', 'raw');
-                        $email = $this->app->getInput()->post->get('cb_' . $the_email_field['reference_id'], '', 'raw');
-                        $email2 = $this->app->getInput()->post->get('cb_' . $the_email_repeat_field['reference_id'], '', 'raw');
-                        $name = $this->app->getInput()->post->get('cb_' . $the_name_field['reference_id'], '', 'raw');
-                        $username = $this->app->getInput()->post->get('cb_' . $the_username_field['reference_id'], '', 'raw');
+                        $pw1 = CastHelper::toString($this->app->getInput()->post->get('cb_' . $the_password_field['reference_id'], '', 'raw'));
+                        $pw2 = CastHelper::toString($this->app->getInput()->post->get('cb_' . $the_password_repeat_field['reference_id'], '', 'raw'));
+                        $email = CastHelper::toString($this->app->getInput()->post->get('cb_' . $the_email_field['reference_id'], '', 'raw'));
+                        $email2 = CastHelper::toString($this->app->getInput()->post->get('cb_' . $the_email_repeat_field['reference_id'], '', 'raw'));
+                        $name = CastHelper::toString($this->app->getInput()->post->get('cb_' . $the_name_field['reference_id'], '', 'raw'));
+                        $username = CastHelper::toString($this->app->getInput()->post->get('cb_' . $the_username_field['reference_id'], '', 'raw'));
                         $usernameLength = function_exists('mb_strlen') ? mb_strlen($username, 'UTF-8') : strlen($username);
 
                         if (!$this->app->getInput()->get('cb_submission_failed', 0, 'string')) {
@@ -1197,20 +1199,21 @@ var contentbuilderng = new function(){
                                         }
                                     }
 
-                                    $file = $this->app->getInput()->files->get('cb_' . $id, null, 'array');
+                                    $file = (array) $this->app->getInput()->files->get('cb_' . $id, null, 'array');
+                                    $uploadName = CastHelper::toString($file['name'] ?? '');
 
-                                    if (trim(File::makeSafe($file['name'])) != '' && $file['size'] > 0) {
+                                    if (trim(File::makeSafe($uploadName)) != '' && CastHelper::toInt($file['size'] ?? 0) > 0) {
 
-                                        $filename = trim(File::makeSafe($file['name']));
+                                        $filename = trim(File::makeSafe($uploadName));
                                         $infile = $filename;
 
-                                        $src = $file['tmp_name'];
+                                        $src = CastHelper::toString($file['tmp_name'] ?? '');
                                         $dest = '';
                                         $tmp_dest = '';
                                         $tmp_upload_field_dir = '';
                                         $tmp_upload_dir = '';
 
-                                        if (isset($the_upload_fields[$id]['options']) && isset($the_upload_fields[$id]['options']->upload_directory) && $the_upload_fields[$id]['options']->upload_directory != '') {
+                                        if (isset($the_upload_fields[$id]['options']->upload_directory) && $the_upload_fields[$id]['options']->upload_directory != '') {
                                             $tmp_upload_field_dir = $the_upload_fields[$id]['options']->upload_directory;
                                             $tmp_dest = $tmp_upload_field_dir;
                                         } else if ($data->upload_directory != '') {
@@ -1218,7 +1221,7 @@ var contentbuilderng = new function(){
                                             $tmp_dest = $tmp_upload_dir;
                                         }
 
-                                        if (isset($the_upload_fields[$id]['options']) && isset($the_upload_fields[$id]['options']->upload_directory) && $the_upload_fields[$id]['options']->upload_directory != '') {
+                                        if (isset($the_upload_fields[$id]['options']->upload_directory) && $the_upload_fields[$id]['options']->upload_directory != '') {
 
                                             $dest = str_replace(array('{CBSite}', '{cbsite}'), JPATH_SITE, $the_upload_fields[$id]['options']->upload_directory);
                                         } else if ($data->upload_directory != '') {
@@ -1234,7 +1237,7 @@ var contentbuilderng = new function(){
 
                                         // FILE SIZE TEST
 
-                                        if ($dest != '' && isset($the_upload_fields[$id]['options']) && isset($the_upload_fields[$id]['options']->max_filesize) && $the_upload_fields[$id]['options']->max_filesize > 0) {
+                                        if ($dest != '' && isset($the_upload_fields[$id]['options']->max_filesize) && $the_upload_fields[$id]['options']->max_filesize > 0) {
 
                                             $val = $the_upload_fields[$id]['options']->max_filesize;
                                             $val = trim($val);
@@ -1258,8 +1261,7 @@ var contentbuilderng = new function(){
 
                                         if ($dest != '') {
 
-                                            $configuredExtensions = isset($the_upload_fields[$id]['options'])
-                                                && isset($the_upload_fields[$id]['options']->allowed_file_extensions)
+                                            $configuredExtensions = isset($the_upload_fields[$id]['options']->allowed_file_extensions)
                                                 ? (string) $the_upload_fields[$id]['options']->allowed_file_extensions
                                                 : '';
 
@@ -1368,7 +1370,7 @@ var contentbuilderng = new function(){
                                             $the_upload_fields[$id]['value'] = $values[$id];
                                         }
 
-                                        $the_upload_fields[$id]['orig_value'] = File::makeSafe($file['name']);
+                                        $the_upload_fields[$id]['orig_value'] = File::makeSafe($uploadName);
                                     }
 
                                     if (trim($the_upload_fields[$id]['custom_validation_script'] ?? '')) {
@@ -1393,7 +1395,7 @@ var contentbuilderng = new function(){
 
                                     $all_errors = implode('', $results);
                                     if (!empty($all_errors)) {
-                                        if (isset($values[$id]) && ContentbuilderngHelper::is_internal_path($values[$id]) && file_exists($values[$id])) {
+                                        if (isset($values[$id]) && ContentbuilderngHelper::is_internal_path($values[$id]) && file_exists(CastHelper::toString($values[$id]))) {
                                             File::delete($values[$id]);
                                         }
                                         $this->app->getInput()->set('cb_submission_failed', 1);
@@ -1505,7 +1507,7 @@ var contentbuilderng = new function(){
                                                 array($f, $m = array_merge($the_upload_fields, $the_fields, $the_html_fields), $this->app->getInput()->getCmd('record_id', 0), $data->form, $value)
                                             )
                                         );
-                                        $plugin_validations = $eventResult->getArgument('result') ?: [];
+                                        $plugin_validations = array_values((array) $eventResult->getArgument('result'));
                                         $dispatcher->clearListeners('onAfterValidationSuccess');
 
                                         if (!empty($plugin_validations)) {
@@ -1536,8 +1538,8 @@ var contentbuilderng = new function(){
 
                         $requiredValue = $values[$requiredElementId] ?? null;
                         $hasRequiredValue = is_array($requiredValue)
-                            ? array_filter($requiredValue, static fn($value) => $value !== null && trim((string) $value) !== '' && $value !== 'cbGroupMark') !== []
-                            : $requiredValue !== null && trim((string) $requiredValue) !== '';
+                            ? array_filter($requiredValue, static fn($value) => $value !== null && trim(CastHelper::toString($value)) !== '' && $value !== 'cbGroupMark') !== []
+                            : $requiredValue !== null && trim(CastHelper::toString($requiredValue)) !== '';
 
                         if ($hasRequiredValue) {
                             continue;
@@ -1676,7 +1678,7 @@ var contentbuilderng = new function(){
 
                     foreach ($temporalElementTypes as $temporalElementId => $temporalType) {
                         $temporalElementId = (string) $temporalElementId;
-                        $temporalValue = trim((string) ($values[$temporalElementId] ?? ''));
+                        $temporalValue = trim(CastHelper::toString($values[$temporalElementId] ?? ''));
 
                         if ($temporalValue === '') {
                             continue;
@@ -1825,8 +1827,8 @@ var contentbuilderng = new function(){
                                         $db->quote('type=registration&'),
                                         (string) (int) $user_id,
                                         $db->quote((string) $data->registration_bypass_plugin),
-                                        $db->quote((string) ($_SERVER['REMOTE_ADDR'] ?? '')),
-                                        $db->quote((string) $setup),
+                                        $db->quote(CastHelper::toString($_SERVER['REMOTE_ADDR'] ?? '')),
+                                        $db->quote(CastHelper::toString($setup)),
                                         $this->app->isClient('administrator') ? '1' : '0',
                                     ]));
                                 $db->setQuery($query);
@@ -1835,7 +1837,7 @@ var contentbuilderng = new function(){
                         }
                     }
 
-                    if ($this->frontend && !$this->app->getInput()->getCmd('record_id', 0) && $record_return && !$this->app->getInput()->get('return', '', 'string')) {
+                    if ($this->frontend && !$this->app->getInput()->getCmd('record_id', 0) && $record_return && !$this->app->getInput()->getString('return', '')) {
 
                         if ($data->force_login) {
                             if (!(int) ($this->app->getIdentity()->id ?? 0)) {
@@ -2041,12 +2043,12 @@ var contentbuilderng = new function(){
 
                     $permissionService = PermissionService::createFromRuntimeContext();
                     $full = $this->frontend ? $permissionService->authorizeFe('fullarticle') : $permissionService->authorize('fullarticle');
-                    $article_id = $this->getComponent()->getContainer()->get(ArticleService::class)->createArticle($this->_id, $record_return, $data->items, $ids, $data->title_field, $data->form->getRecordMetadata($record_return), $config, $full, $this->frontend ? $data->limited_article_options_fe : $data->limited_article_options, $this->app->getInput()->get('cb_category_id', null, 'string'));
+                    $article_id = $this->getComponent()->getContainer()->get(ArticleService::class)->createArticle($this->_id, (int) $record_return, $data->items, $ids, $data->title_field, $data->form->getRecordMetadata($record_return), $config, $full, $this->frontend ? $data->limited_article_options_fe : $data->limited_article_options, $this->app->getInput()->get('cb_category_id', null, 'string'));
 
                     if (isset($form_elements_objects)) {
                         foreach ($form_elements_objects as $form_elements_object) {
                             if ($form_elements_object instanceof FormElementAfterValidationInterface) {
-                                $form_elements_object->onSaveArticle($article_id);
+                                $form_elements_object->onSaveArticle(CastHelper::toInt($article_id));
                             }
                         }
                     }
@@ -2101,8 +2103,8 @@ var contentbuilderng = new function(){
                     }
 
                     if ((!$this->app->getInput()->getCmd('record_id', 0) && $data->email_notifications) || ($this->app->getInput()->getCmd('record_id', 0) && $data->email_update_notifications)) {
-                        $from = $MailFrom = (string) $this->app->get('mailfrom');
-                        $fromname = (string) $this->app->get('fromname');
+                        $from = $MailFrom = CastHelper::toString($this->app->get('mailfrom'));
+                        $fromname = CastHelper::toString($this->app->get('fromname'));
 
                         $mailer = $this->createMailer();
 
@@ -2169,17 +2171,17 @@ var contentbuilderng = new function(){
                                     $data->email_admin_subject = str_replace('{' . $item->recName . '}', ContentbuilderngHelper::cbinternal($item->recValue), $data->email_admin_subject);
                                 }
                                 $subject_admin = $data->email_admin_subject;
-                                $subject_admin = str_replace(array('{RECORD_ID}', '{record_id}'), $record_return, $subject_admin);
+                                $subject_admin = str_replace(array('{RECORD_ID}', '{record_id}'), (string) $record_return, $subject_admin);
                                 $subject_admin = str_replace(array('{USER_ID}', '{user_id}'), (string) $this->app->getIdentity()?->id, $subject_admin);
                                 $subject_admin = str_replace(array('{USERNAME}', '{username}'), (string) $this->app->getIdentity()?->username, $subject_admin);
                                 $subject_admin = str_replace(array('{USER_FULL_NAME}', '{user_full_name}'), (string) $this->app->getIdentity()?->name, $subject_admin);
                                 $subject_admin = str_replace(array('{EMAIL}', '{email}'), (string) $this->app->getIdentity()?->email, $subject_admin);
                                 $subject_admin = str_replace(array('{VIEW_NAME}', '{view_name}'), $data->name, $subject_admin);
                                 $subject_admin = str_replace(array('{VIEW_ID}', '{view_id}'), (string) $this->_id, $subject_admin);
-                                $subject_admin = str_replace(array('{IP}', '{ip}'), $_SERVER['REMOTE_ADDR'], $subject_admin);
+                                $subject_admin = str_replace(array('{IP}', '{ip}'), CastHelper::toString($_SERVER['REMOTE_ADDR'] ?? ''), $subject_admin);
                             }
 
-                            $mailer->setSubject($subject_admin);
+                            $mailer->setSubject(CastHelper::toString($subject_admin));
 
                             // attachments
                             foreach ($data->items as $item) {
@@ -2280,17 +2282,17 @@ var contentbuilderng = new function(){
                                     $data->email_subject = str_replace('{' . $item->recName . '}', ContentbuilderngHelper::cbinternal($item->recValue), $data->email_subject);
                                 }
                                 $subject = $data->email_subject;
-                                $subject = str_replace(array('{RECORD_ID}', '{record_id}'), $record_return, $subject);
+                                $subject = str_replace(array('{RECORD_ID}', '{record_id}'), (string) $record_return, $subject);
                                 $subject = str_replace(array('{USER_ID}', '{user_id}'), (string) $this->app->getIdentity()?->id, $subject);
                                 $subject = str_replace(array('{USERNAME}', '{username}'), (string) $this->app->getIdentity()?->username, $subject);
                                 $subject = str_replace(array('{EMAIL}', '{email}'), (string) $this->app->getIdentity()?->email, $subject);
                                 $subject = str_replace(array('{USER_FULL_NAME}', '{user_full_name}'), (string) $this->app->getIdentity()?->name, $subject);
                                 $subject = str_replace(array('{VIEW_NAME}', '{view_name}'), $data->name, $subject);
                                 $subject = str_replace(array('{VIEW_ID}', '{view_id}'), (string) $this->_id, $subject);
-                                $subject = str_replace(array('{IP}', '{ip}'), $_SERVER['REMOTE_ADDR'], $subject);
+                                $subject = str_replace(array('{IP}', '{ip}'), CastHelper::toString($_SERVER['REMOTE_ADDR'] ?? ''), $subject);
                             }
 
-                            $mailer->setSubject($subject);
+                            $mailer->setSubject(CastHelper::toString($subject));
 
                             // attachments
                             foreach ($data->items as $item) {
@@ -2356,6 +2358,11 @@ var contentbuilderng = new function(){
         if ($the_name_field === null || $the_email_field === null || $the_password_field === null || $the_username_field === null) {
             return 0;
         }
+
+        $the_name_field = CastHelper::toString($the_name_field);
+        $the_username_field = CastHelper::toString($the_username_field);
+        $the_email_field = CastHelper::toString($the_email_field);
+        $the_password_field = CastHelper::toString($the_password_field);
 
         if ($user_id) {
             $pw = '';
@@ -2439,9 +2446,9 @@ var contentbuilderng = new function(){
             $data['password_clear'] = (string) $the_password_field;
         }
 
-        $data['fromname'] = (string) $this->app->get('fromname');
-        $data['mailfrom'] = (string) $this->app->get('mailfrom');
-        $data['sitename'] = (string) $this->app->get('sitename');
+        $data['fromname'] = CastHelper::toString($this->app->get('fromname'));
+        $data['mailfrom'] = CastHelper::toString($this->app->get('mailfrom'));
+        $data['sitename'] = CastHelper::toString($this->app->get('sitename'));
         $data['siteurl'] = Uri::root();
 
         // Handle account activation/confirmation emails.
@@ -2625,7 +2632,7 @@ var contentbuilderng = new function(){
     /** @return void */
     function delete()
     {
-        $items = $this->app->getInput()->get('cid', [], 'array');
+        $items = array_map(CastHelper::toString(...), (array) $this->app->getInput()->get('cid', [], 'array'));
         if (empty($this->_data)) {
             $query = $this->_buildQuery();
             $this->_data = $this->_getList($query, 0, 1);
@@ -2767,7 +2774,7 @@ var contentbuilderng = new function(){
         }
 
         $listState = $this->app->getInput()->getInt('list_state', 0);
-        $items = $this->app->getInput()->get('cid', [], 'array');
+        $items = array_map(CastHelper::toString(...), (array) $this->app->getInput()->get('cid', [], 'array'));
         if (!count($items)) {
             return 0;
         }
@@ -2782,7 +2789,7 @@ var contentbuilderng = new function(){
         $formIdValue = (int) $this->_id;
 
         if ($listState === 0) {
-            $itemValues = array_map('strval', $items);
+            $itemValues = $items;
 
             if (count($itemValues)) {
                 $query = $db->getQuery(true)
@@ -2825,14 +2832,14 @@ var contentbuilderng = new function(){
 
         $dispatcher = $this->app->getDispatcher();
         $eventResult = $dispatcher->dispatch('onBeforeAction', new \Joomla\CMS\Event\GenericEvent('onBeforeAction', array($this->_id, $items)));
-        $results = $eventResult->getArgument('result') ?: [];
+        $results = array_map(CastHelper::toString(...), (array) $eventResult->getArgument('result'));
         $error = implode('', $results);
 
         if ($error) {
             $this->app->enqueueMessage($error);
         }
 
-        $referenceIdValue = (string) $reference_id;
+        $referenceIdValue = CastHelper::toString($reference_id);
 
         foreach ($items as $item) {
             $itemValue = (string) $item;
@@ -2911,7 +2918,7 @@ var contentbuilderng = new function(){
 
         $dispatcher = $this->app->getDispatcher();
         $eventResult = $dispatcher->dispatch('onAfterAction', new \Joomla\CMS\Event\GenericEvent('onAfterAction', array($this->_id, $items, $error)));
-        $results = $eventResult->getArgument('result') ?: [];
+        $results = array_map(CastHelper::toString(...), (array) $eventResult->getArgument('result'));
         $error = implode('', $results);
 
         if ($error) {
@@ -2930,13 +2937,13 @@ var contentbuilderng = new function(){
             return;
         }
 
-        $reference_id = (string) $typeref['reference_id'];
-        $type = (string) $typeref['type'];
+        $reference_id = CastHelper::toString($typeref['reference_id']);
+        $type = CastHelper::toString($typeref['type']);
 
-        $items = $this->app->getInput()->get('cid', [], 'array');
+        $items = array_map(CastHelper::toString(...), (array) $this->app->getInput()->get('cid', [], 'array'));
 
         $db = $this->getDatabase();
-        $listLanguage = (string) $this->app->getInput()->get('list_language', '*', 'string');
+        $listLanguage = (string) $this->app->getInput()->getString('list_language', '*');
         $query = $db->getQuery(true)
             ->select($db->quoteName('sef'))
             ->from($db->quoteName('#__languages'))
@@ -2978,7 +2985,7 @@ var contentbuilderng = new function(){
                 $db->execute();
             }
 
-            $language = $this->app->getInput()->get('list_language', '*', 'string');
+            $language = $this->app->getInput()->getString('list_language', '*');
             $db = $this->getDatabase();
             $query = $db->getQuery(true)
                 ->update($db->quoteName('#__content', 'content'))
@@ -2988,8 +2995,8 @@ var contentbuilderng = new function(){
                 )
                 ->set($db->quoteName('content.language') . ' = ' . $db->quote($language))
                 ->where($db->quoteName('content.state') . ' IN (0, 1)')
-                ->where($db->quoteName('articles.type') . ' = ' . $db->quote((string) $type))
-                ->where($db->quoteName('articles.reference_id') . ' = ' . $db->quote((string) $reference_id))
+                ->where($db->quoteName('articles.type') . ' = ' . $db->quote($type))
+                ->where($db->quoteName('articles.reference_id') . ' = ' . $db->quote($reference_id))
                 ->where($db->quoteName('articles.record_id') . ' = ' . $db->quote((string) $item));
             $db->setQuery($query);
             $this->getDatabase()->execute();
@@ -3017,10 +3024,10 @@ var contentbuilderng = new function(){
             return 0;
         }
 
-        $reference_id = $typeref['reference_id'];
-        $type = $typeref['type'];
+        $reference_id = CastHelper::toString($typeref['reference_id']);
+        $type = CastHelper::toString($typeref['type']);
 
-        $items = $this->app->getInput()->get('cid', [], 'array');
+        $items = array_map(CastHelper::toString(...), (array) $this->app->getInput()->get('cid', [], 'array'));
         if (!count($items)) {
             return 0;
         }
@@ -3080,7 +3087,7 @@ var contentbuilderng = new function(){
 
             $publishUpArticle = $publish
                 ? $created_up
-                : (string) (is_array($res) ? $res['publish_up'] : $created_up);
+                : CastHelper::toString(is_array($res) ? $res['publish_up'] : $created_up);
 
             $query = $db->getQuery(true)
                 ->update($db->quoteName('#__contentbuilderng_articles', 'articles'))

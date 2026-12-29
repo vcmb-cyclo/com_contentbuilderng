@@ -727,7 +727,7 @@ final class CbListPluginTest extends TestCase
 
         self::assertStringContainsString("\$query['cblist_limit'] = \$options['limit'];", $extension);
         self::assertStringContainsString("min((int) \$this->_total, \$limit)", $model);
-        self::assertStringContainsString("\$limit - (int) \$this->getState('list.start')", $model);
+        self::assertStringContainsString("\$limit - CastHelper::toInt(\$this->getState('list.start'))", $model);
         self::assertStringContainsString("getInt('cblist_limit', 0)", $export);
         self::assertStringContainsString("'cblist_limit' => \$limit", $context);
         self::assertStringContainsString('COM_CONTENTBUILDERNG_LIST_PAGINATION_SUMMARY_DISPLAYED', $layout);

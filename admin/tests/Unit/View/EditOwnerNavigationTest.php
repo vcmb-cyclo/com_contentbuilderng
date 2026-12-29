@@ -46,7 +46,7 @@ final class EditOwnerNavigationTest extends TestCase
             $this->source
         );
         self::assertStringContainsString(
-            "if (!empty(\$permissions[(int) \$groupId]['edit']))",
+            "!empty(\$permissions[(int) \$groupId]['edit'])",
             $this->source
         );
         self::assertStringContainsString(

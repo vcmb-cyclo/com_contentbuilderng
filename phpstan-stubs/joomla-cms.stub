@@ -142,3 +142,29 @@ namespace CB\Component\Contentbuilderng\Administrator\Extension;
 class ContentbuilderngComponent implements \Joomla\CMS\Extension\ComponentInterface
 {
 }
+
+namespace Joomla\Registry;
+
+class Registry
+{
+}
+
+namespace Joomla\CMS\Mail;
+
+interface MailerInterface
+{
+}
+
+class Mail implements MailerInterface
+{
+}
+
+interface MailerFactoryInterface
+{
+    /**
+     * The core factory always builds a Mail object.
+     *
+     * @return Mail
+     */
+    public function createMailer(?\Joomla\Registry\Registry $settings = null): MailerInterface;
+}

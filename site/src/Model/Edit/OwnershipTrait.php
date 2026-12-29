@@ -16,6 +16,7 @@ namespace CB\Component\Contentbuilderng\Site\Model\Edit;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Cache\CacheControllerFactoryInterface;
 use CB\Component\Contentbuilderng\Administrator\Extension\ContentbuilderngComponent;
 use CB\Component\Contentbuilderng\Site\Helper\MenuParamHelper;
@@ -62,7 +63,7 @@ trait OwnershipTrait
     private function cleanComponentCaches(): void
     {
         $cacheFactory = $this->getComponent()->getContainer()->get(CacheControllerFactoryInterface::class);
-        $cacheBase = (string) $this->app->get('cache_path', JPATH_SITE . '/cache');
+        $cacheBase = CastHelper::toString($this->app->get('cache_path', JPATH_SITE . '/cache'));
 
         foreach (array('com_content', 'com_contentbuilderng') as $group) {
             $cacheFactory->createCacheController(

@@ -16,6 +16,7 @@ namespace CB\Component\Contentbuilderng\Site\Model\Edit;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Date\Date;
 use Joomla\Filesystem\Folder;
 use CB\Component\Contentbuilderng\Administrator\Helper\ContentbuilderngHelper;
@@ -37,10 +38,10 @@ trait PathHelpersTrait
     {
         if (is_array($value)) {
             $value = array_values(array_filter($value, static fn($v) => $v !== null && $v !== '' && $v !== 'cbGroupMark'));
-            $value = implode('/', array_map(static fn($v) => (string) $v, $value));
+            $value = implode('/', array_map(static fn($v) => CastHelper::toString($v), $value));
         }
 
-        $value = trim((string) $value);
+        $value = trim(CastHelper::toString($value));
         if ($value === '') {
             return '_empty_';
         }
@@ -79,7 +80,7 @@ trait PathHelpersTrait
         foreach ($names as $id => $name) {
             $value = $this->app->getInput()->post->get('cb_' . $id, '', 'raw');
             $value = $this->toSafePathToken($value);
-            $path = str_replace('{' . strtolower($name) . ':value}', $value, $path);
+            $path = str_replace('{' . strtolower(CastHelper::toString($name)) . ':value}', $value, $path);
         }
 
         $path = str_replace('{userid}', (string) (int) ($this->app->getIdentity()->id ?? 0), $path);

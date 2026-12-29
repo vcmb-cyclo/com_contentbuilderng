@@ -20,6 +20,7 @@ namespace CB\Component\Contentbuilderng\Site\View\Edit;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use CB\Component\Contentbuilderng\Administrator\Extension\ContentbuilderngComponent;
 use Joomla\CMS\Application\SiteApplication;
@@ -127,11 +128,11 @@ class HtmlView extends BaseHtmlView
 
     /** @var mixed */
     protected $state;
-    /** @var mixed */
+    /** @var \stdClass|null */
     protected $item;
-    /** @var mixed */
+    /** @var \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng|null */
     protected $form;
-    /** @var array<mixed> */
+    /** @var array<string, string> */
     private array $breezingFormsRenderCache = [];
     private ?bool $frontendEditAllowedForNavigation = null;
     private ?bool $ownerEditNavigationEnabled = null;
@@ -182,7 +183,7 @@ class HtmlView extends BaseHtmlView
             $this->frontendEditAllowedForNavigation = false;
             if ($this->canUseEditPermissionBase($permissions)) {
                 foreach ($groups as $groupId) {
-                    if (!empty($permissions[(int) $groupId]['edit'])) {
+                    if (is_array($permissions[(int) $groupId] ?? null) && !empty($permissions[(int) $groupId]['edit'])) {
                         $this->frontendEditAllowedForNavigation = true;
                         break;
                     }
@@ -252,14 +253,15 @@ class HtmlView extends BaseHtmlView
         }
 
         return $this->isOwnerEditNavigationEnabled()
-            && (bool) $this->form->isOwner($this->getOwnerEditNavigationUserId(), $recordId);
+            && $this->form !== null
+            && $this->form->isOwner($this->getOwnerEditNavigationUserId(), $recordId);
     }
 
     /** @param array<mixed> $recordIds */
     private function findEditableRecordId(array $recordIds): int
     {
         foreach ($recordIds as $recordId) {
-            $recordId = (int) $recordId;
+            $recordId = CastHelper::toInt($recordId);
 
             if ($this->canNavigateToEditableRecord($recordId)) {
                 return $recordId;
@@ -348,7 +350,7 @@ class HtmlView extends BaseHtmlView
     }
 
     /**
-     * @return array<mixed>
+     * @return array<string, int>
      * @param \stdClass $subject
      */
     private function resolveSiblingRecordIds(object $subject): array
@@ -744,7 +746,7 @@ class HtmlView extends BaseHtmlView
                 'page' => $page,
             ])
         );
-        $results = $eventResult->getArgument('result') ?: [];
+        $results = array_map(CastHelper::toString(...), (array) $eventResult->getArgument('result'));
         $this->event->afterDisplayTitle = trim(implode("\n", $results));
 
         $eventResult = $dispatcher->dispatch(
@@ -756,7 +758,7 @@ class HtmlView extends BaseHtmlView
                 'page' => $page,
             ])
         );
-        $results = $eventResult->getArgument('result') ?: [];
+        $results = array_map(CastHelper::toString(...), (array) $eventResult->getArgument('result'));
         $this->event->beforeDisplayContent = trim(implode("\n", $results));
 
         $eventResult = $dispatcher->dispatch(
@@ -768,14 +770,16 @@ class HtmlView extends BaseHtmlView
                 'page' => $page,
             ])
         );
-        $results = $eventResult->getArgument('result') ?: [];
+        $results = array_map(CastHelper::toString(...), (array) $eventResult->getArgument('result'));
         $this->event->afterDisplayContent = trim(implode("\n", $results));
 
         $processedTemplate = (string) ($table->text ?? '');
         $processedTemplate = $this->rewriteSlugLinks($processedTemplate);
         $processedTemplate = preg_replace('#<hr\s+id=("|\')system-readmore("|\')\s*\/*>#i', '', $processedTemplate) ?? $processedTemplate;
 
-        $this->item->template = $processedTemplate;
+        if ($this->item !== null) {
+            $this->item->template = $processedTemplate;
+        }
         $this->tpl = $processedTemplate;
 
         if (isset($table->toc)) {
@@ -799,8 +803,12 @@ class HtmlView extends BaseHtmlView
         $model = $this->getModel();
         if ($model) {
             $this->state = method_exists($model, 'getState') ? $model->getState() : null;
-            $this->item  = method_exists($model, 'getItem') ? $model->getItem() : null;
-            $this->form  = method_exists($model, 'getForm') ? $model->getForm() : null;
+            /** @var \stdClass|null $item */
+            $item = method_exists($model, 'getItem') ? $model->getItem() : null;
+            $this->item  = $item;
+            /** @var \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng|null $form */
+            $form = method_exists($model, 'getForm') ? $model->getForm() : null;
+            $this->form  = $form;
             $this->event = (object) [
                 'afterDisplayTitle' => '',
                 'beforeDisplayContent' => '',
@@ -855,7 +863,7 @@ class HtmlView extends BaseHtmlView
 
                 $this->applyEditByTypeRendering();
 
-                if ($this->theme_css === '' && $this->theme_js === '' && property_exists($this->item, 'theme_plugin')) {
+                if ($this->theme_css === '' && $this->theme_js === '' && $this->item !== null && property_exists($this->item, 'theme_plugin')) {
                     $this->stored_theme = (string) ($this->item->theme_plugin ?? '');
                     $this->preview_theme = PreviewThemeHelper::resolve(
                         $app->getInput(),
@@ -872,7 +880,7 @@ class HtmlView extends BaseHtmlView
 
                     $eventObj = new \Joomla\CMS\Event\GenericEvent('onEditableTemplateCss', ['theme' => $themePlugin]);
                     $dispatcher->dispatch('onEditableTemplateCss', $eventObj);
-                    $results = $eventObj->getArgument('result') ?: [];
+                    $results = array_map(CastHelper::toString(...), (array) $eventObj->getArgument('result'));
                     $this->theme_css = trim(implode('', $results));
                     if ($this->theme_css === '' && $fallbackTheme) {
                         $this->useFallbackEditThemeCss();
@@ -880,7 +888,7 @@ class HtmlView extends BaseHtmlView
 
                     $eventObj = new \Joomla\CMS\Event\GenericEvent('onEditableTemplateJavascript', ['theme' => $themePlugin]);
                     $dispatcher->dispatch('onEditableTemplateJavascript', $eventObj);
-                    $results = $eventObj->getArgument('result') ?: [];
+                    $results = array_map(CastHelper::toString(...), (array) $eventObj->getArgument('result'));
                     $this->theme_js = implode('', $results);
                 }
             }

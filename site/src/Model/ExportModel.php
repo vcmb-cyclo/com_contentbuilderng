@@ -13,6 +13,7 @@
 
 namespace CB\Component\Contentbuilderng\Site\Model;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Extension\ContentbuilderngComponent;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 
@@ -86,8 +87,8 @@ class ExportModel extends BaseDatabaseModel
         }
 
         if ($app->getSession()->get($option . 'formsd_id', 0) == 0 || $app->getSession()->get($option . 'formsd_id', 0) == $this->_id) {
-            $filter_order     = preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $app->getUserStateFromRequest($option . 'formsd_filter_order', 'filter_order', '', 'string'));
-            $filter_order_Dir = strtolower((string) $app->getUserStateFromRequest($option . 'formsd_filter_order_Dir', 'filter_order_Dir', '', 'string'));
+            $filter_order     = preg_replace('/[^A-Za-z0-9_\\.]/', '', CastHelper::toString($app->getUserStateFromRequest($option . 'formsd_filter_order', 'filter_order', '', 'string')));
+            $filter_order_Dir = strtolower(CastHelper::toString($app->getUserStateFromRequest($option . 'formsd_filter_order_Dir', 'filter_order_Dir', '', 'string')));
             $filter           = $app->getUserStateFromRequest($option . 'formsd_filter', 'filter', '', 'string');
             $filter_state     = $app->getUserStateFromRequest($option . 'formsd_filter_state', 'list_state_filter', 0, 'int');
             $filter_publish   = $app->getUserStateFromRequest($option . 'formsd_filter_publish', 'list_publish_filter', -1, 'int');
@@ -95,13 +96,13 @@ class ExportModel extends BaseDatabaseModel
         } else {
             $app->setUserState($option . 'formsd_filter_order', preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $app->getInput()->getString('filter_order', '')));
             $app->setUserState($option . 'formsd_filter_order_Dir', strtolower((string) $app->getInput()->getString('filter_order_Dir', '')));
-            $app->setUserState($option . 'formsd_filter', $app->getInput()->get('filter', '', 'string'));
+            $app->setUserState($option . 'formsd_filter', $app->getInput()->getString('filter', ''));
             $app->setUserState($option . 'formsd_filter_state', $app->getInput()->getInt('list_state_filter', 0));
             $app->setUserState($option . 'formsd_filter_publish', $app->getInput()->getInt('list_publish_filter', -1));
             $app->setUserState($option . 'formsd_filter_language', $app->getInput()->getCmd('list_language_filter', ''));
             $filter_order     = $app->getInput()->getCmd('filter_order', '');
             $filter_order_Dir = $app->getInput()->getCmd('filter_order_Dir', '');
-            $filter           = $app->getInput()->get('filter', '', 'string');
+            $filter           = $app->getInput()->getString('filter', '');
             $filter_state     = $app->getInput()->getInt('list_state_filter', 0);
             $filter_publish   = $app->getInput()->getInt('list_publish_filter', -1);
             $filter_language  = $app->getInput()->getCmd('list_language_filter', '');
@@ -201,7 +202,7 @@ class ExportModel extends BaseDatabaseModel
                         $filters_from = array();
                         $filters_to = array();
 
-                        $filters = $app->getSession()->get('com_contentbuilderng.filter.' . $this->_id, array());
+                        $filters = (array) $app->getSession()->get('com_contentbuilderng.filter.' . $this->_id, array());
                         $filters_from = $app->getSession()->get('com_contentbuilderng.calendar_filter_from.' . $this->_id, array());
                         $filters_to = $app->getSession()->get('com_contentbuilderng.calendar_filter_to.' . $this->_id, array());
                         $filter_keywords = $app->getSession()->get('com_contentbuilderng.filter_keywords.' . $this->_id, '');
@@ -218,7 +219,8 @@ class ExportModel extends BaseDatabaseModel
                         $new_filters = array();
                         $i = 1;
                         foreach ($filters as $filter_key => $filter) {
-                            if ($filter != '') {
+                            $filter = CastHelper::toString($filter);
+                            if ($filter !== '') {
                                 $orders[$filter_key] = $i;
                                 $new_filters[$filter_key] = explode('|', $filter);
                             }
@@ -251,9 +253,9 @@ class ExportModel extends BaseDatabaseModel
                                         $val2 = $ex2[1];
                                     }
                                     if (strtolower(trim($ex[1])) == 'date') {
-                                        $val = HTMLHelper::_('date', $ex2[0], Text::_('DATE_FORMAT_LC5'));
+                                        $val = CastHelper::toString(HTMLHelper::_('date', $ex2[0], Text::_('DATE_FORMAT_LC5')));
                                         if (isset($ex2[1])) {
-                                            $val2 = HTMLHelper::_('date', $ex2[1], Text::_('DATE_FORMAT_LC5'));
+                                            $val2 = CastHelper::toString(HTMLHelper::_('date', $ex2[1], Text::_('DATE_FORMAT_LC5')));
                                         }
                                     }
                                     if (count($ex2) == 2) {
@@ -263,7 +265,7 @@ class ExportModel extends BaseDatabaseModel
                                     }
                                     if ($out) {
                                         $this->recordFilters[$order_key] = $ex;
-                                        $ordered_extra_title .= ' &raquo; ' . htmlspecialchars($data->labels[$order_key], ENT_QUOTES, 'UTF-8') . ': ' . htmlspecialchars($out, ENT_QUOTES, 'UTF-8');
+                                        $ordered_extra_title .= ' &raquo; ' . htmlspecialchars(CastHelper::toString($data->labels[$order_key]), ENT_QUOTES, 'UTF-8') . ': ' . htmlspecialchars($out, ENT_QUOTES, 'UTF-8');
                                     }
                                 }
                             } elseif ($is_match) {
@@ -283,11 +285,11 @@ class ExportModel extends BaseDatabaseModel
                                     }
                                     if ($out) {
                                         $this->recordFilters[$order_key] = $ex;
-                                        $ordered_extra_title .= ' &raquo; ' . htmlspecialchars($data->labels[$order_key], ENT_QUOTES, 'UTF-8') . ': ' . htmlspecialchars($out, ENT_QUOTES, 'UTF-8');
+                                        $ordered_extra_title .= ' &raquo; ' . htmlspecialchars(CastHelper::toString($data->labels[$order_key]), ENT_QUOTES, 'UTF-8') . ': ' . htmlspecialchars($out, ENT_QUOTES, 'UTF-8');
                                     }
                                 }
                             } else {
-                                $ordered_extra_title .= ' &raquo; ' . htmlspecialchars($data->labels[$order_key], ENT_QUOTES, 'UTF-8') . ': ' . htmlspecialchars(implode(', ', $this->recordFilters[$order_key]), ENT_QUOTES, 'UTF-8');
+                                $ordered_extra_title .= ' &raquo; ' . htmlspecialchars(CastHelper::toString($data->labels[$order_key]), ENT_QUOTES, 'UTF-8') . ': ' . htmlspecialchars(implode(', ', $this->recordFilters[$order_key]), ENT_QUOTES, 'UTF-8');
                             }
                         }
                     }
@@ -407,9 +409,9 @@ class ExportModel extends BaseDatabaseModel
                         ? -1
                         : ($data->own_only_fe ? (int) ($app->getIdentity()->id ?? 0) : -1);
                     $showAllLanguages = $isAdminPreview ? true : $data->show_all_languages_fe;
-                    $exportOrdering = (string) $this->getState('formsd_filter_order');
+                    $exportOrdering = CastHelper::toString($this->getState('formsd_filter_order'));
                     $exportOrderDirection = $this->getState('formsd_filter_order_Dir')
-                        ? (string) $this->getState('formsd_filter_order_Dir')
+                        ? CastHelper::toString($this->getState('formsd_filter_order_Dir'))
                         : (string) ($data->initial_order_dir ?? 'desc');
                     $embeddedSort = trim((string) $app->getInput()->getString('cblist_sort', ''));
                     if (

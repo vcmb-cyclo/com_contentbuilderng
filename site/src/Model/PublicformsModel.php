@@ -13,6 +13,7 @@
 
 namespace CB\Component\Contentbuilderng\Site\Model;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Extension\ContentbuilderngComponent;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 
@@ -29,7 +30,7 @@ use CB\Component\Contentbuilderng\Site\Helper\MenuParamHelper;
 
 class PublicformsModel extends ListModel
 {
-    /** @var mixed */
+    /** @var array<\stdClass>|null */
     protected $_data;
 
     private function getComponent(): ContentbuilderngComponent
@@ -58,7 +59,7 @@ class PublicformsModel extends ListModel
     /** @var bool */
     private $frontend = false;
 
-    /** @var mixed */
+    /** @var list<int> */
     private $forms = array();
 
     /** @var bool */
@@ -79,7 +80,7 @@ class PublicformsModel extends ListModel
     /** @var bool */
     private $show_id = false;
 
-    /** @var mixed */
+    /** @var array<\stdClass> */
     private $items = array();
 
     /** @var bool|int */
@@ -104,11 +105,11 @@ class PublicformsModel extends ListModel
         $option = 'com_contentbuilderng';
 
         // Get pagination request variables
-        $limit = $app->getUserStateFromRequest('global.list.limit', 'limit', $app->get('list_limit'), 'int');
+        $limit = CastHelper::toInt($app->getUserStateFromRequest('global.list.limit', 'limit', $app->get('list_limit'), 'int'));
         $limitstart = $app->getInput()->getInt('limitstart', 0);
 
         // In case limit has been changed, adjust it
-        $limitstart = ($limit != 0 ? (floor($limitstart / $limit) * $limit) : 0);
+        $limitstart = ($limit != 0 ? (int) (floor($limitstart / $limit) * $limit) : 0);
 
         $this->setState('limit', $limit);
         $this->setState('limitstart', $limitstart);
@@ -158,12 +159,12 @@ class PublicformsModel extends ListModel
 
             if ($forms !== null) {
                 if (!is_array($forms)) {
-                    $forms2 = explode(',', $forms);
+                    $forms2 = explode(',', CastHelper::toString($forms));
                 } else {
                     $forms2 = $forms;
                 }
                 foreach ($forms2 as $form) {
-                    $this->forms[] = intval($form);
+                    $this->forms[] = CastHelper::toInt($form);
                 }
             }
         }
@@ -203,7 +204,7 @@ class PublicformsModel extends ListModel
         $filter_state = '';
 
         if ($this->getState('forms_filter_tag') != '') {
-            $filter_state .= ' And Lower(`tag`) Like ' . $this->getDatabase()->quote(strtolower($this->getState('forms_filter_tag'))) . ' ';
+            $filter_state .= ' And Lower(`tag`) Like ' . $this->getDatabase()->quote(strtolower(CastHelper::toString($this->getState('forms_filter_tag')))) . ' ';
         }
 
         $in = '';
@@ -296,7 +297,7 @@ class PublicformsModel extends ListModel
         // Lets load the data if it doesn't already exist
         if ($this->_data === null) {
             $query = $this->buildQuery();
-            $this->_data = $this->_getList($query, $this->getState('limitstart'), $this->getState('limit'));
+            $this->_data = $this->_getList($query, CastHelper::toInt($this->getState('limitstart')), CastHelper::toInt($this->getState('limit')));
         }
 
         $this->items = $this->_data;
@@ -317,7 +318,7 @@ class PublicformsModel extends ListModel
     {
         // Load the content if it doesn't already exist
         if ($this->_pagination === null) {
-            $this->_pagination = new Pagination($this->getTotal(), $this->getState('limitstart'), $this->getState('limit'));
+            $this->_pagination = new Pagination($this->getTotal(), CastHelper::toInt($this->getState('limitstart')), CastHelper::toInt($this->getState('limit')));
         }
         return $this->_pagination;
     }

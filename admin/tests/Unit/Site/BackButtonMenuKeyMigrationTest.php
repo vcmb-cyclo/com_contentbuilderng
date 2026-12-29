@@ -277,7 +277,7 @@ final class BackButtonMenuKeyMigrationTest extends TestCase
 
         $menuParamHelper = $this->read('site/src/Helper/MenuParamHelper.php');
         self::assertStringContainsString('public static function hasExplicitListLimitRequest($app): bool', $menuParamHelper);
-        self::assertStringContainsString('public static function resolvePageHeadingToggle($app, $value, ?int $globalValue = null, int $default = 1): int', $menuParamHelper);
+        self::assertStringContainsString('public static function resolvePageHeadingToggle($app, $value, mixed $globalValue = null, int $default = 1): int', $menuParamHelper);
     }
 
     public function testSiteTraitAndDebugHelperNoLongerUseGlobalFactoryAccessors(): void
