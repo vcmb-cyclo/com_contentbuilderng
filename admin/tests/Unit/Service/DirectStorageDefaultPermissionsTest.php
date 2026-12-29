@@ -71,7 +71,7 @@ final class DirectStorageDefaultPermissionsTest extends TestCase
             $source
         );
         self::assertStringContainsString(
-            ':cbType, :cbReferenceId, :cbName, :cbTitle, :cbTag, 1, 0, :cbConfig',
+            ':cbType, :cbReferenceId, :cbName, :cbTitle, :cbCatid, 1, 0, :cbConfig',
             $source
         );
     }

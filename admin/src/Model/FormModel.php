@@ -34,6 +34,7 @@ use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use CB\Component\Contentbuilderng\Administrator\Extension\ContentbuilderngComponent;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
+use CB\Component\Contentbuilderng\Administrator\Service\FormCategoryService;
 use CB\Component\Contentbuilderng\Administrator\Service\FormSupportService;
 use CB\Component\Contentbuilderng\Administrator\Service\PathService;
 use CB\Component\Contentbuilderng\Administrator\Helper\FormSourceDiagnosticHelper;
@@ -605,7 +606,7 @@ class FormModel extends AdminModel
             $data->type = null;
             $data->reference_id = null;
             $data->name = null;
-            $data->tag = null;
+            $data->catid = 0;
             $data->details_template = null;
             $data->details_prepare = null;
             $data->intro_text = null;
@@ -955,7 +956,6 @@ class FormModel extends AdminModel
 
         $table->name  = trim((string) $table->name);
         $table->title = trim((string) $table->title);
-        $table->tag   = trim((string) ($table->tag ?? ''));
 
         if (empty($table->id)) {
             // Création
@@ -1099,10 +1099,8 @@ class FormModel extends AdminModel
             $jform['maximum_records'] = max(0, min(5000, (int) $jform['maximum_records']));
         }
 
-        // Tag défaut
-        if (empty($jform['tag'])) {
-            $jform['tag'] = 'default';
-        }
+        // Catégorie Joomla : une catégorie publiée du composant, « Non catégorisé » en premier.
+        $jform['catid'] = (new FormCategoryService($this->getDatabase()))->resolve((int) ($jform['catid'] ?? 0));
 
         $selectedThemePlugin = (string) ($jform['theme_plugin'] ?? '');
         if ($selectedThemePlugin !== '') {

@@ -24,6 +24,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Model;
 
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Application\CMSApplicationInterface;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\QueryInterface;
 use Joomla\CMS\Application\CMSApplication;
@@ -67,7 +68,7 @@ class FormsModel extends ListModel
             $config['filter_fields'] = [
                 'a.id',
                 'a.name',
-                'a.tag',
+                'category_title',
                 'a.title',
                 'a.type',
                 'a.debug_mode',
@@ -109,24 +110,24 @@ class FormsModel extends ListModel
 
         $input = $app->getInput();
         $user = $app->getIdentity();
-        $profileKey = 'com_contentbuilderng.filter_tag';
+        $profileKey = 'com_contentbuilderng.filter_category';
 
-        $filterTag = $app->getUserStateFromRequest($this->context . '.filter.tag', 'filter_tag', '', 'string');
-        $hasRequestValue = $input->get('filter_tag', null) !== null;
+        $filterCategory = $app->getUserStateFromRequest($this->context . '.filter.category', 'filter_category', '', 'string');
+        $hasRequestValue = $input->get('filter_category', null) !== null;
 
         if ($user && $user->id) {
             if ($hasRequestValue) {
-                $this->saveUserProfileValue((int) $user->id, $profileKey, CastHelper::toString($filterTag));
-            } elseif ($filterTag === '') {
-                $savedTag = $this->loadUserProfileValue((int) $user->id, $profileKey);
-                if ($savedTag !== '') {
-                    $filterTag = $savedTag;
-                    $app->setUserState($this->context . '.filter.tag', $filterTag);
+                $this->saveUserProfileValue((int) $user->id, $profileKey, CastHelper::toString($filterCategory));
+            } elseif ($filterCategory === '') {
+                $savedCategory = $this->loadUserProfileValue((int) $user->id, $profileKey);
+                if ($savedCategory !== '') {
+                    $filterCategory = $savedCategory;
+                    $app->setUserState($this->context . '.filter.category', $filterCategory);
                 }
             }
         }
 
-        $this->setState('filter.tag', CastHelper::toString($filterTag));
+        $this->setState('filter.category', max(0, (int) $filterCategory));
     }
 
     private function loadUserProfileValue(int $userId, string $profileKey): string
@@ -191,8 +192,9 @@ class FormsModel extends ListModel
         $query = $db->getQuery(true);
 
         // Base query
-        $query->select('a.*')
-            ->from($db->quoteName('#__contentbuilderng_forms') . ' AS ' . $db->quoteName('a'));
+        $query->select('a.*, ' . $db->quoteName('c.title') . ' AS ' . $db->quoteName('category_title'))
+            ->from($db->quoteName('#__contentbuilderng_forms') . ' AS ' . $db->quoteName('a'))
+            ->join('LEFT', $db->quoteName('#__categories', 'c') . ' ON ' . $db->quoteName('c.id') . ' = ' . $db->quoteName('a.catid'));
 
         // Published filter (filter.state : 'P' or 'U')
         $filterState = strtoupper(trim(CastHelper::toString($this->getState('filter.state'))));
@@ -204,10 +206,10 @@ class FormsModel extends ListModel
             $query->where($db->quoteName('a.published') . ' = ' . (int) $published);
         }
 
-        // Tag filter.
-        $filterTag = CastHelper::toString($this->getState('filter.tag'));
-        if ($filterTag !== '') {
-            $query->where($db->quoteName('a.tag') . ' = ' . $db->quote($filterTag));
+        // Category filter.
+        $filterCategory = (int) $this->getState('filter.category');
+        if ($filterCategory > 0) {
+            $query->where($db->quoteName('a.catid') . ' = ' . $filterCategory);
         }
 
         // Text search (supports "id:123").
@@ -225,7 +227,7 @@ class FormsModel extends ListModel
                 $query->where(
                     '('
                     . $db->quoteName('a.name') . ' LIKE ' . $token
-                    . ' OR ' . $db->quoteName('a.tag') . ' LIKE ' . $token
+                    . ' OR ' . $db->quoteName('c.title') . ' LIKE ' . $token
                     . ' OR ' . $db->quoteName('a.title') . ' LIKE ' . $token
                     . ')'
                 );
@@ -242,7 +244,7 @@ class FormsModel extends ListModel
         }
 
         // Optionnel : whitelist rapide des colonnes triables
-        $allowedOrdering = ['a.id', 'a.name', 'a.tag', 'a.title', 'a.type', 'a.debug_mode', 'a.published', 'a.created', 'a.modified', 'a.ordering'];
+        $allowedOrdering = ['a.id', 'a.name', 'category_title', 'a.title', 'a.type', 'a.debug_mode', 'a.published', 'a.created', 'a.modified', 'a.ordering'];
         if (!in_array($ordering, $allowedOrdering, true)) {
             $ordering = 'a.ordering';
         }
@@ -320,19 +322,13 @@ class FormsModel extends ListModel
      *
      */
 
-    // Tag non standard.
-    /** @return mixed */
-    public function getTags()
+    /**
+     * Categories of the component, as options of the category filter.
+     *
+     * @return array<int, object>
+     */
+    public function getCategories(): array
     {
-        $db = $this->getDatabase();
-
-        $query = $db->getQuery(true)
-            ->select('DISTINCT ' . $db->quoteName('tag') . ' AS ' . $db->quoteName('tag'))
-            ->from($db->quoteName('#__contentbuilderng_forms'))
-            ->where($db->quoteName('tag') . ' <> ' . $db->quote(''))
-            ->order($db->quoteName('tag') . ' ASC');
-
-        $db->setQuery($query);
-        return $db->loadObjectList();
+        return HTMLHelper::_('category.options', 'com_contentbuilderng');
     }
 }

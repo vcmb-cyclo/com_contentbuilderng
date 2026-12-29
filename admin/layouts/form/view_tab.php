@@ -13,6 +13,7 @@
 \defined('_JEXEC') or die;
 
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
@@ -42,12 +43,12 @@ if (!is_object($item) || !is_callable($formatTypeDisplay)) {
                 value="<?php echo htmlspecialchars($item->name ?? '', ENT_QUOTES, 'UTF-8'); ?>" />
         </div>
         <div class="col-12 col-lg-4 d-flex flex-wrap flex-lg-nowrap align-items-center gap-2">
-            <label for="tag" class="mb-0 text-nowrap">
+            <label for="catid" class="mb-0 text-nowrap">
                 <span class="editlinktip hasTip" title="<?php echo Text::_('COM_CONTENTBUILDERNG_VIEW_TAG_TIP'); ?>"><b><?php echo Text::_('COM_CONTENTBUILDERNG_VIEW_CATEGORY_LABEL'); ?></b></span>
             </label>
-            <input class="form-control form-control-sm flex-grow-1 cb-form-view-inline-input" type="text" name="jform[tag]" id="tag" size="32"
-                maxlength="255"
-                value="<?php echo htmlspecialchars($item->tag ?? '', ENT_QUOTES, 'UTF-8'); ?>" />
+            <select class="form-select form-select-sm flex-grow-1 cb-form-view-inline-input" name="jform[catid]" id="catid">
+                <?php echo HTMLHelper::_('select.options', HTMLHelper::_('category.options', 'com_contentbuilderng'), 'value', 'text', (int) ($item->catid ?? 0)); ?>
+            </select>
         </div>
         <div class="col-12 col-lg-4">
             <div class="d-flex align-items-center gap-2 flex-nowrap">
