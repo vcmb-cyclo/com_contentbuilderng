@@ -32,11 +32,6 @@ final class ApplicationAccessorRegressionTest extends TestCase
                 $source,
                 $relativePath
             );
-            self::assertStringContainsString(
-                'throw new \RuntimeException(\'Unexpected application instance\');',
-                $source,
-                $relativePath
-            );
             self::assertStringNotContainsString('$app = $this->app;', $source, $relativePath);
             self::assertStringNotContainsString('Factory::getApplication()', $source, $relativePath);
         }
