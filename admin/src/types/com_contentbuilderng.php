@@ -483,6 +483,31 @@ class contentbuilderng_com_contentbuilderng
     }
 
     /**
+     * Build the typed sort expression of a selected column, or an empty string when the list query does not select it.
+     *
+     * @param array<string, float|int|string|null> $orderTypes
+     * @param list<string> $sortableColumns
+     */
+    private static function buildOrderExpression(int|string $column, array $orderTypes, array $sortableColumns): string
+    {
+        if (!in_array($column, $sortableColumns, true)) {
+            return '';
+        }
+
+        $castType = match ($orderTypes[$column] ?? null) {
+            'CHAR' => 'Char',
+            'DATETIME' => 'Datetime',
+            'DATE' => 'Date',
+            'TIME' => 'Time',
+            'UNSIGNED' => 'Unsigned',
+            'DECIMAL' => 'Decimal(64,5)',
+            default => null,
+        };
+
+        return $castType === null ? '`' . $column . '`' : 'Cast(`' . $column . '` As ' . $castType . ')';
+    }
+
+    /**
      * @param array<mixed> $act_as_registration
      * @param int $article_category_filter
      * @param mixed $calculateTotal
@@ -545,6 +570,8 @@ class contentbuilderng_com_contentbuilderng
         $selectors = '';
         $bottom = '';
         $names = array();
+        $systemOrderKeys = ['colRecord', 'colState', 'colPublished', 'colLanguage', 'colRating', 'colArticleId', 'colAuthor', 'colLastModification'];
+        $sortableColumns = [...$systemOrderKeys, 'colRatingCount'];
         $allElements = $this->getSortableElements();
         foreach ($allElements as $element) {
             // filtering the ids above, we have them already, but we need all the other fields,
@@ -553,6 +580,7 @@ class contentbuilderng_com_contentbuilderng
                 $bottom .= "r.`" . $element['name'] . "` As `col" . $element['id'] . "`,";
             }
             $names[(string) $element['id']] = $element['name'];
+            $sortableColumns[] = 'col' . $element['id'];
         }
 
         // we want the visible ids on top, so they will be shown as supposed, as the list view will filter out the hidden ones
@@ -706,7 +734,7 @@ class contentbuilderng_com_contentbuilderng
             $multiOrderDirections = $order_Dir === "" ? [] : explode('|', strtolower(CastHelper::toString($order_Dir)));
             $multiOrderParts = [];
             foreach ($multiOrderKeys as $index => $multiOrderKey) {
-                if (!isset($order_types[$multiOrderKey]) && !in_array($multiOrderKey, ['colRecord', 'colState', 'colPublished', 'colLanguage', 'colRating', 'colArticleId', 'colAuthor', 'colLastModification'], true)) {
+                if (!isset($order_types[$multiOrderKey]) && !in_array($multiOrderKey, $systemOrderKeys, true)) {
                     $multiOrderParts = [];
                     break;
                 }
@@ -718,67 +746,16 @@ class contentbuilderng_com_contentbuilderng
                 $order = '';
             }
         }
-        if (isset($order_types[$order])) {
-            switch ($order_types[$order]) {
-                case 'CHAR':
-                    $order = " Cast(`" . $order . "` As Char) ";
-                    break;
-                case 'DATETIME':
-                    $order = " Cast(`" . $order . "` As Datetime) ";
-                    break;
-                case 'DATE':
-                    $order = " Cast(`" . $order . "` As Date) ";
-                    break;
-                case 'TIME':
-                    $order = " Cast(`" . $order . "` As Time) ";
-                    break;
-                case 'UNSIGNED':
-                    $order = " Cast(`" . $order . "` As Unsigned) ";
-                    break;
-                case 'DECIMAL':
-                    $order = " Cast(`" . $order . "` As Decimal(64,5)) ";
-                    break;
-                default:
-                    $order = " `" . $order . "` ";
-            }
-        } else if ($order) {
-            $order = " `" . $order . "` ";
+        if (!isset($order_types[$order]) && !in_array($order, $systemOrderKeys, true)) {
+            $order = '';
+        } elseif ($order === 'colRating' && $form !== null && $form->rating_slots == 1) {
+            $order = 'colRatingCount';
         }
 
-        if (isset($order_types[$init_order_by]) && $init_order_by != -1) {
-            switch ($order_types[$init_order_by]) {
-                case 'CHAR':
-                    $init_order_by = " Cast(`" . $init_order_by . "` As Char) ";
-                    break;
-                case 'DATETIME':
-                    $init_order_by = " Cast(`" . $init_order_by . "` As Datetime) ";
-                    break;
-                case 'DATE':
-                    $init_order_by = " Cast(`" . $init_order_by . "` As Date) ";
-                    break;
-                case 'TIME':
-                    $init_order_by = " Cast(`" . $init_order_by . "` As Time) ";
-                    break;
-                case 'UNSIGNED':
-                    $init_order_by = " Cast(`" . $init_order_by . "` As Unsigned) ";
-                    break;
-                case 'DECIMAL':
-                    $init_order_by = " Cast(`" . $init_order_by . "` As Decimal(64,5)) ";
-                    break;
-                default:
-                    $init_order_by = " `" . $init_order_by . "` ";
-            }
-        } else if ($init_order_by != -1) {
-            $init_order_by = " `" . $init_order_by . "` ";
-        }
-
-        if ($init_order_by2 != -1) {
-            $init_order_by2 = " `" . $init_order_by2 . "` ";
-        }
-
-        if ($init_order_by3 != -1) {
-            $init_order_by3 = " `" . $init_order_by3 . "` ";
-        }
+        $order = self::buildOrderExpression($order, $order_types, $sortableColumns);
+        $initialOrder1 = self::buildOrderExpression($init_order_by, $order_types, $sortableColumns) ?: 'colRecord';
+        $initialOrder2 = self::buildOrderExpression($init_order_by2, $order_types, $sortableColumns) ?: 'colRecord';
+        $initialOrder3 = self::buildOrderExpression($init_order_by3, $order_types, $sortableColumns) ?: 'colRecord';
 
         // SORT CASTING END
 
@@ -858,30 +835,6 @@ class contentbuilderng_com_contentbuilderng
             Group By r.id $search
         ";
 
-        $validOrderKeys = ['colRecord', 'colState', 'colPublished', 'colLanguage', 'colRating', 'colArticleId', 'colAuthor', 'colLastModification'];
-        $isValidInitialOrder = static function ($value) use ($validOrderKeys): bool {
-            return $value === -1
-                || $value === '-1'
-                || $value === 0
-                || $value === '0'
-                || (is_string($value) && preg_match('/^col\d+$/', $value))
-                || in_array($value, $validOrderKeys, true);
-        };
-        if (!$isValidInitialOrder($init_order_by)) {
-            $init_order_by = -1;
-        }
-        if (!$isValidInitialOrder($init_order_by2)) {
-            $init_order_by2 = -1;
-        }
-        if (!$isValidInitialOrder($init_order_by3)) {
-            $init_order_by3 = -1;
-        }
-        if ($order && !isset($order_types[$order]) && !in_array($order, $validOrderKeys, true)) {
-            $order = '';
-        }
-        $initialOrder1 = $init_order_by == -1 || $init_order_by == 0 ? 'colRecord' : $init_order_by;
-        $initialOrder2 = $init_order_by2 == -1 || $init_order_by2 == 0 ? 'colRecord' : $init_order_by2;
-        $initialOrder3 = $init_order_by3 == -1 || $init_order_by3 == 0 ? 'colRecord' : $init_order_by3;
         $orderDirection = $order_Dir ? (strtolower($order_Dir) == 'asc' ? 'asc' : 'desc') : 'asc';
         $initialOrderDirection1 = strtolower((string) ($form->initial_order_dir ?? $orderDirection)) === 'asc' ? 'asc' : 'desc';
         $initialOrderDirection2 = strtolower((string) ($form->initial_order_dir2 ?? $initialOrderDirection1)) === 'asc' ? 'asc' : 'desc';
@@ -890,7 +843,7 @@ class contentbuilderng_com_contentbuilderng
         $orderClause = $multiOrderClause !== ""
             ? " Order By " . $multiOrderClause
             : ($order
-                ? " Order By " . ($order == 'colRating' && $form !== null && $form->rating_slots == 1 ? 'colRatingCount' : $order) . " " . $orderDirection
+                ? " Order By " . $order . " " . $orderDirection
                 : " Order By " . $initialOrder1 . " " . $initialOrderDirection1 . ", " . $initialOrder2 . " " . $initialOrderDirection2 . ", " . $initialOrder3 . " " . $initialOrderDirection3);
 
         $db->setQuery("
