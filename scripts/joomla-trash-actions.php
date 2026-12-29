@@ -70,6 +70,7 @@ try {
     $app->loadIdentity(new User());
     $app->getInput()->post->set(Session::getFormToken(), '1');
     $articleModel = $app->bootComponent('com_content')->getMVCFactory()->createModel('Article', 'Administrator', ['ignore_request' => true]);
+    $articleModel->setCurrentUser($app->getIdentity());
     $deniedIds = [$ids[2]];
     $articleModel->delete($deniedIds);
     $check((int) $state($ids[2]) === -2, 'The article model ignored article deletion rights.');
