@@ -14,6 +14,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\Logger;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Date\Date;
@@ -30,6 +31,12 @@ class ConfigImportService
         private readonly CMSApplicationInterface $app,
         private readonly DatatableService $datatableService
     ) {
+    }
+
+    /** @return array<mixed> */
+    private function sectionList(mixed $section, string $key): array
+    {
+        return is_array($section) && is_array($section[$key] ?? null) ? $section[$key] : [];
     }
 
     /**
@@ -50,8 +57,8 @@ class ConfigImportService
         $dataSections = is_array($payload['data'] ?? null) ? $payload['data'] : [];
 
         if (in_array('forms', $selectedSections, true) && $selectedFormNames !== []) {
-            $formRows = is_array($dataSections['forms']['rows'] ?? null) ? $dataSections['forms']['rows'] : [];
-            $selectedFormMap = array_fill_keys($selectedFormNames, true);
+            $formRows = $this->sectionList($dataSections['forms'] ?? null, 'rows');
+            $selectedFormMap = array_fill_keys(array_map(CastHelper::toString(...), $selectedFormNames), true);
             $selectedFormIds = [];
             $filteredFormRows = [];
 
@@ -59,12 +66,12 @@ class ConfigImportService
                 if (!is_array($row)) {
                     continue;
                 }
-                $formName = trim((string) ($row['name'] ?? ''));
+                $formName = trim(CastHelper::toString($row['name'] ?? ''));
                 if ($formName === '' || !isset($selectedFormMap[$formName])) {
                     continue;
                 }
                 $filteredFormRows[] = $row;
-                $rowId = (int) ($row['id'] ?? 0);
+                $rowId = CastHelper::toInt($row['id'] ?? 0);
                 if ($rowId > 0) {
                     $selectedFormIds[$rowId] = true;
                 }
@@ -77,13 +84,13 @@ class ConfigImportService
 
             $sourceFormIds = array_keys($selectedFormIds);
             foreach (ConfigExportService::FORM_DEPENDENT_SECTIONS as $sectionKey) {
-                $rows = is_array($dataSections[$sectionKey]['rows'] ?? null) ? $dataSections[$sectionKey]['rows'] : [];
+                $rows = $this->sectionList($dataSections[$sectionKey] ?? null, 'rows');
                 $filteredRows = [];
                 foreach ($rows as $row) {
                     if (!is_array($row)) {
                         continue;
                     }
-                    $formId = (int) ($row['form_id'] ?? 0);
+                    $formId = CastHelper::toInt($row['form_id'] ?? 0);
                     if ($formId > 0 && isset($selectedFormIds[$formId])) {
                         $filteredRows[] = $row;
                     }
@@ -107,8 +114,8 @@ class ConfigImportService
                 'storage_fields' => $dataSections['storage_fields'] ?? null,
             ];
 
-            $storageRows = is_array($dataSections['storages']['rows'] ?? null) ? $dataSections['storages']['rows'] : [];
-            $selectedStorageMap = array_fill_keys($selectedStorageNames, true);
+            $storageRows = $this->sectionList($dataSections['storages'] ?? null, 'rows');
+            $selectedStorageMap = array_fill_keys(array_map(CastHelper::toString(...), $selectedStorageNames), true);
             $selectedStorageIds = [];
             $filteredStorageRows = [];
 
@@ -116,12 +123,12 @@ class ConfigImportService
                 if (!is_array($row)) {
                     continue;
                 }
-                $storageName = trim((string) ($row['name'] ?? ''));
+                $storageName = trim(CastHelper::toString($row['name'] ?? ''));
                 if ($storageName === '' || !isset($selectedStorageMap[$storageName])) {
                     continue;
                 }
                 $filteredStorageRows[] = $row;
-                $rowId = (int) ($row['id'] ?? 0);
+                $rowId = CastHelper::toInt($row['id'] ?? 0);
                 if ($rowId > 0) {
                     $selectedStorageIds[$rowId] = true;
                 }
@@ -132,13 +139,13 @@ class ConfigImportService
                 $dataSections['storages']['row_count'] = count($filteredStorageRows);
             }
 
-            $storageFieldRows = is_array($dataSections['storage_fields']['rows'] ?? null) ? $dataSections['storage_fields']['rows'] : [];
+            $storageFieldRows = $this->sectionList($dataSections['storage_fields'] ?? null, 'rows');
             $filteredFieldRows = [];
             foreach ($storageFieldRows as $row) {
                 if (!is_array($row)) {
                     continue;
                 }
-                $storageId = (int) ($row['storage_id'] ?? 0);
+                $storageId = CastHelper::toInt($row['storage_id'] ?? 0);
                 if ($storageId > 0 && isset($selectedStorageIds[$storageId])) {
                     $filteredFieldRows[] = $row;
                 }
@@ -153,15 +160,13 @@ class ConfigImportService
                 $payload['filters']['storage_ids'] = array_map('intval', array_keys($selectedStorageIds));
             }
 
-            $storageContentStorages = is_array($dataSections['storage_content']['storages'] ?? null)
-                ? $dataSections['storage_content']['storages']
-                : [];
+            $storageContentStorages = $this->sectionList($dataSections['storage_content'] ?? null, 'storages');
             $filteredContentStorages = [];
             foreach ($storageContentStorages as $storageContentEntry) {
                 if (!is_array($storageContentEntry)) {
                     continue;
                 }
-                $storageId = (int) ($storageContentEntry['storage_id'] ?? 0);
+                $storageId = CastHelper::toInt($storageContentEntry['storage_id'] ?? 0);
                 if ($storageId > 0 && isset($selectedStorageIds[$storageId])) {
                     $filteredContentStorages[] = $storageContentEntry;
                 }
@@ -169,7 +174,7 @@ class ConfigImportService
 
             if (isset($dataSections['storage_content']) && is_array($dataSections['storage_content'])) {
                 if ($selectedStorageContentNames !== []) {
-                    $selectedStorageContentMap = array_fill_keys($selectedStorageContentNames, true);
+                    $selectedStorageContentMap = array_fill_keys(array_map(CastHelper::toString(...), $selectedStorageContentNames), true);
                     $filteredContentStorages = array_values(array_filter(
                         $filteredContentStorages,
                         static fn(array $entry): bool => isset($selectedStorageContentMap[(string) ($entry['storage_name'] ?? '')])
@@ -206,7 +211,7 @@ class ConfigImportService
 
         // Views reference storages by ID, so storages must be resolved first.
         if (in_array('storages', $selectedSections, true)) {
-            $selectedSections = array_values(array_unique(array_merge(['storages'], $selectedSections)));
+            $selectedSections = array_values(array_unique(array_merge(['storages'], array_map(CastHelper::toString(...), $selectedSections))));
         }
 
         $dataSections = is_array($payload['data'] ?? null) ? $payload['data'] : [];
@@ -225,7 +230,7 @@ class ConfigImportService
                 if (!is_array($tableEntry)) {
                     continue;
                 }
-                $legacyTableAlias = (string) ($tableEntry['table'] ?? '');
+                $legacyTableAlias = CastHelper::toString($tableEntry['table'] ?? '');
                 $legacyRows = is_array($tableEntry['rows'] ?? null) ? $tableEntry['rows'] : [];
                 foreach (ConfigExportService::EXPORT_SECTIONS as $sectionKey => $sectionConfig) {
                     if ($sectionConfig['type'] !== 'table') {
@@ -324,16 +329,16 @@ class ConfigImportService
     public function logReport(array $summary, array $selectedSections, string $importMode): void
     {
         $details = array_values(array_filter(
-            array_map('strval', (array) ($summary['details'] ?? [])),
+            array_map(CastHelper::toString(...), (array) ($summary['details'] ?? [])),
             static fn(string $detail): bool => trim($detail) !== ''
         ));
 
         Logger::info('Configuration import completed', [
             'mode' => $importMode,
-            'status' => (string) ($summary['status'] ?? 'ok'),
+            'status' => CastHelper::toString($summary['status'] ?? 'ok'),
             'sections' => array_values($selectedSections),
-            'tables' => (int) ($summary['tables'] ?? 0),
-            'rows' => (int) ($summary['rows'] ?? 0),
+            'tables' => CastHelper::toInt($summary['tables'] ?? 0),
+            'rows' => CastHelper::toInt($summary['rows'] ?? 0),
             'details_count' => count($details),
             'highlights_count' => count((array) ($summary['highlights'] ?? [])),
         ]);
@@ -346,7 +351,7 @@ class ConfigImportService
         }
 
         foreach ((array) ($summary['highlights'] ?? []) as $highlight) {
-            $highlight = trim((string) $highlight);
+            $highlight = trim(CastHelper::toString($highlight));
             if ($highlight === '') {
                 continue;
             }
@@ -392,21 +397,21 @@ class ConfigImportService
         $rows += $formsImported;
         $details[] = Text::plural('COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION_DETAIL_TABLE_IMPORTED', $formsImported, '#__contentbuilderng_forms');
         foreach ($formHighlights as $formHighlight) {
-            $details[] = (string) $formHighlight;
+            $details[] = CastHelper::toString($formHighlight);
         }
 
         if ($formIdMap === []) {
             return ['tables' => $tables, 'rows' => $rows, 'details' => $details, 'warnings' => $warnings];
         }
 
-        $targetFormIds = array_values(array_unique(array_map('intval', array_values($formIdMap))));
+        $targetFormIds = array_values(array_unique(array_map(CastHelper::toInt(...), array_values($formIdMap))));
         if ($importMode === self::MODE_REPLACE && $targetFormIds !== []) {
             $this->deleteRowsByIds($db, '#__contentbuilderng_elements', 'form_id', $targetFormIds);
             $this->deleteRowsByIds($db, '#__contentbuilderng_list_states', 'form_id', $targetFormIds);
             $this->deleteRowsByIds($db, '#__contentbuilderng_resource_access', 'form_id', $targetFormIds);
         } else {
             $movedFormIds = array_intersect_key($formIdMap, array_flip($referenceMap->movedFormIds()));
-            $this->repointOrphanElements($db, array_map('intval', array_values($movedFormIds)), $referenceMap->changedFieldIds());
+            $this->repointOrphanElements($db, array_map(CastHelper::toInt(...), array_values($movedFormIds)), $referenceMap->changedFieldIds());
         }
 
         $elementsPayload = $dataSections['elements'] ?? null;
@@ -490,7 +495,7 @@ class ConfigImportService
             return ['tables' => $tables, 'rows' => $rows, 'details' => $details, 'incomplete' => []];
         }
 
-        $targetStorageIds = array_values(array_unique(array_map('intval', array_values($storageIdMap))));
+        $targetStorageIds = array_values(array_unique(array_map(CastHelper::toInt(...), array_values($storageIdMap))));
         $storageFieldsPayload = $dataSections['storage_fields'] ?? null;
         if (is_array($storageFieldsPayload)) {
             $fieldRows = $this->remapRowsForeignKey(
@@ -593,7 +598,7 @@ class ConfigImportService
                 ->from($db->quoteName('#__contentbuilderng_storage_fields'))
                 ->where($db->quoteName('storage_id') . ' = ' . $storageId);
             $db->setQuery($query);
-            $fieldNames = array_map('strtolower', array_map('strval', (array) $db->loadColumn()));
+            $fieldNames = array_map('strtolower', array_map(CastHelper::toString(...), (array) $db->loadColumn()));
 
             if (array_diff($fieldNames, $columns) !== []) {
                 $incomplete[$storageId] = $storageName;
@@ -785,7 +790,7 @@ class ConfigImportService
                 continue;
             }
 
-            $sourceStorageName = trim((string) ($entry['storage_name'] ?? ''));
+            $sourceStorageName = trim(CastHelper::toString($entry['storage_name'] ?? ''));
             if ($sourceStorageName === '') {
                 continue;
             }
@@ -973,7 +978,7 @@ class ConfigImportService
             try {
                 $existingRow = $this->findRowByColumns($db, $tableAlias, $keyValues);
                 $existingId = $this->findRowIdByColumns($db, $tableAlias, $keyValues);
-                $sourceId = (int) ($filtered['id'] ?? 0);
+                $sourceId = CastHelper::toInt($filtered['id'] ?? 0);
 
                 if ($existingId > 0) {
                     $updateData = $filtered;
@@ -1049,8 +1054,8 @@ class ConfigImportService
             }
             $existingValue = $existingRow[$columnName] ?? null;
             $incomingValue = $incomingRow[$columnName] ?? null;
-            $normalizedExisting = $existingValue === null ? '' : trim((string) $existingValue);
-            $normalizedIncoming = $incomingValue === null ? '' : trim((string) $incomingValue);
+            $normalizedExisting = $existingValue === null ? '' : trim(CastHelper::toString($existingValue));
+            $normalizedIncoming = $incomingValue === null ? '' : trim(CastHelper::toString($incomingValue));
 
             if ($normalizedExisting === $normalizedIncoming) {
                 continue;
@@ -1088,16 +1093,16 @@ class ConfigImportService
     private function buildTrackedEntityLabel(string $tableAlias, array $keyValues, array $incomingRow, array $existingRow): string
     {
         if ($tableAlias === '#__contentbuilderng_forms') {
-            $name = trim((string) ($keyValues['name'] ?? $incomingRow['name'] ?? $existingRow['name'] ?? ''));
+            $name = trim(CastHelper::toString($keyValues['name'] ?? $incomingRow['name'] ?? $existingRow['name'] ?? ''));
             return $name !== '' ? $name : '#form';
         }
 
         if ($tableAlias === '#__contentbuilderng_storages') {
-            $name = trim((string) ($keyValues['name'] ?? $incomingRow['name'] ?? $existingRow['name'] ?? ''));
+            $name = trim(CastHelper::toString($keyValues['name'] ?? $incomingRow['name'] ?? $existingRow['name'] ?? ''));
             return $name !== '' ? $name : '#storage';
         }
 
-        return trim((string) ($keyValues['name'] ?? ''));
+        return trim(CastHelper::toString($keyValues['name'] ?? ''));
     }
 
     /**
@@ -1113,9 +1118,9 @@ class ConfigImportService
                 continue;
             }
             if (array_key_exists($columnName, $row)) {
-                $sourceId = (int) $row[$columnName];
+                $sourceId = CastHelper::toInt($row[$columnName]);
                 if ($sourceId > 0 && isset($idMap[$sourceId])) {
-                    $row[$columnName] = (int) $idMap[$sourceId];
+                    $row[$columnName] = CastHelper::toInt($idMap[$sourceId]);
                 }
             }
             $remapped[] = $row;
@@ -1145,7 +1150,7 @@ class ConfigImportService
             ->select(in_array('id', $columns, true) ? $db->quoteName('id') : '1')
             ->from($db->quoteName($tableAlias));
         foreach ($columnValues as $columnName => $value) {
-            $query->where($db->quoteName($columnName) . ' = ' . ($value === null ? 'NULL' : $db->quote((string) $value)));
+            $query->where($db->quoteName($columnName) . ' = ' . ($value === null ? 'NULL' : $db->quote(CastHelper::toString($value))));
         }
         $query->setLimit(1);
         $db->setQuery($query);
@@ -1160,7 +1165,7 @@ class ConfigImportService
     {
         $query = $db->getQuery(true)->select('*')->from($db->quoteName($tableAlias));
         foreach ($columnValues as $columnName => $value) {
-            $query->where($db->quoteName($columnName) . ' = ' . ($value === null ? 'NULL' : $db->quote((string) $value)));
+            $query->where($db->quoteName($columnName) . ' = ' . ($value === null ? 'NULL' : $db->quote(CastHelper::toString($value))));
         }
         $query->setLimit(1);
         $db->setQuery($query);
@@ -1176,8 +1181,8 @@ class ConfigImportService
     {
         foreach ($updateData as $columnName => $value) {
             $existingValue = $existingRow[$columnName] ?? null;
-            $normalizedExisting = $existingValue === null ? null : (string) $existingValue;
-            $normalizedIncoming = $value === null ? null : (string) $value;
+            $normalizedExisting = $existingValue === null ? null : CastHelper::toString($existingValue);
+            $normalizedIncoming = $value === null ? null : CastHelper::toString($value);
             if ($normalizedExisting !== $normalizedIncoming) {
                 return true;
             }
@@ -1208,7 +1213,7 @@ class ConfigImportService
 
         if ($tableAlias === '#__contentbuilderng_forms') {
             if ($isNew) {
-                if (empty($row['created']) || str_starts_with((string) $row['created'], '0000-00-00')) {
+                if (empty($row['created']) || str_starts_with(CastHelper::toString($row['created']), '0000-00-00')) {
                     $row['created'] = $now;
                 }
                 if (empty($row['created_by'])) {
@@ -1227,10 +1232,10 @@ class ConfigImportService
                 $actor = 'system';
             }
             if ($isNew) {
-                if (empty($row['created']) || str_starts_with((string) $row['created'], '0000-00-00')) {
+                if (empty($row['created']) || str_starts_with(CastHelper::toString($row['created']), '0000-00-00')) {
                     $row['created'] = $now;
                 }
-                if (trim((string) ($row['created_by'] ?? '')) === '') {
+                if (trim(CastHelper::toString($row['created_by'] ?? '')) === '') {
                     $row['created_by'] = $actor;
                 }
             }
@@ -1261,7 +1266,7 @@ class ConfigImportService
         }
         $query = $db->getQuery(true)->update($db->quoteName($tableAlias));
         foreach ($row as $columnName => $value) {
-            $query->set($db->quoteName($columnName) . ' = ' . ($value === null ? 'NULL' : $db->quote((string) $value)));
+            $query->set($db->quoteName($columnName) . ' = ' . ($value === null ? 'NULL' : $db->quote(CastHelper::toString($value))));
         }
         $query->where($db->quoteName('id') . ' = ' . $id);
         $db->setQuery($query);
@@ -1279,10 +1284,10 @@ class ConfigImportService
         }
         $query = $db->getQuery(true)->update($db->quoteName($tableAlias));
         foreach ($row as $columnName => $value) {
-            $query->set($db->quoteName($columnName) . ' = ' . ($value === null ? 'NULL' : $db->quote((string) $value)));
+            $query->set($db->quoteName($columnName) . ' = ' . ($value === null ? 'NULL' : $db->quote(CastHelper::toString($value))));
         }
         foreach ($columnValues as $columnName => $value) {
-            $query->where($db->quoteName($columnName) . ' = ' . ($value === null ? 'NULL' : $db->quote((string) $value)));
+            $query->where($db->quoteName($columnName) . ' = ' . ($value === null ? 'NULL' : $db->quote(CastHelper::toString($value))));
         }
         $db->setQuery($query);
         $db->execute();
@@ -1299,11 +1304,11 @@ class ConfigImportService
             ->columns(array_map([$db, 'quoteName'], array_keys($row)));
         $values = [];
         foreach ($row as $value) {
-            $values[] = $value === null ? 'NULL' : $db->quote((string) $value);
+            $values[] = $value === null ? 'NULL' : $db->quote(CastHelper::toString($value));
         }
         $query->values(implode(',', $values));
         $db->setQuery($query);
         $db->execute();
-        return (int) $db->insertid();
+        return CastHelper::toInt($db->insertid());
     }
 }

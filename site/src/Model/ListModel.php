@@ -1210,29 +1210,30 @@ class ListModel extends BaseListModel
                         ? ((string) $data->initial_sort_order3 === '0' ? 'colRecord' : 'col' . $data->initial_sort_order3)
                         : -1;
 
+                    $filterLanguage = $this->getState('formsd_filter_language');
                     $data->items = $data->form->getListRecords(
                         $ids,
-                        $this->getState('formsd_filter'),
+                        CastHelper::toString($this->getState('formsd_filter')),
                         $searchable_elements,
-                        $this->getState('list.start'),
-                        $this->getState('list.limit'),
-                        $ordering,
+                        CastHelper::toInt($this->getState('list.start')),
+                        CastHelper::toInt($this->getState('list.limit')),
+                        (string) $ordering,
                         $order_types,
                         $direction,
                         0,
                         $publishedOnly,
                         $ownerFilterUserId,
-                        $this->getState('formsd_filter_state'),
-                        $this->getState('formsd_filter_publish'),
+                        CastHelper::toInt($this->getState('formsd_filter_state')),
+                        CastHelper::toInt($this->getState('formsd_filter_publish')),
                         $initialSortOrder,
                         $initialSortOrder2,
                         $initialSortOrder3,
                         $this->recordFilters,
                         $showAllLanguages,
-                        $this->getState('formsd_filter_language'),
+                        $filterLanguage === null ? null : CastHelper::toString($filterLanguage),
                         $act_as_registration,
                         $data,
-                        $this->getState('article_category_filter')
+                        CastHelper::toInt($this->getState('article_category_filter', -1))
                     );
 
                     if ($data->items === null) {

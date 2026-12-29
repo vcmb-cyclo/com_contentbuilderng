@@ -14,10 +14,10 @@ namespace CB\Component\Contentbuilderng\Administrator\types;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
-use Joomla\Utilities\ArrayHelper;
 use Joomla\Filesystem\File;
 use Joomla\CMS\Environment\Browser;
 use CB\Component\Contentbuilderng\Administrator\Helper\PhpTemplateHelper;
@@ -49,15 +49,15 @@ class contentbuilderng_com_breezingformsng
     private const SYSTEM_FIELD_FORM_TITLE = -1022;
     private const SYSTEM_FIELD_FORM_NAME = -1023;
 
-    /** @var mixed */
+    /** @var \stdClass|null */
     public $properties = null;
-    /** @var mixed */
-    public $elements = null;
-    /** @var mixed */
+    /** @var list<array<string, float|int|string|null>> */
+    public $elements = [];
+    /** @var int */
     private $total = 0;
     /** @var array<string, bool>|null */
     private ?array $recordColumns = null;
-    /** @var list<mixed>|null */
+    /** @var list<array<string, float|int|string|null>>|null */
     private ?array $sortableElements = null;
     /** @var bool */
     public $exists = false;
@@ -222,10 +222,10 @@ class contentbuilderng_com_breezingformsng
     /** @param mixed $referenceId */
     public static function isSystemFieldReferenceId($referenceId): bool
     {
-        return isset(self::getSystemFieldDefinitions()[(int) $referenceId]);
+        return isset(self::getSystemFieldDefinitions()[CastHelper::toInt($referenceId)]);
     }
 
-    /** @param array<mixed> $columnNames */
+    /** @param list<string> $columnNames */
     private function getFirstRecordColumnSelect(array $columnNames, string $fallbackSql): string
     {
         foreach ($columnNames as $columnName) {
@@ -260,9 +260,9 @@ class contentbuilderng_com_breezingformsng
             self::SYSTEM_FIELD_PAYMENT_TRANSACTION_DATE => $this->getFirstRecordColumnSelect(['paypal_payment_date', 'paypal_transaction_date', 'transaction_date', 'payment_transaction_date'], "''"),
             self::SYSTEM_FIELD_PAYMENT_TEST_ACCOUNT => $this->getFirstRecordColumnSelect(['paypal_testaccount', 'paypal_test_account', 'testaccount', 'test_account', 'payment_testaccount'], '0'),
             self::SYSTEM_FIELD_PAYMENT_DOWNLOAD_TRIES => $this->getFirstRecordColumnSelect(['paypal_download_tries', 'paypal_download_attempts', 'download_tries', 'download_attempts', 'payment_download_tries'], '0'),
-            self::SYSTEM_FIELD_FORM_ID => (string) (int) ($this->properties->id ?? 0),
-            self::SYSTEM_FIELD_FORM_TITLE => RuntimeContextHelper::getDatabase()->quote((string) ($this->properties->title ?? '')),
-            self::SYSTEM_FIELD_FORM_NAME => RuntimeContextHelper::getDatabase()->quote((string) ($this->properties->name ?? '')),
+            self::SYSTEM_FIELD_FORM_ID => (string) (int) $this->property('id'),
+            self::SYSTEM_FIELD_FORM_TITLE => RuntimeContextHelper::getDatabase()->quote($this->property('title')),
+            self::SYSTEM_FIELD_FORM_NAME => RuntimeContextHelper::getDatabase()->quote($this->property('name')),
             default => "''",
         };
     }
@@ -302,14 +302,14 @@ class contentbuilderng_com_breezingformsng
             self::SYSTEM_FIELD_PAYMENT_TRANSACTION_DATE => $fieldValue($record, ['paypal_payment_date', 'paypal_transaction_date', 'transaction_date', 'payment_transaction_date']),
             self::SYSTEM_FIELD_PAYMENT_TEST_ACCOUNT => $fieldValue($record, ['paypal_testaccount', 'paypal_test_account', 'testaccount', 'test_account', 'payment_testaccount'], '0'),
             self::SYSTEM_FIELD_PAYMENT_DOWNLOAD_TRIES => $fieldValue($record, ['paypal_download_tries', 'paypal_download_attempts', 'download_tries', 'download_attempts', 'payment_download_tries'], '0'),
-            self::SYSTEM_FIELD_FORM_ID => (string) (int) ($this->properties->id ?? 0),
-            self::SYSTEM_FIELD_FORM_TITLE => (string) ($this->properties->title ?? ''),
-            self::SYSTEM_FIELD_FORM_NAME => (string) ($this->properties->name ?? ''),
+            self::SYSTEM_FIELD_FORM_ID => (string) (int) $this->property('id'),
+            self::SYSTEM_FIELD_FORM_TITLE => $this->property('title'),
+            self::SYSTEM_FIELD_FORM_NAME => $this->property('name'),
             default => '',
         };
     }
 
-    /** @return array<int, mixed> */
+    /** @return array<int, array<string, string>> */
     private function getConfiguredSystemFieldDefinitions(): array
     {
         $contentbuilderFormId = (int) RuntimeContextHelper::getApplication()->getInput()->getInt('id', 0);
@@ -328,7 +328,7 @@ class contentbuilderng_com_breezingformsng
             ->where($db->quoteName('published') . ' = 1')
             ->order($db->quoteName('ordering'));
         $db->setQuery($query);
-        $configuredReferenceIds = array_map('intval', (array) $db->loadColumn());
+        $configuredReferenceIds = array_map(CastHelper::toInt(...), (array) $db->loadColumn());
 
         $configured = [];
         foreach ($configuredReferenceIds as $referenceId) {
@@ -413,7 +413,7 @@ class contentbuilderng_com_breezingformsng
         $selectedLookup = [];
 
         foreach ($submittedValues as $submittedValue) {
-            $normalized = self::normalizeGroupValueForMatch(trim((string) $submittedValue));
+            $normalized = self::normalizeGroupValueForMatch(trim(CastHelper::toString($submittedValue)));
 
             if ($normalized !== '') {
                 $selectedLookup[$normalized] = true;
@@ -512,7 +512,7 @@ class contentbuilderng_com_breezingformsng
         $formQuery = $db->getQuery(true)
             ->select('*')
             ->from($db->quoteName('#__facileforms_forms'))
-            ->where($db->quoteName('id') . ' = ' . (int) $id)
+            ->where($db->quoteName('id') . ' = ' . CastHelper::toInt($id))
             ->order($db->quoteName('ordering'));
         if ($published) {
             $formQuery->where($db->quoteName('published') . ' = 1');
@@ -530,12 +530,12 @@ class contentbuilderng_com_breezingformsng
                 ->select('*')
                 ->from($db->quoteName('#__facileforms_elements'))
                 ->where($db->quoteName('type') . ' NOT IN (' . implode(',', array_map([$db, 'quote'], $excludedTypes)) . ')')
-                ->where($db->quoteName('form') . ' = ' . (int) $id)
+                ->where($db->quoteName('form') . ' = ' . CastHelper::toInt($id))
                 ->where($db->quoteName('published') . ' = 1')
                 ->where($db->quoteName('logging') . ' = 1')
                 ->order($db->quoteName('ordering'));
             $db->setQuery($elemQuery);
-            $this->elements = $db->loadAssocList();
+            $this->elements = array_values($db->loadAssocList() ?: []);
             $elements = array();
 
             $radio_buttons = array();
@@ -557,7 +557,7 @@ class contentbuilderng_com_breezingformsng
         if (!$this->properties instanceof \stdClass) return;
 
         $db = RuntimeContextHelper::getDatabase();
-        $formId = (int) $this->properties->id;
+        $formId = (int) $this->property('id');
         $syncQuery = $db->getQuery(true)
             ->select([
                 $db->quoteName('r.id', 'record_id'),
@@ -633,7 +633,12 @@ class contentbuilderng_com_breezingformsng
         // comme sous-requête scalaire dans le SELECT d'une requête plus large
         // qui joint d'autres tables ayant elles aussi une colonne "id" —
         // MySQL considère alors "id" non qualifié comme ambigu.
-        return 'Select count(`#__facileforms_records`.`id`) From #__facileforms_records Where form = ' . intval($form_id) . ' And user_id = ' . intval($user_id);
+        return 'Select count(`#__facileforms_records`.`id`) From #__facileforms_records Where form = ' . CastHelper::toInt($form_id) . ' And user_id = ' . CastHelper::toInt($user_id);
+    }
+
+    private function property(string $name): string
+    {
+        return $this->properties instanceof \stdClass ? CastHelper::toString($this->properties->{$name} ?? '') : '';
     }
 
     /**
@@ -650,13 +655,13 @@ class contentbuilderng_com_breezingformsng
         bool $publishedOnly = false
     ) {
         $db = RuntimeContextHelper::getDatabase();
-        $formId = (int) $this->properties->id;
+        $formId = (int) $this->property('id');
         $valueQuery = $db->getQuery(true)
             ->select('DISTINCT ' . $db->quoteName('s.value'))
             ->from($db->quoteName('#__facileforms_subrecords', 's'))
             ->join('INNER', $db->quoteName('#__facileforms_records', 'r') . ' ON ' . $db->quoteName('r.id') . ' = ' . $db->quoteName('s.record'))
             ->where($db->quoteName('r.form') . ' = ' . $formId)
-            ->where($db->quoteName('s.element') . ' = ' . (int) $element_id)
+            ->where($db->quoteName('s.element') . ' = ' . CastHelper::toInt($element_id))
             ->where($db->quoteName('s.value') . ' <> ' . $db->quote(''))
             ->order($db->quoteName('s.value'));
         if ($ownerId >= 0) {
@@ -674,8 +679,8 @@ class contentbuilderng_com_breezingformsng
         if ($where_field !== '' && $where !== '') {
             $valueQuery->join('INNER', $db->quoteName('#__facileforms_subrecords', 'f')
                 . ' ON ' . $db->quoteName('f.record') . ' = ' . $db->quoteName('r.id'))
-                ->where($db->quoteName('f.element') . ' = ' . (int) $where_field)
-                ->where($db->quoteName('f.value') . ' = ' . $db->quote($where));
+                ->where($db->quoteName('f.element') . ' = ' . CastHelper::toInt($where_field))
+                ->where($db->quoteName('f.value') . ' = ' . $db->quote(CastHelper::toString($where)));
         }
         $db->setQuery($valueQuery);
         return $db->loadColumn();
@@ -688,7 +693,7 @@ class contentbuilderng_com_breezingformsng
         $query = $db->getQuery(true)
             ->select('*')
             ->from($db->quoteName('#__facileforms_elements'))
-            ->where($db->quoteName('form') . ' = ' . (int) $this->properties->id)
+            ->where($db->quoteName('form') . ' = ' . (int) $this->property('id'))
             ->where($db->quoteName('published') . ' = 1')
             ->order($db->quoteName('ordering'));
         $db->setQuery($query);
@@ -705,7 +710,7 @@ class contentbuilderng_com_breezingformsng
         return $elements;
     }
 
-    /** @return array<mixed> */
+    /** @return list<array<string, float|int|string|null>> */
     private function getSortableElements(): array
     {
         if ($this->sortableElements !== null) {
@@ -716,7 +721,7 @@ class contentbuilderng_com_breezingformsng
         $query = $db->getQuery(true)
             ->select('*')
             ->from($db->quoteName('#__facileforms_elements'))
-            ->where($db->quoteName('form') . ' = ' . (int) $this->properties->id)
+            ->where($db->quoteName('form') . ' = ' . (int) $this->property('id'))
             ->order($db->quoteName('ordering'));
         $db->setQuery($query);
         $e = $db->loadAssocList();
@@ -739,7 +744,7 @@ class contentbuilderng_com_breezingformsng
     public function getReferenceId()
     {
         if ($this->properties) {
-            return $this->properties->id;
+            return $this->property('id');
         }
         return 0;
     }
@@ -748,7 +753,7 @@ class contentbuilderng_com_breezingformsng
     public function getTitle()
     {
         if ($this->properties) {
-            return $this->properties->title . ' (' . $this->properties->name . ')';
+            return $this->property('title') . ' (' . $this->property('name') . ')';
         }
         return '';
     }
@@ -768,8 +773,8 @@ class contentbuilderng_com_breezingformsng
             ->select($db->quoteName(['metakey', 'metadesc', 'author', 'robots', 'rights', 'xreference', 'edited', 'last_update']))
             ->from($db->quoteName('#__contentbuilderng_records'))
             ->where($db->quoteName('type') . ' = ' . $db->quote('com_breezingformsng'))
-            ->where($db->quoteName('reference_id') . ' = ' . $db->quote($this->properties->id))
-            ->where($db->quoteName('record_id') . ' = ' . $db->quote($record_id));
+            ->where($db->quoteName('reference_id') . ' = ' . $db->quote($this->property('id')))
+            ->where($db->quoteName('record_id') . ' = ' . $db->quote(CastHelper::toString($record_id)));
         $db->setQuery($metaQuery);
         $metadata = $db->loadObject();
 
@@ -796,7 +801,7 @@ class contentbuilderng_com_breezingformsng
             $recordQuery = $db->getQuery(true)
                 ->select('*')
                 ->from($db->quoteName('#__facileforms_records'))
-                ->where($db->quoteName('id') . ' = ' . (int) $record_id);
+                ->where($db->quoteName('id') . ' = ' . CastHelper::toInt($record_id));
             $db->setQuery($recordQuery);
             $obj = $db->loadObject();
         } catch (\Exception $e) {
@@ -860,7 +865,7 @@ class contentbuilderng_com_breezingformsng
         $elemsQuery = $db->getQuery(true)
             ->select($db->quoteName(['id', 'title', 'name', 'type']))
             ->from($db->quoteName('#__facileforms_elements'))
-            ->where($db->quoteName('form') . ' = ' . (int) $this->properties->id)
+            ->where($db->quoteName('form') . ' = ' . (int) $this->property('id'))
             ->where($db->quoteName('published') . ' = 1')
             ->where($db->quoteName('name') . ' NOT IN (' . implode(',', array_map([$db, 'quote'], $fakeNames)) . ')');
         $db->setQuery($elemsQuery);
@@ -910,14 +915,14 @@ class contentbuilderng_com_breezingformsng
                 Left Join #__contentbuilderng_records As joined_records On ( joined_records.`type` = 'com_breezingformsng' And joined_records.record_id = r.id And joined_records.reference_id = r.form ) 
                 
             Where
-                r.id = " . $db->quote(intval($record_id)) . " And
+                r.id = " . $db->quote(CastHelper::toInt($record_id)) . " And
                 joined_records.`type` = 'com_breezingformsng'
                 " . (!$show_all_languages ? " And ( joined_records.sef = " . $db->quote(RuntimeContextHelper::getApplication()->getInput()->getCmd('lang', '')) . " Or joined_records.sef = '' Or joined_records.sef is Null ) " : '') . "
                 " . ($show_all_languages ? " And ( joined_records.id is Null Or joined_records.id Is Not Null ) " : '') . "
-                " . (intval($own_only) > -1 ? ' And r.user_id=' . intval($own_only) . ' ' : '') . "
+                " . (CastHelper::toInt($own_only) > -1 ? ' And r.user_id=' . CastHelper::toInt($own_only) . ' ' : '') . "
                 " . ($published_only ? " And joined_records.published = 1 " : '') . "
             And
-                r.form = " . $this->properties->id . "
+                r.form = " . $this->property('id') . "
             And
                 s.record = r.id
             And
@@ -960,8 +965,8 @@ class contentbuilderng_com_breezingformsng
             $recordQuery = $db->getQuery(true)
                 ->select('*')
                 ->from($db->quoteName('#__facileforms_records'))
-                ->where($db->quoteName('id') . ' = ' . (int) $record_id)
-                ->where($db->quoteName('form') . ' = ' . (int) $this->properties->id);
+                ->where($db->quoteName('id') . ' = ' . CastHelper::toInt($record_id))
+                ->where($db->quoteName('form') . ' = ' . (int) $this->property('id'));
             $db->setQuery($recordQuery);
             $recordRow = $db->loadObject();
 
@@ -969,8 +974,8 @@ class contentbuilderng_com_breezingformsng
                 foreach ($this->getConfiguredSystemFieldDefinitions() as $referenceId => $definition) {
                     $out[$i] = new \stdClass();
                     $out[$i]->recElementId = (int) $referenceId;
-                    $out[$i]->recTitle = (string) $definition['label'];
-                    $out[$i]->recName = (string) $definition['name'];
+                    $out[$i]->recTitle = $definition['label'];
+                    $out[$i]->recName = $definition['name'];
                     $out[$i]->recType = 'System';
                     $out[$i]->recRating = $colValues['colRating'];
                     $out[$i]->recRatingCount = $colValues['colRatingCount'];
@@ -987,7 +992,7 @@ class contentbuilderng_com_breezingformsng
      * Build a validated multi-column order using the source expressions.
      *
      * @param array<string, string> $expressions
-     * @param array<string, string> $types
+     * @param array<string, float|int|string|null> $types
      * @param list<string> $systemKeys
      * @param \stdClass|null $form
      */
@@ -1026,29 +1031,29 @@ class contentbuilderng_com_breezingformsng
     }
 
     /**
-     * @param mixed $act_as_registration
-     * @param mixed $article_category_filter
+     * @param array<mixed> $act_as_registration
+     * @param int $article_category_filter
      * @param mixed $calculateTotal
-     * @param mixed $filter
-     * @param mixed $force_filter
-     * @param mixed $form
-     * @param array<mixed> $ids
-     * @param mixed $init_order_by
-     * @param mixed $init_order_by2
-     * @param mixed $init_order_by3
-     * @param mixed $lang_code
-     * @param mixed $limit
-     * @param mixed $limitstart
-     * @param mixed $order
-     * @param mixed $order_Dir
-     * @param mixed $order_types
-     * @param mixed $own_only
-     * @param mixed $published
+     * @param string $filter
+     * @param array<int|string, array<string>> $force_filter
+     * @param \stdClass|null $form
+     * @param array<float|int|string|null> $ids
+     * @param int|string $init_order_by
+     * @param int|string $init_order_by2
+     * @param int|string $init_order_by3
+     * @param string|null $lang_code
+     * @param int $limit
+     * @param int $limitstart
+     * @param string $order
+     * @param string $order_Dir
+     * @param array<string, float|int|string|null> $order_types
+     * @param int $own_only
+     * @param int $published
      * @param mixed $published_only
-     * @param mixed $record_id
-     * @param mixed $searchable_elements
+     * @param int|string $record_id
+     * @param array<int|string> $searchable_elements
      * @param mixed $show_all_languages
-     * @param mixed $state
+     * @param int $state
      * @return array<\stdClass>
      */
     public function getListRecords(
@@ -1146,11 +1151,11 @@ class contentbuilderng_com_breezingformsng
                     continue;
                 }
                 $forcefield = false;
-                if (isset($force_filter[$element['id']])) {
+                if (isset($force_filter[(string) $element['id']])) {
                     $forcefield = true;
                 }
                 if ($element['type'] == 'Checkbox' || $element['type'] == 'Checkbox Group' || $element['type'] == 'Select List') {
-                    $radio_buttons[$element['id']] = $element['name'];
+                    $radio_buttons[(string) $element['id']] = $element['name'];
                     if (!$forcefield) {
                         $bottom .= $orderExpressions[$colKey] . " As `col{$element['id']}`,";
                     } else {
@@ -1168,7 +1173,7 @@ class contentbuilderng_com_breezingformsng
 
         // We want the visible ids on top, so they will be shown as supposed, as the list view will filter out the hidden ones
         foreach ($ids as $id) {
-            $id = (int) $id;
+            $id = CastHelper::toInt($id);
 
             if (!isset($act_as_registration[$id])) {
                 if (self::isSystemFieldReferenceId($id)) {
@@ -1225,7 +1230,7 @@ class contentbuilderng_com_breezingformsng
                 if ($type == 'Checkbox' || $type == 'Checkbox Group' || $type == 'Select List') {
                     $selectors .= $cast_open . "GROUP_CONCAT( DISTINCT ( Case When s.`name` = '$name' Then s.`value` End ) Order By s.`id` SEPARATOR ', ' )" . $cast_close . " As `col$id`,";
                 } else {
-                    $selectors .= $cast_open . "max( case when s.`element` = '" . intval($id) . "' then s.`value` end )" . $cast_close . " As `col$id`,";
+                    $selectors .= $cast_open . "max( case when s.`element` = '" . CastHelper::toInt($id) . "' then s.`value` end )" . $cast_close . " As `col$id`,";
                 }
             } else {
                 switch ($act_as_registration[$id]) {
@@ -1262,16 +1267,16 @@ class contentbuilderng_com_breezingformsng
             $search .= " ( (r.user_full_name = " . $db->quote($filter) . ") ) ";
             if ($strlen > 1) {
                 foreach ($searchable_elements as $searchable_element) {
-                    if (!$form->filter_exact_match) {
+                    if (empty($form->filter_exact_match)) {
 
                         $limited = explode('|', str_replace(' ', '|', $filter));
                         $limited_count = count($limited);
                         $limited_count = $limited_count > 10 ? 10 : $limited_count;
                         for ($x = 0; $x < $limited_count; $x++) {
-                            $search .= " Or (`col" . intval($searchable_element) . "` Like " . $db->quote('%' . $limited[$x] . '%') . ") ";
+                            $search .= " Or (`col" . CastHelper::toInt($searchable_element) . "` Like " . $db->quote('%' . $limited[$x] . '%') . ") ";
                         }
                     } else {
-                        $search .= " Or (`col" . intval($searchable_element) . "` Like " . $db->quote('%' . $filter . '%') . ") ";
+                        $search .= " Or (`col" . CastHelper::toInt($searchable_element) . "` Like " . $db->quote('%' . $filter . '%') . ") ";
                     }
                 }
             }
@@ -1296,34 +1301,34 @@ class contentbuilderng_com_breezingformsng
                         case 'number':
                             if (count($ex) == 2) {
                                 if (trim($ex[0])) {
-                                    $search .= '(Convert(Trim(`col' . intval($filter_record_id) . '`),  Decimal) >= ' . $db->quote(trim($ex[0])) . ' And Convert(Trim(`col' . intval($filter_record_id) . '`), Decimal) <= ' . $db->quote(trim($ex[1])) . ')';
+                                    $search .= '(Convert(Trim(`col' . CastHelper::toInt($filter_record_id) . '`),  Decimal) >= ' . $db->quote(trim($ex[0])) . ' And Convert(Trim(`col' . CastHelper::toInt($filter_record_id) . '`), Decimal) <= ' . $db->quote(trim($ex[1])) . ')';
                                 } else {
-                                    $search .= '(Convert(Trim(`col' . intval($filter_record_id) . '`), Decimal) <= ' . $db->quote(trim($ex[1])) . ')';
+                                    $search .= '(Convert(Trim(`col' . CastHelper::toInt($filter_record_id) . '`), Decimal) <= ' . $db->quote(trim($ex[1])) . ')';
                                 }
                             } else if (count($ex) > 0) {
-                                $search .= '(Convert(Trim(`col' . intval($filter_record_id) . '`),  Decimal) >= ' . $db->quote(trim($ex[0])) . ' )';
+                                $search .= '(Convert(Trim(`col' . CastHelper::toInt($filter_record_id) . '`),  Decimal) >= ' . $db->quote(trim($ex[0])) . ' )';
                             }
                             break;
                         case 'date':
                             if (count($ex) == 2) {
 
                                 //if(trim($ex[0])){
-                                //    $search .= '(Convert(Trim(`col'.intval($filter_record_id).'`),  Datetime) >= ' . $db->quote(trim($ex[0])) . ' And Convert(Trim(`col'.intval($filter_record_id).'`), Datetime) <= ' . $db->quote(trim($ex[1])) . ')'; 
+                                //    $search .= '(Convert(Trim(`col'.CastHelper::toInt($filter_record_id).'`),  Datetime) >= ' . $db->quote(trim($ex[0])) . ' And Convert(Trim(`col'.CastHelper::toInt($filter_record_id).'`), Datetime) <= ' . $db->quote(trim($ex[1])) . ')'; 
                                 //}else{
-                                //    $search .= '(Convert(Trim(`col'.intval($filter_record_id).'`), Datetime) <= ' . $db->quote(trim($ex[1])) . ')'; 
+                                //    $search .= '(Convert(Trim(`col'.CastHelper::toInt($filter_record_id).'`), Datetime) <= ' . $db->quote(trim($ex[1])) . ')'; 
                                 //}
 
                                 if (trim($ex[0])) {
                                     if ($db->quote(trim($ex[1])) == "''") {
-                                        $search .= '(Convert(Trim(`col' . intval($filter_record_id) . '`), Datetime) >= ' . $db->quote(trim($ex[0])) . ')';
+                                        $search .= '(Convert(Trim(`col' . CastHelper::toInt($filter_record_id) . '`), Datetime) >= ' . $db->quote(trim($ex[0])) . ')';
                                     } else {
-                                        $search .= '(Convert(Trim(`col' . intval($filter_record_id) . '`), Datetime) >= ' . $db->quote(trim($ex[0])) . ' And Convert(Trim(`col' . intval($filter_record_id) . '`), Datetime) <= ' . $db->quote(trim($ex[1])) . ')';
+                                        $search .= '(Convert(Trim(`col' . CastHelper::toInt($filter_record_id) . '`), Datetime) >= ' . $db->quote(trim($ex[0])) . ' And Convert(Trim(`col' . CastHelper::toInt($filter_record_id) . '`), Datetime) <= ' . $db->quote(trim($ex[1])) . ')';
                                     }
                                 } else {
-                                    $search .= '(Convert(Trim(`col' . intval($filter_record_id) . '`), Datetime) <= ' . $db->quote(trim($ex[1])) . ')';
+                                    $search .= '(Convert(Trim(`col' . CastHelper::toInt($filter_record_id) . '`), Datetime) <= ' . $db->quote(trim($ex[1])) . ')';
                                 }
                             } else if (count($ex) > 0) {
-                                $search .= '(Convert(Trim(`col' . intval($filter_record_id) . '`),  Datetime) >= ' . $db->quote(trim($ex[0])) . ' )';
+                                $search .= '(Convert(Trim(`col' . CastHelper::toInt($filter_record_id) . '`),  Datetime) >= ' . $db->quote(trim($ex[0])) . ' )';
                             }
                             break;
                     }
@@ -1333,7 +1338,7 @@ class contentbuilderng_com_breezingformsng
                     $size = count($ex);
                     $i = 0;
                     foreach ($ex as $groupval) {
-                        $search .= ' ( Trim(`col' . intval($filter_record_id) . '`) Like ' . $db->quote('%' . trim($groupval) . '%') . ' ) ';
+                        $search .= ' ( Trim(`col' . CastHelper::toInt($filter_record_id) . '`) Like ' . $db->quote('%' . trim($groupval) . '%') . ' ) ';
                         if ($i + 1 < $size) {
                             $search .= ' Or ';
                         }
@@ -1343,7 +1348,7 @@ class contentbuilderng_com_breezingformsng
                     $i = 0;
                     foreach ($terms as $term) {
                         $pattern = str_replace('*', '%', trim($term));
-                        $search .= 'Trim(`col' . intval($filter_record_id) . '`) Like ' . $db->quote($pattern);
+                        $search .= 'Trim(`col' . CastHelper::toInt($filter_record_id) . '`) Like ' . $db->quote($pattern);
                         if ($i + 1 < $cnt) {
                             $search .= ' Or ';
                         }
@@ -1412,7 +1417,7 @@ class contentbuilderng_com_breezingformsng
 
         $cbFormId = (int) ($form->id ?? 0);
         if ($cbFormId <= 0) {
-            $cbFormId = (int) $this->properties->id;
+            $cbFormId = (int) $this->property('id');
         }
 
         $modifiedExpr = $this->buildRecordColumnSelect('modified', 'NULL');
@@ -1467,7 +1472,7 @@ class contentbuilderng_com_breezingformsng
                     #__content As content
                 ) On (
                     joined_articles.`type` = 'com_breezingformsng' And
-                    joined_articles.reference_id = " . $this->properties->id . " And
+                    joined_articles.reference_id = " . $this->property('id') . " And
                     joined_records.reference_id = joined_articles.reference_id And
                     joined_records.record_id = joined_articles.record_id And
                     joined_records.`type` = joined_articles.`type` And
@@ -1489,11 +1494,11 @@ class contentbuilderng_com_breezingformsng
                     list_states.id = list.state_id
                 )
                 Where
-                " . (intval($published) == 0 ? "(joined_records.published Is Null Or joined_records.published = 0) And" : "") . "
-                " . (intval($published) == 1 ? "joined_records.published = 1 And" : "") . "
-                " . ($record_id ? ' r.id = ' . $db->quote($record_id) . ' And ' : '') . "
-                r.form = " . $this->properties->id . " And
-                " . ($article_category_filter > -1 ? ' content.catid = ' . intval($article_category_filter) . ' And ' : '') . "
+                " . (CastHelper::toInt($published) == 0 ? "(joined_records.published Is Null Or joined_records.published = 0) And" : "") . "
+                " . (CastHelper::toInt($published) == 1 ? "joined_records.published = 1 And" : "") . "
+                " . ($record_id ? ' r.id = ' . $db->quote(CastHelper::toString($record_id)) . ' And ' : '') . "
+                r.form = " . $this->property('id') . " And
+                " . ($article_category_filter > -1 ? ' content.catid = ' . CastHelper::toInt($article_category_filter) . ' And ' : '') . "
                 joined_records.reference_id = r.form And
                 joined_records.record_id = r.id And
                 joined_records.`type` = 'com_breezingformsng'
@@ -1501,8 +1506,8 @@ class contentbuilderng_com_breezingformsng
                 " . (!$show_all_languages ? " And ( joined_records.sef = " . $db->quote(RuntimeContextHelper::getApplication()->getInput()->getCmd('lang', '')) . " Or joined_records.sef = '' Or joined_records.sef is Null ) " : '') . "
                 " . ($show_all_languages ? " And ( joined_records.id is Null Or joined_records.id Is Not Null ) " : '') . "
                 " . ($lang_code !== null ? " And joined_records.lang_code = " . $db->quote($lang_code) : '') . "
-                " . (intval($own_only) > -1 ? ' And r.user_id=' . intval($own_only) . ' ' : '') . "
-                " . (intval($state) > 0 ? " And list.state_id = " . intval($state) : "") . "
+                " . (CastHelper::toInt($own_only) > -1 ? ' And r.user_id=' . CastHelper::toInt($own_only) . ' ' : '') . "
+                " . (CastHelper::toInt($state) > 0 ? " And list.state_id = " . CastHelper::toInt($state) : "") . "
                 " . ($published_only ? " And joined_records.published = 1 " : '') . "
                 
             And
@@ -1521,7 +1526,7 @@ class contentbuilderng_com_breezingformsng
 
         if ($calculateTotal) {
             $db->setQuery('SELECT FOUND_ROWS();');
-            $this->total = $db->loadResult();
+            $this->total = (int) $db->loadResult();
         }
         return $return;
     }
@@ -1554,7 +1559,7 @@ class contentbuilderng_com_breezingformsng
                     $element['name'] != 'bfFakeName5' &&
                     $element['name'] != 'bfFakeName6'
                 ) {
-                    $elements[$element['id']] = $element['title'] . ' (' . $element['name'] . ')';
+                    $elements[(string) $element['id']] = $element['title'] . ' (' . $element['name'] . ')';
                 }
             }
         }
@@ -1575,7 +1580,7 @@ class contentbuilderng_com_breezingformsng
                     $element['name'] != 'bfFakeName5' &&
                     $element['name'] != 'bfFakeName6'
                 ) {
-                    $elements[$element['id']] = $element['name'];
+                    $elements[(string) $element['id']] = (string) $element['name'];
                 }
             }
         }
@@ -1601,7 +1606,7 @@ class contentbuilderng_com_breezingformsng
                     $element['name'] != 'bfFakeName5' &&
                     $element['name'] != 'bfFakeName6'
                 ) {
-                    $elements[$element['id']] = $element['title'];
+                    $elements[(string) $element['id']] = (string) $element['title'];
                 }
             }
         }
@@ -1620,12 +1625,12 @@ class contentbuilderng_com_breezingformsng
 
         if ($this->elements) {
             foreach ($this->elements as $element) {
-                $referenceId = (string) ($element['id'] ?? '');
+                $referenceId = CastHelper::toString($element['id'] ?? '');
                 if ($referenceId === '') {
                     continue;
                 }
 
-                switch ((string) ($element['type'] ?? '')) {
+                switch (CastHelper::toString($element['type'] ?? '')) {
                     case 'Radio Group':
                         $types[$referenceId] = 'radiogroup';
                         break;
@@ -1652,7 +1657,7 @@ class contentbuilderng_com_breezingformsng
     /** @return string|null */
     public function getPageTitle()
     {
-        return $this->properties->title;
+        return $this->property('title');
     }
 
     /** @return array<string> */
@@ -1687,7 +1692,7 @@ class contentbuilderng_com_breezingformsng
         $query = $db->getQuery(true)
             ->select($db->quoteName(['type', 'flag1']))
             ->from($db->quoteName('#__facileforms_elements'))
-            ->where($db->quoteName('id') . ' = ' . (int) $element_id);
+            ->where($db->quoteName('id') . ' = ' . CastHelper::toInt($element_id));
         $db->setQuery($query);
         $result = $db->loadAssoc();
         if (is_array($result)) {
@@ -1716,7 +1721,7 @@ class contentbuilderng_com_breezingformsng
             ->select($db->quoteName('data2'))
             ->from($db->quoteName('#__facileforms_elements'))
             ->where($db->quoteName('type') . ' NOT IN (' . $db->quote('Radio Button') . ',' . $db->quote('Checkbox') . ')')
-            ->where($db->quoteName('id') . ' = ' . (int) $element_id);
+            ->where($db->quoteName('id') . ' = ' . CastHelper::toInt($element_id));
         $db->setQuery($q1);
         $result = $db->loadResult();
         if ($result) {
@@ -1735,7 +1740,7 @@ class contentbuilderng_com_breezingformsng
             $nameQuery = $db->getQuery(true)
                 ->select($db->quoteName('name'))
                 ->from($db->quoteName('#__facileforms_elements'))
-                ->where($db->quoteName('id') . ' = ' . (int) $element_id);
+                ->where($db->quoteName('id') . ' = ' . CastHelper::toInt($element_id));
             $db->setQuery($nameQuery);
             $name = $db->loadResult();
             if ($name) {
@@ -1772,7 +1777,7 @@ class contentbuilderng_com_breezingformsng
             ->select($db->quoteName('data2'))
             ->from($db->quoteName('#__facileforms_elements'))
             ->where($db->quoteName('type') . ' NOT IN (' . $db->quote('Radio Button') . ',' . $db->quote('Checkbox') . ')')
-            ->where($db->quoteName('id') . ' = ' . (int) $element_id);
+            ->where($db->quoteName('id') . ' = ' . CastHelper::toInt($element_id));
         $db->setQuery($query);
         $definition = (string) $db->loadResult();
 
@@ -1799,7 +1804,7 @@ class contentbuilderng_com_breezingformsng
     /** @param mixed $result */
     public static function execPhp($result): string
     {
-        return PhpTemplateHelper::evaluate((string) $result);
+        return PhpTemplateHelper::evaluate(CastHelper::toString($result));
     }
 
     /**
@@ -1814,10 +1819,10 @@ class contentbuilderng_com_breezingformsng
         $db = RuntimeContextHelper::getDatabase();
         $query = $db->getQuery(true)
             ->update($db->quoteName('#__facileforms_records'))
-            ->set($db->quoteName('user_id') . ' = ' . (int) $user_id)
-            ->set($db->quoteName('username') . ' = ' . $db->quote($username))
-            ->set($db->quoteName('user_full_name') . ' = ' . $db->quote($fullname))
-            ->where($db->quoteName('id') . ' = ' . $db->quote($record_id));
+            ->set($db->quoteName('user_id') . ' = ' . CastHelper::toInt($user_id))
+            ->set($db->quoteName('username') . ' = ' . $db->quote(CastHelper::toString($username)))
+            ->set($db->quoteName('user_full_name') . ' = ' . $db->quote(CastHelper::toString($fullname)))
+            ->where($db->quoteName('id') . ' = ' . $db->quote(CastHelper::toString($record_id)));
         $db->setQuery($query);
         $db->execute();
     }
@@ -1832,7 +1837,7 @@ class contentbuilderng_com_breezingformsng
         $query = $db->getQuery(true)
             ->delete($db->quoteName('#__facileforms_records'))
             ->where($db->quoteName('user_id') . ' = 0')
-            ->where($db->quoteName('id') . ' = ' . $db->quote($record_id));
+            ->where($db->quoteName('id') . ' = ' . $db->quote(CastHelper::toString($record_id)));
         $db->setQuery($query);
         $db->execute();
     }
@@ -1844,7 +1849,7 @@ class contentbuilderng_com_breezingformsng
      */
     public function saveRecord($record_id, array $cleaned_values)
     {
-        $record_id = intval($record_id);
+        $record_id = CastHelper::toInt($record_id);
         $db = RuntimeContextHelper::getDatabase();
         $insert_id = 0;
         if (!$record_id) {
@@ -1862,10 +1867,10 @@ class contentbuilderng_com_breezingformsng
                 ->columns($db->quoteName(['submitted', 'form', 'title', 'name', 'ip', 'browser', 'opsys', 'user_id', 'username', 'user_full_name']))
                 ->values(implode(',', [
                     $db->quote($now),
-                    $db->quote($this->properties->id),
-                    $db->quote($this->properties->title),
-                    $db->quote($this->properties->name),
-                    $db->quote($_SERVER['REMOTE_ADDR']),
+                    $db->quote($this->property('id')),
+                    $db->quote($this->property('title')),
+                    $db->quote($this->property('name')),
+                    $db->quote(CastHelper::toString($_SERVER['REMOTE_ADDR'])),
                     $db->quote(Browser::getInstance()->getAgentString()),
                     $db->quote(Browser::getInstance()->getPlatform()),
                     (int) $actor['id'],
@@ -1874,7 +1879,7 @@ class contentbuilderng_com_breezingformsng
                 ]));
             $db->setQuery($insertQuery);
             $db->execute();
-            $insert_id = $db->insertid();
+            $insert_id = CastHelper::toInt($db->insertid());
         } else {
             // Keep BF audit columns in sync when an existing record is edited via CB.
             $actor = $this->getEffectiveActor();
@@ -1887,7 +1892,7 @@ class contentbuilderng_com_breezingformsng
                     ->set($db->quoteName('modified_user_id') . ' = ' . $db->quote($modifierId))
                     ->set($db->quoteName('modified') . ' = ' . $db->quote((new Date())->toSql()))
                     ->set($db->quoteName('modified_by') . ' = ' . $db->quote($modifierName))
-                    ->where($db->quoteName('id') . ' = ' . $db->quote($record_id));
+                    ->where($db->quoteName('id') . ' = ' . $db->quote(CastHelper::toString($record_id)));
                 $db->setQuery($updateQuery);
                 $db->execute();
             } catch (\Throwable $e) {
@@ -1909,8 +1914,8 @@ class contentbuilderng_com_breezingformsng
                         ->insert($db->quoteName('#__facileforms_subrecords'))
                         ->columns($db->quoteName(['record', 'value', 'element', 'title', 'name', 'type']))
                         ->values(implode(',', [
-                            (int) $insert_id,
-                            $db->quote($value),
+                            CastHelper::toInt($insert_id),
+                            $db->quote(CastHelper::toString($value)),
                             $db->quote($id),
                             $db->quote($the_element['title'] ?? null),
                             $db->quote($the_element['name'] ?? null),
@@ -1930,7 +1935,7 @@ class contentbuilderng_com_breezingformsng
                         ->columns($db->quoteName(['record', 'value', 'element', 'title', 'name', 'type']))
                         ->values(implode(',', [
                             (int) $record_id,
-                            $db->quote($value),
+                            $db->quote(CastHelper::toString($value)),
                             $db->quote($id),
                             $db->quote($the_element['title'] ?? null),
                             $db->quote($the_element['name'] ?? null),
@@ -1945,14 +1950,14 @@ class contentbuilderng_com_breezingformsng
                 }
                 // assuming comma seperated value if defined as group but no array based group value given
                 if ($isGroup && !is_array($value)) {
-                    $ex = explode(',', $value);
+                    $ex = explode(',', CastHelper::toString($value));
                     $value = array();
                     foreach ($ex as $content) {
                         $value[] = trim($content);
                     }
                 }
                 $value = array_values(array_filter(
-                    array_map(static fn($item): string => trim((string) $item), (array) $value),
+                    array_map(static fn($item): string => trim(CastHelper::toString($item)), (array) $value),
                     static fn(string $item): bool => $item !== '' && $item !== 'cbGroupMark'
                 ));
                 $groupdef = $this->getGroupDefinition($id);
@@ -1966,7 +1971,7 @@ class contentbuilderng_com_breezingformsng
 
                 $replaceQuery = $db->getQuery(true)
                     ->delete($db->quoteName('#__facileforms_subrecords'))
-                    ->where($db->quoteName('record') . ' = ' . (int) $record_id);
+                    ->where($db->quoteName('record') . ' = ' . CastHelper::toInt($record_id));
 
                 if (in_array((string) ($the_element['type'] ?? ''), ['Radio Button', 'Checkbox'], true)) {
                     $replaceQuery->where($db->quoteName('name') . ' = ' . $db->quote($the_element['name'] ?? null));
@@ -1985,7 +1990,7 @@ class contentbuilderng_com_breezingformsng
                     foreach ($selectedGroupValues as $groupValue) {
                         $insertQuery->values(implode(',', [
                             $db->quote($groupValue),
-                            (int) $record_id,
+                            CastHelper::toInt($record_id),
                             (int) $id,
                             $db->quote($the_element['title'] ?? null),
                             $db->quote($the_element['name'] ?? null),
@@ -2015,7 +2020,7 @@ class contentbuilderng_com_breezingformsng
     function delete($items, $form_id, ?int $restrictToUserId = null)
     {
         $db = RuntimeContextHelper::getDatabase();
-        ArrayHelper::toInteger($items);
+        $items = is_array($items) ? array_values(array_map(CastHelper::toInt(...), $items)) : [];
         if (count($items)) {
             // Defence in depth: an owner-scoped delete right must also be
             // enforced by the row filter, not only by the session permission
@@ -2028,7 +2033,7 @@ class contentbuilderng_com_breezingformsng
                     ->where($db->quoteName('id') . ' IN (' . implode(',', $items) . ')')
                     ->where($db->quoteName('user_id') . ' = ' . (int) $restrictToUserId);
                 $db->setQuery($ownedQuery);
-                $items = array_map('intval', (array) $db->loadColumn());
+                $items = array_map(CastHelper::toInt(...), (array) $db->loadColumn());
 
                 if ($items === []) {
                     return true;
@@ -2080,8 +2085,8 @@ class contentbuilderng_com_breezingformsng
         $query = $db->getQuery(true)
             ->select($db->quoteName('id'))
             ->from($db->quoteName('#__facileforms_records'))
-            ->where($db->quoteName('id') . ' = ' . (int) $record_id)
-            ->where($db->quoteName('user_id') . ' = ' . (int) $user_id);
+            ->where($db->quoteName('id') . ' = ' . CastHelper::toInt($record_id))
+            ->where($db->quoteName('user_id') . ' = ' . CastHelper::toInt($user_id));
         $db->setQuery($query);
         return $db->loadResult() !== null ? true : false;
     }

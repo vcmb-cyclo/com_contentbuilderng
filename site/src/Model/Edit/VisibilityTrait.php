@@ -62,7 +62,7 @@ trait VisibilityTrait
             null,
             [],
             null,
-            false
+            -1
         );
 
         return is_array($matches) && count($matches) > 0;

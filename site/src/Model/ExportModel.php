@@ -460,9 +460,10 @@ class ExportModel extends BaseDatabaseModel
                         $embeddedLimit = 0;
                     }
 
+                    $filterLanguage = $this->getState('formsd_filter_language');
                     $data->items = $data->form->getListRecords(
                         $ids,
-                        $this->getState('formsd_filter'),
+                        CastHelper::toString($this->getState('formsd_filter')),
                         $searchable_elements,
                         0,
                         $embeddedLimit,
@@ -472,17 +473,17 @@ class ExportModel extends BaseDatabaseModel
                         0,
                         $publishedOnly,
                         $ownerFilterUserId,
-                        $this->getState('formsd_filter_state'),
-                        $this->getState('formsd_filter_publish'),
+                        CastHelper::toInt($this->getState('formsd_filter_state')),
+                        CastHelper::toInt($this->getState('formsd_filter_publish')),
                         $data->initial_sort_order == -1 ? -1 : 'col' . $data->initial_sort_order,
                         $data->initial_sort_order2 == -1 ? -1 : ((string) $data->initial_sort_order2 === '0' ? 'colRecord' : 'col' . $data->initial_sort_order2),
                         $data->initial_sort_order3 == -1 ? -1 : ((string) $data->initial_sort_order3 === '0' ? 'colRecord' : 'col' . $data->initial_sort_order3),
                         $this->recordFilters,
                         $showAllLanguages,
-                        $this->getState('formsd_filter_language'),
+                        $filterLanguage === null ? null : CastHelper::toString($filterLanguage),
                         $act_as_registration,
                         $data,
-                        $this->getState('article_category_filter'),
+                        CastHelper::toInt($this->getState('article_category_filter', -1)),
                         false
                     );
                 } else {
