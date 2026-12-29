@@ -335,6 +335,26 @@ final class PackedDataMigrationHelper
         ];
 
         foreach (self::PACKED_MIGRATION_TARGETS as $target) {
+            /**
+             * @var array{
+             *   table:string,
+             *   column:string,
+             *   scanned:int,
+             *   candidates:int,
+             *   migrated:int,
+             *   unchanged:int,
+             *   errors:int,
+             *   rows:array<int,array{
+             *     record_id?:int,
+             *     record_label?:string,
+             *     form_id?:int,
+             *     form_label?:string,
+             *     payload_type?:string,
+             *     status:string,
+             *     error?:string
+             *   }>
+             * } $tableStats
+             */
             $tableStats = [
                 'table' => (string) $target['table'],
                 'column' => (string) $target['column'],

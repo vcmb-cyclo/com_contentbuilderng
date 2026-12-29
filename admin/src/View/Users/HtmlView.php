@@ -40,13 +40,7 @@ class HtmlView extends BaseHtmlView
 
     private function getApp(): CMSApplicationInterface
     {
-        $app = RuntimeContextHelper::getApplication();
-
-        if (!$app instanceof CMSApplicationInterface) {
-            throw new \RuntimeException('Unexpected application instance');
-        }
-
-        return $app;
+        return RuntimeContextHelper::getApplication();
     }
 
     #[\Override]

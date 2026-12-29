@@ -40,16 +40,28 @@ final class CbStatsTitleSetManagerService
                 $file = $entry->getPathname();
                 $filename = basename($file);
                 $isConfig = str_starts_with($source, 'config-');
-                $result = $isConfig ? CbStatsConfigService::parseFile($file) : CbStatsTitleSetService::parseFile($file);
-                $type = $isConfig ? 'config' : ($result['groups'] !== [] ? 'groups' : 'titles');
+                if ($isConfig) {
+                    $configResult = CbStatsConfigService::parseFile($file);
+                    $type = 'config';
+                    $metadata = ['name' => preg_replace('/\.ini\z/i', '', $filename)];
+                    $status = $configResult['status'];
+                    $count = count($configResult['values']);
+                } else {
+                    $titleSetResult = CbStatsTitleSetService::parseFile($file);
+                    $type = $titleSetResult['groups'] !== [] ? 'groups' : 'titles';
+                    $metadata = $titleSetResult['metadata'];
+                    $status = $titleSetResult['status'];
+                    $count = count($titleSetResult[$type]);
+                }
+
                 $items[] = [
                     'filename' => $filename,
                     'source' => str_replace('config-', '', $source),
                     'modified' => $entry->getMTime(),
-                    'metadata' => $isConfig ? ['name' => preg_replace('/\.ini\z/i', '', $filename)] : $result['metadata'],
-                    'status' => $result['status'],
+                    'metadata' => $metadata,
+                    'status' => $status,
                     'type' => $type,
-                    'count' => $isConfig ? count($result['values']) : count($result[$type]),
+                    'count' => $count,
                 ];
             }
         }

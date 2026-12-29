@@ -152,7 +152,9 @@ class RepairWorkflowService
         $steps = array_values((array) ($workflow['steps'] ?? []));
 
         for ($nextIndex = $currentIndex + 1; $nextIndex < count($steps); $nextIndex++) {
-            if ((string) ($steps[$nextIndex]['status'] ?? 'pending') !== 'pending') {
+            $step = $steps[$nextIndex];
+            $status = is_array($step) && is_string($step['status'] ?? null) ? $step['status'] : 'pending';
+            if ($status !== 'pending') {
                 continue;
             }
 
