@@ -53,10 +53,10 @@ $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOT
                         <?php $rows = (int) ($table['rows'] ?? 0); $sizeBytes = (int) ($table['size_bytes'] ?? 0); ?>
                         <tr>
                             <td><code><?php echo $escape((string) ($table['table'] ?? '')); ?></code></td>
-                            <td data-cb-sort-value="<?php echo (int) $rows; ?>"><?php echo number_format($rows, 0, '.', ' '); ?></td>
+                            <td data-cb-sort-value="<?php echo number_format($rows, 0, '', ''); ?>"><?php echo number_format($rows, 0, '.', ' '); ?></td>
                             <td><?php echo $escape((string) (($table['engine'] ?? '') !== '' ? $table['engine'] : $notAvailable)); ?></td>
                             <td><?php echo $escape((string) (($table['collation'] ?? '') !== '' ? $table['collation'] : $notAvailable)); ?></td>
-                            <td data-cb-sort-value="<?php echo (int) $sizeBytes; ?>"><?php echo (string) HTMLHelper::_('number.bytes', $sizeBytes); ?></td>
+                            <td data-cb-sort-value="<?php echo number_format($sizeBytes, 0, '', ''); ?>"><?php echo (string) HTMLHelper::_('number.bytes', $sizeBytes); ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>
