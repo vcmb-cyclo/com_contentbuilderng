@@ -281,6 +281,7 @@ CREATE TABLE IF NOT EXISTS `#__contentbuilderng_forms`
     `modified`                            datetime     NULL DEFAULT NULL,
     `created_by`                          varchar(255) COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT '',
     `modified_by`                         varchar(255) COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT '',
+    `version`                             int unsigned NOT NULL DEFAULT '0',
     `metadata`                            tinyint(1)   NOT NULL DEFAULT '1',
     `export_xls`                          tinyint(1)   NOT NULL DEFAULT '0',
     `print_button`                        tinyint(1)   NOT NULL DEFAULT '1',

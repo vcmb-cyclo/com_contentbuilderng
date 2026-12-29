@@ -19,6 +19,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
+use CB\Component\Contentbuilderng\Administrator\Service\FormVersioning;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Registry\Registry;
@@ -239,7 +240,10 @@ class HtmlView extends BaseHtmlView
             'btn-success'
         );
 
-        /** @var \Joomla\CMS\Toolbar\Toolbar $toolbar */
+        if ($formId > 0 && FormVersioning::isEnabled()) {
+            ToolbarHelper::versions(FormVersioning::TYPE_ALIAS, $formId);
+        }
+
         /** @var \Joomla\CMS\Toolbar\Toolbar $toolbar */
         $toolbar = $document->getToolbar('toolbar');
 
