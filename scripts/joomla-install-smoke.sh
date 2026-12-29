@@ -283,4 +283,7 @@ docker exec "${web_container}" php -r '
 docker cp scripts/joomla-export-security.php "${web_container}:/tmp/cbng-export-security.php" >/dev/null
 docker exec --user www-data "${web_container}" php /tmp/cbng-export-security.php
 
+docker cp scripts/joomla-form-assets.php "${web_container}:/tmp/cbng-form-assets.php" >/dev/null
+docker exec --user www-data "${web_container}" php /tmp/cbng-form-assets.php
+
 echo "Joomla installation, update, migration, database maintenance, API and export security smoke tests passed."

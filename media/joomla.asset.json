@@ -94,10 +94,7 @@
             "type": "script",
             "uri": "com_contentbuilderng/form-edit-ajax.js",
             "dependencies": [
-                "com_contentbuilderng.form-edit-config",
-                "com_contentbuilderng.form-edit-feedback",
-                "com_contentbuilderng.form-edit-row-toggles",
-                "com_contentbuilderng.form-edit-viewport"
+                "core"
             ],
             "importmap": true,
             "attributes": {
@@ -110,7 +107,7 @@
             "type": "script",
             "uri": "com_contentbuilderng/form-edit-colors.js",
             "dependencies": [
-                "com_contentbuilderng.form-edit-config"
+                "core"
             ],
             "importmap": true,
             "attributes": {
@@ -126,14 +123,17 @@
             "attributes": {
                 "type": "module"
             },
-            "version": "auto"
+            "version": "auto",
+            "dependencies": [
+                "core"
+            ]
         },
         {
             "name": "com_contentbuilderng.form-edit-contextual-actions",
             "type": "script",
             "uri": "com_contentbuilderng/form-edit-contextual-actions.js",
             "dependencies": [
-                "com_contentbuilderng.form-edit-config"
+                "core"
             ],
             "importmap": true,
             "attributes": {
@@ -146,8 +146,7 @@
             "type": "script",
             "uri": "com_contentbuilderng/form-edit-dirty-editors.js",
             "dependencies": [
-                "com_contentbuilderng.form-edit-dirty-tracking",
-                "com_contentbuilderng.form-edit-editors"
+                "core"
             ],
             "importmap": true,
             "attributes": {
@@ -160,10 +159,7 @@
             "type": "script",
             "uri": "com_contentbuilderng/form-edit-dirty-tracking.js",
             "dependencies": [
-                "com_contentbuilderng.form-edit-config",
-                "com_contentbuilderng.form-edit-dirty-editors",
-                "com_contentbuilderng.form-edit-editors",
-                "com_contentbuilderng.form-edit-save-buttons"
+                "core"
             ],
             "importmap": true,
             "attributes": {
@@ -176,8 +172,7 @@
             "type": "script",
             "uri": "com_contentbuilderng/form-edit-edit-by-type.js",
             "dependencies": [
-                "com_contentbuilderng.form-edit-config",
-                "com_contentbuilderng.form-edit-editors"
+                "core"
             ],
             "importmap": true,
             "attributes": {
@@ -190,7 +185,7 @@
             "type": "script",
             "uri": "com_contentbuilderng/form-edit-editors.js",
             "dependencies": [
-                "com_contentbuilderng.form-edit-dirty-tracking"
+                "core"
             ],
             "importmap": true,
             "attributes": {
@@ -203,9 +198,7 @@
             "type": "script",
             "uri": "com_contentbuilderng/form-edit-element-order.js",
             "dependencies": [
-                "com_contentbuilderng.form-edit-ajax",
-                "com_contentbuilderng.form-edit-config",
-                "com_contentbuilderng.form-edit-dirty-tracking"
+                "core"
             ],
             "importmap": true,
             "attributes": {
@@ -218,9 +211,7 @@
             "type": "script",
             "uri": "com_contentbuilderng/form-edit-elements-table.js",
             "dependencies": [
-                "com_contentbuilderng.form-edit-config",
-                "com_contentbuilderng.form-edit-dirty-tracking",
-                "com_contentbuilderng.form-edit-feedback"
+                "core"
             ],
             "importmap": true,
             "attributes": {
@@ -233,8 +224,7 @@
             "type": "script",
             "uri": "com_contentbuilderng/form-edit-feedback.js",
             "dependencies": [
-                "com_contentbuilderng.form-edit-config",
-                "com_contentbuilderng.form-edit-save-buttons"
+                "core"
             ],
             "importmap": true,
             "attributes": {
@@ -247,7 +237,7 @@
             "type": "script",
             "uri": "com_contentbuilderng/form-edit-firefox.js",
             "dependencies": [
-                "com_contentbuilderng.form-edit-config"
+                "core"
             ],
             "importmap": true,
             "attributes": {
@@ -260,7 +250,7 @@
             "type": "script",
             "uri": "com_contentbuilderng/form-edit-permissions.js",
             "dependencies": [
-                "com_contentbuilderng.form-edit-config"
+                "core"
             ],
             "importmap": true,
             "attributes": {
@@ -273,7 +263,7 @@
             "type": "script",
             "uri": "com_contentbuilderng/form-edit-prepare-snippets.js",
             "dependencies": [
-                "com_contentbuilderng.form-edit-editors"
+                "core"
             ],
             "importmap": true,
             "attributes": {
@@ -286,8 +276,7 @@
             "type": "script",
             "uri": "com_contentbuilderng/form-edit-row-toggles.js",
             "dependencies": [
-                "com_contentbuilderng.form-edit-config",
-                "com_contentbuilderng.form-edit-viewport"
+                "core"
             ],
             "importmap": true,
             "attributes": {
@@ -300,9 +289,7 @@
             "type": "script",
             "uri": "com_contentbuilderng/form-edit-samples.js",
             "dependencies": [
-                "com_contentbuilderng.form-edit-config",
-                "com_contentbuilderng.form-edit-dirty-tracking",
-                "com_contentbuilderng.form-edit-editors"
+                "core"
             ],
             "importmap": true,
             "attributes": {
@@ -315,7 +302,7 @@
             "type": "script",
             "uri": "com_contentbuilderng/form-edit-save-buttons.js",
             "dependencies": [
-                "com_contentbuilderng.form-edit-config"
+                "core"
             ],
             "importmap": true,
             "attributes": {
@@ -328,9 +315,7 @@
             "type": "script",
             "uri": "com_contentbuilderng/form-edit-state-resets.js",
             "dependencies": [
-                "com_contentbuilderng.form-edit-colors",
-                "com_contentbuilderng.form-edit-config",
-                "com_contentbuilderng.form-edit-dirty-tracking"
+                "core"
             ],
             "importmap": true,
             "attributes": {
@@ -343,13 +328,7 @@
             "type": "script",
             "uri": "com_contentbuilderng/form-edit-submit.js",
             "dependencies": [
-                "com_contentbuilderng.form-edit-ajax",
-                "com_contentbuilderng.form-edit-config",
-                "com_contentbuilderng.form-edit-dirty-tracking",
-                "com_contentbuilderng.form-edit-edit-by-type",
-                "com_contentbuilderng.form-edit-feedback",
-                "com_contentbuilderng.form-edit-row-toggles",
-                "com_contentbuilderng.form-edit-viewport"
+                "core"
             ],
             "importmap": true,
             "attributes": {
@@ -362,11 +341,7 @@
             "type": "script",
             "uri": "com_contentbuilderng/form-edit-template-actions.js",
             "dependencies": [
-                "com_contentbuilderng.form-edit-config",
-                "com_contentbuilderng.form-edit-dirty-tracking",
-                "com_contentbuilderng.form-edit-editors",
-                "com_contentbuilderng.form-edit-samples",
-                "com_contentbuilderng.form-edit-state-resets"
+                "core"
             ],
             "importmap": true,
             "attributes": {
@@ -379,7 +354,7 @@
             "type": "script",
             "uri": "com_contentbuilderng/form-edit-viewport.js",
             "dependencies": [
-                "com_contentbuilderng.form-edit-config"
+                "core"
             ],
             "importmap": true,
             "attributes": {
