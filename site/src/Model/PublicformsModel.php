@@ -125,7 +125,7 @@ class PublicformsModel extends ListModel
         $this->setState('forms_filter_state', $filter_state);
 
         $filter_category = $app->getUserStateFromRequest($option . 'forms_filter_category', 'filter_category', 0, 'int');
-        $this->setState('forms_filter_category', max(0, (int) $filter_category));
+        $this->setState('forms_filter_category', max(0, CastHelper::toInt($filter_category)));
 
         $this->frontend = $app->isClient('site');
 
@@ -204,7 +204,7 @@ class PublicformsModel extends ListModel
 
         $filter_state = '';
 
-        $filterCategory = (int) $this->getState('forms_filter_category');
+        $filterCategory = CastHelper::toInt($this->getState('forms_filter_category'));
         if ($filterCategory > 0) {
             $filter_state .= ' And `catid` = ' . $filterCategory . ' ';
         }
@@ -277,10 +277,13 @@ class PublicformsModel extends ListModel
         return $perms;
     }
 
-    /** @return mixed */
-    public function getCategories()
+    /** @return array<int, object> */
+    public function getCategories(): array
     {
-        return HTMLHelper::_('category.options', 'com_contentbuilderng');
+        /** @var array<int, object> $categories */
+        $categories = HTMLHelper::_('category.options', 'com_contentbuilderng');
+
+        return $categories;
     }
 
     /**

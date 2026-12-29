@@ -47,7 +47,7 @@ if (!is_object($item) || !is_callable($formatTypeDisplay)) {
                 <span class="editlinktip hasTip" title="<?php echo Text::_('COM_CONTENTBUILDERNG_VIEW_TAG_TIP'); ?>"><b><?php echo Text::_('COM_CONTENTBUILDERNG_VIEW_CATEGORY_LABEL'); ?></b></span>
             </label>
             <select class="form-select form-select-sm flex-grow-1 cb-form-view-inline-input" name="jform[catid]" id="catid">
-                <?php echo HTMLHelper::_('select.options', HTMLHelper::_('category.options', 'com_contentbuilderng'), 'value', 'text', (int) ($item->catid ?? 0)); ?>
+                <?php echo CastHelper::toString(HTMLHelper::_('select.options', HTMLHelper::_('category.options', 'com_contentbuilderng'), 'value', 'text', CastHelper::toInt($item->catid ?? 0))); ?>
             </select>
         </div>
         <div class="col-12 col-lg-4">
