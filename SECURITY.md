@@ -1,5 +1,14 @@
 # Security Policy
 
+## Private testing and public releases
+
+- These rules apply to every contributor and AI assistant, including delegated tasks. Read SECURITY.md before release work. They take precedence over older release examples.
+- Ordinary non-sensitive work may use public PRs. Keep every release candidate private. Never publish RC tags, branches, drafts, ZIPs, links, notes or CI artifacts in the public repository. A draft or a branch name does not make public Git history private.
+- Use GitHub private vulnerability reporting. Handle undisclosed reports, code, tests, commits, PRs, logs and draft notes only in a verified private workspace or advisory fork. Use private CI with restricted logs and artifacts. Stop if confidentiality cannot be verified.
+- Build each requested test package from the current source with the official production scripts under build/. Never reuse an earlier ZIP. Share only with authorised testers over a private channel. After publication remove obsolete test artifacts, preserving stable releases and user data.
+- Require explicit approval from Gilles for the exact stable version and green CI on the reviewed commit. For security fixes, coordinate publication of source, stable ZIP, Joomla update, changelog, CVEs and credit in one release window. Never disclose a new fix through a public review before the installable update is ready.
+- Only stable numeric versions may be published. Never move a published tag or replace a published ZIP. Verify the public release, SHA-256, Joomla stable feed and download after publication. If any check fails, stop and report it before announcing success.
+
 ## Supported Versions
 
 Security fixes are provided for the latest published GitHub release.
