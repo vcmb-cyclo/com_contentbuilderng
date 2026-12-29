@@ -620,6 +620,7 @@ class HtmlView extends BaseHtmlView
     /**
      * The page of a library: only a secure web address from its package, else its Packagist page.
      *
+     * @psalm-taint-escape url_scheme
      * @param array<mixed> $package
      */
     private function libraryUrl(string $name, array $package): string
