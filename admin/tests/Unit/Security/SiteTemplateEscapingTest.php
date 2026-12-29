@@ -72,6 +72,7 @@ final class SiteTemplateEscapingTest extends TestCase
         $source = self::source('site/tmpl/publicforms/default.php');
 
         self::assertStringNotContainsString('echo $app->getDocument()->getTitle();', $source);
-        self::assertStringContainsString('echo $this->escape((string) $app->getDocument()->getTitle());', $source);
+        self::assertStringNotContainsString('echo $document->getTitle();', $source);
+        self::assertStringContainsString('echo $this->escape((string) $document->getTitle());', $source);
     }
 }
