@@ -17,6 +17,7 @@ namespace CB\Component\Contentbuilderng\Site\Model;
 \defined('_JEXEC') or die('Restricted access');
 
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
+use CB\Component\Contentbuilderng\Administrator\Helper\DeliverableFileHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\Logger;
 use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Application\AdministratorApplication;
@@ -2199,7 +2200,8 @@ var contentbuilderng = new function(){
                                     if (strpos(strtolower($att_admin), '{cbsite}') === 0) {
                                         $att_admin = str_replace(array('{cbsite}', '{CBSite}'), array(JPATH_SITE, JPATH_SITE), $att_admin);
                                     }
-                                    if (file_exists(trim($att_admin))) {
+                                    // Only plain documents inside the site: a field value must not attach configuration.php.
+                                    if (DeliverableFileHelper::isDeliverable(trim($att_admin))) {
                                         $attached_admin[] = trim($att_admin);
                                     }
                                 }
@@ -2310,7 +2312,7 @@ var contentbuilderng = new function(){
                                     if (strpos(strtolower($att), '{cbsite}') === 0) {
                                         $att = str_replace(array('{cbsite}', '{CBSite}'), array(JPATH_SITE, JPATH_SITE), $att);
                                     }
-                                    if (file_exists(trim($att))) {
+                                    if (DeliverableFileHelper::isDeliverable(trim($att))) {
                                         $attached[] = trim($att);
                                     }
                                 }

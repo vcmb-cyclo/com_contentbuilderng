@@ -24,7 +24,7 @@ use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\SubscriberInterface;
 use CB\Component\Contentbuilderng\Administrator\Service\PermissionService;
 use CB\Component\Contentbuilderng\Administrator\Helper\FormSourceFactory;
-use CB\Component\Contentbuilderng\Administrator\Helper\ContentbuilderngHelper;
+use CB\Component\Contentbuilderng\Administrator\Helper\DeliverableFileHelper;
 final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInterface
 {
     /**
@@ -443,8 +443,7 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
                                         // stat or serve) anything outside the site root: without this
                                         // containment check a crafted field value turns this plugin
                                         // into an arbitrary file read primitive.
-                                        $exists = ContentbuilderngHelper::is_internal_path($the_value)
-                                            && is_file($the_value);
+                                        $exists = DeliverableFileHelper::isDeliverable($the_value);
 
                                         if ($exists) {
 
