@@ -2,28 +2,52 @@
 
 Community-maintained **Joomla 6 rewrite** of ContentBuilder, originally developed by Crosstec. The original project is no longer maintained.
 
-ContentBuilder NG has been fully refactored for native Joomla 6 support: deprecated APIs removed, MVC restructured, user interface modernised, and new features added (Preview mode, drag-and-drop reordering, API endpoint, …).
+Build searchable data lists, front-end forms and Joomla article views from internal storage, an existing database table or a compatible BreezingForms source. ContentBuilder NG uses native Joomla 6 APIs, MVC, permissions and asset management.
 
 > ⚠️ **This is NOT an official Crosstec project.**  
 > All trademarks and original copyrights remain the property of their respective owners.
 
 ---
 
-## Compatibility
+## Features
 
-| | |
+- Searchable, filterable, sortable and paginated lists, with configurable columns.
+- Front-end record creation and editing, Joomla group permissions and access to a user's own records.
+- Customizable list, detail, edit and email templates, with links between records and Joomla articles.
+- Internal storage and existing MySQL/MariaDB tables; CSV, XLSX and XLS imports and spreadsheet exports.
+- Signed previews, drag-and-drop reordering, custom record states, ratings and statistics.
+- JSON API for reading and updating records, subject to authentication and view permissions.
+
+See the [user documentation](docs/en/index.md) for configuration and examples.
+
+## Requirements
+
+| Requirement | Support |
 |---|---|
-| Joomla | 6.x — tested with and without the Backward Compatibility plugin |
+| Joomla | 6.x; the Backward Compatibility plugin is not required |
 | PHP 8.3 | Supported for production |
 | PHP 8.4 | Supported for production; recommended development and deployment target |
 | PHP 8.5 | Experimental. Compatibility with Joomla 6 is pending validation. |
+| Database | MySQL or MariaDB compatible with Joomla 6 |
+
+BreezingForms is required only for views that use it as their data source. Installation and migration require database permissions to create and alter tables.
 
 ---
 
 ## Project Status
 
 🚧 Developed on a **best-effort basis**.  
-Only **GitHub Releases** should be considered stable and suitable for production use.
+Only published stable packages from **[GitHub Releases](https://github.com/vcmb-cyclo/com_contentbuilderng/releases)** should be considered suitable for production use. Development branches and source archives are not supported releases.
+
+## Download and installation
+
+1. Open [GitHub Releases](https://github.com/vcmb-cyclo/com_contentbuilderng/releases/latest).
+2. Download the release asset named `com_contentbuilderng-<version>.zip`.
+3. Back up the Joomla site and database before an update or migration.
+4. Install the package through Joomla's extension installer.
+5. Configure a view, its permissions and the corresponding Joomla menu item.
+
+The automatically generated **Source code (zip)** archive is not an installable Joomla package. See the [installation guide](docs/en/installation.md) and [getting started guide](docs/en/getting-started.md).
 
 ---
 
@@ -45,6 +69,21 @@ contributing, read the **[contribution guidelines](CONTRIBUTING.md)** and the
 Use the repository issue forms for bugs and feature requests. Security issues
 must be reported privately as described in the **[security policy](SECURITY.md)**.
 
+## Code quality and testing
+
+The component's own PHP code is analysed with **PHPStan 2.x at level 9**, using [the project configuration](phpstan.neon.dist). Third-party libraries and `vendor/` are outside the analysis scope. The [baseline](phpstan-baseline.neon) currently contains three targeted exclusions for unused constructor parameters required by Joomla's router factory; it is not empty.
+
+The [Test and Build Package workflow](.github/workflows/build-package.yml) runs:
+
+- PHP syntax checks, PHPUnit tests and coverage reporting on PHP 8.4.
+- PHPStan, PSR-12 checks and CSS linting.
+- XML, translation, dependency and package validation.
+- Fresh installation, update and migration smoke tests on Joomla 6 with MySQL.
+
+Additional workflows run [Psalm taint analysis](.github/workflows/psalm.yml), [Semgrep](.github/workflows/semgrep.yml), [Trivy](.github/workflows/trivy.yml) and [CodeQL](.github/workflows/codeql.yml). Automated checks complement manual Joomla UI testing; Playwright is not currently part of the committed CI workflows.
+
+For local commands and test setup, see [CONTRIBUTING.md](CONTRIBUTING.md) and [TESTING.md](TESTING.md).
+
 ---
 
 ## Migration Notes
@@ -63,15 +102,6 @@ Manual SQL is not required during a normal migration. It is reserved for diagnos
 - Treat signed preview links as private. Anyone with a valid link to a writable preview can save records until it expires, even without signing in.
 - Joomla controls the visibility of article titles and authors. Set the article and category access levels separately. A view restricted to the user's own records does not hide article metadata in Joomla listings.
 - Replace older wizard menu items pointing directly to a storage with menu items targeting the corresponding view.
-
-## Download
-
-1. Go to the **Releases** section
-2. Select the latest version
-3. Download the release asset named `com_contentbuilderng-<version>.zip`
-4. Install via the Joomla Extension Manager
-
-> The automatically generated GitHub **Source code (zip)** archive is a development snapshot, not an installable Joomla package.
 
 ---
 
