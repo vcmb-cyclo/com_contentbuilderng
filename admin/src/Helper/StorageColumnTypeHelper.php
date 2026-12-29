@@ -114,7 +114,7 @@ final class StorageColumnTypeHelper
             return null;
         }
 
-        $size = (int) $size;
+        $size = CastHelper::toInt($size);
 
         if ($size < 1) {
             return self::defaultSize($type);
@@ -306,7 +306,7 @@ final class StorageColumnTypeHelper
             };
         }
 
-        $definition = trim((string) $columnDefinition);
+        $definition = trim(CastHelper::toString($columnDefinition));
         if (preg_match('/\bNOT\s+NULL\b/i', $definition)) {
             return false;
         }
@@ -336,9 +336,9 @@ final class StorageColumnTypeHelper
         }
 
         if (is_array($columnDefinition)) {
-            $rawType = (string) ($columnDefinition['Type'] ?? $columnDefinition['type'] ?? '');
+            $rawType = CastHelper::toString($columnDefinition['Type'] ?? $columnDefinition['type'] ?? '');
         } else {
-            $rawType = (string) $columnDefinition;
+            $rawType = CastHelper::toString($columnDefinition);
         }
 
         $rawType = strtolower(trim($rawType));

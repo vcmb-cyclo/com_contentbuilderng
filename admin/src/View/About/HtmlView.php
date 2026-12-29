@@ -11,6 +11,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\About;
 
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
@@ -255,13 +256,13 @@ class HtmlView extends BaseHtmlView
                 $manifestData = json_decode($manifestCache, true);
 
                 if (json_last_error() === JSON_ERROR_NONE && is_array($manifestData)) {
-                    $versionInformation['version'] = (string) ($manifestData['version'] ?? '');
-                    $versionInformation['creationDate'] = (string) ($manifestData['creationDate'] ?? '');
-                    $versionInformation['author'] = (string) ($manifestData['author'] ?? '');
-                    $versionInformation['copyright'] = (string) ($manifestData['copyright'] ?? '');
-                    $versionInformation['license'] = (string) ($manifestData['license'] ?? '');
-                    $versionInformation['buildType'] = (string) ($manifestData['buildType'] ?? '');
-                    $versionInformation['buildTimestamp'] = (string) ($manifestData['buildTimestamp'] ?? '');
+                    $versionInformation['version'] = CastHelper::toString($manifestData['version'] ?? '');
+                    $versionInformation['creationDate'] = CastHelper::toString($manifestData['creationDate'] ?? '');
+                    $versionInformation['author'] = CastHelper::toString($manifestData['author'] ?? '');
+                    $versionInformation['copyright'] = CastHelper::toString($manifestData['copyright'] ?? '');
+                    $versionInformation['license'] = CastHelper::toString($manifestData['license'] ?? '');
+                    $versionInformation['buildType'] = CastHelper::toString($manifestData['buildType'] ?? '');
+                    $versionInformation['buildTimestamp'] = CastHelper::toString($manifestData['buildTimestamp'] ?? '');
                 }
             }
         } catch (\Throwable $e) {
@@ -313,7 +314,7 @@ class HtmlView extends BaseHtmlView
     /** @return array<string, int|string> */
     private function getPackedPayloadReport(AdministratorApplication $app): array
     {
-        $source = trim((string) $app->getInput()->get('packed_source', '', 'cmd'));
+        $source = trim(CastHelper::toString($app->getInput()->get('packed_source', '', 'cmd')));
         $recordId = $app->getInput()->getInt('id', 0);
 
         if (!in_array($source, ['elements', 'forms'], true) || $recordId <= 0) {
@@ -448,8 +449,8 @@ class HtmlView extends BaseHtmlView
                 || $language->load($languageExtension, JPATH_ADMINISTRATOR)
                 || $language->load($languageExtension, JPATH_SITE);
 
-            $name = trim((string) ($manifest['name'] ?? $row['name'] ?? ''));
-            $description = trim((string) ($manifest['description'] ?? ''));
+            $name = trim(CastHelper::toString($manifest['name'] ?? $row['name'] ?? ''));
+            $description = trim(CastHelper::toString($manifest['description'] ?? ''));
             $description = trim(strip_tags(Text::_($description)));
             $description = preg_replace('/\s+/', ' ', $description) ?? $description;
             $pluginInfo = $this->getPluginInfo($group, $element);
@@ -459,7 +460,7 @@ class HtmlView extends BaseHtmlView
                 'name' => $name !== '' ? Text::_($name) : Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE'),
                 'group' => $group,
                 'element' => $element,
-                'version' => (string) ($manifest['version'] ?? ''),
+                'version' => CastHelper::toString($manifest['version'] ?? ''),
                 'enabled' => (int) ($row['enabled'] ?? 0) === 1,
                 'description' => $description !== '' ? $description : Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE'),
                 'category' => Text::_($pluginInfo['category']),
@@ -482,7 +483,8 @@ class HtmlView extends BaseHtmlView
 
         return array_values(array_filter(
             $plugins,
-            static fn(array $plugin): bool => stripos((string) ($plugin['name'] ?? ''), $filter) !== false
+            static fn(mixed $plugin): bool => is_array($plugin)
+                && stripos(CastHelper::toString($plugin['name'] ?? ''), $filter) !== false
         ));
     }
 
@@ -526,7 +528,7 @@ class HtmlView extends BaseHtmlView
         ];
     }
 
-    /** @return list<mixed> */
+    /** @return list<array<string, bool|string>> */
     private function getInstalledPhpLibraries(): array
     {
         $componentRoot = JPATH_ADMINISTRATOR . '/components/com_contentbuilderng';
@@ -540,7 +542,7 @@ class HtmlView extends BaseHtmlView
 
         usort(
             $libraries,
-            static fn(array $a, array $b): int => strcmp($a['name'], $b['name'])
+            static fn(array $a, array $b): int => strcmp((string) $a['name'], (string) $b['name'])
         );
 
         return $libraries;
@@ -556,7 +558,8 @@ class HtmlView extends BaseHtmlView
             $installedData = include $installedPhp;
 
             if (is_array($installedData)) {
-                $rootPackageName = (string) ($installedData['root']['name'] ?? '');
+                $rootPackage = (array) ($installedData['root'] ?? []);
+                $rootPackageName = CastHelper::toString($rootPackage['name'] ?? '');
                 $versions = $installedData['versions'] ?? [];
 
                 if (is_array($versions)) {
@@ -575,7 +578,7 @@ class HtmlView extends BaseHtmlView
 
                         $libraries[] = [
                             'name' => (string) $packageName,
-                            'version' => (string) ($packageData['pretty_version'] ?? $packageData['version'] ?? ''),
+                            'version' => CastHelper::toString($packageData['pretty_version'] ?? $packageData['version'] ?? ''),
                             'is_dev' => (bool) ($packageData['dev_requirement'] ?? false),
                         ];
                     }
@@ -600,7 +603,7 @@ class HtmlView extends BaseHtmlView
                                 continue;
                             }
 
-                            $packageName = (string) ($package['name'] ?? '');
+                            $packageName = CastHelper::toString($package['name'] ?? '');
 
                             if ($packageName === '') {
                                 continue;
@@ -612,7 +615,7 @@ class HtmlView extends BaseHtmlView
 
                             $libraries[] = [
                                 'name' => $packageName,
-                                'version' => (string) ($package['version'] ?? ''),
+                                'version' => CastHelper::toString($package['version'] ?? ''),
                                 'is_dev' => false,
                             ];
                         }
@@ -654,7 +657,7 @@ class HtmlView extends BaseHtmlView
                     continue;
                 }
 
-                $packageName = (string) ($package['name'] ?? '');
+                $packageName = CastHelper::toString($package['name'] ?? '');
 
                 if ($packageName === '') {
                     continue;
@@ -662,7 +665,7 @@ class HtmlView extends BaseHtmlView
 
                 $libraries[] = [
                     'name' => $packageName,
-                    'version' => (string) ($package['version'] ?? ''),
+                    'version' => CastHelper::toString($package['version'] ?? ''),
                     'is_dev' => false,
                 ];
             }
@@ -671,7 +674,7 @@ class HtmlView extends BaseHtmlView
         return $libraries;
     }
 
-    /** @param array<mixed> $libraries */
+    /** @param list<array<string, bool|string>> $libraries */
     private function mergeDirectRequirements(array &$libraries, string $componentRoot): void
     {
         $composerJson = $componentRoot . '/composer.json';
@@ -695,7 +698,7 @@ class HtmlView extends BaseHtmlView
         $indexed = [];
 
         foreach ($libraries as $index => $library) {
-            $name = (string) ($library['name'] ?? '');
+            $name = CastHelper::toString($library['name'] ?? '');
 
             if ($name === '') {
                 continue;
@@ -708,8 +711,8 @@ class HtmlView extends BaseHtmlView
     }
 
     /**
-     * @param array<string, int|string> $indexed
-     * @param array<mixed> $libraries
+     * @param array<string, int> $indexed
+     * @param list<array<string, bool|string>> $libraries
      */
     private function mergeRequirementSet(array &$libraries, array &$indexed, mixed $requirements, bool $isDev): void
     {
@@ -725,7 +728,7 @@ class HtmlView extends BaseHtmlView
                 continue;
             }
 
-            $constraintValue = (string) $constraint;
+            $constraintValue = CastHelper::toString($constraint);
 
             if (isset($indexed[$name])) {
                 $existingIndex = $indexed[$name];
@@ -780,14 +783,14 @@ class HtmlView extends BaseHtmlView
                 continue;
             }
 
-            $name = (string) ($asset['name'] ?? '');
-            $uri = (string) ($asset['uri'] ?? '');
+            $name = CastHelper::toString($asset['name'] ?? '');
+            $uri = CastHelper::toString($asset['uri'] ?? '');
 
             if (!str_contains(strtolower($name . ' ' . $uri), 'coloris')) {
                 continue;
             }
 
-            $type = strtolower((string) ($asset['type'] ?? ''));
+            $type = strtolower(CastHelper::toString($asset['type'] ?? ''));
 
             if ($type !== 'script' && $type !== 'style') {
                 continue;

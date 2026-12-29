@@ -54,9 +54,13 @@ class HtmlView extends BaseHtmlView
     {
         /** @var UsersModel $model */
         $model = $this->getModel();
-        $this->items      = $model->getItems();
+        /** @var array<mixed> $items */
+        $items            = $model->getItems();
+        $this->items      = $items;
         $this->pagination = $model->getPagination();
-        $this->state      = $model->getState();
+        /** @var \Joomla\Registry\Registry $state */
+        $state            = $model->getState();
+        $this->state      = $state;
 
         // Toolbar
         $input = $this->getApp()->getInput();

@@ -25,7 +25,7 @@ use CB\Component\Contentbuilderng\Administrator\Model\UserModel;
 
 class HtmlView extends BaseHtmlView
 {
-    /** @var mixed */
+    /** @var \stdClass|null */
     public $subject;
 
     private function getApp(): CMSApplicationInterface

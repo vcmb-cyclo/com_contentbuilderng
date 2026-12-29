@@ -14,6 +14,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Helper\Audit;
 
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\Database\DatabaseInterface;
 
 final class MenuViewAuditHelper
@@ -69,9 +70,9 @@ final class MenuViewAuditHelper
 
             $target = trim((string) ($query['task'] ?? $query['view'] ?? 'list.display'));
             $formIdFromLink = (int) ($query['id'] ?? 0);
-            $formIdFromParams = (int) self::extractMenuParam($params, 'form_id', 0);
+            $formIdFromParams = CastHelper::toInt(self::extractMenuParam($params, 'form_id', 0));
             $formIdsFromParams = self::normalizeIdList(self::extractMenuParam($params, 'forms', []));
-            $recordId = (int) ($query['record_id'] ?? self::extractMenuParam($params, 'record_id', 0));
+            $recordId = CastHelper::toInt($query['record_id'] ?? self::extractMenuParam($params, 'record_id', 0));
             $issuesForMenu = [];
 
             if ($formIdFromLink > 0 && $formIdFromParams > 0 && $formIdFromLink !== $formIdFromParams) {
@@ -144,7 +145,7 @@ final class MenuViewAuditHelper
 
     /**
      * @param mixed $params
-     * @return array<string,mixed>
+     * @return array<mixed>
      */
     public static function decodeMenuParams($params): array
     {
@@ -204,7 +205,7 @@ final class MenuViewAuditHelper
         $ids = array_values(
             array_unique(
                 array_filter(
-                    array_map('intval', $value),
+                    array_map(CastHelper::toInt(...), $value),
                     static fn(int $id): bool => $id > 0
                 )
             )

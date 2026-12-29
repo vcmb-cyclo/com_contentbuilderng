@@ -14,6 +14,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\Storagewizard;
 
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Toolbar\ToolbarHelper;
@@ -87,7 +88,7 @@ class HtmlView extends BaseHtmlView
         $this->steps = StorageWizardService::STEPS;
 
         $db = $this->getDatabase();
-        $storageId = (int) ($this->wizardState['storage_id'] ?? 0);
+        $storageId = CastHelper::toInt($this->wizardState['storage_id'] ?? 0);
 
         if ($storageId < 1) {
             // Comme sur l'écran Storage classique : ne proposer le choix
@@ -126,7 +127,7 @@ class HtmlView extends BaseHtmlView
             $this->fieldCount = (int) $db->loadResult();
         }
 
-        $formId = (int) ($this->wizardState['form_id'] ?? 0);
+        $formId = CastHelper::toInt($this->wizardState['form_id'] ?? 0);
 
         if ($formId > 0) {
             $formQuery = $db->getQuery(true)

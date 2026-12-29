@@ -15,6 +15,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Controller;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Language\Text;
@@ -64,8 +65,8 @@ class DatatableController extends BaseController
         $storageId = (int) $this->input->getInt('id', 0);
 
         if ($storageId < 1) {
-            $jform = $this->input->post->get('jform', [], 'array');
-            $storageId = (int) ($jform['id'] ?? 0);
+            $jform = (array) $this->input->post->get('jform', [], 'array');
+            $storageId = CastHelper::toInt($jform['id'] ?? 0);
         }
 
         if (!$storageId) {
@@ -110,8 +111,8 @@ class DatatableController extends BaseController
         $storageId = (int) $this->input->getInt('id', 0);
 
         if ($storageId < 1) {
-            $jform = $this->input->post->get('jform', [], 'array');
-            $storageId = (int) ($jform['id'] ?? 0);
+            $jform = (array) $this->input->post->get('jform', [], 'array');
+            $storageId = CastHelper::toInt($jform['id'] ?? 0);
         }
 
         if (!$storageId) {

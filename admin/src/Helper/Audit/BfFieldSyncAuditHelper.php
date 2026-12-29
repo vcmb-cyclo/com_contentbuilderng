@@ -223,7 +223,7 @@ final class BfFieldSyncAuditHelper
             }
 
             $sourceName = '';
-            if (isset($sourceForm->properties) && isset($sourceForm->properties->name)) {
+            if (isset($sourceForm->properties) && is_object($sourceForm->properties) && isset($sourceForm->properties->name)) {
                 $sourceName = trim((string) $sourceForm->properties->name);
             }
 

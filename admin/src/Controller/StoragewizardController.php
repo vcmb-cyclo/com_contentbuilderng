@@ -14,6 +14,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Controller;
 
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
@@ -98,7 +99,7 @@ final class StoragewizardController extends BaseController
 
         $wizardService = $this->getWizardService();
         $state = $wizardService->getState();
-        $currentStep = (string) ($state['current_step'] ?? StorageWizardService::STEP_STORAGE);
+        $currentStep = CastHelper::toString($state['current_step'] ?? StorageWizardService::STEP_STORAGE);
         $currentIndex = $wizardService->stepIndex($currentStep);
 
         // Ne jamais redescendre jusqu'à l'étape "storage" : saveStorage() crée
@@ -273,7 +274,7 @@ final class StoragewizardController extends BaseController
         $pendingStorageInput = $state['pending_storage_input'] ?? [];
         $wizardService->saveState($state);
 
-        if (!is_array($pendingStorageInput) || trim((string) ($pendingStorageInput['name'] ?? '')) === '') {
+        if (!is_array($pendingStorageInput) || trim(CastHelper::toString($pendingStorageInput['name'] ?? '')) === '') {
             $state['storage_substep'] = StorageWizardService::SUBSTEP_NAME;
             $wizardService->saveState($state);
             $this->redirectToWizard(Text::_('COM_CONTENTBUILDERNG_WIZARD_STORAGE_FIELDS_REQUIRED'), 'error');
@@ -282,9 +283,9 @@ final class StoragewizardController extends BaseController
         }
 
         $this->createStorage(
-            trim((string) $pendingStorageInput['name']),
-            trim((string) ($pendingStorageInput['title'] ?? '')),
-            trim((string) ($pendingStorageInput['bytable'] ?? ''))
+            trim(CastHelper::toString($pendingStorageInput['name'])),
+            trim(CastHelper::toString($pendingStorageInput['title'] ?? '')),
+            trim(CastHelper::toString($pendingStorageInput['bytable'] ?? ''))
         );
     }
 
@@ -335,8 +336,8 @@ final class StoragewizardController extends BaseController
 
         $wizardService = $this->getWizardService();
         $state = $wizardService->getState();
-        $substep = (string) ($state['storage_substep'] ?? StorageWizardService::SUBSTEP_MODE);
-        $mode = (string) ($state['storage_mode'] ?? '');
+        $substep = CastHelper::toString($state['storage_substep'] ?? StorageWizardService::SUBSTEP_MODE);
+        $mode = CastHelper::toString($state['storage_mode'] ?? '');
 
         $state['storage_substep'] = match ($substep) {
             StorageWizardService::SUBSTEP_PICK_EXISTING,
@@ -438,7 +439,7 @@ final class StoragewizardController extends BaseController
     {
         $wizardService = $this->getWizardService();
         $wizardState = $wizardService->getState();
-        $creationMode = (string) ($wizardState['creation_mode'] ?? '');
+        $creationMode = CastHelper::toString($wizardState['creation_mode'] ?? '');
         $db = $this->getComponent()->getContainer()->get(DatabaseInterface::class);
 
         $query = $db->getQuery(true)
@@ -494,7 +495,7 @@ final class StoragewizardController extends BaseController
             return;
         }
 
-        $storageId = (int) $model->getState($model->getName() . '.id', 0);
+        $storageId = CastHelper::toInt($model->getState($model->getName() . '.id', 0));
 
         if (!$storageId) {
             $this->redirectToWizard(Text::_('COM_CONTENTBUILDERNG_ERROR'), 'error');
@@ -553,7 +554,7 @@ final class StoragewizardController extends BaseController
 
         $wizardService = $this->getWizardService();
         $state = $wizardService->getState();
-        $storageId = (int) ($state['storage_id'] ?? 0);
+        $storageId = CastHelper::toInt($state['storage_id'] ?? 0);
 
         if (!$storageId) {
             $this->redirectToWizard(Text::_('COM_CONTENTBUILDERNG_WIZARD_NO_STORAGE'), 'error');
@@ -593,7 +594,7 @@ final class StoragewizardController extends BaseController
 
         $wizardService = $this->getWizardService();
         $state = $wizardService->getState();
-        $storageId = (int) ($state['storage_id'] ?? 0);
+        $storageId = CastHelper::toInt($state['storage_id'] ?? 0);
 
         if (!$storageId) {
             $this->redirectToWizard(Text::_('COM_CONTENTBUILDERNG_WIZARD_NO_STORAGE'), 'error');
@@ -639,7 +640,7 @@ final class StoragewizardController extends BaseController
         $wizardService = $this->getWizardService();
         $state = $wizardService->getState();
 
-        if ((int) ($state['form_id'] ?? 0) < 1) {
+        if (CastHelper::toInt($state['form_id'] ?? 0) < 1) {
             $this->redirectToWizard(Text::_('COM_CONTENTBUILDERNG_WIZARD_NO_FORM'), 'error');
 
             return;

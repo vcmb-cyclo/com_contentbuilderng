@@ -14,6 +14,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Helper\Audit;
 
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Date\Date;
 
 final class DatabaseAuditReportBuilder
@@ -109,8 +110,8 @@ final class DatabaseAuditReportBuilder
                 continue;
             }
 
-            $bfMissingInCbTotal += (int) ($bfFieldSyncIssue['missing_count'] ?? 0);
-            $bfOrphanInCbTotal += (int) ($bfFieldSyncIssue['orphan_count'] ?? 0);
+            $bfMissingInCbTotal += CastHelper::toInt($bfFieldSyncIssue['missing_count'] ?? 0);
+            $bfOrphanInCbTotal += CastHelper::toInt($bfFieldSyncIssue['orphan_count'] ?? 0);
         }
 
         $duplicateToDrop = 0;
@@ -134,7 +135,7 @@ final class DatabaseAuditReportBuilder
                 continue;
             }
 
-            $invalidDatetimeSortRows += (int) ($invalidDatetimeSortIssue['invalid_count'] ?? 0);
+            $invalidDatetimeSortRows += CastHelper::toInt($invalidDatetimeSortIssue['invalid_count'] ?? 0);
         }
         $contentRecordDuplicateRowsToRemove = 0;
         foreach ($contentRecordDuplicateIssues as $contentRecordDuplicateIssue) {
@@ -157,7 +158,7 @@ final class DatabaseAuditReportBuilder
                 continue;
             }
 
-            $invalidGeneratedArticleCategoryRows += (int) ($generatedArticleCategoryIssue['invalid_article_count'] ?? 0);
+            $invalidGeneratedArticleCategoryRows += CastHelper::toInt($generatedArticleCategoryIssue['invalid_article_count'] ?? 0);
         }
 
         $formAuditIssueForms = 0;
@@ -171,13 +172,13 @@ final class DatabaseAuditReportBuilder
 
             $hasIssues = false;
             foreach ((array) ($formAudit['checks'] ?? []) as $check) {
-                if (!is_array($check) || (string) ($check['status'] ?? '') === 'ok') {
+                if (!is_array($check) || CastHelper::toString($check['status'] ?? '') === 'ok') {
                     continue;
                 }
 
                 $hasIssues = true;
                 $formAuditIssueChecks++;
-                if ((string) ($check['status'] ?? '') === 'error') {
+                if (CastHelper::toString($check['status'] ?? '') === 'error') {
                     $formAuditIssueErrors++;
                 } else {
                     $formAuditIssueWarnings++;
@@ -193,7 +194,7 @@ final class DatabaseAuditReportBuilder
             + count($historicalTables)
             + count($historicalMenuEntries)
             + count($tableEncodingIssues)
-            + (int) ($packedDataAudit['candidates'] ?? 0)
+            + CastHelper::toInt($packedDataAudit['candidates'] ?? 0)
             + count($columnEncodingIssues)
             + $mixedCollationIssueGroups
             + count($missingAuditColumns)
@@ -220,7 +221,7 @@ final class DatabaseAuditReportBuilder
             + count($historicalTables)
             + count($historicalMenuEntries)
             + count($tableEncodingIssues)
-            + ((int) ($packedDataAudit['candidates'] ?? 0) > 0 ? 1 : 0)
+            + (CastHelper::toInt($packedDataAudit['candidates'] ?? 0) > 0 ? 1 : 0)
             + count($columnEncodingIssues)
             + $mixedCollationIssueGroups
             + count($missingAuditColumns)
@@ -283,7 +284,7 @@ final class DatabaseAuditReportBuilder
                 'historical_tables' => count($historicalTables),
                 'historical_menu_entries' => count($historicalMenuEntries),
                 'table_encoding_issues' => count($tableEncodingIssues),
-                'packed_data_candidates' => (int) ($packedDataAudit['candidates'] ?? 0),
+                'packed_data_candidates' => CastHelper::toInt($packedDataAudit['candidates'] ?? 0),
                 'column_encoding_issues' => count($columnEncodingIssues),
                 'mixed_table_collations' => $mixedCollationIssueGroups,
                 'missing_audit_column_tables' => count($missingAuditColumns),

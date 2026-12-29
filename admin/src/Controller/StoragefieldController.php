@@ -20,6 +20,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Controller;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Extension\ContentbuilderngComponent;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Application\CMSApplicationInterface;
@@ -77,12 +78,12 @@ class StoragefieldController extends BaseController
         }
 
         // Les données peuvent venir en POST "jform" (recommandé) ou en POST direct.
-        $jform = $this->input->post->get('jform', [], 'array');
+        $jform = (array) $this->input->post->get('jform', [], 'array');
 
-        $fieldname  = trim((string) ($jform['fieldname'] ?? $this->input->post->getString('fieldname', '')));
-        $fieldtitle = trim((string) ($jform['fieldtitle'] ?? $this->input->post->getString('fieldtitle', '')));
-        $isGroup    = (int)   ($jform['is_group'] ?? $this->input->post->getInt('is_group', 0));
-        $groupDef   = (string)($jform['group_definition'] ?? $this->input->post->getString('group_definition', ''));
+        $fieldname  = trim(CastHelper::toString($jform['fieldname'] ?? $this->input->post->getString('fieldname', '')));
+        $fieldtitle = trim(CastHelper::toString($jform['fieldtitle'] ?? $this->input->post->getString('fieldtitle', '')));
+        $isGroup    = CastHelper::toInt($jform['is_group'] ?? $this->input->post->getInt('is_group', 0));
+        $groupDef   = CastHelper::toString($jform['group_definition'] ?? $this->input->post->getString('group_definition', ''));
 
         if ($fieldname === '') {
             $this->setRedirect(

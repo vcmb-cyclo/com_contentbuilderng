@@ -14,6 +14,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\Storages;
 
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -35,13 +36,13 @@ class HtmlView extends BaseHtmlView
     /** @var mixed */
     public $previewLinks;
 
-    /** @var mixed */
+    /** @var array<int, object> */
     protected $items;
     /** @var \Joomla\CMS\Pagination\Pagination|null */
     protected $pagination;
-    /** @var mixed */
+    /** @var \Joomla\Registry\Registry|null */
     protected $state;
-    /** @var mixed */
+    /** @var array<string, string> */
     protected $lists;
     /** @var bool|null */
     protected $ordering;
@@ -77,19 +78,23 @@ class HtmlView extends BaseHtmlView
 
         try {
             // Récupération des données du modèle
-            $this->items      = (array) ($model->getItems() ?? []);
+            /** @var array<int, object> $items */
+            $items            = (array) ($model->getItems() ?? []);
+            $this->items      = $items;
             $this->pagination = $model->getPagination();
-            $this->state      = $model->getState();
+            /** @var \Joomla\Registry\Registry $state */
+            $state            = $model->getState();
+            $this->state      = $state;
         } catch (\Throwable $e) {
             throw new \RuntimeException($e->getMessage(), (int) $e->getCode(), $e);
         }
 
         // Préparation des filtres et tris (Joomla standard)
-        $this->lists['order_Dir'] = (string) $this->state->get('list.direction', 'ASC');
-        $this->lists['order']     = (string) $this->state->get('list.ordering', 'a.ordering');
+        $this->lists['order_Dir'] = CastHelper::toString($state->get('list.direction', 'ASC'));
+        $this->lists['order']     = CastHelper::toString($state->get('list.ordering', 'a.ordering'));
 
         // Si tu as un filtre published standard
-        $this->lists['state']     = HTMLHelper::_('grid.state', (string) $this->state->get('filter.state', ''));
+        $this->lists['state']     = CastHelper::toString(HTMLHelper::_('grid.state', CastHelper::toString($state->get('filter.state', ''))));
 
         // Ton flag ordering (ton template compare à "ordering" mais toi tu utilises souvent "a.ordering")
         $this->ordering = ($this->lists['order'] === 'a.ordering' || $this->lists['order'] === 'ordering');
@@ -119,7 +124,7 @@ class HtmlView extends BaseHtmlView
     {
         $app = $this->getApp();
         $identity = $app->getIdentity();
-        $secret = (string) $app->get('secret');
+        $secret = CastHelper::toString($app->get('secret'));
 
         if ($secret === '') {
             return [];

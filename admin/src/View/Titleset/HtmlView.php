@@ -6,6 +6,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\Titleset;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Model\TitlesetModel;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Document\HtmlDocument;
@@ -48,7 +49,7 @@ final class HtmlView extends BaseHtmlView
             /** @var Toolbar $toolbar */
             $toolbar = $document->getToolbar('toolbar');
             $toolbar->linkButton('titleset-duplicate')
-                ->url(Route::_('index.php?option=com_contentbuilderng&view=titleset&filename=' . rawurlencode((string) $this->data['filename']) . '&source=provided&duplicate=1', false))
+                ->url(Route::_('index.php?option=com_contentbuilderng&view=titleset&filename=' . rawurlencode(CastHelper::toString($this->data['filename'])) . '&source=provided&duplicate=1', false))
                 ->text('COM_CONTENTBUILDERNG_TITLESETS_DUPLICATE')
                 ->icon('icon-copy')
                 ->attributes(['title' => Text::_('COM_CONTENTBUILDERNG_TITLESETS_DUPLICATE_DESC')]);

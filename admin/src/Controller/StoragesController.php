@@ -22,6 +22,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Controller;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\MVC\Controller\AdminController;
@@ -105,7 +106,7 @@ final class StoragesController extends AdminController
         $this->checkToken();
 
         $cid = (array) $this->input->get('cid', [], 'array');
-        $cid = array_values(array_filter(array_map('intval', $cid)));
+        $cid = array_values(array_filter(array_map(CastHelper::toInt(...), $cid)));
 
         Logger::debug('Click Copy action', [
             'task' => $this->input->getCmd('task'),

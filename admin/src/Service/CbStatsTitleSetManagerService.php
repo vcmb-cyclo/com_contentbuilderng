@@ -123,7 +123,7 @@ final class CbStatsTitleSetManagerService
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param array<mixed> $data
      * @return array{valid: bool, errors: list<string>, titles: array<string, string>, config: array<string, string>, type: string}
      */
     public function validate(array $data): array
@@ -164,7 +164,7 @@ final class CbStatsTitleSetManagerService
         return ['valid' => $errors === [], 'errors' => $errors, 'titles' => $titles, 'config' => $config, 'type' => $type];
     }
 
-    /** @param array<string, mixed> $data */
+    /** @param array<mixed> $data */
     public function save(array $data): string
     {
         if (trim((string) ($data['name'] ?? '')) === '') {
@@ -212,7 +212,7 @@ final class CbStatsTitleSetManagerService
         return $filename;
     }
 
-    /** @param array<string, mixed> $data */
+    /** @param array<mixed> $data */
     public function saveCopy(array $data): string
     {
         $data['filename'] = $this->suggestCopyFilename(
@@ -467,7 +467,7 @@ final class CbStatsTitleSetManagerService
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param array<mixed> $data
      * @param array<string, string> $titles
      * @param array<string, string> $config
      */

@@ -37,7 +37,7 @@ final class FormSourceFactory
             return false;
         }
 
-        $secret = (string) $app->get('secret');
+        $secret = CastHelper::toString($app->get('secret'));
         if ($secret === '') {
             return false;
         }
@@ -81,6 +81,7 @@ final class FormSourceFactory
      */
     public static function getForm(string $type, $referenceId)
     {
+        /** @var array<string, array<int, \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng|null>> $cache */
         static $cache = [];
 
         $type = trim($type);
@@ -96,9 +97,6 @@ final class FormSourceFactory
 
         $resolved = self::createKnownTypeForm($type, $referenceId);
 
-        if (!is_array($cache)) {
-            $cache = [];
-        }
         $cache[$type][$referenceId] = $resolved;
 
         return is_object($resolved) ? $resolved : null;

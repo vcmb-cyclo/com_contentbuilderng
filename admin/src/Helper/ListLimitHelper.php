@@ -17,8 +17,8 @@ final class ListLimitHelper
 
     public static function getGlobalDefault(): int
     {
-        $value = (int) ComponentHelper::getParams('com_contentbuilderng')
-            ->get('default_list_limit', self::FACTORY_DEFAULT);
+        $value = CastHelper::toInt(ComponentHelper::getParams('com_contentbuilderng')
+            ->get('default_list_limit', self::FACTORY_DEFAULT));
 
         return $value >= self::ALL ? $value : self::FACTORY_DEFAULT;
     }
@@ -26,8 +26,8 @@ final class ListLimitHelper
     /** @return list<int> */
     public static function getPaginationChoices(): array
     {
-        $configured = (string) ComponentHelper::getParams('com_contentbuilderng')
-            ->get('pagination_choices', self::FACTORY_CHOICES);
+        $configured = CastHelper::toString(ComponentHelper::getParams('com_contentbuilderng')
+            ->get('pagination_choices', self::FACTORY_CHOICES));
 
         try {
             return self::parsePaginationChoices($configured);
@@ -107,7 +107,7 @@ final class ListLimitHelper
             return self::INHERIT;
         }
 
-        return max(self::INHERIT, (int) $value);
+        return max(self::INHERIT, CastHelper::toInt($value));
     }
 
     public static function resolveViewValue(mixed $value, ?int $globalDefault = null): int
@@ -121,16 +121,16 @@ final class ListLimitHelper
 
     public static function resolveMenuValue(mixed $value, int $viewDefault): int
     {
-        if ($value === null || $value === '' || (int) $value < self::ALL) {
+        if ($value === null || $value === '' || CastHelper::toInt($value) < self::ALL) {
             return max(self::ALL, $viewDefault);
         }
 
-        return (int) $value;
+        return CastHelper::toInt($value);
     }
 
     public static function normalizeRuntimeValue(mixed $value, int $fallback): int
     {
-        $value = (int) $value;
+        $value = CastHelper::toInt($value);
 
         return $value >= self::ALL ? $value : max(self::ALL, $fallback);
     }

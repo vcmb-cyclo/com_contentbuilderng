@@ -14,6 +14,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Helper\Audit;
 
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
 
@@ -126,7 +127,7 @@ final class GeneratedArticleCategoryAuditHelper
         if ($selectedFormIds !== []) {
             $issues = array_values(array_filter(
                 $issues,
-                static fn(array $issue): bool => in_array((int) ($issue['form_id'] ?? 0), $selectedFormIds, true)
+                static fn(array $issue): bool => in_array(CastHelper::toInt($issue['form_id'] ?? 0), $selectedFormIds, true)
             ));
         }
 
@@ -152,12 +153,12 @@ final class GeneratedArticleCategoryAuditHelper
         }
 
         foreach ($issues as $issue) {
-            $formId = (int) ($issue['form_id'] ?? 0);
-            $targetCategoryId = self::resolveTargetCategoryId($db, $issue, (int) $fallbackCategory['id']);
+            $formId = CastHelper::toInt($issue['form_id'] ?? 0);
+            $targetCategoryId = self::resolveTargetCategoryId($db, $issue, CastHelper::toInt($fallbackCategory['id']));
             $entry = [
                 'form_id' => $formId,
-                'form_name' => (string) ($issue['form_name'] ?? ''),
-                'from_category_id' => (int) ($issue['default_category_id'] ?? 0),
+                'form_name' => CastHelper::toString($issue['form_name'] ?? ''),
+                'from_category_id' => CastHelper::toInt($issue['default_category_id'] ?? 0),
                 'to_category_id' => $targetCategoryId,
                 'articles_updated' => 0,
                 'assets_updated' => 0,
@@ -253,7 +254,7 @@ final class GeneratedArticleCategoryAuditHelper
     }
 
     /**
-     * @param array<mixed> $errors
+     * @param array<int, string> $errors
      * @return array<int,array<string,mixed>>
      */
     private static function loadInvalidArticles(DatabaseInterface $db, int $formId, array &$errors): array
@@ -396,7 +397,7 @@ final class GeneratedArticleCategoryAuditHelper
             ]));
         $db->setQuery($query);
         $db->execute();
-        $assetId = (int) $db->insertid();
+        $assetId = CastHelper::toInt($db->insertid());
 
         if ($assetId <= 0) {
             return false;
@@ -506,7 +507,7 @@ final class GeneratedArticleCategoryAuditHelper
     private static function resolveTargetCategoryId(DatabaseInterface $db, array $issue, int $fallbackCategoryId): int
     {
         if (!empty($issue['default_category_valid'])) {
-            return (int) ($issue['default_category_id'] ?? 0);
+            return CastHelper::toInt($issue['default_category_id'] ?? 0);
         }
 
         return $fallbackCategoryId;

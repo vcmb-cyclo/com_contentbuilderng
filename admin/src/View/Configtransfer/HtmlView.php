@@ -14,6 +14,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\Configtransfer;
 
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Document\HtmlDocument;
@@ -30,9 +31,9 @@ class HtmlView extends BaseHtmlView
     private const CONFIG_TRANSFER_SELECTION_STATE_KEY = 'com_contentbuilderng.configtransfer.selection';
     /** @var array<string, array<string, string>> */
     protected array $configSections = [];
-    /** @var array<mixed> */
+    /** @var array<array<mixed>> */
     protected array $forms = [];
-    /** @var array<mixed> */
+    /** @var array<array<mixed>> */
     protected array $storages = [];
     /** @var array<mixed> */
     protected array $selectedSections = [];
@@ -173,7 +174,7 @@ class HtmlView extends BaseHtmlView
             ->listCheck(false);
     }
 
-    /** @return array<mixed> */
+    /** @return array<array<mixed>> */
     private function loadForms(): array
     {
         try {
@@ -189,13 +190,13 @@ class HtmlView extends BaseHtmlView
                 ->from($db->quoteName('#__contentbuilderng_forms'))
                 ->order($db->quoteName('name') . ' ASC, ' . $db->quoteName('id') . ' ASC');
             $db->setQuery($query);
-            return (array) $db->loadAssocList();
+            return $db->loadAssocList() ?: [];
         } catch (\Throwable $e) {
             return [];
         }
     }
 
-    /** @return array<mixed> */
+    /** @return array<array<mixed>> */
     private function loadStorages(): array
     {
         try {
@@ -210,7 +211,7 @@ class HtmlView extends BaseHtmlView
                 ->from($db->quoteName('#__contentbuilderng_storages'))
                 ->order($db->quoteName('title') . ' ASC, ' . $db->quoteName('name') . ' ASC, ' . $db->quoteName('id') . ' ASC');
             $db->setQuery($query);
-            return (array) $db->loadAssocList();
+            return $db->loadAssocList() ?: [];
         } catch (\Throwable $e) {
             return [];
         }
@@ -219,16 +220,16 @@ class HtmlView extends BaseHtmlView
     private function hydrateSelectionState(AdministratorApplication $app): void
     {
         $selection = (array) $app->getUserState(self::CONFIG_TRANSFER_SELECTION_STATE_KEY, []);
-        $isTouched = (int) ($selection['touched'] ?? 0) === 1;
+        $isTouched = CastHelper::toInt($selection['touched'] ?? 0) === 1;
 
         $allowedSections = array_keys($this->configSections);
-        $allowedFormIds = array_values(array_filter(array_map(static fn(array $row): int => (int) ($row['id'] ?? 0), $this->forms), static fn(int $id): bool => $id > 0));
-        $allowedStorageIds = array_values(array_filter(array_map(static fn(array $row): int => (int) ($row['id'] ?? 0), $this->storages), static fn(int $id): bool => $id > 0));
+        $allowedFormIds = array_values(array_filter(array_map(static fn(array $row): int => CastHelper::toInt($row['id'] ?? 0), $this->forms), static fn(int $id): bool => $id > 0));
+        $allowedStorageIds = array_values(array_filter(array_map(static fn(array $row): int => CastHelper::toInt($row['id'] ?? 0), $this->storages), static fn(int $id): bool => $id > 0));
 
         $selectedSections = $this->normalizeSections((array) ($selection['sections'] ?? []), $allowedSections);
         $selectedFormIds = $this->normalizeIds((array) ($selection['form_ids'] ?? []), $allowedFormIds);
         $selectedStorageIds = $this->normalizeIds((array) ($selection['storage_ids'] ?? []), $allowedStorageIds);
-        $includeStorageContent = (int) ($selection['include_storage_content'] ?? 0) === 1;
+        $includeStorageContent = CastHelper::toInt($selection['include_storage_content'] ?? 0) === 1;
 
         if (!$isTouched) {
             $selectedSections = $allowedSections;
@@ -252,7 +253,7 @@ class HtmlView extends BaseHtmlView
         $clean = [];
 
         foreach ($values as $value) {
-            $key = strtolower((string) $value);
+            $key = strtolower(CastHelper::toString($value));
             $key = preg_replace('/[^a-z0-9_]/', '', $key) ?? '';
             if ($key !== '' && in_array($key, $allowed, true)) {
                 $clean[] = $key;
@@ -273,7 +274,7 @@ class HtmlView extends BaseHtmlView
         $clean = [];
 
         foreach ($values as $value) {
-            $id = (int) $value;
+            $id = CastHelper::toInt($value);
             if ($id > 0 && isset($allowedMap[$id])) {
                 $clean[] = $id;
             }

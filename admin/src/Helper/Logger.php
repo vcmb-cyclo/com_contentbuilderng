@@ -28,7 +28,7 @@ final class Logger
     private const LOG_FILE = 'com_contentbuilderng.log';
     private const MAX_ROTATED_FILES = 10;
     private static bool $registered = false;
-    /** @var array<mixed> */
+    /** @var array<int, array{time: string, level: string, category: string, message: string}> */
     private static array $requestEntries = [];
 
     private static function register(): void
@@ -46,7 +46,7 @@ final class Logger
     private static function applyJoomlaTimezone(): void
     {
         $app = RuntimeContextHelper::getApplication();
-        $offset = (string) $app->get('offset', 'UTC');
+        $offset = CastHelper::toString($app->get('offset', 'UTC'));
 
         try {
             $timezone = new \DateTimeZone($offset !== '' ? $offset : 'UTC');
@@ -59,7 +59,7 @@ final class Logger
     private static function resolveLogDirectory(): string
     {
         $app = RuntimeContextHelper::getApplication();
-        $logPath = trim((string) $app->get('log_path', ''));
+        $logPath = trim(CastHelper::toString($app->get('log_path', '')));
 
         if ($logPath === '') {
             $logPath = JPATH_ROOT . '/logs';

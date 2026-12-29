@@ -6,6 +6,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Controller;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Service\CbStatsTitleSetManagerService;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Language\Text;
@@ -38,7 +39,7 @@ final class TitlesetController extends BaseController
     {
         $this->checkToken();
         $this->assertAuthorized();
-        $data = $this->input->post->get('jform', [], 'array');
+        $data = (array) $this->input->post->get('jform', [], 'array');
 
         try {
             $filename = (new CbStatsTitleSetManagerService(JPATH_SITE))->saveCopy($data);
@@ -58,12 +59,12 @@ final class TitlesetController extends BaseController
     {
         $this->checkToken();
         $this->assertAuthorized();
-        $selected = $this->input->post->get('cid', [], 'array');
+        $selected = (array) $this->input->post->get('cid', [], 'array');
         $service = new CbStatsTitleSetManagerService(JPATH_SITE);
         $deleted = 0;
 
         foreach ($selected as $identifier) {
-            [$source, $filename] = array_pad(explode(':', (string) $identifier, 2), 2, '');
+            [$source, $filename] = array_pad(explode(':', CastHelper::toString($identifier), 2), 2, '');
             if ($source !== 'custom') {
                 continue;
             }
@@ -79,13 +80,13 @@ final class TitlesetController extends BaseController
     {
         $this->checkToken();
         $this->assertAuthorized();
-        $selected = $this->input->post->get('cid', [], 'array');
+        $selected = (array) $this->input->post->get('cid', [], 'array');
         $service = new CbStatsTitleSetManagerService(JPATH_SITE);
         $files = [];
 
         try {
             foreach ($selected as $identifier) {
-                [$source, $filename] = array_pad(explode(':', (string) $identifier, 2), 2, '');
+                [$source, $filename] = array_pad(explode(':', CastHelper::toString($identifier), 2), 2, '');
                 $files[] = [
                     'filename' => $filename,
                     'source' => $source,
@@ -210,10 +211,10 @@ final class TitlesetController extends BaseController
                     continue;
                 }
                 $uploads[] = [
-                    'name' => (string) ($file['name'] ?? ''),
-                    'tmp_name' => (string) ($file['tmp_name'] ?? ''),
-                    'error' => (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE),
-                    'size' => (int) ($file['size'] ?? 0),
+                    'name' => CastHelper::toString($file['name'] ?? ''),
+                    'tmp_name' => CastHelper::toString($file['tmp_name'] ?? ''),
+                    'error' => CastHelper::toInt($file['error'] ?? UPLOAD_ERR_NO_FILE),
+                    'size' => CastHelper::toInt($file['size'] ?? 0),
                 ];
             }
 
@@ -228,10 +229,10 @@ final class TitlesetController extends BaseController
 
         foreach ($names as $index => $name) {
             $uploads[] = [
-                'name' => (string) $name,
-                'tmp_name' => (string) ($temporaryNames[$index] ?? ''),
-                'error' => (int) ($errors[$index] ?? UPLOAD_ERR_NO_FILE),
-                'size' => (int) ($sizes[$index] ?? 0),
+                'name' => CastHelper::toString($name),
+                'tmp_name' => CastHelper::toString($temporaryNames[$index] ?? ''),
+                'error' => CastHelper::toInt($errors[$index] ?? UPLOAD_ERR_NO_FILE),
+                'size' => CastHelper::toInt($sizes[$index] ?? 0),
             ];
         }
 
@@ -242,7 +243,7 @@ final class TitlesetController extends BaseController
     {
         $this->checkToken();
         $this->assertAuthorized();
-        $data = $this->input->post->get('jform', [], 'array');
+        $data = (array) $this->input->post->get('jform', [], 'array');
         $result = (new CbStatsTitleSetManagerService(JPATH_SITE))->validate($data);
         $this->getApp()->setUserState('com_contentbuilderng.titleset.data', $data);
         $this->setMessage(
@@ -258,8 +259,8 @@ final class TitlesetController extends BaseController
     {
         $this->checkToken();
         $this->assertAuthorized();
-        $data = $this->input->post->get('jform', [], 'array');
-        (new CbStatsTitleSetManagerService(JPATH_SITE))->delete((string) ($data['filename'] ?? ''));
+        $data = (array) $this->input->post->get('jform', [], 'array');
+        (new CbStatsTitleSetManagerService(JPATH_SITE))->delete(CastHelper::toString($data['filename'] ?? ''));
         $this->setMessage(Text::_('COM_CONTENTBUILDERNG_TITLESETS_DELETED'));
         $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=titlesets', false));
     }
@@ -273,7 +274,7 @@ final class TitlesetController extends BaseController
     {
         $this->checkToken();
         $this->assertAuthorized();
-        $data = $this->input->post->get('jform', [], 'array');
+        $data = (array) $this->input->post->get('jform', [], 'array');
 
         try {
             $filename = (new CbStatsTitleSetManagerService(JPATH_SITE))->save($data);
@@ -305,6 +306,7 @@ final class TitlesetController extends BaseController
     private function validationErrorsMessage(array $errors, array $data = []): string
     {
         $messages = [];
+        $config = (array) ($data['config'] ?? []);
         foreach (array_unique($errors) as $error) {
             if (str_starts_with($error, 'config_')) {
                 $field = substr($error, 7);
@@ -312,7 +314,7 @@ final class TitlesetController extends BaseController
                 $messages[] = Text::sprintf(
                     'COM_CONTENTBUILDERNG_TITLESETS_ERROR_CONFIG_VALUE',
                     Text::_('COM_CONTENTBUILDERNG_CONFIG_' . $languageSuffix),
-                    trim((string) ($data['config'][$field] ?? '')),
+                    trim(CastHelper::toString($config[$field] ?? '')),
                     Text::_('COM_CONTENTBUILDERNG_CONFIG_' . $languageSuffix . '_DESC')
                 );
                 continue;

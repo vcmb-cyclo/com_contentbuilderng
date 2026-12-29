@@ -1520,7 +1520,7 @@ class StorageModel extends AdminModel
     /**
      * Extract header columns from an uploaded CSV/XLS/XLSX file.
      *
-     * @param array<string,mixed> $file
+     * @param array<mixed> $file
      * @return array<int,string>
      */
     public function extractHeaderColumnsFromUpload(array $file, string $delimiter = ',', string $repairEncoding = ''): array

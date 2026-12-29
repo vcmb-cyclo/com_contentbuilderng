@@ -14,6 +14,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Helper\Audit;
 
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\PackedDataHelper;
 use Joomla\CMS\Access\Access;
 use Joomla\Database\DatabaseInterface;
@@ -59,7 +60,7 @@ final class FrontendPermissionAuditHelper
             $params = MenuViewAuditHelper::decodeMenuParams($menu['params'] ?? null);
             $query = [];
             parse_str((string) parse_url((string) ($menu['link'] ?? ''), PHP_URL_QUERY), $query);
-            $formId = (int) ($query['id'] ?? MenuViewAuditHelper::extractMenuParam($params, 'form_id', 0));
+            $formId = CastHelper::toInt($query['id'] ?? MenuViewAuditHelper::extractMenuParam($params, 'form_id', 0));
 
             if ($formId > 0) {
                 $menusByForm[$formId][] = $menu;
@@ -88,7 +89,7 @@ final class FrontendPermissionAuditHelper
                 }
 
                 foreach ($permissionsFe as $groupPermissions) {
-                    if (!empty($groupPermissions[$action])) {
+                    if (is_array($groupPermissions) && !empty($groupPermissions[$action])) {
                         $hasAnyFrontendPermission = true;
                         break 2;
                     }
@@ -122,7 +123,7 @@ final class FrontendPermissionAuditHelper
                 /** @var array<string, string> $query Menu links only carry scalar parameters. */
                 $task = trim((string) ($query['task'] ?? $query['view'] ?? 'list.display'));
                 $requiredAction = match (true) {
-                    str_contains($task, 'edit') => ((int) ($query['record_id'] ?? MenuViewAuditHelper::extractMenuParam($params, 'record_id', 0)) > 0 ? 'edit' : 'new'),
+                    str_contains($task, 'edit') => (CastHelper::toInt($query['record_id'] ?? MenuViewAuditHelper::extractMenuParam($params, 'record_id', 0)) > 0 ? 'edit' : 'new'),
                     str_contains($task, 'details') => 'view',
                     default => 'listaccess',
                 };
@@ -157,7 +158,7 @@ final class FrontendPermissionAuditHelper
                 continue;
             }
 
-            if (!empty($groupPermissions[$action])) {
+            if (is_array($groupPermissions) && !empty($groupPermissions[$action])) {
                 return true;
             }
         }
