@@ -155,4 +155,12 @@ final class AuditHardeningTest extends TestCase
             self::assertStringNotContainsString("authorise('core.manage', 'com_contentbuilderng')", $source, $file);
         }
     }
+
+    public function testHtmlEmailEscapesSubmittedValuesInsteadOfStrippingTags(): void
+    {
+        $source = self::source('admin/src/Service/TemplateRenderService.php');
+
+        self::assertStringContainsString("\$html ? htmlspecialchars(\$displayValue, ENT_QUOTES, 'UTF-8') : strip_tags(\$displayValue)", $source);
+        self::assertStringNotContainsString('nl2br(strip_tags($displayValue))', $source);
+    }
 }

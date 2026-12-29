@@ -1192,7 +1192,9 @@ class TemplateRenderService
                 $itemValue = CastHelper::toString($item['value']);
                 $displayValue = $this->callContentbuilderngHelper('is_internal_path', $itemValue) ? basename($itemValue) : $itemValue;
                 $template = str_replace('{' . $key . ':label}', $html ? htmlspecialchars($itemLabel, ENT_QUOTES, 'UTF-8') : $itemLabel, $template);
-                $template = str_replace('{' . $key . ':value}', isset($allowHtml[$item['id']]) && $html ? $displayValue : nl2br(strip_tags($displayValue)), $template);
+                // HTML e-mail: a submitted value is shown as text (escaped), never as markup.
+                $textValue = $html ? htmlspecialchars($displayValue, ENT_QUOTES, 'UTF-8') : strip_tags($displayValue);
+                $template = str_replace('{' . $key . ':value}', isset($allowHtml[$item['id']]) && $html ? $displayValue : nl2br($textValue), $template);
                 $template = str_replace('{webpath ' . $key . '}', str_replace(array('{CBSite}', '{cbsite}', JPATH_SITE), Uri::getInstance()->getScheme() . '://' . Uri::getInstance()->getHost() . (Uri::getInstance()->getPort() == 80 ? '' : ':' . Uri::getInstance()->getPort()) . Uri::root(true), $itemValue), $template);
             }
 
