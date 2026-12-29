@@ -16,6 +16,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\Logger;
+use CB\Component\Contentbuilderng\Administrator\Helper\XmlReaderHelper;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Language\Text;
@@ -44,9 +45,9 @@ class ConfigImportService
             return [];
         }
 
-        $xml = simplexml_load_file($configFile);
+        $xml = XmlReaderHelper::loadFile($configFile);
 
-        if ($xml === false) {
+        if ($xml === null) {
             return [];
         }
 

@@ -5,6 +5,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 \defined('_JEXEC') or die;
 
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
+use CB\Component\Contentbuilderng\Administrator\Helper\XmlReaderHelper;
 use Joomla\CMS\Installer\Installer;
 use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
@@ -844,7 +845,7 @@ final class PluginInstallerService
         }
 
         try {
-            $xml = simplexml_load_file($manifestPath);
+            $xml = XmlReaderHelper::loadFile($manifestPath);
 
             if (!$xml || $xml->getName() !== 'extension') {
                 return null;
@@ -872,7 +873,7 @@ final class PluginInstallerService
 
         foreach ($files as $file) {
             try {
-                $xml = simplexml_load_file($file);
+                $xml = XmlReaderHelper::loadFile($file);
 
                 if ($xml && $xml->getName() === 'extension') {
                     return $file;
