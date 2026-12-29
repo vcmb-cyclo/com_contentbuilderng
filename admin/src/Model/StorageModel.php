@@ -45,7 +45,7 @@ use CB\Component\Contentbuilderng\Administrator\Service\ExternalTableService;
 class StorageModel extends AdminModel
 {
     /** Columns managed by ContentBuilder NG itself, never user-defined fields. */
-    public const SYSTEM_FIELD_NAMES = ['id', 'storage_id', 'user_id', 'created', 'created_by', 'modified_user_id', 'modified', 'modified_by'];
+    public const array SYSTEM_FIELD_NAMES = ['id', 'storage_id', 'user_id', 'created', 'created_by', 'modified_user_id', 'modified', 'modified_by'];
 
     /** @var object|null */
     protected ?object $oldItem = null;

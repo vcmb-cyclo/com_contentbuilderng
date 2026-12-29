@@ -122,7 +122,7 @@ final class FormCategoryService
             ->set($db->quoteName('catid') . ' = ' . $default)
             // 0 is left to the filing by tag.
             ->where($db->quoteName('catid') . ' > 0')
-            ->where($db->quoteName('catid') . ' NOT IN (' . $categories . ')');
+            ->where($db->quoteName('catid') . ' NOT IN (' . (string) $categories . ')');
         $db->setQuery($query)->execute();
     }
 
