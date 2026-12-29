@@ -70,4 +70,25 @@ final class StorageWizardLayoutTest extends TestCase
 
         self::assertCount(count($headings[0]), $iconHeadings[0]);
     }
+
+    public function testStorageStepIsASingleScreenWithThreeChoices(): void
+    {
+        $root = \dirname(__DIR__, 4);
+        $template = \file_get_contents($root . '/admin/tmpl/storagewizard/default.php');
+        $controller = \file_get_contents($root . '/admin/src/Controller/StoragewizardController.php');
+
+        self::assertIsString($template);
+        self::assertIsString($controller);
+
+        self::assertStringContainsString("Joomla.submitbutton('storagewizard.saveStorage')", $template);
+        self::assertStringContainsString('SOURCE_EXISTING_TABLE', $template);
+        self::assertStringContainsString('SOURCE_RESUME', $template);
+        // The former multi-screen sub-steps are gone.
+        foreach (['chooseStorageMode', 'chooseCreationMode', 'chooseInitializationMode', 'saveStorageDetails', 'backSubstep'] as $removed) {
+            self::assertStringNotContainsString($removed, $controller);
+            self::assertStringNotContainsString($removed, $template);
+        }
+        // Hidden option fields are never "required": validation is server-side.
+        self::assertStringNotContainsString(' required', $template);
+    }
 }

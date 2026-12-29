@@ -27,10 +27,6 @@ final class StorageWizardServiceTest extends TestCase
         self::assertSame([
             'started' => false,
             'current_step' => StorageWizardService::STEP_STORAGE,
-            'storage_substep' => StorageWizardService::SUBSTEP_MODE,
-            'storage_mode' => '',
-            'storage_source' => '',
-            'creation_mode' => '',
             'storage_id' => 0,
             'form_id' => 0,
             'started_at' => '2026-02-17 12:00:00',
