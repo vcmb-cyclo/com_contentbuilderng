@@ -7,7 +7,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 class PathService
 {
     /** Denies direct web access to an upload folder on Apache 2.4 and 2.2. */
-    public const HTACCESS_DENY_ALL = "<IfModule mod_authz_core.c>\n    Require all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n    Deny from all\n</IfModule>\n";
+    public const string HTACCESS_DENY_ALL = "<IfModule mod_authz_core.c>\n    Require all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n    Deny from all\n</IfModule>\n";
 
     /** @param string $path */
     public function makeSafeFolder($path): string

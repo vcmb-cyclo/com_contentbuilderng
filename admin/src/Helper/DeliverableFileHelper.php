@@ -31,7 +31,7 @@ final class DeliverableFileHelper
      *
      * @var list<string>
      */
-    public const EXTENSIONS = [
+    public const array EXTENSIONS = [
         'pdf', 'txt', 'csv', 'rtf',
         'doc', 'docx', 'odt', 'xls', 'xlsx', 'ods', 'ppt', 'pptx', 'odp',
         'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'tif', 'tiff',
@@ -45,7 +45,7 @@ final class DeliverableFileHelper
      *
      * @var list<string>
      */
-    private const EXECUTABLE_SEGMENTS = [
+    private const array EXECUTABLE_SEGMENTS = [
         'php', 'phtml', 'pht', 'phps', 'phpt', 'php3', 'php4', 'php5', 'php7', 'php8', 'phar',
         'cgi', 'pl', 'py', 'sh', 'asp', 'aspx', 'jsp', 'exe', 'bat', 'cmd', 'htaccess',
     ];
