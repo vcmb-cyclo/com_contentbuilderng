@@ -12,6 +12,7 @@ final class PaginationchoicesField extends TextField
 {
     protected $type = 'Paginationchoices';
 
+    #[\Override]
     protected function getInput(): string
     {
         if (trim(CastHelper::toString($this->value)) === '') {

@@ -39,6 +39,7 @@ class HtmlView extends BaseHtmlView
         return $app;
     }
 
+    #[\Override]
     public function display($tpl = null)
     {
         /** @var UserModel $model */
@@ -67,6 +68,14 @@ class HtmlView extends BaseHtmlView
             . ' <span class="fa-solid fa-users mx-2" aria-hidden="true"></span> › ' . $subjectLabel;
 
         ToolbarHelper::title($title, 'users');
+        ToolbarHelper::saveGroup(
+            [
+                ['apply', 'users.apply', 'JTOOLBAR_APPLY'],
+                ['save', 'users.save', 'JTOOLBAR_SAVE'],
+            ],
+            'btn-success'
+        );
+        ToolbarHelper::cancel('users.cancel', 'JTOOLBAR_CLOSE');
         parent::display($tpl);
     }
 }

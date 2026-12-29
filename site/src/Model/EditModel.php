@@ -17,6 +17,8 @@ namespace CB\Component\Contentbuilderng\Site\Model;
 \defined('_JEXEC') or die('Restricted access');
 
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
+use CB\Component\Contentbuilderng\Administrator\Helper\DeliverableFileHelper;
+use CB\Component\Contentbuilderng\Administrator\Helper\Logger;
 use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Application\CMSApplicationInterface;
@@ -111,6 +113,18 @@ class EditModel extends BaseDatabaseModel
         $executables = array_merge(MediaHelper::EXECUTABLES, InputFilter::FORBIDDEN_FILE_EXTENSIONS);
 
         return array_intersect($segments, $executables) !== [];
+    }
+
+    /**
+     * Input filter for a field set to "allow raw HTML".
+     *
+     * Raw markup is stored then printed unescaped, so on a form open to
+     * guests it would be a stored XSS: a visitor who is not signed in gets the
+     * safe HTML filter instead.
+     */
+    private function allowRawInputFilter(): string
+    {
+        return (bool) ($this->app->getIdentity()->guest ?? true) ? 'html' : 'raw';
     }
 
     private function getComponent(): ContentbuilderngComponent
@@ -356,6 +370,7 @@ class EditModel extends BaseDatabaseModel
         );
     }
 
+    #[\Override]
     protected function getDatabase(): DatabaseInterface
     {
         return $this->getComponent()->getContainer()->get(DatabaseInterface::class);
@@ -1140,7 +1155,7 @@ var contentbuilderng = new function(){
                                 $groupValue = $this->sanitizeGroupSubmissionValues($groupValue);
                                 $value = array_values(array_filter($groupValue, static fn($v) => $v !== null && $v !== '' && $v !== 'cbGroupMark'));
                             } elseif (isset($the_fields[$id]['options']->allow_raw) && $the_fields[$id]['options']->allow_raw) {
-                                $value = $this->app->getInput()->post->get('cb_' . $id, null, 'raw');
+                                $value = $this->app->getInput()->post->get('cb_' . $id, null, $this->allowRawInputFilter());
                             } else if (isset($the_fields[$id]['options']->allow_html) && $the_fields[$id]['options']->allow_html) {
                                 $value = $this->app->getInput()->post->get('cb_' . $id, null, 'html');
                             } else {
@@ -1453,7 +1468,7 @@ var contentbuilderng = new function(){
                                         $groupValue = $this->sanitizeGroupSubmissionValues($groupValue);
                                         $value = array_values(array_filter($groupValue, static fn($v) => $v !== null && $v !== '' && $v !== 'cbGroupMark'));
                                     } elseif (isset($the_fields[$id]['options']->allow_raw) && $the_fields[$id]['options']->allow_raw) {
-                                        $value = $this->app->getInput()->post->get('cb_' . $id, '', 'raw');
+                                        $value = $this->app->getInput()->post->get('cb_' . $id, '', $this->allowRawInputFilter());
                                     } else if (isset($the_fields[$id]['options']->allow_html) && $the_fields[$id]['options']->allow_html) {
                                         $value = $this->app->getInput()->post->get('cb_' . $id, '', 'html');
                                     } else {
@@ -2197,7 +2212,8 @@ var contentbuilderng = new function(){
                                     if (strpos(strtolower($att_admin), '{cbsite}') === 0) {
                                         $att_admin = str_replace(array('{cbsite}', '{CBSite}'), array(JPATH_SITE, JPATH_SITE), $att_admin);
                                     }
-                                    if (file_exists(trim($att_admin))) {
+                                    // Only plain documents inside the site: a field value must not attach configuration.php.
+                                    if (DeliverableFileHelper::isDeliverable(trim($att_admin))) {
                                         $attached_admin[] = trim($att_admin);
                                     }
                                 }
@@ -2308,7 +2324,7 @@ var contentbuilderng = new function(){
                                     if (strpos(strtolower($att), '{cbsite}') === 0) {
                                         $att = str_replace(array('{cbsite}', '{CBSite}'), array(JPATH_SITE, JPATH_SITE), $att);
                                     }
-                                    if (file_exists(trim($att))) {
+                                    if (DeliverableFileHelper::isDeliverable(trim($att))) {
                                         $attached[] = trim($att);
                                     }
                                 }
@@ -2391,6 +2407,14 @@ var contentbuilderng = new function(){
         $this->app->getLanguage()->load('com_users', JPATH_SITE);
 
         $params = ComponentHelper::getParams('com_users');
+
+        // A view must not open the registration that com_users closed, unless the
+        // current user may create users anyway (as in Joomla's own user manager).
+        if (CastHelper::toInt($params->get('allowUserRegistration', 0)) !== 1 && !$this->app->getIdentity()?->authorise('core.create', 'com_users')) {
+            $this->app->enqueueMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'error');
+
+            return false;
+        }
 
         // Initialise the table with User.
         $user = new User;
@@ -2539,7 +2563,8 @@ var contentbuilderng = new function(){
             try {
                 $rows = $db->loadObjectList();
             } catch (\RuntimeException $e) {
-                $this->app->enqueueMessage(Text::sprintf('COM_USERS_DATABASE_ERROR', $e->getMessage()), 'error');
+                Logger::exception($e, ['context' => 'edit_model_admin_recipients']);
+                $this->app->enqueueMessage(Text::_('COM_CONTENTBUILDERNG_ERROR_DATABASE_GENERIC'), 'error');
                 return false;
             }
 

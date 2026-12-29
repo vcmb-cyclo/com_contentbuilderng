@@ -13,6 +13,7 @@ final class MenunumberField extends ListlimitField
 {
     protected $type = 'Menunumber';
 
+    #[\Override]
     protected function getInput(): string
     {
         $formId = MenuViewDefaultsHelper::getSelectedFormId($this->form);

@@ -825,6 +825,7 @@ class StorageController extends BaseFormController
         }
     }
 
+    #[\Override]
     protected function getRedirectToItemAppend($recordId = null, $urlVar = 'id')
     {
         // Si le core ne passe pas l'id, on tente de le retrouver
@@ -868,6 +869,7 @@ class StorageController extends BaseFormController
     public function delete()
     {
         $this->checkToken();
+        $this->assertComponentPermission('core.delete');
 
         $input = $this->getApp()->getInput();
 
@@ -1036,6 +1038,7 @@ class StorageController extends BaseFormController
     public function listDelete(): bool
     {
         $this->checkToken();
+        $this->assertComponentPermission('core.delete');
 
         $cids = array_values(array_filter(array_map(CastHelper::toInt(...), (array) $this->input->get('cid', [], 'array'))));
 
@@ -1106,6 +1109,8 @@ class StorageController extends BaseFormController
     /** @return bool */
     private function storagesPublish(int $state, string $successMsgKey)
     {
+        $this->checkToken();
+
         try {
             $cids = array_values(array_filter(array_map(CastHelper::toInt(...), (array) $this->input->get('cid', [], 'array'))));
 

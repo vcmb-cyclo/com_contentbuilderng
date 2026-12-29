@@ -44,6 +44,7 @@ class FormsField extends FormField
         'default_category',
     ];
 
+    #[\Override]
     protected function getDatabase(): DatabaseInterface
     {
         return RuntimeContextHelper::getDatabase();
@@ -74,6 +75,7 @@ class FormsField extends FormField
         return $selectedFormId;
     }
 
+    #[\Override]
     protected function getInput()
     {
         $class = (string) ($this->element['class'] ?: '');

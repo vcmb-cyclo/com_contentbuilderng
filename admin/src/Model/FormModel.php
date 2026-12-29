@@ -87,6 +87,7 @@ class FormModel extends AdminModel
         return $this->getApp()->getInput();
     }
 
+    #[\Override]
     public function getDispatcher()
     {
         return $this->getApp()->getDispatcher();
@@ -314,6 +315,7 @@ class FormModel extends AdminModel
     }
 
     /** @param array<mixed> $data */
+    #[\Override]
     public function getForm($data = [], $loadData = true)
     {
         // Intelephense may not resolve inherited AdminModel::loadForm() in this workspace.
@@ -351,6 +353,7 @@ class FormModel extends AdminModel
 
 
     /** @return array<mixed> */
+    #[\Override]
     protected function loadFormData()
     {
         /** @var CMSApplication $app */
@@ -942,6 +945,7 @@ class FormModel extends AdminModel
 
 
     // Nettoie les données avant sauvegarde.
+    #[\Override]
     protected function prepareTable($table): void
     {
         parent::prepareTable($table);
@@ -1165,7 +1169,7 @@ class FormModel extends AdminModel
             } else {
                 File::write($resolved . '/index.html', '');
                 if ($protect) {
-                    File::write($resolved . '/.htaccess', 'deny from all');
+                    File::write($resolved . '/.htaccess', PathService::HTACCESS_DENY_ALL);
                 }
             }
         }
@@ -1179,13 +1183,8 @@ class FormModel extends AdminModel
                     File::write($safe . '/index.html', '');
                 }
                 if (!file_exists($safe . '/.htaccess')) {
-                    File::write($safe . '/.htaccess', 'deny from all');
+                    File::write($safe . '/.htaccess', PathService::HTACCESS_DENY_ALL);
                 }
-            }
-        } else {
-            $safe = $pathService->makeSafeFolder($resolved);
-            if (file_exists($safe . '/.htaccess')) {
-                File::delete($safe . '/.htaccess');
             }
         }
 

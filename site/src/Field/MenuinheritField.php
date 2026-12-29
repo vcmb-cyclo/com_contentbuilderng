@@ -13,6 +13,7 @@ final class MenuinheritField extends ListField
 {
     protected $type = 'Menuinherit';
 
+    #[\Override]
     protected function getOptions(): array
     {
         $fixedDefault = trim((string) ($this->element['data-cb-menu-fixed-default'] ?? ''));

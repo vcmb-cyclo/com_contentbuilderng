@@ -26,52 +26,43 @@ class PhpTemplateHelper
             return $result;
         }
 
-        $code = trim($result);
+        $c = '';
 
-        if (function_exists('mb_strlen')) {
-            $p1 = 0;
-            $l  = mb_strlen($code);
-            $c  = '';
-            while ($p1 < $l) {
-                $p2 = mb_strpos($code, '<?php', $p1);
-                if ($p2 === false) {
-                    $p2 = $l;
-                }
-                $c  .= mb_substr($code, $p1, $p2 - $p1);
-                $p1  = $p2;
-                if ($p1 < $l) {
-                    $p1 += 5;
-                    $p2  = mb_strpos($code, '?>', $p1);
-                    if ($p2 === false) {
-                        $p2 = $l;
-                    }
-                    $c  .= eval(mb_substr($code, $p1, $p2 - $p1));
-                    $p1  = $p2 + 2;
-                }
-            }
-            return $c;
+        foreach (self::split(trim($result)) as [$isPhp, $segment]) {
+            $c .= $isPhp ? eval($segment) : $segment;
         }
 
-        $p1 = 0;
-        $l  = strlen($code);
-        $c  = '';
-        while ($p1 < $l) {
-            $p2 = strpos($code, '<?php', $p1);
-            if ($p2 === false) {
-                $p2 = $l;
-            }
-            $c  .= substr($code, $p1, $p2 - $p1);
-            $p1  = $p2;
-            if ($p1 < $l) {
-                $p1 += 5;
-                $p2  = strpos($code, '?>', $p1);
-                if ($p2 === false) {
-                    $p2 = $l;
-                }
-                $c  .= eval(substr($code, $p1, $p2 - $p1));
-                $p1  = $p2 + 2;
-            }
-        }
         return $c;
+    }
+
+    /**
+     * Split a template into literal text and PHP code, without evaluating anything,
+     * so that a caller can run the code in its own variable scope.
+     *
+     * @return list<array{bool, string}> [is PHP code, segment] pairs, in order.
+     */
+    public static function split(string $code): array
+    {
+        $segments = [];
+        $offset   = 0;
+        $length   = strlen($code);
+
+        while ($offset < $length) {
+            $open       = strpos($code, '<?php', $offset);
+            $open       = $open === false ? $length : $open;
+            $segments[] = [false, substr($code, $offset, $open - $offset)];
+
+            if ($open === $length) {
+                break;
+            }
+
+            $start      = $open + 5;
+            $close      = strpos($code, '?>', $start);
+            $close      = $close === false ? $length : $close;
+            $segments[] = [true, substr($code, $start, $close - $start)];
+            $offset     = $close + 2;
+        }
+
+        return $segments;
     }
 }

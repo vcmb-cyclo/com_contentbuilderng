@@ -23,6 +23,7 @@ class RawView extends BaseHtmlView
     /** @var mixed */
     public $data;
 
+    #[\Override]
     public function display($tpl = null)
     {
         // Get data from the model

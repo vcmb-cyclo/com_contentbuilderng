@@ -135,4 +135,18 @@ final class PhpTemplateHelperTest extends TestCase
     {
         self::assertSame('hello', PhpTemplateHelper::evaluate('<?php $v = "hello"; return $v; ?>'));
     }
+
+    // Variables set by one block stay visible to the next one.
+    public function testVariablesAreSharedBetweenBlocks(): void
+    {
+        self::assertSame('kept', PhpTemplateHelper::evaluate('<?php $v = "kept"; ?><?php return $v; ?>'));
+    }
+
+    public function testSplitSeparatesLiteralsFromCodeWithoutEvaluating(): void
+    {
+        self::assertSame(
+            [[false, 'é '], [true, ' return $x; '], [false, ' à']],
+            PhpTemplateHelper::split('é <?php return $x; ?> à')
+        );
+    }
 }

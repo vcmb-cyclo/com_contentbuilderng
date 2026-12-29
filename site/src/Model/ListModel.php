@@ -148,14 +148,14 @@ class ListModel extends BaseListModel
 
         $list = (array) $app->getInput()->get('list', [], 'array');
         $listOrdering = isset($list['ordering']) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', CastHelper::toString($list['ordering'])) : '';
-        $listDirection = isset($list['direction']) ? strtolower(CastHelper::toString($list['direction'])) : '';
+        $listDirection = isset($list['direction']) ? self::normalizeSortDirection(CastHelper::toString($list['direction'])) : '';
         $listFullordering = isset($list['fullordering']) ? trim(CastHelper::toString($list['fullordering'])) : '';
 
         // Joomla native fullordering takes precedence when present.
         if ($listFullordering !== '' && $listOrdering === '') {
             $parts = preg_split('/\s+/', $listFullordering);
             $listOrdering = isset($parts[0]) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $parts[0]) : '';
-            $listDirection = isset($parts[1]) ? strtolower((string) $parts[1]) : $listDirection;
+            $listDirection = isset($parts[1]) ? self::normalizeSortDirection($parts[1]) : $listDirection;
         }
 
         $previousScreenKey = CastHelper::toString($app->getSession()->get($option . 'formsd_screen', ''));
@@ -172,7 +172,7 @@ class ListModel extends BaseListModel
 
         if (!$screenSwitched) {
             $filter_order     = CastHelper::toString($app->getUserState($option . 'formsd_filter_order', ''));
-            $filter_order_Dir = CastHelper::toString($app->getUserState($option . 'formsd_filter_order_Dir', ''));
+            $filter_order_Dir = self::normalizeSortDirection(CastHelper::toString($app->getUserState($option . 'formsd_filter_order_Dir', '')));
             $filter           = $app->getUserStateFromRequest($option . 'formsd_filter', 'filter', '', 'string');
             $filter_state     = $app->getUserStateFromRequest($option . 'formsd_filter_state', 'list_state_filter', 0, 'int');
             $filter_publish   = $app->getUserStateFromRequest($option . 'formsd_filter_publish', 'list_publish_filter', -1, 'int');
@@ -285,6 +285,17 @@ class ListModel extends BaseListModel
     protected function getDirectStorageId(): int
     {
         return $this->directStorageId;
+    }
+
+    /**
+     * The sort direction is stored in the state and printed in the list form:
+     * anything but asc/desc is dropped.
+     */
+    public static function normalizeSortDirection(string $direction): string
+    {
+        $direction = strtolower(trim($direction));
+
+        return $direction === 'asc' || $direction === 'desc' ? $direction : '';
     }
 
     #[\Override]
@@ -584,11 +595,11 @@ class ListModel extends BaseListModel
 
         $list = (array) $app->getInput()->get('list', [], 'array');
         $ordering = isset($list['ordering']) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', CastHelper::toString($list['ordering'])) : '';
-        $direction = isset($list['direction']) ? strtolower(CastHelper::toString($list['direction'])) : '';
+        $direction = isset($list['direction']) ? self::normalizeSortDirection(CastHelper::toString($list['direction'])) : '';
         if ($ordering === '' && isset($list['fullordering'])) {
             $parts = preg_split('/\s+/', trim(CastHelper::toString($list['fullordering'])));
             $ordering = isset($parts[0]) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $parts[0]) : '';
-            $direction = isset($parts[1]) ? strtolower((string) $parts[1]) : $direction;
+            $direction = isset($parts[1]) ? self::normalizeSortDirection($parts[1]) : $direction;
         }
         if ($ordering === '') {
             $ordering = CastHelper::toString($this->getState('formsd_filter_order'));
@@ -1089,11 +1100,11 @@ class ListModel extends BaseListModel
                     // Derive ordering directly from the request to stay Joomla 6-native.
                     $list = (array) $app->getInput()->get('list', [], 'array');
                     $ordering = isset($list['ordering']) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', CastHelper::toString($list['ordering'])) : '';
-                    $direction = isset($list['direction']) ? strtolower(CastHelper::toString($list['direction'])) : '';
+                    $direction = isset($list['direction']) ? self::normalizeSortDirection(CastHelper::toString($list['direction'])) : '';
                     if ($ordering === '' && isset($list['fullordering'])) {
                         $parts = preg_split('/\s+/', trim(CastHelper::toString($list['fullordering'])));
                         $ordering = isset($parts[0]) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $parts[0]) : '';
-                        $direction = isset($parts[1]) ? strtolower((string) $parts[1]) : $direction;
+                        $direction = isset($parts[1]) ? self::normalizeSortDirection($parts[1]) : $direction;
                     }
                     if ($ordering === '') {
                         $ordering = CastHelper::toString($this->getState('formsd_filter_order'));
@@ -1331,6 +1342,7 @@ class ListModel extends BaseListModel
         return $data->items ?? [];
     }
 
+    #[\Override]
     public function getTotal()
     {
         // soit tu fais calculer $_total dans getData() comme actuellement
@@ -1338,6 +1350,7 @@ class ListModel extends BaseListModel
         return (int) $this->_total;
     }
 
+    #[\Override]
     public function getPagination()
     {
         return parent::getPagination();

@@ -25,11 +25,13 @@ class MultiformsField extends FormField
 {
     protected $type = 'Multiforms';
 
+    #[\Override]
     protected function getDatabase(): DatabaseInterface
     {
         return RuntimeContextHelper::getDatabase();
     }
 
+    #[\Override]
     protected function getInput()
     {
         $wa = RuntimeContextHelper::getApplication()->getDocument()->getWebAssetManager();

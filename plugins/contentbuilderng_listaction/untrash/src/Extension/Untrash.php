@@ -26,6 +26,7 @@ use Joomla\Event\SubscriberInterface;
 final class Untrash extends CMSPlugin implements SubscriberInterface
 {
     /** @return array<string, string> */
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [

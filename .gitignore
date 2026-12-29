@@ -10,6 +10,7 @@ node_modules/
 .claude/settings.json
 .playwright-cli/
 qa-artifacts/
+.private-security/
 qa-report.html
 joomla-stubs
 build/

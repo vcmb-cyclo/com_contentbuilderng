@@ -27,6 +27,7 @@ use CB\Component\Contentbuilderng\Administrator\Helper\FormSourceFactory;
 final class ContentbuilderngRating extends CMSPlugin implements SubscriberInterface
 {
     /** @return array<string, string> */
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return ['onContentPrepare' => 'onContentPrepare'];

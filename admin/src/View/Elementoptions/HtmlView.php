@@ -36,6 +36,7 @@ class HtmlView extends BaseHtmlView
     /** @var array<mixed> */
     public array $sourceGroupDefaultValues = [];
 
+    #[\Override]
     public function display($tpl = null)
     {
         // Get data from the model

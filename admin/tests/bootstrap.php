@@ -609,6 +609,25 @@ namespace Joomla\CMS\MVC\Model {
             {
             }
 
+            public function getTable($name = '', $prefix = '', $options = [])
+            {
+                return null;
+            }
+
+            public function getForm($data = [], $loadData = true)
+            {
+                return false;
+            }
+
+            protected function loadFormData()
+            {
+                return [];
+            }
+
+            protected function prepareTable($table)
+            {
+            }
+
             public function delete(&$pks)
             {
                 return true;

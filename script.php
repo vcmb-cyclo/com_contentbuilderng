@@ -24,9 +24,13 @@ use Joomla\CMS\Router\Route;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
+use CB\Component\Contentbuilderng\Administrator\Helper\Audit\UploadDirectoryProtectionAuditHelper;
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
+use CB\Component\Contentbuilderng\Administrator\Helper\ContentbuilderngHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\PackedDataMigrationHelper;
 use CB\Component\Contentbuilderng\Administrator\Service\InstallerService;
 use CB\Component\Contentbuilderng\Administrator\Service\MigrationService;
+use CB\Component\Contentbuilderng\Administrator\Service\PathService;
 use CB\Component\Contentbuilderng\Administrator\Service\PluginInstallerService;
 use CB\Component\Contentbuilderng\Administrator\Service\SchemaService;
 
@@ -55,6 +59,12 @@ class_exists(PluginInstallerService::class, false)
     || require_once $serviceBasePath . '/PluginInstallerService.php';
 class_exists(SchemaService::class, false)
     || require_once $serviceBasePath . '/SchemaService.php';
+class_exists(PathService::class, false)
+    || require_once $serviceBasePath . '/PathService.php';
+class_exists(ContentbuilderngHelper::class, false)
+    || require_once $helperBasePath . '/ContentbuilderngHelper.php';
+class_exists(UploadDirectoryProtectionAuditHelper::class, false)
+    || require_once $helperBasePath . '/Audit/UploadDirectoryProtectionAuditHelper.php';
 
 /**
  * Installer Script class for com_contentbuilderng
@@ -459,6 +469,9 @@ class com_contentbuilderngInstallerScript
 
                 // Remove old CB Menus.
                 $this->removeLegacyAdminMenuBranchByAlias('contentbuilder');
+
+                // Deny direct access to existing upload folders of protected views.
+                $this->protectExistingUploadDirectories();
             }
 
             if ($type !== 'uninstall') {
@@ -1010,6 +1023,42 @@ class com_contentbuilderngInstallerScript
     private function ensureUploadDirectoryExists(): void
     {
         $this->installerService->ensureUploadDirectoryExists();
+    }
+
+    /**
+     * Older versions could leave the upload folder of a protected view without
+     * an access denial. The missing .htaccess is created; an existing one is
+     * never replaced, and a failure never stops the update.
+     */
+    private function protectExistingUploadDirectories(): void
+    {
+        try {
+            $result = UploadDirectoryProtectionAuditHelper::protectMissingGuards($this->db());
+        } catch (\Throwable $e) {
+            $result = ['created' => [], 'warnings' => [$e->getMessage()]];
+        }
+
+        if ($result['created'] !== []) {
+            $this->log(
+                $this->installerText(
+                    'COM_CONTENTBUILDERNG_INSTALLER_UPLOAD_PROTECTION_CREATED',
+                    'Direct web access was denied in %d existing protected upload directory(ies).',
+                    count($result['created'])
+                ),
+                Log::INFO
+            );
+        }
+
+        foreach ($result['warnings'] as $warning) {
+            $this->log(
+                $this->installerText(
+                    'COM_CONTENTBUILDERNG_INSTALLER_UPLOAD_PROTECTION_FAILED',
+                    'An upload directory could not be protected: %s. Run the audit and the upload directory protection repair step.',
+                    $warning
+                ),
+                Log::WARNING
+            );
+        }
     }
 
     private function cleanupComponentLogFile(): void

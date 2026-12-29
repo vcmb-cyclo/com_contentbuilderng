@@ -304,6 +304,7 @@ class PublicformsModel extends ListModel
         return $this->items;
     }
 
+    #[\Override]
     public function getTotal()
     {
         // Load the content if it doesn't already exist
@@ -314,6 +315,7 @@ class PublicformsModel extends ListModel
         return $this->_total;
     }
 
+    #[\Override]
     public function getPagination()
     {
         // Load the content if it doesn't already exist

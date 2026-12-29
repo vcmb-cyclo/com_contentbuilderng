@@ -49,6 +49,7 @@ class HtmlView extends BaseHtmlView
     /** @var mixed */
     public $pagination;
 
+    #[\Override]
     public function display($tpl = null)
     {
         /** @var PublicformsModel $model */

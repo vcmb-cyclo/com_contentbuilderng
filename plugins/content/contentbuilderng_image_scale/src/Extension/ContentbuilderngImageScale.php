@@ -61,6 +61,7 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
     protected $db;
 
     /** @return array<string, string> */
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return ['onContentPrepare' => 'onContentPrepare'];

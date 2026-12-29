@@ -56,4 +56,16 @@ trait ComponentAccessTrait
             throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
     }
+
+    /**
+     * Fine-grained gate for destructive or creating tasks (core.delete, core.create).
+     *
+     * @throws NotAllowed
+     */
+    protected function assertComponentPermission(string $action): void
+    {
+        if (!$this->app->getIdentity()?->authorise($action, 'com_contentbuilderng')) {
+            throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+    }
 }

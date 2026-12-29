@@ -42,6 +42,7 @@ final class Trash extends CMSPlugin implements SubscriberInterface
     protected $db;
 
     /** @return array<string, string> */
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [

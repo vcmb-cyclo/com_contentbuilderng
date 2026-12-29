@@ -36,12 +36,15 @@ use CB\Component\Contentbuilderng\Site\Helper\NavigationLinkHelper;
 use CB\Component\Contentbuilderng\Site\Helper\PreviewColorModeHelper;
 use CB\Component\Contentbuilderng\Site\Helper\PreviewLinkHelper;
 use CB\Component\Contentbuilderng\Site\Helper\PreviewThemeHelper;
+use CB\Component\Contentbuilderng\Administrator\Controller\Traits\SafeErrorMessageTrait;
 use CB\Component\Contentbuilderng\Site\Model\EditModel;
 use CB\Component\Contentbuilderng\Site\Service\EmbeddedListContextService;
 use CB\Component\Contentbuilderng\Site\Service\EmbeddedListActionFilterService;
 
 class EditController extends BaseController
 {
+    use SafeErrorMessageTrait;
+
     private SiteApplication $siteApp;
     private bool $frontend;
 
@@ -300,11 +303,11 @@ class EditController extends BaseController
             : '&id=' . $this->siteApp->getInput()->getInt('id', 0);
 
         if ($this->siteApp->getInput()->getString('cb_controller', '') == 'edit') {
-            $link = Route::_('index.php?option=com_contentbuilderng&title=' . $this->siteApp->getInput()->getString('title', '') . ($this->siteApp->getInput()->getString('tmpl', '') != '' ? '&tmpl=' . $this->siteApp->getInput()->getString('tmpl', '') : '') . ($this->siteApp->getInput()->getString('layout', '') != '' ? '&layout=' . $this->siteApp->getInput()->getString('layout', '') : '') . '&task=edit.display&return=' . NavigationLinkHelper::encodeInternalReturn((string) $this->siteApp->getInput()->getString('return', '')) . '&Itemid=' . $this->siteApp->getInput()->getInt('Itemid', 0) . $previewQuery . $embeddedListQuery, false);
+            $link = Route::_('index.php?option=com_contentbuilderng&title=' . rawurlencode($this->siteApp->getInput()->getString('title', '')) . ($this->siteApp->getInput()->getString('tmpl', '') !== '' ? '&tmpl=' . rawurlencode($this->siteApp->getInput()->getString('tmpl', '')) : '') . ($this->siteApp->getInput()->getString('layout', '') !== '' ? '&layout=' . rawurlencode($this->siteApp->getInput()->getString('layout', '')) : '') . '&task=edit.display&return=' . NavigationLinkHelper::encodeInternalReturn((string) $this->siteApp->getInput()->getString('return', '')) . '&Itemid=' . $this->siteApp->getInput()->getInt('Itemid', 0) . $previewQuery . $embeddedListQuery, false);
         } elseif ($apply) {
-            $link = Route::_('index.php?option=com_contentbuilderng&title=' . $this->siteApp->getInput()->getString('title', '') . ($this->siteApp->getInput()->getString('tmpl', '') != '' ? '&tmpl=' . $this->siteApp->getInput()->getString('tmpl', '') : '') . ($this->siteApp->getInput()->getString('layout', '') != '' ? '&layout=' . $this->siteApp->getInput()->getString('layout', '') : '') . '&task=edit.display&return=' . NavigationLinkHelper::encodeInternalReturn((string) $this->siteApp->getInput()->getString('return', '')) . '&backtolist=' . $this->siteApp->getInput()->getInt('backtolist', 0) . $idParam . '&record_id=' . CastHelper::toString($id) . '&Itemid=' . $this->siteApp->getInput()->getInt('Itemid', 0) . ($listQuery !== '' ? '&' . $listQuery : '') . $previewQuery . $embeddedListQuery, false);
+            $link = Route::_('index.php?option=com_contentbuilderng&title=' . rawurlencode($this->siteApp->getInput()->getString('title', '')) . ($this->siteApp->getInput()->getString('tmpl', '') !== '' ? '&tmpl=' . rawurlencode($this->siteApp->getInput()->getString('tmpl', '')) : '') . ($this->siteApp->getInput()->getString('layout', '') !== '' ? '&layout=' . rawurlencode($this->siteApp->getInput()->getString('layout', '')) : '') . '&task=edit.display&return=' . NavigationLinkHelper::encodeInternalReturn((string) $this->siteApp->getInput()->getString('return', '')) . '&backtolist=' . $this->siteApp->getInput()->getInt('backtolist', 0) . $idParam . '&record_id=' . CastHelper::toString($id) . '&Itemid=' . $this->siteApp->getInput()->getInt('Itemid', 0) . ($listQuery !== '' ? '&' . $listQuery : '') . $previewQuery . $embeddedListQuery, false);
         } else {
-            $link = Route::_('index.php?option=com_contentbuilderng&title=' . $this->siteApp->getInput()->getString('title', '') . ($this->siteApp->getInput()->getString('tmpl', '') != '' ? '&tmpl=' . $this->siteApp->getInput()->getString('tmpl', '') : '') . ($this->siteApp->getInput()->getString('layout', '') != '' ? '&layout=' . $this->siteApp->getInput()->getString('layout', '') : '') . '&task=list.display' . $idParam . ($listQuery !== '' ? '&' . $listQuery : '') . '&Itemid=' . $this->siteApp->getInput()->getInt('Itemid', 0) . $previewQuery . $embeddedListQuery, false);
+            $link = Route::_('index.php?option=com_contentbuilderng&title=' . rawurlencode($this->siteApp->getInput()->getString('title', '')) . ($this->siteApp->getInput()->getString('tmpl', '') !== '' ? '&tmpl=' . rawurlencode($this->siteApp->getInput()->getString('tmpl', '')) : '') . ($this->siteApp->getInput()->getString('layout', '') !== '' ? '&layout=' . rawurlencode($this->siteApp->getInput()->getString('layout', '')) : '') . '&task=list.display' . $idParam . ($listQuery !== '' ? '&' . $listQuery : '') . '&Itemid=' . $this->siteApp->getInput()->getInt('Itemid', 0) . $previewQuery . $embeddedListQuery, false);
         }
         $this->setRedirect($link, $msg, $type);
     }
@@ -341,8 +344,8 @@ class EditController extends BaseController
             $link = Route::_(
                 'index.php?option=com_contentbuilderng&task=list.display&backtolist=1'
                 . $this->buildIdOrStorageIdQueryParam()
-                . ($this->siteApp->getInput()->getString('tmpl', '') != '' ? '&tmpl=' . $this->siteApp->getInput()->getString('tmpl', '') : '')
-                . ($this->siteApp->getInput()->getString('layout', '') != '' ? '&layout=' . $this->siteApp->getInput()->getString('layout', '') : '')
+                . ($this->siteApp->getInput()->getString('tmpl', '') !== '' ? '&tmpl=' . rawurlencode($this->siteApp->getInput()->getString('tmpl', '')) : '')
+                . ($this->siteApp->getInput()->getString('layout', '') !== '' ? '&layout=' . rawurlencode($this->siteApp->getInput()->getString('layout', '')) : '')
                 . '&record_id='
                 . ($listQuery !== '' ? '&' . $listQuery : '')
                 . $previewQuery
@@ -362,7 +365,7 @@ class EditController extends BaseController
             $model->delete();
         } catch (\Throwable $e) {
             $ok = false;
-            $this->siteApp->enqueueMessage($e->getMessage(), 'warning');
+            $this->siteApp->enqueueMessage($this->safeErrorMessage($e), 'warning');
         }
         if ($ok) {
             $deletedCount = count($selectedItems);
@@ -381,8 +384,8 @@ class EditController extends BaseController
         $link = Route::_(
             'index.php?option=com_contentbuilderng&task=list.display&backtolist=1'
             . $this->buildIdOrStorageIdQueryParam()
-            . ($this->siteApp->getInput()->getString('tmpl', '') != '' ? '&tmpl=' . $this->siteApp->getInput()->getString('tmpl', '') : '')
-            . ($this->siteApp->getInput()->getString('layout', '') != '' ? '&layout=' . $this->siteApp->getInput()->getString('layout', '') : '')
+            . ($this->siteApp->getInput()->getString('tmpl', '') !== '' ? '&tmpl=' . rawurlencode($this->siteApp->getInput()->getString('tmpl', '')) : '')
+            . ($this->siteApp->getInput()->getString('layout', '') !== '' ? '&layout=' . rawurlencode($this->siteApp->getInput()->getString('layout', '')) : '')
             . '&record_id='
             . ($listQuery !== '' ? '&' . $listQuery : '')
             . $previewQuery
@@ -435,7 +438,7 @@ class EditController extends BaseController
         }
 
         $listQuery = $this->buildListQuery();
-        $link = Route::_('index.php?option=com_contentbuilderng&task=list.display&id=' . $this->siteApp->getInput()->getInt('id', 0) . ($this->siteApp->getInput()->getString('tmpl', '') != '' ? '&tmpl=' . $this->siteApp->getInput()->getString('tmpl', '') : '') . ($this->siteApp->getInput()->getString('layout', '') != '' ? '&layout=' . $this->siteApp->getInput()->getString('layout', '') : '') . ($listQuery !== '' ? '&' . $listQuery : '') . $this->buildEmbeddedListQuery() . '&Itemid=' . $this->siteApp->getInput()->getInt('Itemid', 0), false);
+        $link = Route::_('index.php?option=com_contentbuilderng&task=list.display&id=' . $this->siteApp->getInput()->getInt('id', 0) . ($this->siteApp->getInput()->getString('tmpl', '') !== '' ? '&tmpl=' . rawurlencode($this->siteApp->getInput()->getString('tmpl', '')) : '') . ($this->siteApp->getInput()->getString('layout', '') !== '' ? '&layout=' . rawurlencode($this->siteApp->getInput()->getString('layout', '')) : '') . ($listQuery !== '' ? '&' . $listQuery : '') . $this->buildEmbeddedListQuery() . '&Itemid=' . $this->siteApp->getInput()->getInt('Itemid', 0), false);
         $this->setRedirect($link, $msg, 'message');
     }
 
@@ -496,8 +499,8 @@ class EditController extends BaseController
             'index.php?option=com_contentbuilderng&task=list.display&'
             . ($isDirectStorageMode ? 'storage_id=' . $storageId : 'id=' . $this->siteApp->getInput()->getInt('id', 0))
             . ($listQuery !== '' ? '&' . $listQuery : '')
-            . ($this->siteApp->getInput()->getString('tmpl', '') != '' ? '&tmpl=' . $this->siteApp->getInput()->getString('tmpl', '') : '')
-            . ($this->siteApp->getInput()->getString('layout', '') != '' ? '&layout=' . $this->siteApp->getInput()->getString('layout', '') : '')
+            . ($this->siteApp->getInput()->getString('tmpl', '') !== '' ? '&tmpl=' . rawurlencode($this->siteApp->getInput()->getString('tmpl', '')) : '')
+            . ($this->siteApp->getInput()->getString('layout', '') !== '' ? '&layout=' . rawurlencode($this->siteApp->getInput()->getString('layout', '')) : '')
             . $previewQuery
             . $this->buildEmbeddedListQuery()
             . '&Itemid=' . $this->siteApp->getInput()->getInt('Itemid', 0),
@@ -525,7 +528,7 @@ class EditController extends BaseController
         $model->change_list_language();
         $msg = Text::_('COM_CONTENTBUILDERNG_LANGUAGE_CHANGED');
         $listQuery = $this->buildListQuery();
-        $link = Route::_('index.php?option=com_contentbuilderng&task=list.display&id=' . $this->siteApp->getInput()->getInt('id', 0) . ($listQuery !== '' ? '&' . $listQuery : '') . ($this->siteApp->getInput()->getString('tmpl', '') != '' ? '&tmpl=' . $this->siteApp->getInput()->getString('tmpl', '') : '') . ($this->siteApp->getInput()->getString('layout', '') != '' ? '&layout=' . $this->siteApp->getInput()->getString('layout', '') : '') . $this->buildEmbeddedListQuery() . '&Itemid=' . $this->siteApp->getInput()->getInt('Itemid', 0), false);
+        $link = Route::_('index.php?option=com_contentbuilderng&task=list.display&id=' . $this->siteApp->getInput()->getInt('id', 0) . ($listQuery !== '' ? '&' . $listQuery : '') . ($this->siteApp->getInput()->getString('tmpl', '') !== '' ? '&tmpl=' . rawurlencode($this->siteApp->getInput()->getString('tmpl', '')) : '') . ($this->siteApp->getInput()->getString('layout', '') !== '' ? '&layout=' . rawurlencode($this->siteApp->getInput()->getString('layout', '')) : '') . $this->buildEmbeddedListQuery() . '&Itemid=' . $this->siteApp->getInput()->getInt('Itemid', 0), false);
         $this->setRedirect($link, $msg, 'message');
     }
 

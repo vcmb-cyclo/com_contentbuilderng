@@ -24,6 +24,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Registry\Registry;
 use Joomla\CMS\Factory;
+use Joomla\Database\DatabaseInterface;
 
 final class Paypal extends CMSPlugin implements SubscriberInterface
 {
@@ -82,6 +83,7 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
     }
 
     /** @return array<string, string> */
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [
@@ -224,7 +226,12 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
         if (function_exists('curl_init')) {
             $ch = curl_init();
 
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            if ($ch === false) {
+                return false;
+            }
+
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
             curl_setopt($ch, CURLOPT_URL, $paypal . '/cgi-bin/webscr');
             curl_setopt($ch, CURLOPT_POST, true);
             curl_setopt($ch, CURLOPT_POSTFIELDS, $req);
@@ -264,7 +271,7 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
                 }
             }
 
-            if ($keyarray['mc_gross'] != (floatval($this->amount) + floatval($this->tax)) || $keyarray['mc_currency'] != strtoupper($this->curreny)) {
+            if (!$this->isAcceptedPayment($keyarray)) {
                 return false;
             } else {
                 return array(
@@ -318,8 +325,14 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
 
         if (function_exists('curl_init')) {
             $ch = curl_init();
+
+            if ($ch === false) {
+                return false;
+            }
+
             $pointer = $ch;
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
             curl_setopt($ch, CURLOPT_URL, $paypal . '/cgi-bin/webscr');
             curl_setopt($ch, CURLOPT_POST, true);
             curl_setopt($ch, CURLOPT_POSTFIELDS, $req);
@@ -352,7 +365,7 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
                 $keyarray[$key] = $value;
             }
 
-            if ($keyarray['mc_gross'] != (floatval($this->amount) + floatval($this->tax)) || $keyarray['mc_currency'] != strtoupper($this->curreny)) {
+            if (!$this->isAcceptedPayment($keyarray)) {
                 // not good
             } else {
                 $return = array(
@@ -377,5 +390,72 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
         }
 
         return $return;
+    }
+
+    /**
+     * A payment is accepted only when it is completed, paid to the configured
+     * account, for the expected amount and currency, and not already used.
+     *
+     * @param array<mixed> $data
+     */
+    private function isAcceptedPayment(array $data): bool
+    {
+        if ($this->stringValue($data['payment_status'] ?? '') !== 'Completed') {
+            return false;
+        }
+
+        if (!$this->isConfiguredReceiver($data)) {
+            return false;
+        }
+
+        if (
+            !isset($data['mc_gross'], $data['mc_currency'])
+            || round(floatval($data['mc_gross']), 2) !== round(floatval($this->amount) + floatval($this->tax), 2)
+            || $this->stringValue($data['mc_currency']) !== strtoupper($this->curreny)
+        ) {
+            return false;
+        }
+
+        $txnId = $this->stringValue($data['txn_id'] ?? '');
+
+        return $txnId !== '' && !$this->isTransactionAlreadyUsed($txnId);
+    }
+
+    /**
+     * @param array<mixed> $data
+     */
+    private function isConfiguredReceiver(array $data): bool
+    {
+        $account = strtolower(trim($this->business));
+
+        if ($account === '') {
+            return false;
+        }
+
+        foreach (['receiver_email', 'business'] as $key) {
+            if (strtolower(trim($this->stringValue($data[$key] ?? ''))) === $account) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The transaction id is stored with the data of a completed verification.
+     */
+    private function isTransactionAlreadyUsed(string $txnId): bool
+    {
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $needle = '&' . urlencode('txn_id') . '=' . urlencode($txnId) . '&';
+        $query = $db->getQuery(true)
+            ->select('COUNT(*)')
+            ->from($db->quoteName('#__contentbuilderng_verifications'))
+            ->where($db->quoteName('plugin') . ' = ' . $db->quote('paypal'))
+            ->where($db->quoteName('verification_date') . ' IS NOT NULL')
+            ->where('LOCATE(' . $db->quote($needle) . ", CONCAT('&', " . $db->quoteName('verification_data') . ", '&')) > 0");
+        $db->setQuery($query);
+
+        return (int) $db->loadResult() > 0;
     }
 }

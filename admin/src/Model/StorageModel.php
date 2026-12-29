@@ -188,6 +188,7 @@ class StorageModel extends AdminModel
     }
 
     /** @param array<string, mixed> $config */
+    #[\Override]
     public function getTable($type = 'Storage', $prefix = 'Administrator', $config = [])
     {
         $table = $this->getMVCFactory()->createTable($type, $prefix, $config);
@@ -203,6 +204,7 @@ class StorageModel extends AdminModel
     }
 
     /** @param array<mixed> $data */
+    #[\Override]
     public function getForm($data = [], $loadData = true)
     {
         // Intelephense may not resolve inherited AdminModel::loadForm() in this workspace.
@@ -217,6 +219,7 @@ class StorageModel extends AdminModel
     }
 
     /** @return array<mixed>|object */
+    #[\Override]
     protected function loadFormData()
     {
         $data = $this->getItem();
@@ -543,6 +546,7 @@ class StorageModel extends AdminModel
         return (string) $normalized;
     }
 
+    #[\Override]
     protected function prepareTable($table)
     {
         parent::prepareTable($table);
@@ -1287,7 +1291,7 @@ class StorageModel extends AdminModel
         $this->lastImportSummary = [];
         $start = microtime(true);
         $data = (array) $this->getInput()->post->getArray();
-        $fileName = CastHelper::toString($file['name'] ?? '');
+        $fileName = File::makeSafe(CastHelper::toString($file['name'] ?? ''));
 
         $resolvedStorageId = (int) ($storageId ?? 0);
         if ($resolvedStorageId <= 0) {

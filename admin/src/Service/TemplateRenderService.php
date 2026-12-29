@@ -4,6 +4,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\PhpTemplateHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\TemplatePrepareHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\PackedDataHelper;
@@ -764,50 +765,11 @@ class TemplateRenderService
 
                 if (strpos($wrapperTemplate, '<?php') === 0) {
                     $value = $newValue;
-                    $code = $wrapperTemplate;
+                    $c = '';
 
-                    if (function_exists('mb_strlen')) {
-                        $p1 = 0;
-                        $l = mb_strlen($code);
-                        $c = '';
-                        while ($p1 < $l) {
-                            $p2 = mb_strpos($code, '<?php', $p1);
-                            if ($p2 === false) {
-                                $p2 = $l;
-                            }
-                            $c .= mb_substr($code, $p1, $p2 - $p1);
-                            $p1 = $p2;
-                            if ($p1 < $l) {
-                                $p1 += 5;
-                                $p2 = mb_strpos($code, '?>', $p1);
-                                if ($p2 === false) {
-                                    $p2 = $l;
-                                }
-                                $c .= eval(mb_substr($code, $p1, $p2 - $p1));
-                                $p1 = $p2 + 2;
-                            }
-                        }
-                    } else {
-                        $p1 = 0;
-                        $l = strlen($code);
-                        $c = '';
-                        while ($p1 < $l) {
-                            $p2 = strpos($code, '<?php', $p1);
-                            if ($p2 === false) {
-                                $p2 = $l;
-                            }
-                            $c .= substr($code, $p1, $p2 - $p1);
-                            $p1 = $p2;
-                            if ($p1 < $l) {
-                                $p1 += 5;
-                                $p2 = strpos($code, '?>', $p1);
-                                if ($p2 === false) {
-                                    $p2 = $l;
-                                }
-                                $c .= eval(substr($code, $p1, $p2 - $p1));
-                                $p1 = $p2 + 2;
-                            }
-                        }
+                    // Evaluated here, not in the helper: templates read this method's variables.
+                    foreach (PhpTemplateHelper::split($wrapperTemplate) as [$isPhp, $segment]) {
+                        $c .= $isPhp ? eval($segment) : $segment;
                     }
 
                     $item->$key = $c;
@@ -1230,7 +1192,9 @@ class TemplateRenderService
                 $itemValue = CastHelper::toString($item['value']);
                 $displayValue = $this->callContentbuilderngHelper('is_internal_path', $itemValue) ? basename($itemValue) : $itemValue;
                 $template = str_replace('{' . $key . ':label}', $html ? htmlspecialchars($itemLabel, ENT_QUOTES, 'UTF-8') : $itemLabel, $template);
-                $template = str_replace('{' . $key . ':value}', isset($allowHtml[$item['id']]) && $html ? $displayValue : nl2br(strip_tags($displayValue)), $template);
+                // HTML e-mail: a submitted value is shown as text (escaped), never as markup.
+                $textValue = $html ? htmlspecialchars($displayValue, ENT_QUOTES, 'UTF-8') : strip_tags($displayValue);
+                $template = str_replace('{' . $key . ':value}', isset($allowHtml[$item['id']]) && $html ? $displayValue : nl2br($textValue), $template);
                 $template = str_replace('{webpath ' . $key . '}', str_replace(array('{CBSite}', '{cbsite}', JPATH_SITE), Uri::getInstance()->getScheme() . '://' . Uri::getInstance()->getHost() . (Uri::getInstance()->getPort() == 80 ? '' : ':' . Uri::getInstance()->getPort()) . Uri::root(true), $itemValue), $template);
             }
 

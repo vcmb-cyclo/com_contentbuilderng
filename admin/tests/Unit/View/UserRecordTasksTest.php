@@ -21,8 +21,11 @@ final class UserRecordTasksTest extends TestCase
         self::assertStringNotContainsString('task=user.', $list);
         self::assertStringNotContainsString("value='user.", $record);
         self::assertStringContainsString('task=users.edit', $list);
-        self::assertStringContainsString("value='users.save'", $record);
-        self::assertStringContainsString("value='users.cancel'", $record);
+        $view = file_get_contents($admin . '/src/View/User/HtmlView.php');
+        self::assertIsString($view);
+        self::assertStringNotContainsString("'user.", $view);
+        self::assertStringContainsString("'users.save'", $view);
+        self::assertStringContainsString("'users.cancel'", $view);
     }
 
     public function testEmptyVerificationDatesAreStoredAsNull(): void

@@ -12,6 +12,7 @@ use Joomla\Registry\Registry;
 
 final class PaginationchoicesRule extends FormRule
 {
+    #[\Override]
     public function test(\SimpleXMLElement $element, $value, $group = null, ?Registry $input = null, ?Form $form = null): bool
     {
         try {

@@ -20,6 +20,7 @@ class ListlimitField extends FormField
         return $this->getInput();
     }
 
+    #[\Override]
     protected function getInput(): string
     {
         $document = RuntimeContextHelper::getApplication()->getDocument();

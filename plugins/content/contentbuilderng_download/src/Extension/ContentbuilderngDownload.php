@@ -14,8 +14,6 @@ namespace CB\Plugin\Content\ContentbuilderngDownload\Extension;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
-use Joomla\Filesystem\Folder;
-use Joomla\Filesystem\File;
 use Joomla\Filter\OutputFilter;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Router\Route;
@@ -24,7 +22,8 @@ use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\SubscriberInterface;
 use CB\Component\Contentbuilderng\Administrator\Service\PermissionService;
 use CB\Component\Contentbuilderng\Administrator\Helper\FormSourceFactory;
-use CB\Component\Contentbuilderng\Administrator\Helper\ContentbuilderngHelper;
+use CB\Component\Contentbuilderng\Administrator\Helper\DeliverableFileHelper;
+use CB\Component\Contentbuilderng\Administrator\Helper\PackedDataHelper;
 final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInterface
 {
     /**
@@ -88,7 +87,72 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
         $this->db->execute();
     }
 
+    /**
+     * Upload directory of a field: its own setting, else the view's, with
+     * {CBSite} resolved and any token part ({userid}...) cut off.
+     */
+    private function resolveUploadBase(int $elementId, string $formUploadDirectory): string
+    {
+        $query = $this->db->getQuery(true)
+            ->select('`options`')
+            ->from('`#__contentbuilderng_elements`')
+            ->where('`id` = :id')
+            ->bind(':id', $elementId, \Joomla\Database\ParameterType::INTEGER);
+        $this->db->setQuery($query);
+
+        $options = PackedDataHelper::decodePackedData((string) $this->db->loadResult(), null, false);
+        $directory = \is_object($options) && \is_string($options->upload_directory ?? null) ? trim($options->upload_directory) : '';
+
+        if ($directory === '') {
+            $directory = trim($formUploadDirectory);
+        }
+
+        $directory = str_replace('\\', '/', str_replace(['{CBSite}', '{cbsite}'], JPATH_SITE, $directory));
+        $token = strpos($directory, '{');
+
+        if ($token !== false) {
+            $directory = substr($directory, 0, $token);
+        }
+
+        $directory = rtrim($directory, '/');
+
+        if ($directory === '') {
+            return '';
+        }
+
+        return $directory[0] === '/' || preg_match('#^[A-Za-z]:/#', $directory) === 1
+            ? $directory
+            : rtrim(str_replace('\\', '/', JPATH_SITE), '/') . '/' . $directory;
+    }
+
+    /**
+     * A downloaded file must lie in the upload directory configured for its
+     * field. Without a configured directory only the file-type and site-root
+     * checks apply, as before.
+     */
+    private function isInsideUploadDirectory(string $file, int $elementId, string $formUploadDirectory): bool
+    {
+        $base = $this->resolveUploadBase($elementId, $formUploadDirectory);
+
+        if ($base === '') {
+            return true;
+        }
+
+        $realBase = realpath($base);
+        $realFile = realpath($file);
+
+        if ($realBase === false || $realFile === false) {
+            return false;
+        }
+
+        return str_starts_with(
+            str_replace('\\', '/', $realFile),
+            rtrim(str_replace('\\', '/', $realBase), '/') . '/'
+        );
+    }
+
     /** @return array<string, string> */
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return ['onContentPrepare' => 'onContentPrepare'];
@@ -233,27 +297,6 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
 
         }
 
-        if (!is_dir(JPATH_SITE .'/media/contentbuilderng')) {
-            Folder::create(JPATH_SITE .'/media/contentbuilderng');
-        }
-
-        if (!file_exists(JPATH_SITE .'/media/contentbuilderng/index.html'))
-            File::write(JPATH_SITE .'/media/contentbuilderng/index.html', $def = '');
-
-        if (!is_dir(JPATH_SITE .'/media/contentbuilderng/plugins')) {
-            Folder::create(JPATH_SITE .'/media/contentbuilderng/plugins');
-        }
-
-        if (!file_exists(JPATH_SITE .'/media/contentbuilderng/plugins/index.html'))
-            File::write(JPATH_SITE .'/media/contentbuilderng/plugins/index.html', $def = '');
-
-        if (!is_dir(JPATH_SITE .'/media/contentbuilderng/plugins/download')) {
-            Folder::create(JPATH_SITE .'/media/contentbuilderng/plugins/download');
-        }
-
-        if (!file_exists(JPATH_SITE .'/media/contentbuilderng/plugins/download/index.html'))
-            File::write(JPATH_SITE .'/media/contentbuilderng/plugins/download/index.html', $def = '');
-
         if (isset($article->id) || isset($article->cbrecord)) {
 
             $matches = array();
@@ -263,6 +306,7 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
             if ($matches[0] !== []) {
 
                 $record = null;
+                $formUploadDirectory = '';
                 $default_title = '';
                 $protect = 0;
                 $form_id = 0;
@@ -281,6 +325,7 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
                         ->select([
                             $this->db->quoteName('form.title_field'),
                             $this->db->quoteName('form.protect_upload_directory'),
+                            $this->db->quoteName('form.upload_directory'),
                             $this->db->quoteName('form.reference_id'),
                             $this->db->quoteName('article.record_id'),
                             $this->db->quoteName('article.form_id'),
@@ -308,6 +353,7 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
                     }
 
                     $protect = $data['protect_upload_directory'];
+                    $formUploadDirectory = (string) ($data['upload_directory'] ?? '');
                     $record = $form->getRecord($data['record_id'], $data['published_only'], $frontend ? ($data['own_only_fe'] ? (int) ($this->app->getIdentity()->id ?? 0) : -1) : ($data['own_only'] ? (int) ($this->app->getIdentity()->id ?? 0) : -1), true);
                     $default_title = $data['title_field'];
                     $form_id = $data['form_id'];
@@ -318,6 +364,7 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
                     /** @var \stdClass $cbRecord */
                     $cbRecord = $article->cbrecord;
                     $protect = $cbRecord->protect_upload_directory;
+                    $formUploadDirectory = \is_string($cbRecord->upload_directory ?? null) ? $cbRecord->upload_directory : '';
                     $record = $cbRecord->items;
                     $default_title = $cbRecord->title_field;
                     $form_id = $cbRecord->id;
@@ -326,7 +373,9 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
 
                 }
 
-                if (!$is_list) {
+                // A list row is already filtered by the list view, but a download request on it
+                // must still pass the view permission check: its token is not a secret.
+                if (!$is_list || $this->app->getInput()->get->getString('contentbuilderng_download_file', '') !== '') {
 
                     (PermissionService::createFromRuntimeContext())->setPermissions($form_id, $record_id, $frontend ? '_fe' : '');
 
@@ -442,8 +491,8 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
                                         // stat or serve) anything outside the site root: without this
                                         // containment check a crafted field value turns this plugin
                                         // into an arbitrary file read primitive.
-                                        $exists = ContentbuilderngHelper::is_internal_path($the_value)
-                                            && is_file($the_value);
+                                        $exists = DeliverableFileHelper::isDeliverable($the_value)
+                                            && $this->isInsideUploadDirectory($the_value, (int) $item->recElementId, $formUploadDirectory);
 
                                         if ($exists) {
 

@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+<!--
+    Psalm taint analysis only (its taint-analysis option, see the "Psalm taint
+    analysis" workflow); PHPStan already checks the types. It follows request
+    data across calls and files up to SQL, HTML, shell, file and eval sinks,
+    which Semgrep OSS does not do and CodeQL does not offer for PHP. Same code
+    as phpstan.neon.dist; psalm-bootstrap.php adds the Joomla autoloader.
+-->
+<psalm
+    errorLevel="8"
+    phpVersion="8.4"
+    autoloader="psalm-bootstrap.php"
+    findUnusedBaselineEntry="false"
+    findUnusedCode="false"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns="https://getpsalm.org/schema/config"
+    xsi:schemaLocation="https://getpsalm.org/schema/config admin/vendor/vimeo/psalm/config.xsd"
+>
+    <projectFiles>
+        <directory name="admin/src"/>
+        <directory name="admin/layouts"/>
+        <directory name="admin/tmpl"/>
+        <directory name="site/src"/>
+        <directory name="site/layouts"/>
+        <directory name="site/tmpl"/>
+        <directory name="plugins"/>
+        <file name="script.php"/>
+        <ignoreFiles>
+            <directory name="admin/vendor"/>
+        </ignoreFiles>
+    </projectFiles>
+
+    <extraFiles>
+        <directory name="joomla-stubs/libraries"/>
+        <directory name="phpstan-stubs"/>
+    </extraFiles>
+
+    <issueHandlers>
+        <!-- Template files receive $this and the layout variables from their includer, and
+             PHPStan checks the types: these reports would bury the taint findings. -->
+        <UndefinedGlobalVariable errorLevel="suppress"/>
+        <InvalidScope errorLevel="suppress"/>
+        <UnanalyzedCode errorLevel="suppress"/>
+        <LoopInvalidation errorLevel="suppress"/>
+        <MissingOverrideAttribute errorLevel="suppress"/>
+        <!-- Paths built from JPATH_* constants follow the installed site layout, not the repository's. -->
+        <MissingFile errorLevel="suppress"/>
+        <!-- defined('_JEXEC') or die guards: the analysis bootstrap defines _JEXEC, Joomla does at runtime. -->
+        <ParadoxicalCondition errorLevel="suppress"/>
+    </issueHandlers>
+
+    <stubs>
+        <file name="psalm-stubs/joomla-taint.phpstub"/>
+    </stubs>
+</psalm>

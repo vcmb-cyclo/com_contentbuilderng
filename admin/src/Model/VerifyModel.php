@@ -17,6 +17,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Model;
 \defined('_JEXEC') or die('Restricted access');
 
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
+use CB\Component\Contentbuilderng\Administrator\Helper\Logger;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\User\UserFactoryInterface;
@@ -423,12 +424,14 @@ class VerifyModel extends BaseDatabaseModel
                                 $this->getDatabase()->execute();
                             }
 
-                            $verification_data = ($verification_data ? '&' : '') . '';
+                            // The provider's answer is appended to the stored data: always separate
+                            // it with '&', whatever this request found as record data.
+                            $verification_data = '';
                             if (isset($verify_details['data']) && is_array($verify_details['data'])) {
                                 foreach ($verify_details['data'] as $key => $value) {
                                     $verification_data .= urlencode(str_replace(array("\r", "\n"), '', (string) $key)) . "=" . urlencode(str_replace(array("\r", "\n"), '', CastHelper::toString($value))) . "&";
                                 }
-                                $verification_data = rtrim($verification_data, '&');
+                                $verification_data = '&' . rtrim($verification_data, '&');
                             }
 
                             $query = $this->getDatabase()->getQuery(true)
@@ -660,7 +663,8 @@ class VerifyModel extends BaseDatabaseModel
             try {
                 $rows = $db->loadObjectList();
             } catch (\RuntimeException $e) {
-                $this->app->enqueueMessage(Text::sprintf('COM_USERS_DATABASE_ERROR', $e->getMessage()), 'error');
+                Logger::exception($e, ['context' => 'verify_model_admin_recipients']);
+                $this->app->enqueueMessage(Text::_('COM_CONTENTBUILDERNG_ERROR_DATABASE_GENERIC'), 'error');
                 return false;
             }
 

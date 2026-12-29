@@ -18,6 +18,7 @@ final class MenulistbuilderField extends FormField
 {
     protected $type = 'Menulistbuilder';
 
+    #[\Override]
     protected function getInput(): string
     {
         $document = RuntimeContextHelper::getApplication()->getDocument();
