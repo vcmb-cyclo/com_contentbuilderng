@@ -20,11 +20,6 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Factory;
 
-$wa = \CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper::getApplication()->getDocument()->getWebAssetManager();
-$wa->getRegistry()->addExtensionRegistryFile('com_contentbuilderng');
-$wa->useStyle('com_contentbuilderng.admin-about');
-$wa->useScript('com_contentbuilderng.admin-about.js');
-
 $versionValue = (string) ($this->componentVersion ?: Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE'));
 $creationDateValue = (string) ($this->componentCreationDate ?: Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE'));
 $buildTimestampValue = trim((string) ($this->componentBuildTimestamp ?? ''));
@@ -58,13 +53,11 @@ $buildTypeDisplay = $buildTimestampDisplay !== ''
     : $buildTypeLabel;
 $licenseUrl = 'https://www.gnu.org/licenses/gpl-2.0.html';
 $tooltipAudit = Text::_('COM_CONTENTBUILDERNG_ABOUT_TOOLTIP_AUDIT');
-$tooltipShowLog = Text::_('COM_CONTENTBUILDERNG_ABOUT_TOOLTIP_SHOW_LOG');
 $tooltipLinkVcmb = Text::_('COM_CONTENTBUILDERNG_ABOUT_TOOLTIP_LINK_VCMB');
 $tooltipLinkLicense = Text::_('COM_CONTENTBUILDERNG_ABOUT_TOOLTIP_LINK_LICENSE');
 $tooltipLinkOpenApi = Text::_('COM_CONTENTBUILDERNG_ABOUT_TOOLTIP_LINK_OPENAPI');
 $openApiSpecUrl = Route::_('index.php?option=com_contentbuilderng&view=about&layout=openapi', false);
 $labelAuditButton = Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT');
-$labelShowLogButton = Text::_('COM_CONTENTBUILDERNG_ABOUT_LAST_LOG');
 $auditRowNumberLabel = Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_ROW');
 Text::script('COM_CONTENTBUILDERNG_ABOUT_AUDIT_AJAX_REQUEST_FAILED');
 Text::script('COM_CONTENTBUILDERNG_ABOUT_AUDIT_REFRESH_FAILED');
@@ -245,24 +238,6 @@ foreach ($auditErrors as $auditError) {
     ];
 }
 $hasAuditReport = $auditReport !== [];
-$logReport = is_array($this->logReport ?? null) ? $this->logReport : [];
-$hasLogReport = $logReport !== [];
-$logFileName = (string) ($logReport['file'] ?? Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE'));
-$logSize = (int) ($logReport['size'] ?? 0);
-$logLoadedAt = (string) ($logReport['loaded_at'] ?? Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE'));
-$logContent = (string) ($logReport['content'] ?? '');
-$logDisplayContent = $logContent;
-if ($logDisplayContent !== '') {
-    $logLines = preg_split('/\r\n|\r|\n/', $logDisplayContent);
-    if (is_array($logLines) && $logLines !== []) {
-        $logDisplayContent = implode(PHP_EOL, array_reverse($logLines));
-    }
-}
-$logTruncated = (int) ($logReport['truncated'] ?? 0) === 1;
-$logTailBytes = (int) ($logReport['tail_bytes'] ?? 0);
-$phpLibrariesCount = count((array) $this->phpLibraries);
-$javascriptLibrariesCount = count((array) $this->javascriptLibraries);
-$pluginsCount = count((array) $this->plugins);
 $columnEncodingIssueLimit = 200;
 $tableEncodingIssueCount = count($tableEncodingIssues);
 $columnEncodingIssueCount = count($columnEncodingIssues);
@@ -419,70 +394,77 @@ $renderNumberedAuditTitle = static function (string $sectionId, string $label, b
 };
 
 ?>
-<form
-    action="<?php echo Route::_('index.php?option=com_contentbuilderng&view=about'); ?>"
-    method="post"
-    enctype="multipart/form-data"
-    name="adminForm"
-    id="adminForm"
->
-<div class="cb-about-intro mt-3 mb-3">
-    <div class="cb-about-intro-media" data-cb-easter-egg-trigger>
-        <img
-            src="<?php echo htmlspecialchars(Uri::root(true) . '/media/com_contentbuilderng/images/piranha_50x500_blanc.png', ENT_QUOTES, 'UTF-8'); ?>"
-            alt="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_PIRANHA_IMAGE_ALT'), ENT_QUOTES, 'UTF-8'); ?>"
-            class="img-fluid"
-            style="max-width: 140px; height: auto;"
-            loading="lazy"
-        />
-        <button
-            type="button"
-            class="cb-about-easter-egg-hotspot"
-            data-cb-easter-egg-hotspot
-            tabindex="-1"
-            aria-label="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_PIRANHA_IMAGE_ALT'), ENT_QUOTES, 'UTF-8'); ?>"
-        ></button>
-    </div>
-    <div class="cb-about-intro-content">
-        <p class="mb-0">
-            <?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_DESC'); ?>
-        </p>
-        <div class="cb-about-intro-links">
-            <a
-                class="cb-about-intro-link cb-about-intro-link--vcmb"
-                href="https://breezingforms-ng.vcmb.fr"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="<?php echo htmlspecialchars($tooltipLinkVcmb, ENT_QUOTES, 'UTF-8'); ?>"
-                aria-label="<?php echo htmlspecialchars($tooltipLinkVcmb, ENT_QUOTES, 'UTF-8'); ?>"
-            ><?php echo Text::_('COM_CONTENTBUILDERNG_BREEZINGFORMS_NG_LINK'); ?></a>
-            <iframe
-                src="https://ghbtns.com/github-btn.html?user=vcmb-cyclo&amp;repo=com_contentbuilderng&amp;type=star&amp;count=true&amp;size=large"
-                frameborder="0"
-                scrolling="0"
-                width="125"
-                height="30"
-                title="GitHub Stars"
-                style="display:block;align-self:center;"
-            ></iframe>
-            <a
-                class="cb-about-intro-link cb-about-intro-link--license"
-                href="<?php echo htmlspecialchars($licenseUrl, ENT_QUOTES, 'UTF-8'); ?>"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="<?php echo htmlspecialchars($tooltipLinkLicense, ENT_QUOTES, 'UTF-8'); ?>"
-                aria-label="<?php echo htmlspecialchars($tooltipLinkLicense, ENT_QUOTES, 'UTF-8'); ?>"
-            ><?php echo Text::_('COM_CONTENTBUILDERNG_LICENSE_LINK'); ?></a>
-            <a
-                class="cb-about-intro-link cb-about-intro-link--openapi"
-                href="<?php echo htmlspecialchars($openApiSpecUrl, ENT_QUOTES, 'UTF-8'); ?>"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="<?php echo htmlspecialchars($tooltipLinkOpenApi, ENT_QUOTES, 'UTF-8'); ?>"
-                aria-label="<?php echo htmlspecialchars($tooltipLinkOpenApi, ENT_QUOTES, 'UTF-8'); ?>"
-            ><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_OPENAPI_LINK'); ?></a>
+<div class="cb-about-restore" data-cb-about-restore hidden>
+    <button type="button" class="btn btn-sm cb-about-show" data-cb-about-show
+        aria-label="<?php echo htmlspecialchars(Text::_('JSHOW'), ENT_QUOTES, 'UTF-8'); ?>"
+        title="<?php echo htmlspecialchars(Text::_('JSHOW') . ' – ' . Text::_('COM_CONTENTBUILDERNG_VERSION_INFORMATION'), ENT_QUOTES, 'UTF-8'); ?>">
+        <span class="icon-info-circle" aria-hidden="true"></span>
+    </button>
+</div>
+<div class="cb-about-top mt-1" data-cb-about-top>
+    <button type="button" class="btn-close cb-about-close" data-cb-about-hide
+        aria-label="<?php echo htmlspecialchars(Text::_('JHIDE'), ENT_QUOTES, 'UTF-8'); ?>"
+        title="<?php echo htmlspecialchars(Text::_('JHIDE'), ENT_QUOTES, 'UTF-8'); ?>"></button>
+    <div class="cb-about-intro">
+        <div class="cb-about-intro-media" data-cb-easter-egg-trigger>
+            <img
+                src="<?php echo htmlspecialchars(Uri::root(true) . '/media/com_contentbuilderng/images/piranha_50x500_blanc.png', ENT_QUOTES, 'UTF-8'); ?>"
+                alt="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_PIRANHA_IMAGE_ALT'), ENT_QUOTES, 'UTF-8'); ?>"
+                class="img-fluid"
+                style="max-width: 140px; height: auto;"
+                loading="lazy"
+            />
+            <button
+                type="button"
+                class="cb-about-easter-egg-hotspot"
+                data-cb-easter-egg-hotspot
+                tabindex="-1"
+                aria-label="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_PIRANHA_IMAGE_ALT'), ENT_QUOTES, 'UTF-8'); ?>"
+            ></button>
+        </div>
+        <div class="cb-about-intro-content">
+            <p class="mb-0">
+                <?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_DESC'); ?>
+            </p>
+            <div class="cb-about-intro-links">
+                <a
+                    class="cb-about-intro-link cb-about-intro-link--vcmb"
+                    href="https://breezingforms-ng.vcmb.fr"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="<?php echo htmlspecialchars($tooltipLinkVcmb, ENT_QUOTES, 'UTF-8'); ?>"
+                    aria-label="<?php echo htmlspecialchars($tooltipLinkVcmb, ENT_QUOTES, 'UTF-8'); ?>"
+                ><?php echo Text::_('COM_CONTENTBUILDERNG_BREEZINGFORMS_NG_LINK'); ?></a>
+                <iframe
+                    src="https://ghbtns.com/github-btn.html?user=vcmb-cyclo&amp;repo=com_contentbuilderng&amp;type=star&amp;count=true&amp;size=large"
+                    frameborder="0"
+                    scrolling="0"
+                    width="125"
+                    height="30"
+                    title="GitHub Stars"
+                    style="display:block;align-self:center;"
+                ></iframe>
+                <a
+                    class="cb-about-intro-link cb-about-intro-link--license"
+                    href="<?php echo htmlspecialchars($licenseUrl, ENT_QUOTES, 'UTF-8'); ?>"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="<?php echo htmlspecialchars($tooltipLinkLicense, ENT_QUOTES, 'UTF-8'); ?>"
+                    aria-label="<?php echo htmlspecialchars($tooltipLinkLicense, ENT_QUOTES, 'UTF-8'); ?>"
+                ><?php echo Text::_('COM_CONTENTBUILDERNG_LICENSE_LINK'); ?></a>
+                <a
+                    class="cb-about-intro-link cb-about-intro-link--openapi"
+                    href="<?php echo htmlspecialchars($openApiSpecUrl, ENT_QUOTES, 'UTF-8'); ?>"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="<?php echo htmlspecialchars($tooltipLinkOpenApi, ENT_QUOTES, 'UTF-8'); ?>"
+                    aria-label="<?php echo htmlspecialchars($tooltipLinkOpenApi, ENT_QUOTES, 'UTF-8'); ?>"
+                ><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_OPENAPI_LINK'); ?></a>
+            </div>
         </div>
     </div>
+
+    <?php require __DIR__ . '/version_summary.php'; ?>
 </div>
 
 <div class="cb-about-easter-egg" data-cb-easter-egg hidden aria-hidden="true">
@@ -496,17 +478,16 @@ $renderNumberedAuditTitle = static function (string $sectionId, string $label, b
     </div>
 </div>
 
-<?php require __DIR__ . '/version_summary.php'; ?>
+<?php require __DIR__ . '/tools.php'; ?>
 
+<form
+    action="<?php echo Route::_('index.php?option=com_contentbuilderng&view=about'); ?>"
+    method="post"
+    enctype="multipart/form-data"
+    name="adminForm"
+    id="adminForm"
+>
 <?php require __DIR__ . '/audit_report.php'; ?>
-
-<?php require __DIR__ . '/log.php'; ?>
-
-<?php require __DIR__ . '/php_libraries.php'; ?>
-
-<?php require __DIR__ . '/js_libraries.php'; ?>
-
-<?php require __DIR__ . '/installed_plugins.php'; ?>
     <input type="hidden" name="option" value="com_contentbuilderng">
     <input type="hidden" name="repair_step" id="repair_step" value="">
     <input type="hidden" name="repair_action" id="repair_action" value="">
