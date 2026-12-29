@@ -720,7 +720,10 @@ class DatatableService
         $tableQN = $db->quoteName('#__' . $tableName);
 
         foreach ($fields as $fieldRow) {
-            $field = $this->assertSafeIdentifier((string) ($fieldRow['name'] ?? ''), 'Nom de champ');
+            // Compare in lowercase, but create the column with the field's own case:
+            // record values are read back under that exact name.
+            $columnName = trim((string) ($fieldRow['name'] ?? ''));
+            $field = $this->assertSafeIdentifier($columnName, 'Nom de champ');
 
             // ✅ Ignore les colonnes système
             if (in_array($field, $systemColumns, true)) {
@@ -744,11 +747,11 @@ class DatatableService
 
             $sqlType = StorageColumnTypeHelper::normalize((string) ($fieldRow['sql_type'] ?? StorageColumnTypeHelper::DEFAULT_TYPE));
             $fieldSize = StorageColumnTypeHelper::normalizeSize($sqlType, $fieldRow['field_size'] ?? null);
-            $db->setQuery("ALTER TABLE $tableQN ADD " . $db->quoteName($field) . ' ' . StorageColumnTypeHelper::sqlDefinition($sqlType, $fieldSize));
+            $db->setQuery("ALTER TABLE $tableQN ADD " . $db->quoteName($columnName) . ' ' . StorageColumnTypeHelper::sqlDefinition($sqlType, $fieldSize));
             $db->execute();
 
             if (!empty($fieldRow['required'])) {
-                StorageColumnTypeHelper::enforceRequired($db, $tableQN, $db->quoteName($field), $sqlType, $fieldSize);
+                StorageColumnTypeHelper::enforceRequired($db, $tableQN, $db->quoteName($columnName), $sqlType, $fieldSize);
             }
         }
 
