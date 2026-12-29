@@ -29,6 +29,9 @@ use CB\Component\Contentbuilderng\Site\Helper\MenuParamHelper;
 
 class PublicformsModel extends ListModel
 {
+    /** @var mixed */
+    protected $_data;
+
     private function getComponent(): ContentbuilderngComponent
     {
         $component = RuntimeContextHelper::getApplication()->bootComponent('com_contentbuilderng');
@@ -48,33 +51,44 @@ class PublicformsModel extends ListModel
 
     /**
      * Pagination object
-     * @var object
+     * @var Pagination|null
      */
     private $_pagination = null;
 
+    /** @var bool */
     private $frontend = false;
 
+    /** @var mixed */
     private $forms = array();
 
+    /** @var bool */
     private $show_permissions = false;
 
+    /** @var bool */
     private $show_permissions_new = false;
 
+    /** @var bool */
     private $show_permissions_edit = false;
 
+    /** @var bool */
     private $show_introtext = false;
 
+    /** @var bool */
     private $show_tags = true;
 
+    /** @var bool */
     private $show_id = false;
 
+    /** @var mixed */
     private $items = array();
 
+    /** @var bool|int */
     private $_show_page_heading = false;
 
     /** @var SiteApplication */
     private SiteApplication $app;
 
+    /** @param array<string, mixed> $config */
     public function __construct(
         array $config = [],
         ?MVCFactoryInterface $factory = null
@@ -161,6 +175,7 @@ class PublicformsModel extends ListModel
      *
      */
 
+    /** @return string */
     private function buildOrderBy()
     {
         $app = $this->app;
@@ -199,41 +214,49 @@ class PublicformsModel extends ListModel
         return 'Select * From #__contentbuilderng_forms Where ' . $in . ' published = 1 ' . $filter_state . $this->buildOrderBy();
     }
 
+    /** @return mixed */
     public function getShowPageHeading()
     {
         return $this->_show_page_heading;
     }
 
+    /** @return mixed */
     public function getShowPermissions()
     {
         return $this->show_permissions;
     }
 
+    /** @return mixed */
     public function getShowPermissionsNew()
     {
         return $this->show_permissions_new;
     }
 
+    /** @return mixed */
     public function getShowPermissionsEdit()
     {
         return $this->show_permissions_edit;
     }
 
+    /** @return mixed */
     public function getShowIntrotext()
     {
         return $this->show_introtext;
     }
 
+    /** @return mixed */
     public function getShowTags()
     {
         return $this->show_tags;
     }
 
+    /** @return mixed */
     public function getShowId()
     {
         return $this->show_id;
     }
 
+    /** @return array<array<string, bool>> */
     public function getPermissions()
     {
         $perms = array();
@@ -251,6 +274,7 @@ class PublicformsModel extends ListModel
         return $perms;
     }
 
+    /** @return mixed */
     public function getTags()
     {
         $db = $this->getDatabase();
@@ -265,7 +289,7 @@ class PublicformsModel extends ListModel
 
     /**
      * Gets the currencies
-     * @return array List of products
+     * @return array<mixed> List of products
      */
     public function getData()
     {

@@ -39,13 +39,15 @@ class DisplayController extends BaseController
         return $app;
     }
 
+    /** @param array<mixed> $urlparams */
     #[\Override]
     public function display($cachable = false, $urlparams = [])
     {
+        /** @var \Joomla\CMS\Application\AdministratorApplication $app */
         $app = $this->getApp();
         $user = $app->getIdentity();
 
-        if (!$user->authorise('core.manage', 'com_contentbuilderng')) {
+        if (!$user?->authorise('core.manage', 'com_contentbuilderng')) {
             throw new \Exception(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 

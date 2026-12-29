@@ -28,6 +28,7 @@ final class Logger
     private const LOG_FILE = 'com_contentbuilderng.log';
     private const MAX_ROTATED_FILES = 10;
     private static bool $registered = false;
+    /** @var array<mixed> */
     private static array $requestEntries = [];
 
     private static function register(): void
@@ -183,6 +184,7 @@ final class Logger
     /**
      * Contexte JSON = uniquement ce que tu veux “métier”
      * (pas at, pas priorité, pas date, etc.)
+     * @return array<string, int|string>
      */
     private static function baseContext(): array
     {
@@ -197,6 +199,7 @@ final class Logger
         ];
     }
 
+    /** @param array<mixed> $context */
     private static function format(string $message, array $context = []): string
     {
         $at = self::callerAt();
@@ -229,7 +232,10 @@ final class Logger
         );
     }
 
-    /** Debug seulement si debug Joomla activé */
+    /**
+     * Debug seulement si debug Joomla activé
+     * @param array<string, list<int>|int|string> $context
+     */
     public static function debug(string $message, array $context = []): void
     {
         if (!RuntimeContextHelper::getApplication()->get('debug')) {
@@ -240,24 +246,28 @@ final class Logger
         self::write(self::format($message, $context), Log::DEBUG, self::category());
     }
 
+    /** @param array<mixed> $context */
     public static function info(string $message, array $context = []): void
     {
         self::register();
         self::write(self::format($message, $context), Log::INFO, self::category());
     }
 
+    /** @param array<mixed> $context */
     public static function warning(string $message, array $context = []): void
     {
         self::register();
         self::write(self::format($message, $context), Log::WARNING, self::category());
     }
 
+    /** @param array<mixed> $context */
     public static function error(string $message, array $context = []): void
     {
         self::register();
         self::write(self::format($message, $context), Log::ERROR, self::category());
     }
 
+    /** @param array<string, int|string> $context */
     public static function exception(\Throwable $e, array $context = []): void
     {
         $context += [

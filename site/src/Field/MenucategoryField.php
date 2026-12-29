@@ -38,7 +38,7 @@ final class MenucategoryField extends ListField
 
         foreach ((array) $db->loadObjectList() as $category) {
             if (
-                !RuntimeContextHelper::getApplication()->getIdentity()->authorise(
+                !RuntimeContextHelper::getApplication()->getIdentity()?->authorise(
                     'core.create',
                     'com_content.category.' . $category->value
                 )

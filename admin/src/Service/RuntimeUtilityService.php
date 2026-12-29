@@ -58,6 +58,12 @@ class RuntimeUtilityService
         ]);
     }
 
+    /**
+     * @param mixed $limit
+     * @param mixed $limitstart
+     * @param mixed $total
+     * @return string|false
+     */
     public function getPagination($limitstart, $limit, $total)
     {
         $pages_total = 0;
@@ -159,6 +165,7 @@ class RuntimeUtilityService
         return $c;
     }
 
+    /** @param mixed $result */
     public function execPhp($result): string
     {
         return PhpTemplateHelper::evaluate((string) $result);

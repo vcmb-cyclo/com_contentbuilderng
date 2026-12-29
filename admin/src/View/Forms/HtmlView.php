@@ -28,6 +28,21 @@ use CB\Component\Contentbuilderng\Administrator\View\Contentbuilderng\HtmlView a
 
 class HtmlView extends BaseHtmlView
 {
+    /** @var mixed */
+    public $ordering;
+    /** @var mixed */
+    public $tags;
+    /** @var mixed */
+    public $state;
+    /** @var mixed */
+    public $lists;
+    /** @var mixed */
+    public $items;
+    /** @var mixed */
+    public $pagination;
+    /** @var mixed */
+    public $previewLinks;
+
     private function getApp(): CMSApplicationInterface
     {
         $app = RuntimeContextHelper::getApplication();
@@ -75,7 +90,9 @@ class HtmlView extends BaseHtmlView
         ToolbarHelper::custom('forms.copy', 'copy', '', Text::_('COM_CONTENTBUILDERNG_COPY'));
         ToolbarHelper::editList('form.edit');
 
-        $toolbar = $this->getDocument()->getToolbar('toolbar');
+        /** @var \Joomla\CMS\Document\HtmlDocument $document */
+        $document = $this->getDocument();
+        $toolbar = $document->getToolbar('toolbar');
 
         $statusDropdown = $toolbar->dropdownButton('forms-status-group');
         $statusDropdown->text(Text::_('COM_CONTENTBUILDERNG_TOOLBAR_ACTIONS'));
@@ -112,11 +129,13 @@ class HtmlView extends BaseHtmlView
             Uri::base() . 'index.php?option=com_contentbuilderng&view=forms&layout=help&tmpl=component'
         );
 
-        $items      = $this->getModel()->getItems();
-        $pagination = $this->getModel()->getPagination();
-        $state      = $this->getModel()->getState();
+        /** @var \CB\Component\Contentbuilderng\Administrator\Model\FormsModel $model */
+        $model      = $this->getModel();
+        $items      = $model->getItems();
+        $pagination = $model->getPagination();
+        $state      = $model->getState();
 
-        $tags = $this->getModel()->getTags();
+        $tags = $model->getTags();
 
         $lists['order']      = (string) $state->get('list.ordering', 'a.ordering');
         $lists['order_Dir']  = (string) $state->get('list.direction', 'ASC');

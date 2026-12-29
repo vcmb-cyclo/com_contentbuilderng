@@ -17,6 +17,7 @@ use Joomla\CMS\MVC\Controller\BaseController;
 
 class VerifyController extends BaseController
 {
+    /** @param array<mixed> $urlparams */
     #[\Override]
     public function display($cachable = false, $urlparams = [])
     {
@@ -26,5 +27,7 @@ class VerifyController extends BaseController
         $this->input->set('format', 'raw');
 
         parent::display();
+
+        return $this;
     }
 }

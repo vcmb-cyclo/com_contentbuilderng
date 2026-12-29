@@ -22,6 +22,7 @@ class FormSupportService
     ) {
     }
 
+    /** @return array<mixed> */
     public function getLanguageCodes(): array
     {
         static $langs;
@@ -42,16 +43,34 @@ class FormSupportService
         return $langs;
     }
 
+    /**
+     * @param \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng|null $form
+     * @param mixed $formId
+     * @param mixed $plugin
+     * @return mixed
+     */
     public function createDetailsSample($formId, $form, $plugin)
     {
         return $this->templateSampleService->createDetailsSample($formId, $form, $plugin);
     }
 
+    /**
+     * @param \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng|null $form
+     * @param int $formId
+     * @param mixed $html
+     * @return mixed
+     */
     public function createEmailSample($formId, $form, $html = false)
     {
         return $this->templateSampleService->createEmailSample($formId, $form, $html);
     }
 
+    /**
+     * @param \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng|null $form
+     * @param mixed $formId
+     * @param mixed $plugin
+     * @return mixed
+     */
     public function createEditableSample($formId, $form, $plugin)
     {
         return $this->templateSampleService->createEditableSample($formId, $form, $plugin);
@@ -320,7 +339,7 @@ class FormSupportService
     }
 
     /**
-     * @return array{0:object,1:string,2:string} the resolved source form, theme plugin and form name
+     * @return array{0:\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng,1:string,2:string} the resolved source form, theme plugin and form name
      * @throws \RuntimeException when the form or its source cannot be resolved.
      */
     private function resolveFormForTemplateRegeneration(int $formId): array
@@ -372,6 +391,11 @@ class FormSupportService
         $db->execute();
     }
 
+    /**
+     * @param \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng $form
+     * @param mixed $formId
+     * @return array<string, list<string>|int>
+     */
     public function synchElements($formId, $form, bool $removeMissing = true): array
     {
         $report = [
@@ -412,7 +436,7 @@ class FormSupportService
         }
 
         foreach ($elements as $referenceId => $title) {
-            $isReservedReference = method_exists($form, 'isSystemFieldReferenceId')
+            $isReservedReference = $form instanceof \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng
                 && $form::isSystemFieldReferenceId($referenceId);
             $options = new \stdClass();
             $options->length = '';
@@ -506,6 +530,7 @@ class FormSupportService
         return $report;
     }
 
+    /** @return list<string> */
     public function getTypes(): array
     {
         $types = [];
@@ -557,6 +582,10 @@ class FormSupportService
         return $types;
     }
 
+    /**
+     * @param mixed $type
+     * @return array<mixed>
+     */
     public function getForms($type): array
     {
         $type = trim((string) $type);
@@ -592,7 +621,7 @@ class FormSupportService
 
         foreach ($classCandidates as $class) {
             if (class_exists($class)) {
-                return $this->sortFormsList(call_user_func([$class, 'getFormsList']));
+                return $this->sortFormsList($class::getFormsList());
             }
         }
 
@@ -603,13 +632,14 @@ class FormSupportService
             $class = 'contentbuilderng_' . $type;
 
             if (class_exists($class)) {
-                return $this->sortFormsList(call_user_func([$class, 'getFormsList']));
+                return $this->sortFormsList($class::getFormsList());
             }
         }
 
         return [];
     }
 
+    /** @return array<mixed> */
     private function sortFormsList(mixed $forms): array
     {
         if (!is_array($forms)) {
@@ -624,6 +654,7 @@ class FormSupportService
         return $forms;
     }
 
+    /** @return array<mixed> */
     public function getFormElementsPlugins(): array
     {
         $db = $this->db;

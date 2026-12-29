@@ -37,6 +37,7 @@ class DetailsController extends BaseController
     protected $default_view = 'details';
 
     // ✅ IMPORTANT : force le prefix PSR-4 des vues
+    /** @var mixed */
     protected $viewPrefix = 'CB\\Component\\Contentbuilderng\\Site\\View';
 
     private SiteApplication $siteApp;
@@ -63,6 +64,7 @@ class DetailsController extends BaseController
         return $component->getContainer()->get(DirectStorageFormProvisioningService::class);
     }
 
+    /** @param array<string, mixed> $config */
     public function __construct(
         array $config = [],
         ?MVCFactoryInterface $factory = null,
@@ -111,6 +113,10 @@ class DetailsController extends BaseController
             }
 
             $form = FormSourceFactory::getForm($form['type'], $form['reference_id']);
+
+            if (!$form) {
+                throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_FORM_NOT_FOUND'), 404);
+            }
 
             $labels = $form->getElementLabels();
             $ids = array();
@@ -171,6 +177,7 @@ class DetailsController extends BaseController
         }
     }
 
+    /** @param array<mixed> $urlparams */
     public function display($cachable = false, $urlparams = array())
     {
         if (
@@ -252,8 +259,11 @@ class DetailsController extends BaseController
         }
 
         parent::display();
+
+        return $this;
     }
 
+    /** @return array<string, int|string> */
     private function resolveListState(): array
     {
         $app = $this->siteApp;

@@ -20,24 +20,43 @@ use Joomla\Database\DatabaseDriver;
 
 class ListTable extends Table
 {
+    /** @var mixed */
     public $id = 0;
+    /** @var mixed */
     public $type = '';
+    /** @var mixed */
     public $reference_id = 0;
+    /** @var mixed */
     public $name = '';
+    /** @var mixed */
     public $title = '';
+    /** @var mixed */
     public $created = null;
+    /** @var mixed */
     public $modified = null;
+    /** @var mixed */
     public $created_by = '';
+    /** @var mixed */
     public $details_template = '';
+    /** @var mixed */
     public $modified_by = '';
+    /** @var mixed */
     public $print_button = 1;
+    /** @var mixed */
     public $metadata = 1;
+    /** @var mixed */
     public $export_xls = 0;
+    /** @var mixed */
     public $show_id_column = 0;
+    /** @var mixed */
     public $use_view_name_as_title = 0;
+    /** @var mixed */
     public $intro_text = '';
+    /** @var mixed */
     public $display_in = 0;
+    /** @var mixed */
     public $ordering = 0;
+    /** @var mixed */
     public $published = 0;
 
     /**

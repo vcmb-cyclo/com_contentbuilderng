@@ -149,6 +149,7 @@ final class AuditTableSupportHelper
         return $tableName;
     }
 
+    /** @param array<string, mixed> $indexDefinition */
     private static function indexDefinitionSignature(array $indexDefinition): string
     {
         $columnParts = [];

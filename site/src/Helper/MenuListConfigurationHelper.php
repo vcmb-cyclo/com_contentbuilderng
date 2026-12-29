@@ -41,7 +41,11 @@ final class MenuListConfigurationHelper
         'rating' => 'list_rating',
     ];
 
-    /** Apply display preferences only; permission checks remain unchanged. */
+    /**
+     * Apply display preferences only; permission checks remain unchanged.
+     * @param array<string, string> $overrides
+     * @param \stdClass $data
+     */
     public static function applyDisplayActionOverrides(object $data, array $overrides): void
     {
         foreach (self::DISPLAY_ACTION_FIELDS as $action => $field) {
@@ -52,7 +56,10 @@ final class MenuListConfigurationHelper
         }
     }
 
-    /** @param list<int|string> $searchable @return list<int|string> */
+    /**
+     * @param array<int|string> $searchable
+     * @return array<int|string>
+     */
     public static function filterSearchableElements(array $searchable, string $rawSelectors): array
     {
         $selectors = array_values(array_unique(array_filter(array_map(
@@ -71,7 +78,10 @@ final class MenuListConfigurationHelper
         ));
     }
 
-    /** @param list<int|string> $available @return list<int|string> */
+    /**
+     * @param array<int|string> $available
+     * @return array<int|string>
+     */
     public static function selectElementsInMenuOrder(array $available, string $rawSelectors): array
     {
         $selectors = array_values(array_unique(array_filter(array_map(
@@ -117,7 +127,10 @@ final class MenuListConfigurationHelper
             );
     }
 
-    /** @return array<string, string|int|null> */
+    /**
+     * @param array<string, mixed> $config
+     * @return array<string, string|int|null>
+     */
     public static function requestParameters(array $config, int $viewMaximumRecords = 0): array
     {
         $customColumns = (string) ($config['columnsMode'] ?? 'default') === 'custom';
@@ -256,6 +269,7 @@ final class MenuListConfigurationHelper
         return $parameters;
     }
 
+    /** @param array<string, mixed> $config */
     private static function selectorList(array $config, string $modeKey, string $valuesKey): string
     {
         if ((string) ($config[$modeKey] ?? 'default') !== 'custom') {
@@ -270,7 +284,10 @@ final class MenuListConfigurationHelper
         return implode('|', $values);
     }
 
-    /** @return list<string>|null */
+    /**
+     * @param array<string, mixed> $config
+     * @return list<string>|null
+     */
     private static function restrictedActions(array $config): ?array
     {
         $actions = is_array($config['action'] ?? null) ? $config['action'] : [];
@@ -318,6 +335,7 @@ final class MenuListConfigurationHelper
             : (string) substr($title, 0, 150);
     }
 
+    /** @param array<string, mixed> $config */
     private static function toggleValue(array $config, string $key): string
     {
         $value = (string) ($config[$key] ?? 'default');

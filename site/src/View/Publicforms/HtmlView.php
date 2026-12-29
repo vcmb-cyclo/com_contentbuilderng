@@ -22,6 +22,33 @@ use CB\Component\Contentbuilderng\Site\Model\PublicformsModel;
 
 class HtmlView extends BaseHtmlView
 {
+    /** @var mixed */
+    public $show_permissions;
+    /** @var mixed */
+    public $show_permissions_new;
+    /** @var mixed */
+    public $show_permissions_edit;
+    /** @var mixed */
+    public $page_heading;
+    /** @var mixed */
+    public $show_tags;
+    /** @var mixed */
+    public $show_id;
+    /** @var mixed */
+    public $introtext;
+    /** @var mixed */
+    public $perms;
+    /** @var mixed */
+    public $ordering;
+    /** @var mixed */
+    public $tags;
+    /** @var mixed */
+    public $lists;
+    /** @var mixed */
+    public $items;
+    /** @var mixed */
+    public $pagination;
+
     public function display($tpl = null)
     {
         /** @var PublicformsModel $model */

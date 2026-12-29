@@ -31,16 +31,26 @@ use CB\Component\Contentbuilderng\Administrator\View\Contentbuilderng\HtmlView a
 
 class HtmlView extends BaseHtmlView
 {
+    /** @var mixed */
     public $form;
+    /** @var mixed */
     public $fields;
+    /** @var mixed */
     public $tables;
+    /** @var array<mixed> */
     public array $tableModes = [];
+    /** @var array<mixed> */
     public array $tableSourceTypes = [];
+    /** @var array<mixed> */
     public array $tableSourceLabels = [];
     public string $tableSourceType = '';
+    /** @var \Joomla\CMS\Pagination\Pagination|null */
     public $pagination;
+    /** @var bool|null */
     public $ordering;
+    /** @var mixed */
     public $item;
+    /** @var mixed */
     public $state;
     public bool $frontend = false;
     public ?int $storageRecordsCount = null;
@@ -141,11 +151,15 @@ class HtmlView extends BaseHtmlView
         }
 
         // Formulaire JForm
-        $this->form = $this->getModel()->getForm();
+        /** @var \CB\Component\Contentbuilderng\Administrator\Model\StorageModel $model */
+        $model = $this->getModel();
+        $this->form = $model->getForm();
 
         // Données (l’item)
-        $this->item = $this->getModel()->getItem();
-        $this->loadStorageTableStatus($this->item);
+        $this->item = $model->getItem();
+        if ($this->item) {
+            $this->loadStorageTableStatus($this->item);
+        }
         $this->storageRecordsCount = $this->getStorageRecordsCount($this->item);
 
         $storageName = trim((string) ($this->item->name ?? ''));
@@ -345,7 +359,9 @@ class HtmlView extends BaseHtmlView
             ];
         }
 
-        $toolbar = $this->getDocument()->getToolbar('toolbar');
+        /** @var \Joomla\CMS\Document\HtmlDocument $document */
+        $document = $this->getDocument();
+        $toolbar = $document->getToolbar('toolbar');
 
         $toolbar->dropdownButton('save-group')->configure(
             function ($childBar) use ($saveButtons): void {
@@ -431,8 +447,8 @@ class HtmlView extends BaseHtmlView
             }
 
             $toolbar->link(Text::_('COM_CONTENTBUILDERNG_PREVIEW'), $previewUrl)
-                ->icon('icon-eye')
                 ->target('_blank')
+                ->icon('icon-eye')
                 ->attributes([
                     'title' => Text::_('COM_CONTENTBUILDERNG_PREVIEW_TIP'),
                     'data-cb-open-preview' => 'true',

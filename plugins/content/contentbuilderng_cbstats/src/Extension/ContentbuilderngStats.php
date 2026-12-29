@@ -67,6 +67,7 @@ final class ContentbuilderngStats extends CMSPlugin implements SubscriberInterfa
     /** @var array{width: string, height: string} */
     private array $currentDimensions = ['width' => '', 'height' => ''];
 
+    /** @return array<string, string> */
     public static function getSubscribedEvents(): array
     {
         return ['onContentPrepare' => 'onContentPrepare'];
@@ -750,7 +751,7 @@ final class ContentbuilderngStats extends CMSPlugin implements SubscriberInterfa
         );
     }
 
-    private function getFieldStatsErrorMessage(\InvalidArgumentException $exception): string
+    private function getFieldStatsErrorMessage(\Throwable $exception): string
     {
         return match ($exception->getCode()) {
             StatsService::CBSTATS_ERROR_INVALID_GROUPS => Text::sprintf(
@@ -797,6 +798,7 @@ final class ContentbuilderngStats extends CMSPlugin implements SubscriberInterfa
         };
     }
 
+    /** @param array<string, mixed> $payload */
     private function getViewName(array $payload): string
     {
         return (string) StatsService::resolveCbstatsOutput($payload, 'view_name');
@@ -841,11 +843,13 @@ final class ContentbuilderngStats extends CMSPlugin implements SubscriberInterfa
         return in_array(strtolower(trim($value)), ['1', 'true', 'yes', 'on'], true);
     }
 
+    /** @param array<string, mixed> $payload */
     private function renderSum(array $payload): string
     {
         return $this->renderNumericFieldValue($payload, 'sum');
     }
 
+    /** @param array<mixed> $payload */
     private function renderNumericFieldValue(array $payload, string $key): string
     {
         $value = StatsService::resolveCbstatsOutput($payload, $key);
@@ -867,6 +871,9 @@ final class ContentbuilderngStats extends CMSPlugin implements SubscriberInterfa
     }
 
     /**
+     * @param list<array{label: string, title: string|null, min: float|null, max: float|null, values: list<string>}> $groups
+     * @param array<string, mixed> $payload
+     * @param array<mixed> $titleSetMappings
      * @return list<array{label: string, value: int|float}>
      */
     private function getFieldStats(
@@ -957,6 +964,9 @@ final class ContentbuilderngStats extends CMSPlugin implements SubscriberInterfa
 
     /**
      * @param list<array{label: string, value: int|float}> $fieldStats
+     * @param array{title: bool, total: bool, values: bool, graph: bool} $hideOptions
+     * @param array<mixed> $labelMappings
+     * @param array<string, mixed> $payload
      */
     private function renderTable(
         array $payload,
@@ -1019,6 +1029,8 @@ final class ContentbuilderngStats extends CMSPlugin implements SubscriberInterfa
 
     /**
      * @param list<array{label: string, value: int|float}> $fieldStats
+     * @param array{title: bool, total: bool, values: bool, graph: bool} $hideOptions
+     * @param array<string, mixed> $payload
      */
     private function renderPie(
         array $payload,
@@ -1077,6 +1089,8 @@ final class ContentbuilderngStats extends CMSPlugin implements SubscriberInterfa
 
     /**
      * @param list<array{label: string, value: int|float}> $fieldStats
+     * @param array{title: bool, total: bool, values: bool, graph: bool} $hideOptions
+     * @param array<string, mixed> $payload
      */
     private function renderBar(
         array $payload,
@@ -1137,6 +1151,8 @@ final class ContentbuilderngStats extends CMSPlugin implements SubscriberInterfa
 
     /**
      * @param list<array{label: string, value: int|float}> $fieldStats
+     * @param array{title: bool, total: bool, values: bool, graph: bool} $hideOptions
+     * @param array<string, mixed> $payload
      */
     private function renderGenericChart(
         array $payload,
@@ -1218,6 +1234,7 @@ final class ContentbuilderngStats extends CMSPlugin implements SubscriberInterfa
 
     /**
      * @param list<array{label: string, value: int|float, percentage: float, percentageLabel: string, color: string}> $items
+     * @param array{title: bool, total: bool, values: bool, graph: bool} $hideOptions
      */
     private function renderChartDetails(
         array $items,
@@ -1286,6 +1303,11 @@ final class ContentbuilderngStats extends CMSPlugin implements SubscriberInterfa
         );
     }
 
+    /**
+     * @param array{title: bool, total: bool, values: bool, graph: bool} $hideOptions
+     * @param array<string, string> $labelMappings
+     * @param array<string, string> $titleSetMappings
+     */
     private function renderManualStats(
         string $values,
         string $output,
@@ -1381,6 +1403,7 @@ final class ContentbuilderngStats extends CMSPlugin implements SubscriberInterfa
 
     /**
      * @param list<array{label: string, value: int|float}> $fieldStats
+     * @param array{title: bool, total: bool, values: bool, graph: bool} $hideOptions
      */
     private function renderManualExport(
         array $fieldStats,
@@ -1524,7 +1547,9 @@ final class ContentbuilderngStats extends CMSPlugin implements SubscriberInterfa
 
     private function getCbstatsWebAssetManager(): WebAssetManager
     {
-        $wa = Factory::getApplication()->getDocument()->getWebAssetManager();
+        /** @var \Joomla\CMS\Application\CMSWebApplicationInterface $app */
+        $app = Factory::getApplication();
+        $wa = $app->getDocument()->getWebAssetManager();
 
         if (!self::$chartAssetRegistryLoaded) {
             $wa->getRegistry()->addRegistryFile('media/plg_content_contentbuilderng_cbstats/joomla.asset.json');

@@ -53,6 +53,7 @@ class FormController extends BaseFormController
     protected $view_list = 'forms';
     protected $view_item = 'form';
 
+    /** @return \Joomla\CMS\Application\CMSWebApplicationInterface */
     private function getApp()
     {
         $app = $this->app;
@@ -231,6 +232,9 @@ class FormController extends BaseFormController
 
     /**
      * Save & New : sauvegarde puis ouvre un nouvel item vide
+     * @param mixed $key
+     * @param mixed $urlVar
+     * @return bool
      */
     public function save2new($key = null, $urlVar = null)
     {
@@ -274,6 +278,7 @@ class FormController extends BaseFormController
     // ==================================================================
     // Ces tâches agissent sur les éléments sélectionnés dans l'édition d'un form
     // Elles doivent utiliser Elements
+    /** @return array<mixed> */
     private function resyncLockedTemplatesAfterElementChange(int $formId): array
     {
         if ($formId <= 0) {
@@ -283,7 +288,7 @@ class FormController extends BaseFormController
         try {
             $component = $this->getApp()->bootComponent('com_contentbuilderng');
             $service = $component->getContainer()->get(FormSupportService::class);
-            return $service->resyncLockedTemplates($formId, (int) $this->getApp()->getIdentity()->id);
+            return $service->resyncLockedTemplates($formId, (int) $this->getApp()->getIdentity()?->id);
         } catch (\Throwable $e) {
             return [['type' => 'warning', 'message' => $this->safeErrorMessage($e)]];
         }
@@ -292,7 +297,8 @@ class FormController extends BaseFormController
     /**
      * Keep the Joomla message type returned by template resynchronization.
      *
-     * @return array<int, array{type: string, message: string}>
+     * @param array<mixed> $resyncMessages
+     * @return list<array<string, string>>
      */
     private function buildResyncMessageBundle(string $successMessage, array $resyncMessages): array
     {
@@ -303,6 +309,7 @@ class FormController extends BaseFormController
         );
     }
 
+    /** @param list<array<string, string>> $messages */
     private function enqueueMessages(array $messages): void
     {
         foreach ($messages as $message) {
@@ -396,6 +403,7 @@ class FormController extends BaseFormController
     // Ces tâches agissent sur les éléments sélectionnés dans l'édition d'un form
     // Elles doivent utiliser ElementoptionsModel
 
+    /** @param array<mixed> $validData */
     protected function postSaveHook(BaseDatabaseModel $model, $validData = [])
     {
         $elementsModel = $this->getElementsModelForListActions(true);
@@ -490,9 +498,9 @@ class FormController extends BaseFormController
             $identity = $this->getApp()->getIdentity();
             $formAsset = 'com_contentbuilderng.form.' . $formId;
             if (
-                !$identity->authorise('core.manage', 'com_contentbuilderng')
-                && !$identity->authorise('core.edit', $formAsset)
-                && !$identity->authorise('core.edit', 'com_contentbuilderng')
+                !$identity?->authorise('core.manage', 'com_contentbuilderng')
+                && !$identity?->authorise('core.edit', $formAsset)
+                && !$identity?->authorise('core.edit', 'com_contentbuilderng')
             ) {
                 throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
             }
@@ -537,9 +545,9 @@ class FormController extends BaseFormController
             $identity = $this->getApp()->getIdentity();
             $formAsset = 'com_contentbuilderng.form.' . $formId;
             if (
-                !$identity->authorise('core.manage', 'com_contentbuilderng')
-                && !$identity->authorise('core.edit', $formAsset)
-                && !$identity->authorise('core.edit', 'com_contentbuilderng')
+                !$identity?->authorise('core.manage', 'com_contentbuilderng')
+                && !$identity?->authorise('core.edit', $formAsset)
+                && !$identity?->authorise('core.edit', 'com_contentbuilderng')
             ) {
                 throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
             }
@@ -578,9 +586,9 @@ class FormController extends BaseFormController
             $identity = $this->getApp()->getIdentity();
             $formAsset = 'com_contentbuilderng.form.' . $formId;
             if (
-                !$identity->authorise('core.manage', 'com_contentbuilderng')
-                && !$identity->authorise('core.edit', $formAsset)
-                && !$identity->authorise('core.edit', 'com_contentbuilderng')
+                !$identity?->authorise('core.manage', 'com_contentbuilderng')
+                && !$identity?->authorise('core.edit', $formAsset)
+                && !$identity?->authorise('core.edit', 'com_contentbuilderng')
             ) {
                 throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
             }
@@ -619,9 +627,9 @@ class FormController extends BaseFormController
             $identity = $this->getApp()->getIdentity();
             $formAsset = 'com_contentbuilderng.form.' . $formId;
             if (
-                !$identity->authorise('core.manage', 'com_contentbuilderng')
-                && !$identity->authorise('core.edit', $formAsset)
-                && !$identity->authorise('core.edit', 'com_contentbuilderng')
+                !$identity?->authorise('core.manage', 'com_contentbuilderng')
+                && !$identity?->authorise('core.edit', $formAsset)
+                && !$identity?->authorise('core.edit', 'com_contentbuilderng')
             ) {
                 throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
             }
@@ -661,9 +669,9 @@ class FormController extends BaseFormController
             $identity = $this->getApp()->getIdentity();
             $formAsset = 'com_contentbuilderng.form.' . $formId;
             if (
-                !$identity->authorise('core.manage', 'com_contentbuilderng')
-                && !$identity->authorise('core.edit', $formAsset)
-                && !$identity->authorise('core.edit', 'com_contentbuilderng')
+                !$identity?->authorise('core.manage', 'com_contentbuilderng')
+                && !$identity?->authorise('core.edit', $formAsset)
+                && !$identity?->authorise('core.edit', 'com_contentbuilderng')
             ) {
                 throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
             }
@@ -771,13 +779,11 @@ class FormController extends BaseFormController
     private function elementsUpdate(string $field, int $value): bool
     {
         $this->checkToken();
+        $formId = $this->input->getInt('id');
 
         try {
             $cids = $this->input->get('cid', [], 'array');
-            $formId = (int) $this->input->getInt('id');
             ArrayHelper::toInteger($cids);
-
-            $formId = $this->input->getInt('id');
 
             if (empty($cids)) {
                 $this->setMessage(Text::_('JERROR_NO_ITEMS_SELECTED'), 'error');
@@ -883,7 +889,7 @@ class FormController extends BaseFormController
             if (
                 !is_object($sourceForm)
                 || empty($sourceForm->exists)
-                || !method_exists($sourceForm, 'getSystemFieldDefinitions')
+                || !$sourceForm instanceof \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng
                 || !$sourceForm::isSystemFieldReferenceId($referenceId)
             ) {
                 throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_BF_SYSTEM_FIELD_SELECT_REQUIRED'));
@@ -998,7 +1004,7 @@ class FormController extends BaseFormController
             if (
                 !is_object($sourceForm)
                 || empty($sourceForm->exists)
-                || !method_exists($sourceForm, 'getSystemFieldDefinitions')
+                || !$sourceForm instanceof \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng
                 || !$sourceForm::isSystemFieldReferenceId($referenceId)
             ) {
                 throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_BF_SYSTEM_FIELD_SELECT_REQUIRED'));
@@ -1156,6 +1162,7 @@ class FormController extends BaseFormController
     }
 
     // Passe par le modèle.
+    /** @return bool */
     private function elementsPublish(int $state, string $successMsgKey)
     {
         $this->checkToken();
@@ -1283,6 +1290,10 @@ class FormController extends BaseFormController
         }
     }
 
+    /**
+     * @param array<mixed> $cids
+     * @return array<int>
+     */
     private function filterEditableSystemFieldIds(array $cids, int $formId): array
     {
         ArrayHelper::toInteger($cids);
@@ -1371,6 +1382,7 @@ class FormController extends BaseFormController
         $this->getApp()->close();
     }
 
+    /** @param array<int, array<string, string>> $messages */
     private function respondAjaxMessages(bool $success, array $messages): void
     {
         $primaryMessage = (string) ($messages[0]['message'] ?? '');
@@ -1378,6 +1390,7 @@ class FormController extends BaseFormController
         $this->getApp()->close();
     }
 
+    /** @param array<string, int> $data */
     private function respondAjaxData(bool $success, string $message, array $data): void
     {
         echo new JsonResponse(array_merge(['ok' => $success], $data), $message, !$success);

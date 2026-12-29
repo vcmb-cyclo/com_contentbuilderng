@@ -55,8 +55,10 @@ class StoragesModel extends ListModel
     }
 
     // Optionnel mais recommandé : définir le nom de la table (sans postfix)
+    /** @var mixed */
     protected $table = 'Storage';
 
+    /** @param array<string, mixed> $config */
     public function __construct(
         array $config = [],
         ?MVCFactoryInterface $factory = null
@@ -231,6 +233,7 @@ class StoragesModel extends ListModel
     /**
      * Supprime plusieurs formulaires
      * Appelée automatiquement par AdminController
+     * @param mixed $pks
      */
     public function delete($pks = null): bool
     {
@@ -260,6 +263,7 @@ class StoragesModel extends ListModel
 
 
 
+    /** @return false|null */
     public function saveOrder()
     {
         $input = $this->getApp()->getInput();
@@ -286,5 +290,7 @@ class StoragesModel extends ListModel
 
 
         $row->reorder('');
+
+        return null;
     }
 }

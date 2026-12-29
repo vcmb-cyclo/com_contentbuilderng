@@ -89,7 +89,7 @@ final class ContentRecordDuplicateAuditHelper
                 'record_id' => (int) $recordId,
                 'count' => count($ids) + 1,
                 'keep_id' => $keepId,
-                'duplicate_ids' => array_values($ids),
+                'duplicate_ids' => $ids,
             ];
         }
 

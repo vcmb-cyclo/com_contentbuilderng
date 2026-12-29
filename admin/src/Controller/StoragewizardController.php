@@ -76,7 +76,7 @@ final class StoragewizardController extends BaseController
 
     private function requireManagePermission(): void
     {
-        if (!$this->getApp()->getIdentity()->authorise('core.manage', 'com_contentbuilderng')) {
+        if (!$this->getApp()->getIdentity()?->authorise('core.manage', 'com_contentbuilderng')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
     }

@@ -27,15 +27,22 @@ use CB\Component\Contentbuilderng\Administrator\View\Contentbuilderng\HtmlView a
 
 class HtmlView extends BaseHtmlView
 {
+    /** @var array<mixed> */
     public array $wizardState = [];
+    /** @var list<string> */
     public array $steps = [];
     public ?object $storage = null;
     public ?object $form = null;
     public int $fieldCount = 0;
+    /** @var array<mixed> */
     public array $tables = [];
+    /** @var array<mixed> */
     public array $tableModes = [];
+    /** @var array<mixed> */
     public array $tableSourceTypes = [];
+    /** @var array<mixed> */
     public array $tableSourceLabels = [];
+    /** @var array<mixed> */
     public array $existingStorages = [];
 
     private function getApp(): AdministratorApplication
@@ -181,7 +188,9 @@ class HtmlView extends BaseHtmlView
             'logo_left'
         );
 
-        $toolbar = $this->getDocument()->getToolbar('toolbar');
+        /** @var \Joomla\CMS\Document\HtmlDocument $document */
+        $document = $this->getDocument();
+        $toolbar = $document->getToolbar('toolbar');
         $toolbar->standardButton('restart')
             ->task('storagewizard.start')
             ->text('COM_CONTENTBUILDERNG_WIZARD_RESTART')

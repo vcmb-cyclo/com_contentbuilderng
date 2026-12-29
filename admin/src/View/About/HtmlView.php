@@ -34,12 +34,18 @@ class HtmlView extends BaseHtmlView
     protected string $componentLicense = '';
     protected string $componentBuildType = '';
     protected string $componentBuildTimestamp = '';
+    /** @var array<mixed> */
     protected array $phpLibraries = [];
+    /** @var array<mixed> */
     protected array $javascriptLibraries = [];
+    /** @var array<mixed> */
     protected array $plugins = [];
     protected string $pluginNameFilter = '';
+    /** @var array<mixed> */
     protected array $auditReport = [];
+    /** @var array<mixed> */
     protected array $logReport = [];
+    /** @var array<mixed> */
     protected array $packedPayloadReport = [];
 
     private function getApp(): AdministratorApplication
@@ -85,7 +91,7 @@ class HtmlView extends BaseHtmlView
         }
 
         if ($this->getLayout() === 'openapi') {
-            if (!$app->getIdentity()->authorise('core.manage', 'com_contentbuilderng')) {
+            if (!$app->getIdentity()?->authorise('core.manage', 'com_contentbuilderng')) {
                 throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
             }
 
@@ -221,6 +227,7 @@ class HtmlView extends BaseHtmlView
         parent::display($tpl);
     }
 
+    /** @return array<string, string> */
     private function getVersionInformation(): array
     {
         $versionInformation = [
@@ -303,6 +310,7 @@ class HtmlView extends BaseHtmlView
         return $versionInformation;
     }
 
+    /** @return array<string, int|string> */
     private function getPackedPayloadReport(AdministratorApplication $app): array
     {
         $source = trim((string) $app->getInput()->get('packed_source', '', 'cmd'));
@@ -383,6 +391,7 @@ class HtmlView extends BaseHtmlView
         }
     }
 
+    /** @return list<array<string, bool|int|string>> */
     private function getInstalledPlugins(): array
     {
         try {
@@ -461,6 +470,10 @@ class HtmlView extends BaseHtmlView
         return $plugins;
     }
 
+    /**
+     * @param array<mixed> $plugins
+     * @return array<mixed>
+     */
     private function filterPluginsByName(array $plugins, string $filter): array
     {
         if ($filter === '') {
@@ -473,6 +486,7 @@ class HtmlView extends BaseHtmlView
         ));
     }
 
+    /** @return array<string, string> */
     private function getPluginInfo(string $group, string $element): array
     {
         $pluginKey = $group . '.' . $element;
@@ -512,6 +526,7 @@ class HtmlView extends BaseHtmlView
         ];
     }
 
+    /** @return list<mixed> */
     private function getInstalledPhpLibraries(): array
     {
         $componentRoot = JPATH_ADMINISTRATOR . '/components/com_contentbuilderng';
@@ -531,6 +546,7 @@ class HtmlView extends BaseHtmlView
         return $libraries;
     }
 
+    /** @return list<array<string, bool|string>> */
     private function readInstalledLibrariesFromVendor(string $componentRoot): array
     {
         $libraries = [];
@@ -608,6 +624,7 @@ class HtmlView extends BaseHtmlView
         return $libraries;
     }
 
+    /** @return list<array<string, string|false>> */
     private function readInstalledLibrariesFromComposerLock(string $componentRoot): array
     {
         $composerLock = $componentRoot . '/composer.lock';
@@ -654,6 +671,7 @@ class HtmlView extends BaseHtmlView
         return $libraries;
     }
 
+    /** @param array<mixed> $libraries */
     private function mergeDirectRequirements(array &$libraries, string $componentRoot): void
     {
         $composerJson = $componentRoot . '/composer.json';
@@ -689,6 +707,10 @@ class HtmlView extends BaseHtmlView
         $this->mergeRequirementSet($libraries, $indexed, $composerData['require'] ?? [], false);
     }
 
+    /**
+     * @param array<string, int|string> $indexed
+     * @param array<mixed> $libraries
+     */
     private function mergeRequirementSet(array &$libraries, array &$indexed, mixed $requirements, bool $isDev): void
     {
         if (!is_array($requirements)) {
@@ -724,6 +746,7 @@ class HtmlView extends BaseHtmlView
         }
     }
 
+    /** @return list<array<string, list<mixed>|string>> */
     private function getInstalledJavascriptLibraries(): array
     {
         $assetFile = JPATH_ROOT . '/media/com_contentbuilderng/joomla.asset.json';

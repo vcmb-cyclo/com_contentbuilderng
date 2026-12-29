@@ -42,6 +42,12 @@ class ConfigExportService
     {
     }
 
+    /**
+     * @param array<mixed> $selectedFormIds
+     * @param array<mixed> $selectedSections
+     * @param array<mixed> $selectedStorageIds
+     * @return list<string>
+     */
     public function resolveEffectiveSections(array $selectedSections, array $selectedFormIds, array $selectedStorageIds): array
     {
         $effective = [];
@@ -60,6 +66,12 @@ class ConfigExportService
         return array_values(array_unique($effective));
     }
 
+    /**
+     * @param array<mixed> $selectedFormIds
+     * @param array<mixed> $selectedSections
+     * @param array<mixed> $selectedStorageIds
+     * @return array<string, array<mixed>>
+     */
     public function buildPayload(array $selectedSections, array $selectedFormIds, array $selectedStorageIds, bool $includeStorageContent, int $generatedByUserId): array
     {
         $db = $this->db;
@@ -130,6 +142,13 @@ class ConfigExportService
         ];
     }
 
+    /**
+     * @param array<mixed> $payload
+     * @param array<mixed> $selectedFormIds
+     * @param array<mixed> $selectedSections
+     * @param array<mixed> $selectedStorageIds
+     * @return array<string, list<mixed>|int|string>
+     */
     public function buildSummary(array $payload, array $selectedSections, array $selectedFormIds, array $selectedStorageIds, bool $includeStorageContent): array
     {
         $dataSections = is_array($payload['data'] ?? null) ? $payload['data'] : [];
@@ -157,6 +176,12 @@ class ConfigExportService
         ];
     }
 
+    /**
+     * @param array<mixed> $payload
+     * @param array<mixed> $selectedFormIds
+     * @param array<mixed> $selectedSections
+     * @param array<mixed> $selectedStorageIds
+     */
     public function logReport(array $payload, array $selectedSections, array $selectedFormIds, array $selectedStorageIds, string $fileName): void
     {
         $dataSections = is_array($payload['data'] ?? null) ? $payload['data'] : [];
@@ -188,6 +213,10 @@ class ConfigExportService
         ]);
     }
 
+    /**
+     * @param array<mixed> $selectedSections
+     * @return list<string>
+     */
     private function expandSections(array $selectedSections): array
     {
         $expanded = [];
@@ -215,6 +244,12 @@ class ConfigExportService
         return array_values(array_unique($expanded));
     }
 
+    /**
+     * @param list<int|string> $columns
+     * @param array<mixed> $selectedFormIds
+     * @param array<mixed> $selectedSections
+     * @param array<mixed> $selectedStorageIds
+     */
     private function applyFilters(
         DatabaseInterface $db,
         QueryInterface $query,
@@ -245,6 +280,11 @@ class ConfigExportService
         }
     }
 
+    /**
+     * @param array<string> $existingTables
+     * @param array<mixed> $selectedStorageIds
+     * @return array<string, list<array<string, mixed>>|int|string>
+     */
     private function buildStorageContentSection(DatabaseInterface $db, array $existingTables, array $selectedStorageIds): array
     {
         $query = $db->getQuery(true)
@@ -301,6 +341,7 @@ class ConfigExportService
         ];
     }
 
+    /** @param array<mixed> $existingTables */
     public function resolveStorageTableAlias(DatabaseInterface $db, array $existingTables, string $storageName): ?string
     {
         $storageName = trim($storageName);
@@ -322,6 +363,7 @@ class ConfigExportService
         return null;
     }
 
+    /** @return array<mixed> */
     private function loadComponentParams(DatabaseInterface $db): array
     {
         $query = $db->getQuery(true)

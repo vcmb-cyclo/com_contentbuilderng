@@ -14,6 +14,7 @@ use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 
 final class TitlesetModel extends BaseDatabaseModel
 {
+    /** @var array<mixed>|null */
     private ?array $dataCache = null;
 
     public function getForm(): Form

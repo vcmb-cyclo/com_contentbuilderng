@@ -80,6 +80,7 @@ class UsersController extends BaseController
         return $model;
     }
 
+    /** @param array<string, mixed> $config */
     public function __construct(
         array $config = [],
         ?MVCFactoryInterface $factory = null,
@@ -93,6 +94,7 @@ class UsersController extends BaseController
         $this->registerTask('add', 'edit');
     }
 
+    /** @return void */
     public function verified_view()
     {
         $this->checkToken();
@@ -116,6 +118,7 @@ class UsersController extends BaseController
         $this->renderUsersList();
     }
 
+    /** @return void */
     public function not_verified_view()
     {
         $this->checkToken();
@@ -139,6 +142,7 @@ class UsersController extends BaseController
         $this->renderUsersList();
     }
 
+    /** @return void */
     public function verified_new()
     {
         $this->checkToken();
@@ -162,6 +166,7 @@ class UsersController extends BaseController
         $this->renderUsersList();
     }
 
+    /** @return void */
     public function not_verified_new()
     {
         $this->checkToken();
@@ -185,6 +190,7 @@ class UsersController extends BaseController
         $this->renderUsersList();
     }
 
+    /** @return void */
     public function verified_edit()
     {
         $this->checkToken();
@@ -208,6 +214,7 @@ class UsersController extends BaseController
         $this->renderUsersList();
     }
 
+    /** @return void */
     public function not_verified_edit()
     {
         $this->checkToken();
@@ -231,6 +238,7 @@ class UsersController extends BaseController
         $this->renderUsersList();
     }
 
+    /** @return void */
     public function edit()
     {
         $this->input->set('view', 'User');
@@ -241,11 +249,13 @@ class UsersController extends BaseController
         parent::display();
     }
 
+    /** @return void */
     public function apply()
     {
         $this->save(true);
     }
 
+    /** @return void */
     public function publish()
     {
         $this->checkToken();
@@ -269,6 +279,7 @@ class UsersController extends BaseController
         $this->setRedirect(Route::_($this->getUsersListLink($this->input->getInt('limitstart')), false), Text::_('COM_CONTENTBUILDERNG_LIST_STATES_PUBLISHED'));
     }
 
+    /** @return void */
     public function unpublish()
     {
         $this->checkToken();
@@ -292,6 +303,10 @@ class UsersController extends BaseController
         $this->setRedirect(Route::_($this->getUsersListLink($this->input->getInt('limitstart')), false), Text::_('COM_CONTENTBUILDERNG_UNPUBLISHED'));
     }
 
+    /**
+     * @param bool $keep_task
+     * @return void
+     */
     public function save($keep_task = false)
     {
         $this->checkToken();
@@ -319,16 +334,20 @@ class UsersController extends BaseController
         $this->setRedirect(Route::_($link, false), $msg);
     }
 
+    /** @return void */
     public function cancel()
     {
         $msg = Text::_('COM_CONTENTBUILDERNG_CANCELLED');
         $this->setRedirect(Route::_($this->getUsersListLink(0), false), $msg);
     }
 
+    /** @param array<mixed> $urlparams */
     #[\Override]
     public function display($cachable = false, $urlparams = array())
     {
         $this->renderUsersList();
+
+        return $this;
     }
 
     private function renderUsersList(): void

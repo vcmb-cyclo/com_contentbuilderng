@@ -23,6 +23,10 @@ use CB\Component\Contentbuilderng\Site\Helper\PublishedRecordVisibilityHelper;
  */
 trait VisibilityTrait
 {
+    /**
+     * @param array<mixed> $ids
+     * @param \stdClass $data
+     */
     private function isRecordAllowedByMenuFilter(object $data, array $ids): bool
     {
         if ((int) $this->_record_id <= 0 || empty($this->recordFilters)) {
@@ -64,6 +68,7 @@ trait VisibilityTrait
         return is_array($matches) && count($matches) > 0;
     }
 
+    /** @param \stdClass $data */
     private function shouldRestrictToPublishedOnly(object $data, bool $isAdminPreview): bool
     {
         return PublishedRecordVisibilityHelper::shouldRestrictToPublishedOnly($data, $isAdminPreview);

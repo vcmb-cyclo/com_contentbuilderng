@@ -26,17 +26,64 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Plugin\PluginHelper;
-use CB\Component\Contentbuilderng\Administrator\Model\EditModel;
+use CB\Component\Contentbuilderng\Site\Model\EditModel;
 use CB\Component\Contentbuilderng\Administrator\View\Contentbuilderng\HtmlView as BaseHtmlView;
 
 class HtmlView extends BaseHtmlView
 {
+    /** @var mixed */
+    public $id;
+    /** @var mixed */
+    public $theme_css;
+    /** @var mixed */
+    public $theme_js;
+    /** @var mixed */
+    public $toc;
+    /** @var mixed */
+    public $event;
+    /** @var mixed */
+    public $show_page_heading;
+    /** @var mixed */
+    public $back_button;
+    /** @var mixed */
+    public $latest;
+    /** @var mixed */
+    public $limited_options;
+    /** @var mixed */
+    public $edit_by_type;
+    /** @var mixed */
+    public $create_articles;
+    /** @var mixed */
+    public $record_id;
+    /** @var mixed */
+    public $tpl;
+    /** @var mixed */
+    public $page_title;
+    /** @var mixed */
+    public $created;
+    /** @var mixed */
+    public $created_by;
+    /** @var mixed */
+    public $modified;
+    /** @var mixed */
+    public $modified_by;
+    /** @var mixed */
+    public $save_button_title;
+    /** @var mixed */
+    public $apply_button_title;
+
+    /** @var mixed */
     protected $sectioncategories;
+    /** @var mixed */
     protected $lists;
+    /** @var mixed */
     protected $row;
+    /** @var mixed */
     protected $article_settings;
+    /** @var mixed */
     protected $article_options;
     private bool $frontend;
+    /** @var array<mixed> */
     private array $breezingFormsRenderCache = [];
 
     private function getApp(): CMSApplicationInterface
@@ -89,6 +136,7 @@ class HtmlView extends BaseHtmlView
         return (bool) preg_match('/\{BreezingForms\s*:/i', $markup);
     }
 
+    /** @return array<mixed> */
     private function resolveBreezingFormsComponent(): ?array
     {
         static $resolved = false;
@@ -137,6 +185,7 @@ class HtmlView extends BaseHtmlView
         return null;
     }
 
+    /** @param \Joomla\Event\DispatcherInterface $dispatcher */
     private function dispatchContentPrepare($dispatcher, \Joomla\CMS\Table\Content $table, Registry $registry, int $page): void
     {
         $dispatcher->dispatch(
@@ -269,7 +318,7 @@ class HtmlView extends BaseHtmlView
         /** @var EditModel $model */
         $model = $this->getModel();
         $subject = (is_object($model) && method_exists($model, 'getData')) ? $model->getData() : null;
-        if (!is_object($subject)) {
+        if (!$subject instanceof \stdClass) {
             $subject = (object) [
                 'edit_by_type' => false,
                 'form_id' => 0,

@@ -63,7 +63,7 @@ class ElementoptionsController extends AdminController
 
             $service = $component->getContainer()->get(FormSupportService::class);
 
-            return $service->resyncLockedTemplates($formId, (int) $this->app->getIdentity()->id);
+            return $service->resyncLockedTemplates($formId, (int) $this->app->getIdentity()?->id);
         } catch (\Throwable $e) {
             return [[
                 'type' => 'warning',
@@ -75,6 +75,7 @@ class ElementoptionsController extends AdminController
         }
     }
 
+    /** @param array<mixed> $urlparams */
     public function display($cachable = false, $urlparams = array())
     {
         $this->input->set('tmpl', $this->input->getWord('tmpl', null));
@@ -82,8 +83,11 @@ class ElementoptionsController extends AdminController
         $this->input->set('view', 'elementoptions');
 
         parent::display();
+
+        return $this;
     }
 
+    /** @return void */
     public function save()
     {
         $this->checkToken();

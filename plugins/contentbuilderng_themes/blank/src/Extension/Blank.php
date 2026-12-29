@@ -26,6 +26,8 @@ use Joomla\CMS\Event\GenericEvent as Event;
 use Joomla\Event\SubscriberInterface;
 use CB\Component\Contentbuilderng\Administrator\Helper\Logger;
 use CB\Component\Contentbuilderng\Administrator\Helper\TemplateFieldOrderHelper;
+use CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng;
+use CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng;
 
 final class Blank extends CMSPlugin implements SubscriberInterface
 {
@@ -50,6 +52,7 @@ final class Blank extends CMSPlugin implements SubscriberInterface
         $event->setArgument('result', $results);
     }
 
+    /** @return array<string, string> */
     public static function getSubscribedEvents(): array
     {
         return [
@@ -68,6 +71,7 @@ final class Blank extends CMSPlugin implements SubscriberInterface
      * Any content template specific JS?
      * Return it here
      * 
+     * @param mixed $event
      * @return string|null
      */
     function onContentTemplateJavascript($event = null)
@@ -88,6 +92,7 @@ final class Blank extends CMSPlugin implements SubscriberInterface
      * Any editable template specific JS?
      * Return it here
      * 
+     * @param mixed $event
      * @return string|null
      */
     function onEditableTemplateJavascript($event = null)
@@ -108,6 +113,7 @@ final class Blank extends CMSPlugin implements SubscriberInterface
      * Any list view specific JS?
      * Return it here
      * 
+     * @param mixed $event
      * @return string|null
      */
     function onListViewJavascript($event = null)
@@ -128,6 +134,7 @@ final class Blank extends CMSPlugin implements SubscriberInterface
      * Any content template specific CSS?
      * Return it here
      * 
+     * @param mixed $event
      * @return string|null
      */
     function onContentTemplateCss($event = null)
@@ -148,6 +155,7 @@ final class Blank extends CMSPlugin implements SubscriberInterface
      * Any editable template specific CSS?
      * Return it here
      * 
+     * @param mixed $event
      * @return string|null
      */
     function onEditableTemplateCss($event = null)
@@ -168,6 +176,7 @@ final class Blank extends CMSPlugin implements SubscriberInterface
      * Any list view specific CSS?
      * Return it here
      * 
+     * @param mixed $event
      * @return string|null
      */
     function onListViewCss($event = null)
@@ -188,6 +197,8 @@ final class Blank extends CMSPlugin implements SubscriberInterface
     /**
      * Return the sample html code for content here (triggered in view admin, after checking "SAMPLE"
      * 
+     * @param mixed $arg0
+     * @param mixed $arg1
      * @return string|null
      */
     function onContentTemplateSample($arg0, $arg1 = null)
@@ -206,7 +217,7 @@ final class Blank extends CMSPlugin implements SubscriberInterface
             $form = $arg1;
         }
 
-        if (!$contentbuilderng_form_id || !is_object($form)) {
+        if (!$contentbuilderng_form_id || (!$form instanceof contentbuilderng_com_breezingformsng && !$form instanceof contentbuilderng_com_contentbuilderng)) {
             if ($event instanceof Event) {
                 $this->pushEventResult($event, '');
                 return null;
@@ -246,6 +257,8 @@ final class Blank extends CMSPlugin implements SubscriberInterface
     /**
      * Return the sample html code for editables here (triggered in view admin, after checking "SAMPLE"
      * 
+     * @param mixed $arg0
+     * @param mixed $arg1
      * @return string|null
      */
     function onEditableTemplateSample($arg0, $arg1 = null)
@@ -264,7 +277,7 @@ final class Blank extends CMSPlugin implements SubscriberInterface
             $form = $arg1;
         }
 
-        if (!$contentbuilderng_form_id || !is_object($form)) {
+        if (!$contentbuilderng_form_id || (!$form instanceof contentbuilderng_com_breezingformsng && !$form instanceof contentbuilderng_com_contentbuilderng)) {
             if ($event instanceof Event) {
                 $this->pushEventResult($event, '');
                 return null;

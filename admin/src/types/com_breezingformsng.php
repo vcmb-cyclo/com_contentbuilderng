@@ -49,13 +49,20 @@ class contentbuilderng_com_breezingformsng
     private const SYSTEM_FIELD_FORM_TITLE = -1022;
     private const SYSTEM_FIELD_FORM_NAME = -1023;
 
+    /** @var mixed */
     public $properties = null;
+    /** @var mixed */
     public $elements = null;
+    /** @var mixed */
     private $total = 0;
+    /** @var array<string, bool>|null */
     private ?array $recordColumns = null;
+    /** @var list<mixed>|null */
     private ?array $sortableElements = null;
+    /** @var bool */
     public $exists = false;
 
+    /** @return array<int, array<string, string>> */
     public static function getSystemFieldDefinitions(): array
     {
         return [
@@ -200,6 +207,7 @@ class contentbuilderng_com_breezingformsng
         ];
     }
 
+    /** @return array<string> */
     public static function getSystemFieldLabels(): array
     {
         $labels = [];
@@ -211,11 +219,13 @@ class contentbuilderng_com_breezingformsng
         return $labels;
     }
 
+    /** @param mixed $referenceId */
     public static function isSystemFieldReferenceId($referenceId): bool
     {
         return isset(self::getSystemFieldDefinitions()[(int) $referenceId]);
     }
 
+    /** @param array<mixed> $columnNames */
     private function getFirstRecordColumnSelect(array $columnNames, string $fallbackSql): string
     {
         foreach ($columnNames as $columnName) {
@@ -299,6 +309,7 @@ class contentbuilderng_com_breezingformsng
         };
     }
 
+    /** @return array<int, mixed> */
     private function getConfiguredSystemFieldDefinitions(): array
     {
         $contentbuilderFormId = (int) RuntimeContextHelper::getApplication()->getInput()->getInt('id', 0);
@@ -393,6 +404,9 @@ class contentbuilderng_com_breezingformsng
      * Submitted values are normalized only for comparison. Persisting the
      * configured value keeps one stable representation in BreezingForms and
      * prevents equivalent values from accumulating on successive edits.
+     * @param array<mixed> $groupDefinition
+     * @param array<mixed> $submittedValues
+     * @return list<string>
      */
     private static function getSelectedGroupValues(array $groupDefinition, array $submittedValues): array
     {
@@ -422,6 +436,7 @@ class contentbuilderng_com_breezingformsng
         return array_values(array_unique($selectedValues));
     }
 
+    /** @return array<string, int|string> */
     private function getEffectiveActor(): array
     {
         $app = RuntimeContextHelper::getApplication();
@@ -471,6 +486,10 @@ class contentbuilderng_com_breezingformsng
         ];
     }
 
+    /**
+     * @param mixed $id
+     * @param mixed $published
+     */
     function __construct($id, $published = true)
     {
         $db = RuntimeContextHelper::getDatabase();
@@ -531,10 +550,11 @@ class contentbuilderng_com_breezingformsng
         }
     }
 
+    /** @return void */
     public function synchRecords(?int $contentbuilderngFormId = null)
     {
 
-        if (!is_object($this->properties)) return;
+        if (!$this->properties instanceof \stdClass) return;
 
         $db = RuntimeContextHelper::getDatabase();
         $formId = (int) $this->properties->id;
@@ -602,6 +622,11 @@ class contentbuilderng_com_breezingformsng
         }
     }
 
+    /**
+     * @param mixed $form_id
+     * @param mixed $user_id
+     * @return string
+     */
     public static function getNumRecordsQuery($form_id, $user_id)
     {
         // "id" est qualifié par le nom de table : cette requête est imbriquée
@@ -611,6 +636,12 @@ class contentbuilderng_com_breezingformsng
         return 'Select count(`#__facileforms_records`.`id`) From #__facileforms_records Where form = ' . intval($form_id) . ' And user_id = ' . intval($user_id);
     }
 
+    /**
+     * @param mixed $element_id
+     * @param mixed $where
+     * @param mixed $where_field
+     * @return mixed
+     */
     public function getUniqueValues(
         $element_id,
         $where_field = '',
@@ -650,6 +681,7 @@ class contentbuilderng_com_breezingformsng
         return $db->loadColumn();
     }
 
+    /** @return array<mixed> */
     public function getAllElements()
     {
         $db = RuntimeContextHelper::getDatabase();
@@ -673,6 +705,7 @@ class contentbuilderng_com_breezingformsng
         return $elements;
     }
 
+    /** @return array<mixed> */
     private function getSortableElements(): array
     {
         if ($this->sortableElements !== null) {
@@ -702,6 +735,7 @@ class contentbuilderng_com_breezingformsng
         return $this->sortableElements;
     }
 
+    /** @return mixed */
     public function getReferenceId()
     {
         if ($this->properties) {
@@ -710,6 +744,7 @@ class contentbuilderng_com_breezingformsng
         return 0;
     }
 
+    /** @return string */
     public function getTitle()
     {
         if ($this->properties) {
@@ -718,6 +753,10 @@ class contentbuilderng_com_breezingformsng
         return '';
     }
 
+    /**
+     * @param mixed $record_id
+     * @return \stdClass
+     */
     public function getRecordMetadata($record_id)
     {
 
@@ -799,13 +838,20 @@ class contentbuilderng_com_breezingformsng
         return $data;
     }
 
+    /**
+     * @param mixed $own_only
+     * @param mixed $published_only
+     * @param mixed $record_id
+     * @param mixed $show_all_languages
+     * @return array<int, \stdClass>
+     */
     public function getRecord(
         $record_id,
         $published_only = false,
         $own_only = -1,
         $show_all_languages = false
     ) {
-        if (!is_object($this->properties)) return array();
+        if (!$this->properties instanceof \stdClass) return array();
         $db = RuntimeContextHelper::getDatabase();
 
         /////////////
@@ -943,6 +989,7 @@ class contentbuilderng_com_breezingformsng
      * @param array<string, string> $expressions
      * @param array<string, string> $types
      * @param list<string> $systemKeys
+     * @param \stdClass|null $form
      */
     private static function buildMultiOrderClause(
         string $order,
@@ -978,6 +1025,32 @@ class contentbuilderng_com_breezingformsng
         return implode(', ', $parts);
     }
 
+    /**
+     * @param mixed $act_as_registration
+     * @param mixed $article_category_filter
+     * @param mixed $calculateTotal
+     * @param mixed $filter
+     * @param mixed $force_filter
+     * @param mixed $form
+     * @param array<mixed> $ids
+     * @param mixed $init_order_by
+     * @param mixed $init_order_by2
+     * @param mixed $init_order_by3
+     * @param mixed $lang_code
+     * @param mixed $limit
+     * @param mixed $limitstart
+     * @param mixed $order
+     * @param mixed $order_Dir
+     * @param mixed $order_types
+     * @param mixed $own_only
+     * @param mixed $published
+     * @param mixed $published_only
+     * @param mixed $record_id
+     * @param mixed $searchable_elements
+     * @param mixed $show_all_languages
+     * @param mixed $state
+     * @return mixed
+     */
     public function getListRecords(
         array $ids,
         $filter = '',
@@ -1453,6 +1526,12 @@ class contentbuilderng_com_breezingformsng
         return $return;
     }
 
+    /**
+     * @param mixed $filter
+     * @param array<mixed> $ids
+     * @param mixed $searchable_elements
+     * @return mixed
+     */
     public function getListRecordsTotal(array $ids, $filter = '', $searchable_elements = array())
     {
         if (!count($ids)) {
@@ -1461,6 +1540,7 @@ class contentbuilderng_com_breezingformsng
         return $this->total;
     }
 
+    /** @return array<string> */
     public function getElements()
     {
         $elements = array();
@@ -1481,6 +1561,7 @@ class contentbuilderng_com_breezingformsng
         return $elements;
     }
 
+    /** @return array<mixed> */
     public function getElementNames()
     {
         $elements = array();
@@ -1506,6 +1587,7 @@ class contentbuilderng_com_breezingformsng
         return $elements;
     }
 
+    /** @return array<mixed> */
     public function getElementLabels()
     {
         $elements = array();
@@ -1531,6 +1613,7 @@ class contentbuilderng_com_breezingformsng
         return $elements;
     }
 
+    /** @return array<string, string> */
     public function getEditableElementTypes(): array
     {
         $types = array();
@@ -1566,11 +1649,13 @@ class contentbuilderng_com_breezingformsng
         return true;
     }
 
+    /** @return mixed */
     public function getPageTitle()
     {
         return $this->properties->title;
     }
 
+    /** @return array<string> */
     public static function getFormsList()
     {
         $list = array();
@@ -1592,6 +1677,8 @@ class contentbuilderng_com_breezingformsng
      *
      * NEW AS OF Content Builder
      * 
+     * @param mixed $element_id
+     * @return bool
      */
 
     public function isGroup($element_id)
@@ -1617,6 +1704,10 @@ class contentbuilderng_com_breezingformsng
         return false;
     }
 
+    /**
+     * @param mixed $element_id
+     * @return array<string>
+     */
     public function getGroupDefinition($element_id)
     {
         $return = array();
@@ -1671,6 +1762,8 @@ class contentbuilderng_com_breezingformsng
      * The third data2 column is allowed to be empty. Keeping that empty value
      * is essential: a definition such as "1;No;" represents a selected radio
      * option whose submitted value is intentionally empty.
+     * @param mixed $element_id
+     * @return list<string>
      */
     public function getGroupDefaultValues($element_id): array
     {
@@ -1703,11 +1796,19 @@ class contentbuilderng_com_breezingformsng
         return array_values(array_unique($defaults));
     }
 
+    /** @param mixed $result */
     public static function execPhp($result): string
     {
         return PhpTemplateHelper::evaluate((string) $result);
     }
 
+    /**
+     * @param mixed $fullname
+     * @param mixed $record_id
+     * @param mixed $user_id
+     * @param mixed $username
+     * @return void
+     */
     public function saveRecordUserData($record_id, $user_id, $fullname, $username)
     {
         $db = RuntimeContextHelper::getDatabase();
@@ -1721,6 +1822,10 @@ class contentbuilderng_com_breezingformsng
         $db->execute();
     }
 
+    /**
+     * @param mixed $record_id
+     * @return void
+     */
     public function clearDirtyRecordUserData($record_id)
     {
         $db = RuntimeContextHelper::getDatabase();
@@ -1732,6 +1837,11 @@ class contentbuilderng_com_breezingformsng
         $db->execute();
     }
 
+    /**
+     * @param array<mixed> $cleaned_values
+     * @param mixed $record_id
+     * @return mixed
+     */
     public function saveRecord($record_id, array $cleaned_values)
     {
         $record_id = intval($record_id);
@@ -1898,6 +2008,9 @@ class contentbuilderng_com_breezingformsng
     /**
      * @param int|null $restrictToUserId When set, only rows owned by that user
      *                                   are deleted (owner-scoped permission).
+     * @param mixed $form_id
+     * @param mixed $items
+     * @return bool
      */
     function delete($items, $form_id, ?int $restrictToUserId = null)
     {
@@ -1956,6 +2069,11 @@ class contentbuilderng_com_breezingformsng
         return true;
     }
 
+    /**
+     * @param mixed $record_id
+     * @param mixed $user_id
+     * @return bool
+     */
     function isOwner($user_id, $record_id)
     {
         $db = RuntimeContextHelper::getDatabase();
@@ -1968,6 +2086,7 @@ class contentbuilderng_com_breezingformsng
         return $db->loadResult() !== null ? true : false;
     }
 
+    /** @return array<mixed> */
     private function getRecordColumns(): array
     {
         if ($this->recordColumns !== null) {

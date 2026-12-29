@@ -58,6 +58,7 @@ class PermissionService
         return $this->db;
     }
 
+    /** @return \Joomla\Input\Input */
     private function getInput()
     {
         return $this->getApp()->getInput();
@@ -222,6 +223,10 @@ class PermissionService
         return array_diff($requested, $granted) === [];
     }
 
+    /**
+     * @param mixed $formId
+     * @param mixed $recordId
+     */
     public function setPermissions($formId, $recordId = 0, string $suffix = ''): void
     {
         /** @var CMSApplication $app */
@@ -274,14 +279,14 @@ class PermissionService
                 $class = 'CB\\Component\\Contentbuilderng\\Administrator\\types\\contentbuilderng_' . $resolvedType;
 
                 if (class_exists($class)) {
-                    $numRecordsQuery = call_user_func([$class, 'getNumRecordsQuery'], $referenceId, $this->getCurrentUserId());
+                    $numRecordsQuery = $class::getNumRecordsQuery($referenceId, $this->getCurrentUserId());
                 }
             } elseif (file_exists(JPATH_SITE . '/media/contentbuilderng/types/' . $resolvedType . '.php')) {
                 require_once JPATH_SITE . '/media/contentbuilderng/types/' . $resolvedType . '.php';
                 $class = 'contentbuilderng_' . $resolvedType;
 
                 if (class_exists($class)) {
-                    $numRecordsQuery = call_user_func([$class, 'getNumRecordsQuery'], $referenceId, $this->getCurrentUserId());
+                    $numRecordsQuery = $class::getNumRecordsQuery($referenceId, $this->getCurrentUserId());
                 }
             }
         }
@@ -360,6 +365,7 @@ class PermissionService
             $config = [];
         }
 
+        /** @var array<int|string, mixed> $permissions */
         $permissions = [];
         $permissions['published'] = true;
 
@@ -414,6 +420,11 @@ class PermissionService
         $session->set($key, $permissions);
     }
 
+    /**
+     * @param mixed $action
+     * @param string $errorMsg
+     * @return mixed
+     */
     public function checkPermissions($action, $errorMsg, string $suffix = '', bool $auth = false)
     {
         $allowed = false;
@@ -615,11 +626,13 @@ class PermissionService
         return false;
     }
 
+    /** @param string $action */
     public function authorize($action): bool
     {
         return (bool) $this->checkPermissions($action, '', '', true);
     }
 
+    /** @param string $action */
     public function authorizeFe($action): bool
     {
         return (bool) $this->checkPermissions($action, '', '_fe', true);
@@ -707,6 +720,10 @@ class PermissionService
         return hash_equals(hash_hmac('sha256', $payload, $secret), $sig);
     }
 
+    /**
+     * @param array<mixed> $result
+     * @return bool|string
+     */
     private function resolveVerificationPermission(string $action, array $result, string $nowSql)
     {
         $permissionKey = 'verification_required_' . $action;
@@ -729,6 +746,7 @@ class PermissionService
         return $url !== '' ? $url : false;
     }
 
+    /** @return false */
     private function deny(string $errorMsg, bool $auth)
     {
         if ($auth) {

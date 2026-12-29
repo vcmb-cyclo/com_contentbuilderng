@@ -101,7 +101,7 @@ final class DirectStorageFormProvisioningService
         $config = PackedDataHelper::encodePackedData($this->defaultPermissionsConfig($isAdminProvisioned));
         $now = (new Date())->toSql();
         // created_by/modified_by are varchar(255) columns, mirroring FormModel::prepareTable().
-        $userId = (string) (int) Factory::getApplication()->getIdentity()->id;
+        $userId = (string) (int) Factory::getApplication()->getIdentity()?->id;
 
         $insertQuery = $this->db->getQuery(true)
             ->insert($this->db->quoteName('#__contentbuilderng_forms'))
@@ -132,6 +132,7 @@ final class DirectStorageFormProvisioningService
         return (int) $this->db->insertid();
     }
 
+    /** @return array<string, array<int, array<string, mixed>>> */
     private function defaultPermissionsConfig(bool $isAdminProvisioned): array
     {
         $guestGroupId = (int) Factory::getApplication()->get('guest_usergroup');
@@ -277,7 +278,7 @@ final class DirectStorageFormProvisioningService
 
         $now = (new Date())->toSql();
         // modified_by is a varchar(255) column, mirroring FormModel::prepareTable().
-        $userId = (string) (int) Factory::getApplication()->getIdentity()->id;
+        $userId = (string) (int) Factory::getApplication()->getIdentity()?->id;
         $update->set($this->db->quoteName('modified') . ' = :modified')
             ->set($this->db->quoteName('modified_by') . ' = :modifiedBy')
             ->bind(':modified', $now)

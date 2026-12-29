@@ -66,6 +66,7 @@ trait PathHelpersTrait
         return strncasecmp($realPath, $siteRoot . '/', strlen($siteRoot) + 1) === 0 || strcasecmp($realPath, $siteRoot) === 0;
     }
 
+    /** @param array<mixed> $names */
     private function createPathByTokens(string $path, array $names): string
     {
         if (trim($path) === '') {

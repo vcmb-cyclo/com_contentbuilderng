@@ -43,7 +43,7 @@ final class ListLimitHelper
         $seen = [];
 
         foreach (explode(',', $configured) as $rawChoice) {
-            $choice = preg_replace('/\s+/u', '', trim($rawChoice));
+            $choice = (string) preg_replace('/\s+/u', '', trim($rawChoice));
 
             if ($choice === '') {
                 continue;
@@ -70,6 +70,7 @@ final class ListLimitHelper
         return $choices;
     }
 
+    /** @param list<int> $choices */
     public static function formatPaginationChoices(array $choices): string
     {
         return implode(',', array_map(

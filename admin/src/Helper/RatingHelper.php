@@ -20,6 +20,17 @@ use Joomla\CMS\Uri\Uri;
 
 final class RatingHelper
 {
+    /**
+     * @param mixed $colRating
+     * @param mixed $form_id
+     * @param string $lang
+     * @param bool $rating_allowed
+     * @param mixed $rating_count
+     * @param mixed $rating_slots
+     * @param mixed $rating_sum
+     * @param mixed $record_id
+     * @return string|false
+     */
     public static function getRating($form_id, $record_id, $colRating, $rating_slots, $lang, $rating_allowed, $rating_count, $rating_sum)
     {
         static $cssLoaded;

@@ -39,11 +39,65 @@ use CB\Component\Contentbuilderng\Site\Helper\MenuThemeHelper;
 
 class HtmlView extends BaseHtmlView
 {
+    /** @var mixed */
+    public $theme_css;
+    /** @var mixed */
+    public $theme_js;
+    /** @var mixed */
+    public $toc;
+    /** @var mixed */
+    public $event;
+    /** @var mixed */
+    public $show_page_heading;
+    /** @var mixed */
+    public $tpl;
+    /** @var mixed */
+    public $form_name;
+    /** @var mixed */
+    public $page_title;
+    /** @var mixed */
+    public $created;
+    /** @var mixed */
+    public $created_by;
+    /** @var mixed */
+    public $modified;
+    /** @var mixed */
+    public $modified_by;
+    /** @var mixed */
+    public $metadesc;
+    /** @var mixed */
+    public $metakey;
+    /** @var mixed */
+    public $author;
+    /** @var mixed */
+    public $rights;
+    /** @var mixed */
+    public $robots;
+    /** @var mixed */
+    public $xreference;
+    /** @var mixed */
+    public $print_button;
+    /** @var mixed */
+    public $show_id_column;
+    /** @var mixed */
+    public $direct_storage_mode;
+    /** @var mixed */
+    public $direct_storage_id;
+    /** @var mixed */
+    public $direct_storage_unpublished;
+    /** @var mixed */
+    public $prev_record_id;
+    /** @var mixed */
+    public $next_record_id;
+
     private bool $frontend = false;
     public string $preview_theme = '';
     public string $stored_theme = '';
+    /** @var mixed */
     protected $state;
+    /** @var mixed */
     protected $item;
+    /** @var mixed */
     protected $form;
     public int $prev_record_start = 0;
     public int $next_record_start = 0;
@@ -63,9 +117,13 @@ class HtmlView extends BaseHtmlView
     public int $debug_show_cb_id = 0;
     public int $cb_record_id = 0;
     public int $list_state = 0;
+    /** @var array<mixed> */
     public array $states = [];
+    /** @var array<mixed> */
     public array $state_ids = [];
+    /** @var array<mixed> */
     public array $state_titles = [];
+    /** @var array<mixed> */
     public array $state_colors = [];
     public int $list_rating = 0;
     public int $rating_slots = 0;
@@ -102,6 +160,10 @@ class HtmlView extends BaseHtmlView
         return $this->getComponent()->getContainer()->get(DatabaseInterface::class);
     }
 
+    /**
+     * @return array<string, int>
+     * @param \stdClass $subject
+     */
     private function resolveSiblingRecordIdsByRecordId(object $subject, int $currentRecordId): array
     {
         $app = $this->getApp();
@@ -156,6 +218,7 @@ class HtmlView extends BaseHtmlView
         return ['previous' => $previous, 'next' => $next];
     }
 
+    /** @return array<string, string> */
     private function getListPaginationStateKeys(int $formId): array
     {
         $app = $this->getApp();
@@ -177,6 +240,10 @@ class HtmlView extends BaseHtmlView
         ];
     }
 
+    /**
+     * @return array<mixed>
+     * @param \stdClass $subject
+     */
     private function resolveSiblingRecordIds(object $subject): array
     {
         $app = $this->getApp();
@@ -211,7 +278,7 @@ class HtmlView extends BaseHtmlView
             $factory = $app->bootComponent('com_contentbuilderng')->getMVCFactory();
             $listModel = $factory->createModel('List', 'Site', ['ignore_request' => false]);
 
-            if (!$listModel || !method_exists($listModel, 'getData')) {
+            if (!is_object($listModel) || !method_exists($listModel, 'getData')) {
                 return $this->resolveSiblingRecordIdsByRecordId($subject, $currentRecordId);
             }
 

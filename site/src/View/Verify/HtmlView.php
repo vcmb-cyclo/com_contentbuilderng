@@ -24,16 +24,13 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 
 class HtmlView extends BaseHtmlView
 {
+    /** @var mixed */
     protected $state;
-    protected $item;
-    protected $form;
 
     #[\Override]
     public function display($tpl = null): void
     {
         $this->state = $this->getModel()->getState();
-        $this->item  = $this->getModel()->getItem();   // si ton modèle fournit Item
-        $this->form  = $this->getModel()->getForm();   // si c’est une vue avec formulaire
 
         parent::display($tpl);
     }

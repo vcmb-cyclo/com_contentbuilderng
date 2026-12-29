@@ -31,6 +31,116 @@ use CB\Component\Contentbuilderng\Site\Service\EmbeddedListHelpService;
 
 class HtmlView extends BaseHtmlView
 {
+    /** @var mixed */
+    public $theme_css;
+    /** @var mixed */
+    public $theme_js;
+    /** @var mixed */
+    public $show_filter;
+    /** @var mixed */
+    public $show_records_per_page;
+    /** @var mixed */
+    public $button_bar_sticky;
+    /** @var mixed */
+    public $list_header_sticky;
+    /** @var mixed */
+    public $show_preview_link;
+    /** @var mixed */
+    public $direct_storage_mode;
+    /** @var mixed */
+    public $direct_storage_id;
+    /** @var mixed */
+    public $direct_storage_unpublished;
+    /** @var mixed */
+    public $page_class;
+    /** @var mixed */
+    public $show_page_heading;
+    /** @var mixed */
+    public $form_name;
+    /** @var mixed */
+    public $slug;
+    /** @var mixed */
+    public $slug2;
+    /** @var mixed */
+    public $form_id;
+    /** @var mixed */
+    public $labels;
+    /** @var mixed */
+    public $visible_cols;
+    /** @var mixed */
+    public $linkable_elements;
+    /** @var mixed */
+    public $show_id_column;
+    /** @var mixed */
+    public $page_title;
+    /** @var mixed */
+    public $intro_text;
+    /** @var mixed */
+    public $export_xls;
+    /** @var mixed */
+    public $display_filter;
+    /** @var mixed */
+    public $edit_button;
+    /** @var mixed */
+    public $new_button;
+    /** @var mixed */
+    public $select_column;
+    /** @var mixed */
+    public $states;
+    /** @var mixed */
+    public $list_state;
+    /** @var mixed */
+    public $list_publish;
+    /** @var mixed */
+    public $list_language;
+    /** @var mixed */
+    public $list_article;
+    /** @var mixed */
+    public $list_author;
+    /** @var mixed */
+    public $list_last_modification;
+    /** @var mixed */
+    public $list_rating;
+    /** @var mixed */
+    public $rating_slots;
+    /** @var mixed */
+    public $state;
+    /** @var mixed */
+    public $state_colors;
+    /** @var mixed */
+    public $state_titles;
+    /** @var mixed */
+    public $published_items;
+    /** @var mixed */
+    public $languages;
+    /** @var mixed */
+    public $lang_codes;
+    /** @var mixed */
+    public $cb_record_ids;
+    /** @var mixed */
+    public $title_field;
+    /** @var mixed */
+    public $form;
+    /** @var mixed */
+    public $lists;
+    /** @var mixed */
+    public $items;
+    /** @var mixed */
+    public $source_type;
+    /** @var mixed */
+    public $source_reference_id;
+    /** @var mixed */
+    public $pagination;
+    /** @var mixed */
+    public $total;
+    /** @var mixed */
+    public $preview_no_list_fields;
+    /** @var mixed */
+    public $invalid_list_setup;
+    /** @var mixed */
+    public $own_only;
+
+    /** @var bool */
     private $frontend = true;
     public int $cb_show_top_bar = 1;
     public int $cb_show_bottom_bar = 0;
@@ -147,7 +257,9 @@ class HtmlView extends BaseHtmlView
         }
 
 
-        $pagination = $this->getModel()->getPagination();
+        /** @var \CB\Component\Contentbuilderng\Site\Model\ListModel $model */
+        $model = $this->getModel();
+        $pagination = $model->getPagination();
         $total = $this->get('Total');
 
         $state = $this->get('state');
@@ -157,7 +269,7 @@ class HtmlView extends BaseHtmlView
         $lists['filter_state'] = $state?->get('formsd_filter_state');
         $lists['filter_publish'] = $state?->get('formsd_filter_publish');
         $lists['filter_language'] = $state?->get('formsd_filter_language');
-        $lists['liststart'] = (int) ($pagination->limitstart ?? $state?->get('list.start') ?? 0);
+        $lists['liststart'] = (int) $pagination->limitstart;
 
         $dispatcher = $app->getDispatcher();
         $eventResult = $dispatcher->dispatch('onListViewCss', new \Joomla\CMS\Event\GenericEvent('onListViewCss', ['theme' => $themePlugin]));
@@ -249,6 +361,7 @@ class HtmlView extends BaseHtmlView
         parent::display($tpl);
     }
 
+    /** @param \stdClass $subject */
     private function applyEmbeddedFieldFilter(object $subject, SiteApplication $app): void
     {
         $input = $app->getInput();

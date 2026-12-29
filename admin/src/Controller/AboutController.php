@@ -121,7 +121,7 @@ final class AboutController extends BaseController
         $app = $this->getApp();
         $user = $app->getIdentity();
 
-        if (!$user->authorise('core.manage', 'com_contentbuilderng')) {
+        if (!$user?->authorise('core.manage', 'com_contentbuilderng')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
@@ -763,7 +763,7 @@ final class AboutController extends BaseController
         $app = $this->getApp();
         $user = $app->getIdentity();
 
-        if (!$user->authorise('core.manage', 'com_contentbuilderng')) {
+        if (!$user?->authorise('core.manage', 'com_contentbuilderng')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
@@ -809,7 +809,7 @@ final class AboutController extends BaseController
         $app = $this->getApp();
         $user = $app->getIdentity();
 
-        if (!$user->authorise('core.manage', 'com_contentbuilderng')) {
+        if (!$user?->authorise('core.manage', 'com_contentbuilderng')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
@@ -840,7 +840,7 @@ final class AboutController extends BaseController
         $selectedStorageIds = [];
         $includeStorageContent = false;
 
-        if (!$user->authorise('core.manage', 'com_contentbuilderng')) {
+        if (!$user?->authorise('core.manage', 'com_contentbuilderng')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
@@ -920,7 +920,7 @@ final class AboutController extends BaseController
         $selectedSections = [];
         $importMode = ConfigImportService::MODE_MERGE;
 
-        if (!$user->authorise('core.manage', 'com_contentbuilderng')) {
+        if (!$user?->authorise('core.manage', 'com_contentbuilderng')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
@@ -1010,6 +1010,7 @@ final class AboutController extends BaseController
     // Input helpers (access $this->input — must stay in controller)
     // -------------------------------------------------------------------------
 
+    /** @return list<string> */
     private function getSelectedConfigSections(): array
     {
         $selectedRaw = (array) $this->getApp()->getInput()->get('cb_config_sections', [], 'array');
@@ -1027,16 +1028,19 @@ final class AboutController extends BaseController
         return array_values(array_intersect($selected, ConfigExportService::ROOT_SECTIONS));
     }
 
+    /** @return array<mixed> */
     private function getSelectedConfigFormIds(): array
     {
         return $this->getSelectedNumericIds('cb_config_form_ids');
     }
 
+    /** @return array<mixed> */
     private function getSelectedConfigStorageIds(): array
     {
         return $this->getSelectedNumericIds('cb_config_storage_ids');
     }
 
+    /** @return list<string> */
     private function getSelectedConfigImportNames(string $inputKey): array
     {
         $selectedRaw = (array) $this->getApp()->getInput()->get($inputKey, [], 'array');
@@ -1052,6 +1056,7 @@ final class AboutController extends BaseController
         return array_values(array_unique($selected));
     }
 
+    /** @return list<int> */
     private function getSelectedNumericIds(string $inputKey): array
     {
         $selectedRaw = (array) $this->getApp()->getInput()->get($inputKey, [], 'array');
@@ -1135,6 +1140,10 @@ final class AboutController extends BaseController
         ]);
     }
 
+    /**
+     * @param array<mixed> $values
+     * @return list<string>
+     */
     private function normalizeInputStringArray(array $values): array
     {
         $clean = [];
@@ -1150,6 +1159,10 @@ final class AboutController extends BaseController
         return array_values(array_unique($clean));
     }
 
+    /**
+     * @param array<mixed> $values
+     * @return list<int>
+     */
     private function normalizeInputIntArray(array $values): array
     {
         $clean = [];
@@ -1168,6 +1181,7 @@ final class AboutController extends BaseController
     // Log reader
     // -------------------------------------------------------------------------
 
+    /** @return array<string, int|string> */
     private function readAboutLogReport(): array
     {
         $logDirectory = $this->resolveLogDirectory();

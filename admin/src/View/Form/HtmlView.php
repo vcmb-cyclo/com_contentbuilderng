@@ -31,6 +31,35 @@ use CB\Component\Contentbuilderng\Administrator\View\Contentbuilderng\HtmlView a
 
 class HtmlView extends BaseHtmlView
 {
+    /** @var mixed */
+    public $form;
+    /** @var mixed */
+    public $item;
+    /** @var mixed */
+    public $elements;
+    /** @var mixed */
+    public $all_elements;
+    /** @var mixed */
+    public $pagination;
+    /** @var mixed */
+    public $state;
+    /** @var mixed */
+    public $listOrder;
+    /** @var mixed */
+    public $listDirn;
+    /** @var mixed */
+    public $ordering;
+    /** @var mixed */
+    public $gmap;
+    /** @var mixed */
+    public $referencingMenuItems;
+    /** @var mixed */
+    public $list_states_action_plugins;
+    /** @var mixed */
+    public $verification_plugins;
+    /** @var mixed */
+    public $theme_plugins;
+
     /** @var array{info: array<string,string>, checks: array<int,array{status:string,message:string,reference?:string,code?:string}>, performance?:array<string,string>, data?:array<string,mixed>} */
     public array $audit = ['info' => [], 'checks' => []];
 
@@ -123,7 +152,6 @@ class HtmlView extends BaseHtmlView
         $this->state = null;
 
         try {
-            $formId = (int) ($formId ?? 0);
             if ($formId > 0) {
                 /** @var ContentbuilderngComponent $component */
                 $component = $this->getComponent();
@@ -320,7 +348,7 @@ class HtmlView extends BaseHtmlView
             ['state_reset_disable', 'disable', 'COM_CONTENTBUILDERNG_LIST_STATES_RESET_DISABLE', 'fa-solid fa-ban'],
         ];
 
-        if (!empty($this->item->debug_mode) && $identity->authorise('core.admin')) {
+        if ($identity && !empty($this->item->debug_mode) && $identity->authorise('core.admin')) {
             $stateResetActions[] = [
                 'state_reset_full',
                 'full',
@@ -360,7 +388,7 @@ class HtmlView extends BaseHtmlView
             ],
         ];
 
-        if (!empty($this->item->debug_mode) && $identity->authorise('core.admin')) {
+        if ($identity && !empty($this->item->debug_mode) && $identity->authorise('core.admin')) {
             $templateActions['details'][] = ['details_reset_full', 'full', 'COM_CONTENTBUILDERNG_DETAILS_ACTION_RESET_FULL', 'fa-solid fa-triangle-exclamation text-danger'];
             $templateActions['edit'][] = ['edit_reset_full', 'full', 'COM_CONTENTBUILDERNG_EDIT_ACTION_RESET_FULL', 'fa-solid fa-triangle-exclamation text-danger'];
         }
@@ -424,8 +452,8 @@ class HtmlView extends BaseHtmlView
                 true
             );
             $toolbar->link(Text::_('COM_CONTENTBUILDERNG_PREVIEW'), $previewUrl)
-                ->icon('icon-eye')
                 ->target('_blank')
+                ->icon('icon-eye')
                 ->attributes([
                     'title' => Text::_('COM_CONTENTBUILDERNG_PREVIEW_TIP'),
                     'data-cb-open-preview' => 'true',
@@ -470,8 +498,10 @@ class HtmlView extends BaseHtmlView
         $this->referencingMenuItems = $this->getReferencingMenuItems($formId);
 
 
-        $config = PackedDataHelper::decodePackedData($this->item->config ?? null, null, true);
-        $this->item->config = is_array($config) ? $config : null;
+        if ($this->item) {
+            $config = PackedDataHelper::decodePackedData($this->item->config ?? null, null, true);
+            $this->item->config = is_array($config) ? $config : null;
+        }
 
         $this->list_states_action_plugins = $model->getListStatesActionPlugins();
         $this->verification_plugins       = $model->getVerificationPlugins();
@@ -482,6 +512,7 @@ class HtmlView extends BaseHtmlView
         parent::display($tpl);
     }
 
+    /** @return list<array<string, int|string>> */
     private function getReferencingMenuItems(int $formId): array
     {
         if ($formId < 1) {

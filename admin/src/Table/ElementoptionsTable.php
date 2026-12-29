@@ -22,7 +22,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Table;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 use Joomla\CMS\Table\Table;
-use Joomla\Database\DatabaseDriver;
+use Joomla\Database\DatabaseInterface;
 
 class ElementoptionsTable extends Table
 {
@@ -33,24 +33,34 @@ class ElementoptionsTable extends Table
      */
     public $id = null;
 
+    /** @var mixed */
     public $reference_id = null;
 
+    /** @var mixed */
     public $type = '';
 
+    /** @var mixed */
     public $change_type = '';
 
+    /** @var mixed */
     public $options = null;
 
+    /** @var mixed */
     public $custom_init_script = '';
 
+    /** @var mixed */
     public $custom_action_script = '';
 
+    /** @var mixed */
     public $custom_validation_script = '';
 
+    /** @var mixed */
     public $validation_message = '';
 
+    /** @var mixed */
     public $default_value = '';
 
+    /** @var mixed */
     public $hint = '';
 
     /**
@@ -58,10 +68,13 @@ class ElementoptionsTable extends Table
      */
     public $label = null;
 
+    /** @var mixed */
     public $list_include = 1;
 
+    /** @var mixed */
     public $export_include = 1;
 
+    /** @var mixed */
     public $search_include = 0;
 
     /**
@@ -69,12 +82,16 @@ class ElementoptionsTable extends Table
      */
     public $ordering = 0;
 
+    /** @var mixed */
     public $linkable = 0;
 
+    /** @var mixed */
     public $detail_include = 1;
 
+    /** @var mixed */
     public $editable = 0;
 
+    /** @var mixed */
     public $api_allowed = 0;
 
     /**
@@ -82,18 +99,21 @@ class ElementoptionsTable extends Table
      */
     public $published = 1;
 
+    /** @var mixed */
     public $item_wrapper = '';
 
+    /** @var mixed */
     public $wordwrap = 0;
 
+    /** @var mixed */
     public $order_type = '';
 
     /**
      * Constructor
      *
-     * @param DatabaseDriver $db Database connector object
+     * @param DatabaseInterface $db Database connector object
      */
-    public function __construct(DatabaseDriver $db)
+    public function __construct(DatabaseInterface $db)
     {
         parent::__construct('#__contentbuilderng_elements', 'id', $db);
 

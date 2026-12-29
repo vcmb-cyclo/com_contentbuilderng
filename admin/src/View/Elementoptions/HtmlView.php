@@ -25,7 +25,15 @@ use CB\Component\Contentbuilderng\Administrator\View\Contentbuilderng\HtmlView a
 
 class HtmlView extends BaseHtmlView
 {
+    /** @var mixed */
+    public $validations;
+    /** @var mixed */
+    public $element;
+    /** @var mixed */
+    public $group_definition;
+
     public string $sourceEditableType = 'text';
+    /** @var array<mixed> */
     public array $sourceGroupDefaultValues = [];
 
     public function display($tpl = null)

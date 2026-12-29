@@ -64,7 +64,7 @@ class CategoriesField extends FormField
         $user = $app->getIdentity();
 
         foreach ($options as $i => $option) {
-            if (!$user->authorise('core.create', 'com_content.category.' . $option->value)) {
+            if (!$user?->authorise('core.create', 'com_content.category.' . $option->value)) {
                 unset($options[$i]);
             }
         }

@@ -77,7 +77,7 @@ $breezingFormsProvidedMessage = (string) ($displayData['breezingFormsProvidedMes
         </h3>
     </div>
     <div id="email_admins_div"
-        style="display:<?php echo $session ? $session->get('email_admins', '', 'com_contentbuilderng') : ''; ?>">
+        style="display:<?php echo $session ? $session->get('com_contentbuilderng.email_admins', '') : ''; ?>">
         <div class="table-responsive mb-3">
         <table class="table table-striped cb-form-email-settings-table" id="cb-form-email-admins-table">
             <tr>

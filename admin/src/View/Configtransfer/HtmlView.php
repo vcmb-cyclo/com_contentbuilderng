@@ -28,13 +28,21 @@ use CB\Component\Contentbuilderng\Administrator\Extension\ContentbuilderngCompon
 class HtmlView extends BaseHtmlView
 {
     private const CONFIG_TRANSFER_SELECTION_STATE_KEY = 'com_contentbuilderng.configtransfer.selection';
+    /** @var array<string, array<string, string>> */
     protected array $configSections = [];
+    /** @var array<mixed> */
     protected array $forms = [];
+    /** @var array<mixed> */
     protected array $storages = [];
+    /** @var array<mixed> */
     protected array $selectedSections = [];
+    /** @var array<mixed> */
     protected array $selectedFormIds = [];
+    /** @var array<mixed> */
     protected array $selectedStorageIds = [];
+    /** @var array<mixed> */
     protected array $exportReport = [];
+    /** @var array<mixed> */
     protected array $importReport = [];
     protected bool $exportStorageContent = false;
     protected string $mode = 'export';
@@ -77,7 +85,7 @@ class HtmlView extends BaseHtmlView
         $app = $this->getApp();
         $user = $app->getIdentity();
 
-        if (!$user->authorise('core.manage', 'com_contentbuilderng')) {
+        if (!$user?->authorise('core.manage', 'com_contentbuilderng')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
@@ -165,6 +173,7 @@ class HtmlView extends BaseHtmlView
             ->listCheck(false);
     }
 
+    /** @return array<mixed> */
     private function loadForms(): array
     {
         try {
@@ -186,6 +195,7 @@ class HtmlView extends BaseHtmlView
         }
     }
 
+    /** @return array<mixed> */
     private function loadStorages(): array
     {
         try {
@@ -232,6 +242,11 @@ class HtmlView extends BaseHtmlView
         $this->exportStorageContent = $includeStorageContent;
     }
 
+    /**
+     * @param list<int|string> $allowed
+     * @param array<mixed> $values
+     * @return list<string>
+     */
     private function normalizeSections(array $values, array $allowed): array
     {
         $clean = [];
@@ -247,6 +262,11 @@ class HtmlView extends BaseHtmlView
         return array_values(array_unique($clean));
     }
 
+    /**
+     * @param list<int> $allowed
+     * @param array<mixed> $values
+     * @return list<int>
+     */
     private function normalizeIds(array $values, array $allowed): array
     {
         $allowedMap = array_fill_keys($allowed, true);

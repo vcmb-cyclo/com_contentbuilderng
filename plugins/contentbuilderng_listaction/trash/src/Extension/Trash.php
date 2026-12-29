@@ -41,6 +41,7 @@ final class Trash extends CMSPlugin implements SubscriberInterface
      */
     protected $db;
 
+    /** @return array<string, string> */
     public static function getSubscribedEvents(): array
     {
         return [
@@ -51,8 +52,6 @@ final class Trash extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * @param int $form_id use it to find the record for the appropriate view
-     * @param array $record_ids an array of record_id. Please note that the record_ids may be _non_numeric_
      * @return string error
      */
     public function onBeforeAction(Event $event): string
@@ -87,10 +86,7 @@ final class Trash extends CMSPlugin implements SubscriberInterface
 
     /**
      *
-     * @param int $form_id use it to find the record for the appropriate view
-     * @param array $record_ids an array of record_id. Please note that the record_ids may be _non_numeric_
-     * @param type $previous_errors error messages thrown by onBeforeAction
-     * @return type
+     * @return string
      */
     public function onAfterAction(Event $event): string
     {
@@ -104,9 +100,6 @@ final class Trash extends CMSPlugin implements SubscriberInterface
      *
      * In this case we delete the newly created article if there is a trashed state assigned to this record.
      *
-     * @param int $form_id
-     * @param mixed $record_id
-     * @param int $article_id
      * @return string message
      */
     public function onAfterArticleCreation(Event $event): string

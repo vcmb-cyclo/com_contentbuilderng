@@ -116,8 +116,8 @@ final class BfFieldSyncAuditHelper
                     'form_name'       => $formName,
                     'fields_added'    => $addedCount,
                     'orphans_deleted' => $removedCount,
-                    'added'           => array_values((array) ($syncReport['added'] ?? [])),
-                    'removed'         => array_values((array) ($syncReport['removed'] ?? [])),
+                    'added'           => array_values(array_map('strval', (array) ($syncReport['added'] ?? []))),
+                    'removed'         => array_values(array_map('strval', (array) ($syncReport['removed'] ?? []))),
                     'status'          => 'repaired',
                 ];
             } catch (\Throwable $e) {
@@ -139,6 +139,7 @@ final class BfFieldSyncAuditHelper
         return $summary;
     }
 
+    /** @return array{list<array<string, mixed>>, list<string>} */
     public static function inspect(DatabaseInterface $db): array
     {
         $issues = [];
@@ -236,7 +237,7 @@ final class BfFieldSyncAuditHelper
                 }
 
                 if (
-                    method_exists($sourceForm, 'isSystemFieldReferenceId')
+                    $sourceForm instanceof \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng
                     && $sourceForm::isSystemFieldReferenceId($refId)
                     && !array_key_exists($refId, $cbByReference)
                 ) {

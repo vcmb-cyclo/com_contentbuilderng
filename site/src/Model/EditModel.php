@@ -69,6 +69,9 @@ use CB\Component\Contentbuilderng\Site\Model\Edit\VisibilityTrait;
 
 class EditModel extends BaseDatabaseModel
 {
+    /** @var mixed */
+    protected $_data;
+
     /**
      * Applied when an upload field has no explicit allow-list configured.
      *
@@ -131,25 +134,37 @@ class EditModel extends BaseDatabaseModel
     private readonly FieldValidationService $fieldValidationService;
 
     private int $_id = 0;
+    /** @var int */
     private $_record_id = 0;
 
+    /** @var bool */
     private $frontend = false;
 
+    /** @var bool */
     private $_menu_item = false;
 
+    /** @var bool */
     private $_show_back_button = true;
 
+    /** @var bool|int */
     private $_show_page_heading = true;
 
-    /** @var array<string, list<string>> */
+    /** @var array<int|string, list<string>> */
     private array $recordFilters = [];
 
+    /** @var mixed */
     private $_latest = false;
 
+    /** @var mixed */
     private $_page_title = '';
 
+    /** @var mixed */
     private $_page_heading = '';
 
+    /**
+     * @param mixed $pk
+     * @return mixed
+     */
     public function getItem($pk = null)
     {
         $data = $this->getData();
@@ -161,6 +176,11 @@ class EditModel extends BaseDatabaseModel
         return $data ?: null;
     }
 
+    /**
+     * @param mixed $data
+     * @param mixed $loadData
+     * @return mixed
+     */
     public function getForm($data = [], $loadData = true)
     {
         $item = $this->getItem();
@@ -168,6 +188,7 @@ class EditModel extends BaseDatabaseModel
         return is_object($item) && property_exists($item, 'form') ? $item->form : null;
     }
 
+    /** @param array<string, mixed> $config */
     public function __construct(
         array $config = [],
         ?MVCFactoryInterface $factory = null
@@ -239,7 +260,7 @@ class EditModel extends BaseDatabaseModel
             $this->runtimeUtilityService
         );
 
-        $this->setIds($this->app->getInput()->getInt('id', 0), $this->app->getInput()->getCmd('record_id', 0));
+        $this->setIds($this->app->getInput()->getInt('id', 0), (int) $this->app->getInput()->getCmd('record_id', 0));
 
         if (!$this->frontend) {
             $this->app->getLanguage()->load('com_content');
@@ -252,7 +273,7 @@ class EditModel extends BaseDatabaseModel
     /**
      * @param array<string,mixed> $field
      * @param array<string,array<string,mixed>> $fields
-     * @return list<string>
+     * @return array<mixed>
      */
     private function validateField(
         array $field,
@@ -287,6 +308,7 @@ class EditModel extends BaseDatabaseModel
         return array_merge($results, $externalResults);
     }
 
+    /** @param array<mixed> $field */
     private function enqueueFieldValidationMessage(array $field, string $message): void
     {
         $fieldName = trim((string) ($field['label'] ?? ''));
@@ -320,6 +342,8 @@ class EditModel extends BaseDatabaseModel
      * unambiguous delimiter between multi-select values; a raw POST (the
      * 'array' input filter applies no sanitisation) could otherwise smuggle a
      * stray 0x1F into a stored value and corrupt that reconstruction later.
+     * @param array<mixed> $values
+     * @return array<string>
      */
     private function sanitizeGroupSubmissionValues(array $values): array
     {
@@ -348,11 +372,13 @@ class EditModel extends BaseDatabaseModel
         return trim((string) $db->loadResult()) !== '';
     }
 
+    /** @return mixed */
     private function createMailer()
     {
         return $this->getComponent()->getContainer()->get(MailerFactoryInterface::class)->createMailer();
     }
 
+    /** @return string */
     private function _buildQuery()
     {
         $isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
@@ -367,7 +393,7 @@ class EditModel extends BaseDatabaseModel
 
     /**
      * Gets the currencies
-     * @return object|null
+     * @return \stdClass|null
      */
     function getData()
     {
@@ -425,6 +451,7 @@ class EditModel extends BaseDatabaseModel
                                 }
                                 $item = ArrayHelper::toObject($properties, \stdClass::class);
 
+                                /** @var \stdClass $item */
                                 if (property_exists($item, 'params')) {
                                     $registry = new Registry;
                                     $registry->loadString($item->params);
@@ -496,7 +523,7 @@ class EditModel extends BaseDatabaseModel
                     $data->latest = $this->_latest;
                     $data->frontend = $this->frontend;
                     $data->form = FormSourceFactory::getForm($data->type, $data->reference_id);
-                    if (!$data->form->exists) {
+                    if (!$data->form?->exists) {
                         throw new \Exception(Text::_('COM_CONTENTBUILDERNG_FORM_NOT_FOUND'), 404);
                     }
                     $prefixInTitle = $this->getMenuToggle('cb_prefix_in_title', (int) ($data->cb_prefix_in_title ?? 0));
@@ -750,6 +777,14 @@ var contentbuilderng = new function(){
         return null;
     }
 
+    /**
+     * @param mixed $field
+     * @param array<mixed> $fields
+     * @param object|null $form
+     * @param string $record_id
+     * @param mixed $value
+     * @return string
+     */
     public static function customValidate(string $code, $field, $fields, $record_id, $form, $value)
     {
         $msg = '';
@@ -757,6 +792,15 @@ var contentbuilderng = new function(){
         return $msg;
     }
 
+    /**
+     * @param mixed $article_id
+     * @param mixed $field
+     * @param list<mixed> $fields
+     * @param object|null $form
+     * @param mixed $record_id
+     * @param list<mixed> $values
+     * @return string
+     */
     public static function customAction(string $code, $record_id, $article_id, $form, $field, $fields, array $values)
     {
         $msg = '';
@@ -764,6 +808,7 @@ var contentbuilderng = new function(){
         return $msg;
     }
 
+    /** @return mixed */
     function store()
     {
 
@@ -798,6 +843,11 @@ var contentbuilderng = new function(){
 
                 $values = array();
                 $data->form = FormSourceFactory::getForm($data->type, $data->reference_id);
+
+                if (!$data->form) {
+                    throw new \Exception(Text::_('COM_CONTENTBUILDERNG_FORM_NOT_FOUND'), 404);
+                }
+
                 $meta = $data->form->getRecordMetadata($this->_record_id);
                 if (!$data->edit_by_type) {
 
@@ -1107,7 +1157,7 @@ var contentbuilderng = new function(){
                                     }
                                 }
                             }
-                            if (!$isGroupField && !$missingFromPost && isset($the_fields[$id]['options']->transfer_format)) {
+                            if (!$isGroupField && !$missingFromPost && isset($the_fields[$id]['options']->format, $the_fields[$id]['options']->transfer_format)) {
                                 $value = ContentbuilderngHelper::convertDate($value, $the_fields[$id]['options']->format, $the_fields[$id]['options']->transfer_format);
                             }
 
@@ -1334,7 +1384,7 @@ var contentbuilderng = new function(){
                                     $results = $this->validateField(
                                         $the_upload_fields[$id],
                                         array_merge($the_upload_fields, $the_fields, $the_html_fields),
-                                        $this->app->getInput()->getCmd('record_id', 0),
+                                        (int) $this->app->getInput()->getCmd('record_id', 0),
                                         $data->form,
                                         isset($values[$id]) ? $values[$id] : ''
                                     );
@@ -1404,7 +1454,7 @@ var contentbuilderng = new function(){
                                     } else {
                                         $value = $this->app->getInput()->post->get('cb_' . $id, '', 'raw');
                                     }
-                                    if (!$isGroupField && isset($the_fields[$id]['options']->transfer_format)) {
+                                    if (!$isGroupField && isset($the_fields[$id]['options']->format, $the_fields[$id]['options']->transfer_format)) {
                                         $value = ContentbuilderngHelper::convertDate($value, $the_fields[$id]['options']->format, $the_fields[$id]['options']->transfer_format);
                                     }
                                     $f = $the_fields[$id];
@@ -1425,7 +1475,7 @@ var contentbuilderng = new function(){
                                     $results = $this->validateField(
                                         $f,
                                         array_merge($the_upload_fields, $the_fields, $the_html_fields),
-                                        $this->app->getInput()->getCmd('record_id', 0),
+                                        (int) $this->app->getInput()->getCmd('record_id', 0),
                                         $data->form,
                                         $value
                                     );
@@ -1672,7 +1722,7 @@ var contentbuilderng = new function(){
                                 '',
                                 '',
                                 '',
-                                $meta->created_id,
+                                (int) $meta->created_id,
                                 $this->app->getInput()->post->get('cb_' . $the_name_field['reference_id'], '', 'raw'),
                                 $this->app->getInput()->post->get('cb_' . $the_username_field['reference_id'], '', 'raw'),
                                 $this->app->getInput()->post->get('cb_' . $the_email_field['reference_id'], '', 'raw'),
@@ -1719,7 +1769,7 @@ var contentbuilderng = new function(){
                                 $data->registration_bypass_plugin,
                                 $verification_name,
                                 $verification_id,
-                                $meta->created_id,
+                                (int) $meta->created_id,
                                 $this->app->getInput()->post->get('cb_' . $the_name_field['reference_id'], '', 'raw'),
                                 $this->app->getInput()->post->get('cb_' . $the_username_field['reference_id'], '', 'raw'),
                                 $this->app->getInput()->post->get('cb_' . $the_email_field['reference_id'], '', 'raw'),
@@ -1852,12 +1902,12 @@ var contentbuilderng = new function(){
 
                             if (intval($data->default_publish_up_days) != 0) {
                                 $is_future = 1;
-                                $date = (new Date(strtotime('now +' . intval($data->default_publish_up_days) . ' days')));
+                                $date = (new Date((string) strtotime('now +' . intval($data->default_publish_up_days) . ' days')));
                                 $created_up = $date->toSql();
                             }
                             $created_down = null;
                             if (intval($data->default_publish_down_days) != 0) {
-                                $date = (new Date(strtotime($created_up . ' +' . intval($data->default_publish_down_days) . ' days')));
+                                $date = (new Date((string) strtotime($created_up . ' +' . intval($data->default_publish_down_days) . ' days')));
                                 $created_down = $date->toSql();
                             }
                             $db = $this->getDatabase();
@@ -2117,12 +2167,12 @@ var contentbuilderng = new function(){
                                 }
                                 $subject_admin = $data->email_admin_subject;
                                 $subject_admin = str_replace(array('{RECORD_ID}', '{record_id}'), $record_return, $subject_admin);
-                                $subject_admin = str_replace(array('{USER_ID}', '{user_id}'), $this->app->getIdentity()->id, $subject_admin);
-                                $subject_admin = str_replace(array('{USERNAME}', '{username}'), $this->app->getIdentity()->username, $subject_admin);
-                                $subject_admin = str_replace(array('{USER_FULL_NAME}', '{user_full_name}'), $this->app->getIdentity()->name, $subject_admin);
-                                $subject_admin = str_replace(array('{EMAIL}', '{email}'), $this->app->getIdentity()->email, $subject_admin);
+                                $subject_admin = str_replace(array('{USER_ID}', '{user_id}'), (string) $this->app->getIdentity()?->id, $subject_admin);
+                                $subject_admin = str_replace(array('{USERNAME}', '{username}'), (string) $this->app->getIdentity()?->username, $subject_admin);
+                                $subject_admin = str_replace(array('{USER_FULL_NAME}', '{user_full_name}'), (string) $this->app->getIdentity()?->name, $subject_admin);
+                                $subject_admin = str_replace(array('{EMAIL}', '{email}'), (string) $this->app->getIdentity()?->email, $subject_admin);
                                 $subject_admin = str_replace(array('{VIEW_NAME}', '{view_name}'), $data->name, $subject_admin);
-                                $subject_admin = str_replace(array('{VIEW_ID}', '{view_id}'), $this->_id, $subject_admin);
+                                $subject_admin = str_replace(array('{VIEW_ID}', '{view_id}'), (string) $this->_id, $subject_admin);
                                 $subject_admin = str_replace(array('{IP}', '{ip}'), $_SERVER['REMOTE_ADDR'], $subject_admin);
                             }
 
@@ -2228,12 +2278,12 @@ var contentbuilderng = new function(){
                                 }
                                 $subject = $data->email_subject;
                                 $subject = str_replace(array('{RECORD_ID}', '{record_id}'), $record_return, $subject);
-                                $subject = str_replace(array('{USER_ID}', '{user_id}'), $this->app->getIdentity()->id, $subject);
-                                $subject = str_replace(array('{USERNAME}', '{username}'), $this->app->getIdentity()->username, $subject);
-                                $subject = str_replace(array('{EMAIL}', '{email}'), $this->app->getIdentity()->email, $subject);
-                                $subject = str_replace(array('{USER_FULL_NAME}', '{user_full_name}'), $this->app->getIdentity()->name, $subject);
+                                $subject = str_replace(array('{USER_ID}', '{user_id}'), (string) $this->app->getIdentity()?->id, $subject);
+                                $subject = str_replace(array('{USERNAME}', '{username}'), (string) $this->app->getIdentity()?->username, $subject);
+                                $subject = str_replace(array('{EMAIL}', '{email}'), (string) $this->app->getIdentity()?->email, $subject);
+                                $subject = str_replace(array('{USER_FULL_NAME}', '{user_full_name}'), (string) $this->app->getIdentity()?->name, $subject);
                                 $subject = str_replace(array('{VIEW_NAME}', '{view_name}'), $data->name, $subject);
-                                $subject = str_replace(array('{VIEW_ID}', '{view_id}'), $this->_id, $subject);
+                                $subject = str_replace(array('{VIEW_ID}', '{view_id}'), (string) $this->_id, $subject);
                                 $subject = str_replace(array('{IP}', '{ip}'), $_SERVER['REMOTE_ADDR'], $subject);
                             }
 
@@ -2569,6 +2619,7 @@ var contentbuilderng = new function(){
         return $userId > 0 ? $userId : -1;
     }
 
+    /** @return void */
     function delete()
     {
         $items = $this->app->getInput()->get('cid', [], 'array');
@@ -2587,6 +2638,11 @@ var contentbuilderng = new function(){
                 $data->form_id = $this->_id;
                 if ($data->type && $data->reference_id) {
                     $data->form = FormSourceFactory::getForm($data->type, $data->reference_id);
+
+                    if (!$data->form) {
+                        throw new \Exception(Text::_('COM_CONTENTBUILDERNG_FORM_NOT_FOUND'), 404);
+                    }
+
                     $res = $data->form->delete($items, $data->form_id, $this->resolveDeleteOwnerRestriction());
                     $cnt = count($items);
                     $new_items = array();
@@ -2697,6 +2753,7 @@ var contentbuilderng = new function(){
         $this->cleanComponentCaches();
     }
 
+    /** @return int */
     function change_list_states()
     {
 
@@ -2861,6 +2918,7 @@ var contentbuilderng = new function(){
         return $changedCount;
     }
 
+    /** @return void */
     function change_list_language()
     {
         $typeref = $this->loadFormTypeReference();
@@ -2937,6 +2995,7 @@ var contentbuilderng = new function(){
         $this->cleanComponentCaches();
     }
 
+    /** @return int */
     function change_list_publish()
     {
         $storageId = (int) $this->app->getInput()->getInt('storage_id', 0);
@@ -3061,6 +3120,7 @@ var contentbuilderng = new function(){
         return $changedCount;
     }
 
+    /** @return array<mixed>|null */
     private function loadFormTypeReference(): ?array
     {
         $db = $this->getDatabase();

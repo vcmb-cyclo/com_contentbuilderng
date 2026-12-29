@@ -58,6 +58,7 @@ final class FieldValidationService
     }
 
     /**
+     * @param array<string, mixed> $field
      * @return list<string>
      */
     public function getExternalValidationNames(array $field): array
@@ -104,6 +105,7 @@ final class FieldValidationService
     }
 
     /**
+     * @param array<mixed> $field
      * @return list<string>
      */
     private function getSelectedValidationNames(array $field): array
@@ -114,6 +116,7 @@ final class FieldValidationService
         return array_values(array_unique($validations));
     }
 
+    /** @param array<string, mixed> $field */
     private function validateNotEmpty(array $field, int $recordId, mixed $form, mixed $value): string
     {
         $message = '';
@@ -151,6 +154,10 @@ final class FieldValidationService
         return $message;
     }
 
+    /**
+     * @param array<string, mixed> $field
+     * @param array<string, array<string, mixed>> $fields
+     */
     private function validateEqual(array $field, array $fields, mixed $value): string
     {
         foreach ($fields as $otherField) {
@@ -172,6 +179,7 @@ final class FieldValidationService
         return '';
     }
 
+    /** @param array<string, mixed> $field */
     private function validateEmail(array $field, mixed $value): string
     {
         $invalidValues = [];
@@ -195,6 +203,7 @@ final class FieldValidationService
             : '');
     }
 
+    /** @param array<string, mixed> $field */
     private function validateDate(array $field, mixed $value): string
     {
         $options = $field['options'] ?? null;
@@ -211,6 +220,10 @@ final class FieldValidationService
         return '';
     }
 
+    /**
+     * @param array<string, mixed> $field
+     * @param array<string, array<string, mixed>> $fields
+     */
     private function validateDateNotBefore(array $field, array $fields, mixed $value): string
     {
         foreach ($fields as $otherField) {
@@ -276,6 +289,7 @@ final class FieldValidationService
         return $default;
     }
 
+    /** @param array<mixed> $field */
     private function emptyValueMessage(array $field): string
     {
         $customMessage = trim((string) ($field['validation_message'] ?? ''));

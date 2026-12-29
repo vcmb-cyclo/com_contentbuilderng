@@ -105,12 +105,13 @@ final class PackedDataMigrationHelper
      *     unchanged:int,
      *     errors:int,
      *     rows:array<int,array{
-     *       record_id:int,
-     *       record_label:string,
-     *       form_id:int,
-     *       form_label:string,
+     *       record_id?:int,
+     *       record_label?:string,
+     *       form_id?:int,
+     *       form_label?:string,
+     *       payload_type?:string,
      *       status:string,
-     *       error:string
+     *       error?:string
      *     }>
      *   }>,
      *   repair:array{
@@ -206,12 +207,13 @@ final class PackedDataMigrationHelper
      *     unchanged:int,
      *     errors:int,
      *     rows:array<int,array{
-     *       record_id:int,
-     *       record_label:string,
-     *       form_id:int,
-     *       form_label:string,
+     *       record_id?:int,
+     *       record_label?:string,
+     *       form_id?:int,
+     *       form_label?:string,
+     *       payload_type?:string,
      *       status:string,
-     *       error:string
+     *       error?:string
      *     }>
      *   }>
      * }
@@ -237,12 +239,13 @@ final class PackedDataMigrationHelper
      *     unchanged:int,
      *     errors:int,
      *     rows:array<int,array{
-     *       record_id:int,
-     *       record_label:string,
-     *       form_id:int,
-     *       form_label:string,
+     *       record_id?:int,
+     *       record_label?:string,
+     *       form_id?:int,
+     *       form_label?:string,
+     *       payload_type?:string,
      *       status:string,
-     *       error:string
+     *       error?:string
      *     }>
      *   }>
      * }
@@ -309,12 +312,13 @@ final class PackedDataMigrationHelper
      *     unchanged:int,
      *     errors:int,
      *     rows:array<int,array{
-     *       record_id:int,
-     *       record_label:string,
-     *       form_id:int,
-     *       form_label:string,
+     *       record_id?:int,
+     *       record_label?:string,
+     *       form_id?:int,
+     *       form_label?:string,
+     *       payload_type?:string,
      *       status:string,
-     *       error:string
+     *       error?:string
      *     }>
      *   }>
      * }
@@ -540,7 +544,7 @@ final class PackedDataMigrationHelper
 
             if ($assoc) {
                 return json_decode(
-                    json_encode($legacyPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    (string) json_encode($legacyPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                     true,
                     512,
                     JSON_THROW_ON_ERROR

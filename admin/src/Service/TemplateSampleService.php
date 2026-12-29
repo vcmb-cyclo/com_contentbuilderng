@@ -18,15 +18,22 @@ class TemplateSampleService
     ) {
     }
 
+    /** @return \Joomla\Event\DispatcherInterface */
     private function getDispatcher()
     {
         return $this->app->getDispatcher();
     }
 
+    /**
+     * @param \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng|null $form
+     * @param mixed $formId
+     * @param mixed $plugin
+     * @return string|null
+     */
     public function createDetailsSample($formId, $form, $plugin)
     {
         if (!$formId || !is_object($form)) {
-            return;
+            return null;
         }
 
         $requestedPlugin = trim((string) $plugin);
@@ -62,10 +69,16 @@ class TemplateSampleService
         return $out;
     }
 
+    /**
+     * @param \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng|null $form
+     * @param mixed $formId
+     * @param mixed $html
+     * @return string|null
+     */
     public function createEmailSample($formId, $form, $html = false)
     {
         if (!$formId || !is_object($form)) {
-            return;
+            return null;
         }
 
         $db = $this->db;
@@ -110,10 +123,16 @@ class TemplateSampleService
         return $out;
     }
 
+    /**
+     * @param \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng|null $form
+     * @param mixed $formId
+     * @param mixed $plugin
+     * @return string|null
+     */
     public function createEditableSample($formId, $form, $plugin)
     {
         if (!$formId || !is_object($form)) {
-            return;
+            return null;
         }
 
         $editableQuery = $this->db->getQuery(true)
@@ -134,7 +153,7 @@ class TemplateSampleService
         if (!PluginHelper::isEnabled('contentbuilderng_themes', $activePlugin)) {
             $msg = "ContentBuilder NG theme plugin not enabled: contentbuilderng_themes/{$activePlugin}";
             Log::add($msg, Log::WARNING, 'com_contentbuilderng');
-            $this->getApp()->enqueueMessage($msg, 'warning');
+            $this->app->enqueueMessage($msg, 'warning');
         }
 
         if (!PluginHelper::importPlugin('contentbuilderng_themes', $activePlugin)) {
@@ -155,7 +174,7 @@ class TemplateSampleService
         if ($out === '') {
             $msg = "ContentBuilder NG theme plugin returned empty editable sample: contentbuilderng_themes/{$activePlugin}";
             Log::add($msg, Log::WARNING, 'com_contentbuilderng');
-            $this->getApp()->enqueueMessage($msg, 'warning');
+            $this->app->enqueueMessage($msg, 'warning');
         }
 
         return $out;

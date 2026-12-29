@@ -38,11 +38,16 @@ final class ContentbuilderngVerify extends CMSPlugin implements SubscriberInterf
     protected $db;
 
 
+    /** @return array<string, string> */
     public static function getSubscribedEvents(): array
     {
         return ['onContentPrepare' => 'onContentPrepare'];
     }
 
+    /**
+     * @param string $value
+     * @return mixed
+     */
     public function getValueByLanguage($value)
     {
 
@@ -70,6 +75,13 @@ final class ContentbuilderngVerify extends CMSPlugin implements SubscriberInterf
         return $value;
     }
 
+    /**
+     * @param mixed $article
+     * @param mixed $context
+     * @param mixed $limitstart
+     * @param mixed $params
+     * @return bool
+     */
     public function onContentPrepare($context = '', $article = null, $params = null, $limitstart = 0)
     {
         if ($context instanceof \Joomla\Event\EventInterface) {
@@ -188,6 +200,10 @@ final class ContentbuilderngVerify extends CMSPlugin implements SubscriberInterf
         return true;
     }
 
+    /**
+     * @param array<string, mixed> $query_array
+     * @return string
+     */
     private function buildStr($query_array)
     {
         $query_string = array();

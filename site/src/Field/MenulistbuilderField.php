@@ -374,7 +374,10 @@ final class MenulistbuilderField extends FormField
             . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</span></legend>' . $content . '</fieldset>';
     }
 
-    /** @param callable(array<string, string>, string): string $options */
+    /**
+     * @param callable(array<string, string>, string): string $options
+     * @param array<string, string> $values
+     */
     private function selectControl(
         string $key,
         string $label,

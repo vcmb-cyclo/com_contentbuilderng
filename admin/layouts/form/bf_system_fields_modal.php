@@ -15,6 +15,7 @@
 use Joomla\CMS\Language\Text;
 
 $item              = $displayData['item'] ?? null;
+/** @var array<string, mixed> $displayData */
 $allBfSystemFields = is_array($displayData['allBfSystemFields'] ?? null) ? $displayData['allBfSystemFields'] : [];
 
 if (!is_object($item) || $allBfSystemFields === []) {

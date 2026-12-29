@@ -44,6 +44,7 @@ final class ContentbuilderngSystem extends CMSPlugin implements SubscriberInterf
      */
     protected $db;
 
+    /** @var mixed */
     private $caching = 0;
 
     /**
@@ -140,6 +141,7 @@ final class ContentbuilderngSystem extends CMSPlugin implements SubscriberInterf
         $this->app->getLanguage()->load('com_contentbuilderng', $basePath);
     }
 
+    /** @return array<string, string> */
     public static function getSubscribedEvents(): array
     {
         return [
@@ -150,6 +152,7 @@ final class ContentbuilderngSystem extends CMSPlugin implements SubscriberInterf
         ];
     }
 
+    /** @return void */
     public function onBeforeRender()
     {
         $pluginParams = $this->params;
@@ -208,6 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
 JS);
     }
 
+    /** @return void */
     public function onAfterDispatch()
     {
         if (!$this->bootstrapContentbuilder()) {
@@ -333,7 +337,7 @@ JS);
             // loading the required themes, if any
             $document = $this->app->getDocument();
 
-            if (method_exists($document, 'getBuffer')) {
+            if ($document instanceof \Joomla\CMS\Document\HtmlDocument) {
                 $body = (string) $document->getBuffer('component');
             } else {
                 return;
@@ -436,6 +440,7 @@ JS);
         }
     }
 
+    /** @return void */
     public function onAfterRoute()
     {
         if (!$this->bootstrapContentbuilder()) {
@@ -509,7 +514,7 @@ JS);
             $pluginParams = $this->params;
 
             if ($pluginParams->def('nocache', 1)) {
-                $this->caching = $app->getConfig()->get(preg_replace("/^config./", '', 'config.caching', 1), null);
+                $this->caching = $app->getConfig()->get('caching', null);
                 $this->app->getConfig()->set('config.caching', 0);
             }
         }
@@ -553,11 +558,13 @@ JS);
         }
     }
 
+    /** @return void */
     public function onAfterInitialise()
     {
         $this->onAfterInitialize();
     }
 
+    /** @return void */
     public function onAfterInitialize()
     {
         if (!$this->bootstrapContentbuilder()) {

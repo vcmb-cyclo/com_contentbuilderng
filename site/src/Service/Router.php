@@ -31,11 +31,19 @@ final class Router implements RouterInterface
     ) {
     }
 
+    /**
+     * @param array<mixed> $query
+     * @return array<mixed>
+     */
     public function preprocess($query)
     {
         return $query;
     }
 
+    /**
+     * @param array<mixed> $query
+     * @return list<string>
+     */
     public function build(&$query)
     {
         $segments = [];
@@ -88,6 +96,10 @@ final class Router implements RouterInterface
         return $segments;
     }
 
+    /**
+     * @param array<mixed> $segments
+     * @return array<string, mixed>
+     */
     public function parse(&$segments)
     {
         $vars = [];

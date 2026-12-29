@@ -112,6 +112,7 @@ final class GeneratedArticleCategoryAuditHelper
     }
 
     /**
+     * @param list<int> $selectedFormIds
      * @return array<string,mixed>
      */
     public static function repair(DatabaseInterface $db, array $selectedFormIds = []): array
@@ -252,6 +253,7 @@ final class GeneratedArticleCategoryAuditHelper
     }
 
     /**
+     * @param array<mixed> $errors
      * @return array<int,array<string,mixed>>
      */
     private static function loadInvalidArticles(DatabaseInterface $db, int $formId, array &$errors): array
@@ -500,6 +502,7 @@ final class GeneratedArticleCategoryAuditHelper
         return (int) $db->loadResult();
     }
 
+    /** @param array<string, mixed> $issue */
     private static function resolveTargetCategoryId(DatabaseInterface $db, array $issue, int $fallbackCategoryId): int
     {
         if (!empty($issue['default_category_valid'])) {

@@ -122,7 +122,10 @@ final class CbStatsTitleSetManagerService
         ];
     }
 
-    /** @param array<string, mixed> $data */
+    /**
+     * @param array<string, mixed> $data
+     * @return array{valid: bool, errors: list<string>, titles: array<string, string>, config: array<string, string>, type: string}
+     */
     public function validate(array $data): array
     {
         $errors = [];
@@ -353,7 +356,10 @@ final class CbStatsTitleSetManagerService
         }
     }
 
-    /** @return array<string, string> */
+    /**
+     * @param array<mixed> $rows
+     * @return array<string, string>
+     */
     private function normalizeTitles(array $rows, string $type): array
     {
         $titles = [];
@@ -385,7 +391,10 @@ final class CbStatsTitleSetManagerService
         return $titles;
     }
 
-    /** @return array<string, string> */
+    /**
+     * @param array<mixed> $values
+     * @return array<string, string>
+     */
     private function normalizeConfig(array $values): array
     {
         $allowed = ['title', 'category', 'value', 'total', 'background', 'card', 'w', 'width', 'height', 'hide', 'sort', 'dir', 'limit'];
@@ -457,7 +466,11 @@ final class CbStatsTitleSetManagerService
         return false;
     }
 
-    /** @param array<string, mixed> $data @param array<string, string> $titles @param array<string, string> $config */
+    /**
+     * @param array<string, mixed> $data
+     * @param array<string, string> $titles
+     * @param array<string, string> $config
+     */
     private function serialize(array $data, array $titles, string $type, array $config = []): string
     {
         $lines = [];

@@ -18,18 +18,31 @@ use Joomla\Database\DatabaseDriver;
 
 class CbuserTable extends Table
 {
+    /** @var mixed */
     public $id = 0;
+    /** @var mixed */
     public $userid = 0;
+    /** @var mixed */
     public $form_id = 0;
+    /** @var mixed */
     public $records = 0;
+    /** @var mixed */
     public $published = 1;
+    /** @var mixed */
     public $verified_view = 0;
+    /** @var mixed */
     public $verification_date_view = null;
+    /** @var mixed */
     public $verified_new = 0;
+    /** @var mixed */
     public $verification_date_new = null;
+    /** @var mixed */
     public $verified_edit = 0;
+    /** @var mixed */
     public $verification_date_edit = null;
+    /** @var mixed */
     public $limit_add = 0;
+    /** @var mixed */
     public $limit_edit = 0;
 
     /**

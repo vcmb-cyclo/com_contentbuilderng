@@ -59,6 +59,7 @@ class StoragefieldsModel extends ListModel
         return $app;
     }
 
+    /** @param array<string, mixed> $config */
     public function __construct($config = [], ?MVCFactoryInterface $factory = null)
     {
         $this->filter_fields = [
@@ -222,6 +223,7 @@ class StoragefieldsModel extends ListModel
         return $query;
     }
 
+    /** @param array<mixed> $options */
     #[\Override]
     public function getTable($name = 'StorageFields', $prefix = 'CB\\Component\\Contentbuilderng\\Administrator\\Table\\', $options = [])
     {
@@ -255,6 +257,10 @@ class StoragefieldsModel extends ListModel
         return (bool) $table->move($direction, 'storage_id = ' . $storageId);
     }
 
+    /**
+     * @param array<mixed> $order
+     * @param array<mixed> $pks
+     */
     public function saveorder(?array $pks = null, ?array $order = null): bool
     {
         $storageId = (int) $this->getState('storage.id', 0);
@@ -290,6 +296,7 @@ class StoragefieldsModel extends ListModel
         return true;
     }
 
+    /** @param array<mixed> $pks */
     public function publish(array $pks, int $value = 1): bool
     {
         $pks = (array) $pks;
@@ -324,6 +331,7 @@ class StoragefieldsModel extends ListModel
      * (bytable=0), drops the matching physical column. External tables
      * (bytable=1) only get their CB-side metadata removed.
      *
+     * @param array<mixed> $pks
      * @return int Number of fields actually deleted.
      */
     public function delete(array $pks): int

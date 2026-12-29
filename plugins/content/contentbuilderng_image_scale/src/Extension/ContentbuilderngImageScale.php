@@ -29,12 +29,15 @@ use CB\Component\Contentbuilderng\Administrator\Helper\FormSourceFactory;
 
 // some hosting providers think it is a good idea not to compile in exif with php...
 if (!function_exists('exif_imagetype')) {
+	/**
+	 * @param string $filename
+	 * @return int|false
+	 */
 	function exif_imagetype($filename)
 	{
-		if ((list($width, $height, $type, $attr) = @getimagesize($filename)) !== false) {
-			return $type;
-		}
-		return false;
+		$info = @getimagesize($filename);
+
+		return $info !== false ? $info[2] : false;
 	}
 }
 
@@ -57,16 +60,28 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
      */
     protected $db;
 
+    /** @return array<string, string> */
     public static function getSubscribedEvents(): array
     {
         return ['onContentPrepare' => 'onContentPrepare'];
     }
 
+	/**
+	 * @param \stdClass|null $article
+	 * @param mixed $context
+	 * @param mixed $form
+	 * @param mixed $is_list
+	 * @param mixed $item
+	 * @param mixed $limitstart
+	 * @param mixed $params
+	 * @return bool
+	 */
 	function onContentPrepare($context = '', $article = null, $params = null, $limitstart = 0, $is_list = false, $form = null, $item = null)
 	{
 		if ($context instanceof \Joomla\Event\EventInterface) {
 			$event = $context;
 			$context = (string) ($event->getArgument('context') ?? '');
+			/** @var \stdClass|null $article Joomla passes a table or a plain object, both used as property bags. */
 			$article = $event->getArgument('subject') ?? $event->getArgument('article') ?? $event->getArgument('item');
 			$params = $event->getArgument('params') ?? $params;
 			$limitstart = (int) ($event->getArgument('page') ?? $event->getArgument('limitstart') ?? $limitstart);
@@ -111,7 +126,7 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 		// if this content plugin has been called from within list context
 		if ($is_list) {
 
-			if (!trim($article->text)) {
+			if (!$article || !trim($article->text)) {
 				return true;
 			}
 
@@ -154,6 +169,9 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 				$record_id = 0;
 				$ref_type = '';
 				$ref_id = '';
+				$ref_published_only = false;
+				$ref_own_only = false;
+				$ref_own_only_fe = false;
 
 				$frontend = true;
 				if ($this->app->isClient('administrator')) {
@@ -205,17 +223,18 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 					$ref_own_only = $data['own_only'];
 
 				} else if (isset ($article->cbrecord) && isset ($article->cbrecord->id) && $article->cbrecord->id) {
-
-					$protect = $article->cbrecord->protect_upload_directory;
-					$record = $article->cbrecord->items;
-					$default_title = $article->cbrecord->title_field;
-					$form_id = $article->cbrecord->id;
-					$record_id = $article->cbrecord->record_id;
-					$ref_id = $article->cbrecord->reference_id;
-					$ref_type = $article->cbrecord->type;
-					$ref_published_only = $article->cbrecord->published_only;
-					$ref_own_only_fe = $article->cbrecord->own_only_fe;
-					$ref_own_only = $article->cbrecord->own_only;
+					/** @var \stdClass $cbRecord */
+					$cbRecord = $article->cbrecord;
+					$protect = $cbRecord->protect_upload_directory;
+					$record = $cbRecord->items;
+					$default_title = $cbRecord->title_field;
+					$form_id = $cbRecord->id;
+					$record_id = $cbRecord->record_id;
+					$ref_id = $cbRecord->reference_id;
+					$ref_type = $cbRecord->type;
+					$ref_published_only = $cbRecord->published_only;
+					$ref_own_only_fe = $cbRecord->own_only_fe;
+					$ref_own_only = $cbRecord->own_only;
 				}
 
 				if (!file_exists(JPATH_SITE .'/media/contentbuilderng/plugins/image_scale/index.html'))
@@ -400,7 +419,7 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 
 						if ($record !== null) {
 
-							if (isset ($record) && is_array($record)) {
+							if (is_array($record)) {
 
 								foreach ($record as $item) {
 									if ($default_title == $item->recElementId) {
@@ -479,7 +498,7 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 
 															switch ($exif_type) {
 																case IMAGETYPE_JPEG2000:
-																	header('Content-Type: ' . @image_type_to_mime_type(IMAGETYPE_JPEG2000));
+																	header('Content-Type: ' . @image_type_to_mime_type(IMAGETYPE_JPC));
 																	break;
 																case IMAGETYPE_JPEG:
 																	header('Content-Type: ' . @image_type_to_mime_type(IMAGETYPE_JPEG));
@@ -502,12 +521,12 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 
 													$filename = '';
 													$pathinfo = pathinfo($the_value);
-													$basename = basename($the_value, '.' . $pathinfo['extension']) . '_' . $width . 'x' . $height . '_cbresized';
+													$basename = basename($the_value, '.' . ($pathinfo['extension'] ?? '')) . '_' . $width . 'x' . $height . '_cbresized';
 
 													if ($folder && is_dir($folder)) {
-														$filename = $folder . '/' .$basename . image_type_to_extension($exif_type);
+														$filename = $folder . '/' .$basename . image_type_to_extension((int) $exif_type);
 													} else {
-														$filename = $pathinfo['dirname'] . '/' .$basename . image_type_to_extension($exif_type);
+														$filename = $pathinfo['dirname'] . '/' .$basename . image_type_to_extension((int) $exif_type);
 														$folder = $pathinfo['dirname'];
 													}
 
@@ -518,7 +537,7 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 															while (false !== ($file = @readdir($handle))) {
 																if ($file != "." && $file != "..") {
 																	$parts = explode('_', $file);
-																	$exparts = explode('.', isset ($parts[count($parts) - 1]) ? $parts[count($parts) - 1] : array());
+																	$exparts = explode('.', isset ($parts[count($parts) - 1]) ? $parts[count($parts) - 1] : '');
 																	if (isset ($exparts[0]) && $exparts[0] == 'cbresized') {
 																		if (@file_exists($sourcePath . $file) && @is_readable($sourcePath . $file)) {
 																			$fileCreationTime = @filectime($sourcePath . $file);
@@ -590,8 +609,8 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 														$TWEAKFACTOR = 1.5;
 														$memoryNeeded = round(
 															($imageInfo[0] * $imageInfo[1]
-																* @$imageInfo['bits']
-																* (@$imageInfo['channels'] / 8)
+																* ($imageInfo['bits'] ?? 0)
+																* (($imageInfo['channels'] ?? 0) / 8)
 																+ $K64
 															) * $TWEAKFACTOR
 														);
@@ -709,7 +728,7 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 
 																switch ($exif_type) {
 																	case IMAGETYPE_JPEG2000:
-																		header('Content-Type: ' . @image_type_to_mime_type(IMAGETYPE_JPEG2000));
+																		header('Content-Type: ' . @image_type_to_mime_type(IMAGETYPE_JPC));
 																		break;
 																	case IMAGETYPE_JPEG:
 																		header('Content-Type: ' . @image_type_to_mime_type(IMAGETYPE_JPEG));
@@ -801,6 +820,10 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 		return true;
 	}
 
+	/**
+	 * @param string $filename
+	 * @return bool
+	 */
 	function readfile_chunked($filename)
 	{
 		$chunksize = 1 * (1024 * 1024); // how many bytes per chunk
@@ -816,6 +839,10 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 		return @fclose($handle);
 	}
 
+	/**
+	 * @param string $val
+	 * @return int
+	 */
 	public function returnBytes($val)
 	{
 		$val = trim($val);
@@ -834,10 +861,11 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 		return $val;
 	}
 
+	/** @return float */
 	public function measureTime()
 	{
 		$a = explode(' ', microtime());
-		return ((float) $a[0] + $a[1]) / 1000;
+		return ((float) $a[0] + (float) $a[1]) / 1000;
 	}
 	/*
 					  public function resize_image($source_image, $destination_width, $destination_height, $type = 0, $bgcolor = array(0,0,0)) {
@@ -895,9 +923,19 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 						  return $destination_image;
 					  }*/
 
+	/**
+	 * @param list<int>|string|null $bgcolor
+	 * @param int|string $destination_height
+	 * @param int|string $destination_width
+	 * @param \GdImage $source_image
+	 * @param int $type
+	 * @return \GdImage|false
+	 */
 	public function resize_image($source_image, $destination_width, $destination_height, $type = 0, $bgcolor = array(0, 0, 0))
 	{
 		// $type (1=crop to fit, 2=letterbox)
+		$destination_width = (int) $destination_width;
+		$destination_height = (int) $destination_height;
 		$source_width = imagesx($source_image);
 		$source_height = imagesy($source_image);
 		$source_ratio = $source_width / $source_height;
@@ -919,8 +957,8 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 			$scale = min($max_width / $old_width, $max_height / $old_height);
 
 			// Get the new dimensions
-			$destination_width = ceil($scale * $old_width);
-			$destination_height = ceil($scale * $old_height);
+			$destination_width = (int) ceil($scale * $old_width);
+			$destination_height = (int) ceil($scale * $old_height);
 
 			$new_destination_width = $destination_width;
 			$new_destination_height = $destination_height;
@@ -971,9 +1009,10 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 			$new_destination_width = $temp_width;
 			$new_destination_height = $temp_height;
 		}
-		$destination_image = imagecreatetruecolor($destination_width, $destination_height);
-		if ($type == 2) {
-			imagefill($destination_image, 0, 0, imagecolorallocate($destination_image, $bgcolor[0], $bgcolor[1], $bgcolor[2]));
+		$destination_image = imagecreatetruecolor(max(1, $destination_width), max(1, $destination_height));
+		if ($type == 2 && is_array($bgcolor)) {
+			[$red, $green, $blue] = array_map(static fn($channel): int => max(0, min(255, (int) $channel)), $bgcolor + [0, 0, 0]);
+			imagefill($destination_image, 0, 0, (int) imagecolorallocate($destination_image, $red, $green, $blue));
 		}
 		imagecopyresampled($destination_image, $source_image, $destination_x, $destination_y, $source_x, $source_y, $new_destination_width, $new_destination_height, $source_width, $source_height);
 		return $destination_image;

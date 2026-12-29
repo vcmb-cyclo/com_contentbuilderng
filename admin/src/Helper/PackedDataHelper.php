@@ -18,6 +18,9 @@ final class PackedDataHelper
 {
     /**
      * Decode a base64 JSON packed payload.
+     * @param mixed $default
+     * @param mixed $raw
+     * @return mixed
      */
     public static function decodePackedData($raw, $default = null, bool $assoc = false)
     {
@@ -43,6 +46,7 @@ final class PackedDataHelper
 
     /**
      * Encode payload to base64 JSON (prefixed with j:).
+     * @param mixed $value
      */
     public static function encodePackedData($value): string
     {

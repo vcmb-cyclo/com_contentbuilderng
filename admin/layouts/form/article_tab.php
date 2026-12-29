@@ -15,6 +15,8 @@
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
+/** @var \stdClass|null $item */
+/** @var array<string, mixed> $displayData */
 $item = $displayData['item'] ?? null;
 $allElements = is_array($displayData['allElements'] ?? null) ? $displayData['allElements'] : [];
 $renderCheckbox = $displayData['renderCheckbox'] ?? null;
@@ -67,7 +69,7 @@ $articleDefaults = [
     <?php echo Text::_('COM_CONTENTBUILDERNG_ARTICLE'); ?>
 </h3>
 <span id="cb-article-reset-data" class="d-none"
-    data-defaults="<?php echo htmlspecialchars(json_encode($articleDefaults, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8'); ?>"
+    data-defaults="<?php echo htmlspecialchars((string) json_encode($articleDefaults, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8'); ?>"
     data-confirm="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_RESET_ARTICLE_OPTIONS_CONFIRM'), ENT_QUOTES, 'UTF-8'); ?>"></span>
 <p class="text-muted mb-3">
     <?php echo Text::_('COM_CONTENTBUILDERNG_TAB_ARTICLE_INTRO'); ?>
@@ -154,7 +156,7 @@ $articleDefaults = [
                             <?php echo Text::_('COM_CONTENTBUILDERNG_DEFAULT_ACCESS'); ?>
                         </span>
                     </label>
-                    <?php echo HTMLHelper::_('access.level', 'jform[default_access]', $item->default_access, '', [], 'default_access'); ?>
+                    <?php echo HTMLHelper::_('access.level', 'jform[default_access]', $item->default_access ?? null, '', [], 'default_access'); ?>
                 </div>
                 <div class="col-12 col-md-6" id="cb-form-details-default-featured-field-group">
                     <?php

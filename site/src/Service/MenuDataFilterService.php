@@ -43,7 +43,7 @@ final class MenuDataFilterService
             : (json_encode($normalized, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '');
     }
 
-    /** @return array<string, list<string>> */
+    /** @return array<int|string, list<string>> */
     public static function decode(mixed $raw, RuntimeUtilityService $runtimeUtility): array
     {
         if (!is_string($raw) || trim($raw) === '') {

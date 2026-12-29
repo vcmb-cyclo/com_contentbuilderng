@@ -32,6 +32,7 @@ final class MenuViewDefaultsHelper
         'list_state_bulk',
     ];
 
+    /** @var array<mixed>|null */
     private static ?array $defaults = null;
 
     public static function getSelectedFormId(?Form $form, mixed $value = null): int
@@ -42,7 +43,7 @@ final class MenuViewDefaultsHelper
             $formId = (int) ($form?->getValue('form_id', 'params.settings', 0) ?? 0);
         }
 
-        if ($formId <= 0 && method_exists($form, 'getData')) {
+        if ($formId <= 0 && $form !== null) {
             $data = $form->getData();
 
             if (is_object($data) && method_exists($data, 'get')) {
@@ -57,6 +58,7 @@ final class MenuViewDefaultsHelper
         return $formId > 0 ? $formId : (int) $value;
     }
 
+    /** @return array<mixed> */
     public static function getAll(): array
     {
         if (self::$defaults !== null) {
@@ -124,6 +126,7 @@ final class MenuViewDefaultsHelper
         return self::$defaults;
     }
 
+    /** @return array<mixed> */
     public static function get(int $formId): array
     {
         return self::getAll()[$formId] ?? [];

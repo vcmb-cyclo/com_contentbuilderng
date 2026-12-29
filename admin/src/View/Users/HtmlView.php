@@ -24,7 +24,7 @@ use CB\Component\Contentbuilderng\Administrator\Model\UsersModel;
 class HtmlView extends BaseHtmlView
 {
     /**
-     * @var  array
+     * @var  array<mixed>
      */
     protected $items;
 

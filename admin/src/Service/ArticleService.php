@@ -59,6 +59,17 @@ class ArticleService
         return (int) ($this->getApp()->getIdentity()->id ?? 0);
     }
 
+    /**
+     * @param mixed $config
+     * @param array<mixed> $elementsAllowed
+     * @param mixed $full
+     * @param mixed $limitedOptions
+     * @param mixed $menuCatId
+     * @param mixed $metadata
+     * @param array<mixed> $record
+     * @param mixed $titleField
+     * @return mixed
+     */
     public function createArticle(int $contentbuilderngFormId, int $recordId, array $record, array $elementsAllowed, $titleField = '', $metadata = null, $config = [], $full = false, $limitedOptions = true, $menuCatId = null)
     {
         $app = $this->getApp();
@@ -107,6 +118,11 @@ class ArticleService
         if ($form['act_as_registration']) {
             if ($recordId) {
                 $formObject = $this->formResolverService->getForm($form['type'], $form['reference_id']);
+
+                if (!$formObject) {
+                    return 0;
+                }
+
                 $meta = $formObject->getRecordMetadata($recordId);
                 $query = $db->getQuery(true)
                     ->select('*')
@@ -158,7 +174,7 @@ class ArticleService
         if ($tagPos == 0) {
             $introtext = $tpl;
         } else {
-            [$introtext, $fulltext] = preg_split($pattern, $tpl, 2);
+            [$introtext, $fulltext] = preg_split($pattern, $tpl, 2) ?: [$tpl, ''];
         }
 
         $query = $db->getQuery(true)
@@ -224,14 +240,14 @@ class ArticleService
         $createdDown = $publishDownRecord;
 
         if (is_array($article) && isset($article['article_id']) && (int) $form['default_publish_up_days'] != 0) {
-            $date = (new Date(strtotime((($createdUp !== null) ? $createdUp : $_now) . ' +' . (int) $form['default_publish_down_days'] . ' days')));
+            $date = (new Date((string) strtotime((($createdUp !== null) ? $createdUp : $_now) . ' +' . (int) $form['default_publish_down_days'] . ' days')));
             $createdUp = $date->toSql();
         }
 
         $publishUp = $createdUp;
 
         if (is_array($article) && isset($article['article_id']) && (int) $form['default_publish_down_days'] != 0) {
-            $date = (new Date(strtotime(($createdUp !== null ? $createdUp : $_now) . ' +' . (int) $form['default_publish_down_days'] . ' days')));
+            $date = (new Date((string) strtotime(($createdUp !== null ? $createdUp : $_now) . ' +' . (int) $form['default_publish_down_days'] . ' days')));
             $createdDown = $date->toSql();
         }
 
@@ -721,6 +737,10 @@ class ArticleService
         return $article;
     }
 
+    /**
+     * @param list<string> $groups
+     * @param array<string, mixed> $options
+     */
     private function cleanComponentCaches(array $groups, array $options = []): void
     {
         foreach ($groups as $group) {

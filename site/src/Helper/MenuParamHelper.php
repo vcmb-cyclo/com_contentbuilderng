@@ -22,6 +22,11 @@ final class MenuParamHelper
     /** @var array<int, int> */
     private static array $formInitialListLimitCache = [];
 
+    /**
+     * @param int|string|null $default
+     * @param mixed $params
+     * @return mixed
+     */
     public static function getMenuParam($params, string $key, $default = null)
     {
         $value = $params->get($key, null);
@@ -57,6 +62,7 @@ final class MenuParamHelper
         return $default;
     }
 
+    /** @param \Joomla\CMS\Application\AdministratorApplication|\Joomla\CMS\Application\CMSApplication|\Joomla\CMS\Application\SiteApplication $app */
     public static function getConfiguredListLimit($app, int $formId = 0): int
     {
         $inputLimit = $app->getInput()->get('cb_list_limit', null, 'raw');
@@ -86,6 +92,7 @@ final class MenuParamHelper
         return self::getFormInitialListLimit($app, $formId);
     }
 
+    /** @param mixed $app */
     public static function hasExplicitListLimitRequest($app): bool
     {
         $input = $app->getInput();
@@ -94,6 +101,7 @@ final class MenuParamHelper
         return array_key_exists('limit', $getList) || array_key_exists('limit', $postList);
     }
 
+    /** @param mixed $app */
     private static function getFormInitialListLimit($app, int $formId): int
     {
         if ($formId < 1) {
@@ -123,6 +131,7 @@ final class MenuParamHelper
         return $limit;
     }
 
+    /** @param mixed $value */
     public static function resolveToggleValue($value, int $default = 0): int
     {
         if ($value === null || $value === '') {
@@ -138,6 +147,10 @@ final class MenuParamHelper
         return $intValue === 1 ? 1 : 0;
     }
 
+    /**
+     * @param \Joomla\CMS\Application\AdministratorApplication|\Joomla\CMS\Application\SiteApplication $app
+     * @param mixed $value
+     */
     public static function resolvePageHeadingToggle($app, $value, ?int $globalValue = null, int $default = 1): int
     {
         if ($value === null) {
@@ -145,7 +158,10 @@ final class MenuParamHelper
         }
 
         if ($value === '') {
-            $globalValue = $app->getParams()->get('show_page_heading', $globalValue ?? $default);
+            // Only the site application exposes merged page parameters.
+            $globalValue = method_exists($app, 'getParams')
+                ? $app->getParams()->get('show_page_heading', $globalValue ?? $default)
+                : ($globalValue ?? $default);
 
             return self::resolveToggleValue($globalValue, $default);
         }
@@ -153,6 +169,7 @@ final class MenuParamHelper
         return self::resolveToggleValue($value, $default);
     }
 
+    /** @param mixed $params */
     public static function getResolvedMenuToggle($params, string $key, int $default = 0): int
     {
         $value = self::getMenuParam($params, $key, null);
@@ -160,6 +177,7 @@ final class MenuParamHelper
         return self::resolveToggleValue($value, $default);
     }
 
+    /** @param \Joomla\CMS\Application\AdministratorApplication|\Joomla\CMS\Application\SiteApplication $app */
     public static function resolveInputOrMenuToggle($app, string $key, int $default = 0): int
     {
         $raw = $app->getInput()->get($key, null, 'raw');

@@ -39,6 +39,7 @@ final class EmbedOptionsService
     /**
      * @param array<string, string> $attributes
      *
+     * @param array<mixed> $quoted
      * @return list<array{code: string, parameter: string, value: string, detail: string}>
      */
     public static function validationErrors(array $attributes, array $quoted = []): array
@@ -208,6 +209,7 @@ final class EmbedOptionsService
     /**
      * @param array<string, string> $attributes
      *
+     * @param array<string, bool> $quoted
      * @return array{
      *     id: int,
      *     height: int,
@@ -218,7 +220,7 @@ final class EmbedOptionsService
      *     fields: list<string>,
      *     actions: list<string>,
      *     sort: string,
-     *     sort_direction: non-empty-string,
+     *     sort_direction: string,
      *     title: string,
      *     labels_set: bool,
      *     hide_title: bool,
@@ -277,6 +279,9 @@ final class EmbedOptionsService
 
         $fields = self::fieldSelectors((string) ($attributes['fields'] ?? ''));
         $output = strtolower(trim((string) ($attributes['output'] ?? 'list')));
+        if ($output !== 'list' && $output !== 'value') {
+            throw new \InvalidArgumentException('output');
+        }
         $offset = isset($attributes['offset'])
             ? (self::nonNegativeInteger($attributes['offset']) ?? 0)
             : 0;

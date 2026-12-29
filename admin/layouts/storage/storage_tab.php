@@ -19,6 +19,7 @@ use CB\Component\Contentbuilderng\Administrator\Helper\ContentbuilderngHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\StorageColumnTypeHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\StorageSystemFieldHelper;
 
+/** @var array<string, mixed> $displayData */
 $item = $displayData['item'] ?? null;
 $storageId = (int) ($displayData['storageId'] ?? 0);
 $addFieldTooltip = (string) ($displayData['addFieldTooltip'] ?? '');

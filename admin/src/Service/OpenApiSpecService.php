@@ -18,6 +18,7 @@ use Joomla\CMS\Uri\Uri;
 /** Builds the OpenAPI description of the query-dispatched JSON endpoint. */
 final class OpenApiSpecService
 {
+    /** @return array<string, array<mixed>|string> */
     public function build(string $componentVersion): array
     {
         $version = trim($componentVersion) !== '' ? trim($componentVersion) : '0.0.0';
@@ -42,6 +43,7 @@ final class OpenApiSpecService
         ];
     }
 
+    /** @return array<string, array<string, array<mixed>>> */
     private function buildComponents(): array
     {
         return [
@@ -145,6 +147,7 @@ final class OpenApiSpecService
         ];
     }
 
+    /** @return array<string, array<string, array<mixed>>> */
     private function buildPaths(): array
     {
         $common = [
@@ -219,6 +222,7 @@ final class OpenApiSpecService
         ];
     }
 
+    /** @return array<string, array<mixed>|string> */
     private function updateOperation(string $operationId): array
     {
         return [
@@ -243,6 +247,10 @@ final class OpenApiSpecService
         ];
     }
 
+    /**
+     * @param array<string, list<int|string>|bool|int|string> $schema
+     * @return array<string, mixed>
+     */
     private function queryParameter(string $name, bool $required, array $schema, mixed $example = null): array
     {
         $parameter = ['name' => $name, 'in' => 'query', 'required' => $required, 'schema' => $schema];
@@ -253,6 +261,7 @@ final class OpenApiSpecService
         return $parameter;
     }
 
+    /** @return array<string, array<string, array<string, mixed>>|string> */
     private function successResponse(string $description): array
     {
         return [
@@ -266,6 +275,7 @@ final class OpenApiSpecService
         ];
     }
 
+    /** @return array<int, array<string, string>> */
     private function errorResponses(): array
     {
         $response = ['$ref' => '#/components/responses/Error'];

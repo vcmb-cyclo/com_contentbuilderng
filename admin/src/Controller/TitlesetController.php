@@ -197,7 +197,10 @@ final class TitlesetController extends BaseController
         $app->close();
     }
 
-    /** @return list<array{name: string, tmp_name: string, error: int, size: int}> */
+    /**
+     * @param array<mixed> $files
+     * @return list<array{name: string, tmp_name: string, error: int, size: int}>
+     */
     private function normalizeUploads(array $files): array
     {
         if (array_is_list($files)) {
@@ -290,12 +293,15 @@ final class TitlesetController extends BaseController
 
     private function assertAuthorized(): void
     {
-        if (!$this->getApp()->getIdentity()->authorise('core.manage', 'com_contentbuilderng')) {
+        if (!$this->getApp()->getIdentity()?->authorise('core.manage', 'com_contentbuilderng')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
     }
 
-    /** @param list<string> $errors */
+    /**
+     * @param list<string> $errors
+     * @param array<mixed> $data
+     */
     private function validationErrorsMessage(array $errors, array $data = []): string
     {
         $messages = [];
@@ -317,6 +323,7 @@ final class TitlesetController extends BaseController
         return implode(' ', $messages);
     }
 
+    /** @param array<mixed> $data */
     private function saveFailureMessage(\Throwable $exception, array $data = []): string
     {
         if ($exception instanceof \InvalidArgumentException) {

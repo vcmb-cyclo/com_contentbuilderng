@@ -51,6 +51,7 @@ class ElementsModel extends ListModel
 
     /**
      * Constructor.
+     * @param array<string, mixed> $config
      */
     public function __construct(
         array $config = [],
@@ -79,6 +80,7 @@ class ElementsModel extends ListModel
     }
 
 
+    /** @param array<mixed> $options */
     #[\Override]
     public function getTable($name = 'Elementoptions', $prefix = 'CB\\Component\\Contentbuilderng\\Administrator\\Table\\', $options = [])
     {
@@ -112,6 +114,7 @@ class ElementsModel extends ListModel
         return $app;
     }
 
+    /** @return \Joomla\Input\Input */
     private function getInput()
     {
         return $this->getApp()->getInput();
@@ -353,6 +356,10 @@ class ElementsModel extends ListModel
         return (bool) $table->move((int) $direction, 'form_id = ' . (int) $formId);
     }
 
+    /**
+     * @param list<mixed>|null $order
+     * @param list<int|string>|null $pks
+     */
     public function saveorder($pks = null, $order = null): bool
     {
         $formId = $this->resolveCurrentFormId();
@@ -466,6 +473,11 @@ class ElementsModel extends ListModel
     }
 
 
+    /**
+     * @param mixed $delta
+     * @param mixed $pks
+     * @param mixed $where
+     */
     public function reorder($pks = null, $delta = 0, $where = ''): bool
     {
         $formId = $this->resolveCurrentFormId();
@@ -480,6 +492,7 @@ class ElementsModel extends ListModel
 
 
     // Deprecated compatibility path
+    /** @return mixed */
     public function getData(int $formId)
     {
         $this->formId = $formId;
@@ -500,6 +513,7 @@ class ElementsModel extends ListModel
     }
 
     // Deprecated path: unused?
+    /** @return mixed */
     public function getAllElements(int $formId)
     {
         $this->formId = $formId;

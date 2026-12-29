@@ -16,6 +16,8 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 
+/** @var \stdClass|null $item */
+/** @var array<string, mixed> $displayData */
 $item = $displayData['item'] ?? null;
 $themePlugins = is_array($displayData['themePlugins'] ?? null) ? $displayData['themePlugins'] : [];
 $formatTypeDisplay = $displayData['formatTypeDisplay'] ?? null;

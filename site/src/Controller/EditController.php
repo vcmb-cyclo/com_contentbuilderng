@@ -86,6 +86,7 @@ class EditController extends BaseController
             : '&id=' . $this->siteApp->getInput()->getInt('id', 0);
     }
 
+    /** @param array<string, mixed> $config */
     private function getEditModel(array $config = ['ignore_request' => true]): EditModel
     {
         $model = $this->getModel('Edit', 'Site', $config)
@@ -157,6 +158,7 @@ class EditController extends BaseController
         return true;
     }
 
+    /** @param array<string, mixed> $config */
     public function __construct(
         array $config = [],
         ?MVCFactoryInterface $factory = null,
@@ -209,9 +211,9 @@ class EditController extends BaseController
      *
      * @param   string  $name    The model name. Optional.
      * @param   string  $prefix  The class prefix. Optional.
-     * @param   array   $config  Configuration array for model. Optional.
+     * @param   array<string, mixed>   $config  Configuration array for model. Optional.
      *
-     * @return  \Joomla\CMS\MVC\Model\BaseDatabaseModel|false  Model object on success; otherwise false on failure.
+     * @return  \Joomla\CMS\MVC\Model\BaseDatabaseModel|bool  Model object on success; otherwise false on failure.
      */
     #[\Override]
     public function getModel($name = 'Edit', $prefix = 'Site', $config = ['ignore_request' => true])
@@ -219,6 +221,10 @@ class EditController extends BaseController
         return parent::getModel($name, $prefix, $config);
     }
 
+    /**
+     * @param bool $apply
+     * @return void
+     */
     public function save($apply = false)
     {
         $this->assertConstrainedAction($this->input->getInt('record_id', 0) > 0 ? 'edit' : 'new');
@@ -266,6 +272,7 @@ class EditController extends BaseController
         $submission_failed = $this->siteApp->getInput()->getBool('cb_submission_failed', false);
         $this->siteApp->getInput()->set('cb_submit_msg', '');
 
+        $msg = null;
         $type = 'message';
         if ($id && !$submission_failed) {
             $msg = Text::_('COM_CONTENTBUILDERNG_SAVED');
@@ -301,11 +308,13 @@ class EditController extends BaseController
         $this->setRedirect($link, $msg, $type);
     }
 
+    /** @return void */
     public function apply()
     {
         $this->save(true);
     }
 
+    /** @return void */
     public function delete()
     {
         $this->assertConstrainedAction('delete');
@@ -384,6 +393,7 @@ class EditController extends BaseController
         $this->setRedirect($link, $msg, $type);
     }
 
+    /** @return void */
     public function state()
     {
         $this->assertConstrainedAction('state');
@@ -428,6 +438,7 @@ class EditController extends BaseController
         $this->setRedirect($link, $msg, 'message');
     }
 
+    /** @return void */
     public function publish()
     {
         $this->assertConstrainedAction('publish');
@@ -450,7 +461,7 @@ class EditController extends BaseController
         // (core.edit.state) AND the form's own per-group "publish" permission
         // — neither one alone is sufficient.
         if ($isDirectStorageMode) {
-            if (!$this->siteApp->getIdentity()->authorise('core.edit.state', 'com_contentbuilderng')) {
+            if (!$this->siteApp->getIdentity()?->authorise('core.edit.state', 'com_contentbuilderng')) {
                 if ($this->isAjaxCall()) {
                     $this->respondAjax(false, Text::_('COM_CONTENTBUILDERNG_PERMISSIONS_PUBLISHING_NOT_ALLOWED'));
                     return;
@@ -465,7 +476,7 @@ class EditController extends BaseController
         }
 
         $model = $this->getEditModel(['ignore_request' => true]);
-        $model->setIds($this->siteApp->getInput()->getInt('id', 0), $this->siteApp->getInput()->getCmd('record_id', 0));
+        $model->setIds($this->siteApp->getInput()->getInt('id', 0), (int) $this->siteApp->getInput()->getCmd('record_id', 0));
         $model->change_list_publish();
         if ($this->siteApp->getInput()->getInt('list_publish', 0)) {
             $msg = Text::_('COM_CONTENTBUILDERNG_LIST_STATES_PUBLISHED');
@@ -494,6 +505,7 @@ class EditController extends BaseController
         $this->setRedirect($link, $msg, 'message');
     }
 
+    /** @return void */
     public function language()
     {
         if (!$this->checkToken('post', false)) {
@@ -543,6 +555,7 @@ class EditController extends BaseController
         ]]);
     }
 
+    /** @return array<string, int|string> */
     private function resolveListState(): array
     {
         $option = 'com_contentbuilderng';
@@ -661,6 +674,7 @@ class EditController extends BaseController
         $this->siteApp->close();
     }
 
+    /** @param array<mixed> $urlparams */
     #[\Override]
     public function display($cachable = false, $urlparams = array())
     {
@@ -738,6 +752,8 @@ class EditController extends BaseController
         $this->siteApp->getInput()->set('view', 'edit');
 
         parent::display();
+
+        return $this;
     }
 
     private function assertConstrainedAction(string $action): void

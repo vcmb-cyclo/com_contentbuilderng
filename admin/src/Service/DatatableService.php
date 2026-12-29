@@ -52,7 +52,10 @@ class DatatableService
         return $value;
     }
 
-    /** Retourne l’object storage (ou throw) */
+    /**
+     * Retourne l’object storage (ou throw)
+     * @return \stdClass
+     */
     private function loadStorage(int $storageId): object
     {
         $db = $this->db;
@@ -86,7 +89,10 @@ class DatatableService
         }
     }
 
-    /** Retourne les colonnes déjà indexées (quel que soit le nom d’index). */
+    /**
+     * Retourne les colonnes déjà indexées (quel que soit le nom d’index).
+     * @return array<string, bool>
+     */
     private function getIndexedColumns(string $tableQN): array
     {
         $db = $this->db;
@@ -172,6 +178,7 @@ class DatatableService
         return $indexMap;
     }
 
+    /** @param array<string, mixed> $indexDefinition */
     private function indexDefinitionSignature(array $indexDefinition): string
     {
         $columnParts = [];
@@ -359,6 +366,7 @@ class DatatableService
         );
     }
 
+    /** @param array<string, bool> $usedNames */
     private function buildIndexName(string $column, array $usedNames): string
     {
         $base = 'idx_' . strtolower($column);

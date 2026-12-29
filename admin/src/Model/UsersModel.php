@@ -51,6 +51,7 @@ class UsersModel extends ListModel
         return $app;
     }
 
+    /** @param array<string, mixed> $config */
     public function __construct(
         array $config = [],
         ?MVCFactoryInterface $factory = null

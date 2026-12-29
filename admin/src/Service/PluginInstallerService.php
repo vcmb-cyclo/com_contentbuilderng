@@ -269,7 +269,7 @@ final class PluginInstallerService
             }
 
             $this->log("[INFO] Removing unsupported theme plugin contentbuilderng_themes/{$element} (id {$id}).");
-            $this->safe(fn() => $installer->uninstall('plugin', $id, 1));
+            $this->safe(fn() => $installer->uninstall('plugin', $id));
         }
     }
 
@@ -701,6 +701,7 @@ final class PluginInstallerService
         }
     }
 
+    /** @return array<string, list<string>> */
     private function getPlugins(): array
     {
         return [
@@ -757,7 +758,7 @@ final class PluginInstallerService
             $installer = new Installer();
             $installer->setDatabase($db);
 
-            if (!$installer->uninstall('plugin', $oldId, 1)) {
+            if (!$installer->uninstall('plugin', $oldId)) {
                 $this->log("[WARNING] Installed {$folder}/{$newElement}, but could not remove {$folder}/{$oldElement}.", Log::WARNING);
                 return;
             }
@@ -952,6 +953,7 @@ final class PluginInstallerService
         return count($ids);
     }
 
+    /** @return array<mixed> */
     private function getLegacyContentbuilderPlugins(): array
     {
         $db = $this->db();
@@ -1028,6 +1030,7 @@ final class PluginInstallerService
         return count($ids);
     }
 
+    /** @return list<string|null> */
     private function mapToLegacyPlugin(string $folder, string $element): array
     {
         if ($folder === 'system' && $element === 'contentbuilderng_system') {

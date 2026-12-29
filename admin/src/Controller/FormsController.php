@@ -48,6 +48,7 @@ final class FormsController extends AdminController
      * Nom de la vue liste et item (convention Joomla 6).
      */
     protected $view_list = 'forms';
+    /** @var mixed */
     protected $view_item = 'form';
 
     private function getApp(): CMSApplication
@@ -66,6 +67,7 @@ final class FormsController extends AdminController
         return RuntimeContextHelper::getDatabase();
     }
 
+    /** @param array<string, mixed> $config */
     public function __construct(
         array $config = [],
         ?MVCFactoryInterface $factory = null,
@@ -81,21 +83,21 @@ final class FormsController extends AdminController
         $session = $application->getSession();
 
         if ($this->input->getInt('email_users', -1) !== -1) {
-            $session->set('email_users', $this->input->get('email_users', 'none'), 'com_contentbuilderng');
+            $session->set('com_contentbuilderng.email_users', $this->input->get('email_users', 'none'));
         }
 
         if ($this->input->getInt('email_admins', -1) !== -1) {
-            $session->set('email_admins', $this->input->get('email_admins', ''), 'com_contentbuilderng');
+            $session->set('com_contentbuilderng.email_admins', $this->input->get('email_admins', ''));
         }
 
         $slideStartOffset = trim((string) $this->input->getCmd('slideStartOffset', ''));
         if ($slideStartOffset !== '') {
-            $session->set('slideStartOffset', $slideStartOffset, 'com_contentbuilderng');
+            $session->set('com_contentbuilderng.slideStartOffset', $slideStartOffset);
         }
 
         $tabStartOffset = trim((string) $this->input->getCmd('tabStartOffset', ''));
         if ($tabStartOffset !== '') {
-            $session->set('tabStartOffset', $tabStartOffset, 'com_contentbuilderng');
+            $session->set('com_contentbuilderng.tabStartOffset', $tabStartOffset);
         }
     }
 
@@ -105,9 +107,9 @@ final class FormsController extends AdminController
      *
      * @param   string  $name    The model name. Optional.
      * @param   string  $prefix  The class prefix. Optional.
-     * @param   array   $config  Configuration array for model. Optional.
+     * @param   array<string, mixed>   $config  Configuration array for model. Optional.
      *
-     * @return  \Joomla\CMS\MVC\Model\BaseDatabaseModel|false  Model object on success; otherwise false on failure.
+     * @return  \Joomla\CMS\MVC\Model\BaseDatabaseModel|bool  Model object on success; otherwise false on failure.
      */
     #[\Override]
     public function getModel($name = 'Form', $prefix = 'Administrator', $config = ['ignore_request' => true])
@@ -118,6 +120,8 @@ final class FormsController extends AdminController
     /**
      * Retourne les conditions pour limiter le reorder aux enregistrements du même groupe
      * Si tu veux que TOUS les forms soient réordonnés ensemble (pas de groupe), retourne un tableau vide ou ['1 = 1']
+     * @param mixed $table
+     * @return array<mixed>
      */
     protected function getReorderConditions($table): array
     {

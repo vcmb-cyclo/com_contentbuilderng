@@ -31,6 +31,14 @@ class ConfigImportService
     ) {
     }
 
+    /**
+     * @param array<mixed> $payload
+     * @param array<mixed> $selectedFormNames
+     * @param array<mixed> $selectedSections
+     * @param array<mixed> $selectedStorageContentNames
+     * @param array<mixed> $selectedStorageNames
+     * @return array<mixed>
+     */
     public function filterPayload(
         array $payload,
         array $selectedSections,
@@ -62,7 +70,7 @@ class ConfigImportService
             }
 
             if (isset($dataSections['forms']) && is_array($dataSections['forms'])) {
-                $dataSections['forms']['rows'] = array_values($filteredFormRows);
+                $dataSections['forms']['rows'] = $filteredFormRows;
                 $dataSections['forms']['row_count'] = count($filteredFormRows);
             }
 
@@ -80,7 +88,7 @@ class ConfigImportService
                     }
                 }
                 if (isset($dataSections[$sectionKey]) && is_array($dataSections[$sectionKey])) {
-                    $dataSections[$sectionKey]['rows'] = array_values($filteredRows);
+                    $dataSections[$sectionKey]['rows'] = $filteredRows;
                     $dataSections[$sectionKey]['row_count'] = count($filteredRows);
                 }
             }
@@ -112,7 +120,7 @@ class ConfigImportService
             }
 
             if (isset($dataSections['storages']) && is_array($dataSections['storages'])) {
-                $dataSections['storages']['rows'] = array_values($filteredStorageRows);
+                $dataSections['storages']['rows'] = $filteredStorageRows;
                 $dataSections['storages']['row_count'] = count($filteredStorageRows);
             }
 
@@ -129,7 +137,7 @@ class ConfigImportService
             }
 
             if (isset($dataSections['storage_fields']) && is_array($dataSections['storage_fields'])) {
-                $dataSections['storage_fields']['rows'] = array_values($filteredFieldRows);
+                $dataSections['storage_fields']['rows'] = $filteredFieldRows;
                 $dataSections['storage_fields']['row_count'] = count($filteredFieldRows);
             }
 
@@ -162,7 +170,7 @@ class ConfigImportService
                     $filteredContentStorages = [];
                 }
 
-                $dataSections['storage_content']['storages'] = array_values($filteredContentStorages);
+                $dataSections['storage_content']['storages'] = $filteredContentStorages;
                 $dataSections['storage_content']['row_count'] = array_sum(array_map(
                     static fn(array $entry): int => (int) ($entry['row_count'] ?? 0),
                     $filteredContentStorages
@@ -174,6 +182,11 @@ class ConfigImportService
         return $payload;
     }
 
+    /**
+     * @param array<mixed> $payload
+     * @param array<mixed> $selectedSections
+     * @return array<string, list<string>|int|string>
+     */
     public function applyPayload(array $payload, array $selectedSections, string $importMode): array
     {
         $db = $this->db;
@@ -228,7 +241,7 @@ class ConfigImportService
                     $params = is_array($sectionPayload['params'] ?? null) ? $sectionPayload['params'] : [];
                     $query = $db->getQuery(true)
                         ->update($db->quoteName('#__extensions'))
-                        ->set($db->quoteName('params') . ' = ' . $db->quote(json_encode($params)))
+                        ->set($db->quoteName('params') . ' = ' . $db->quote((string) json_encode($params)))
                         ->where($db->quoteName('type') . ' = ' . $db->quote('component'))
                         ->where($db->quoteName('element') . ' = ' . $db->quote('com_contentbuilderng'));
                     $db->setQuery($query);
@@ -275,6 +288,10 @@ class ConfigImportService
         ];
     }
 
+    /**
+     * @param array<mixed> $selectedSections
+     * @param array<mixed> $summary
+     */
     public function logReport(array $summary, array $selectedSections, string $importMode): void
     {
         $details = array_values(array_filter(
@@ -311,6 +328,10 @@ class ConfigImportService
         }
     }
 
+    /**
+     * @param array<mixed> $dataSections
+     * @return array<string, list<string>|float|int>
+     */
     private function importFormsConfiguration(DatabaseInterface $db, array $dataSections, string $importMode): array
     {
         $details = [];
@@ -396,6 +417,10 @@ class ConfigImportService
         return ['tables' => $tables, 'rows' => $rows, 'details' => $details];
     }
 
+    /**
+     * @param array<mixed> $dataSections
+     * @return array<string, list<string>|float|int>
+     */
     private function importStoragesConfiguration(DatabaseInterface $db, array $dataSections, string $importMode): array
     {
         $details = [];
@@ -451,6 +476,7 @@ class ConfigImportService
         return ['tables' => $tables, 'rows' => $rows, 'details' => $details];
     }
 
+    /** @param array<mixed> $storageContentPayload */
     private function importStorageContent(DatabaseInterface $db, array $storageContentPayload, string $importMode): int
     {
         $entries = is_array($storageContentPayload['storages'] ?? null) ? $storageContentPayload['storages'] : [];
@@ -498,6 +524,7 @@ class ConfigImportService
         return $imported;
     }
 
+    /** @param array<mixed> $rows */
     private function importConfigTableRows(DatabaseInterface $db, string $tableAlias, array $rows, string $importMode): int
     {
         $columns = array_keys((array) $db->getTableColumns($tableAlias, false));
@@ -584,6 +611,12 @@ class ConfigImportService
         return $imported;
     }
 
+    /**
+     * @param list<string> $extraUpdateColumns
+     * @param list<string> $keyColumns
+     * @param array<mixed> $rows
+     * @return array{array<int, mixed>, int, list<mixed>}
+     */
     private function importRowsByNaturalKey(
         DatabaseInterface $db,
         string $tableAlias,
@@ -684,6 +717,12 @@ class ConfigImportService
         return [$trackedIds, $imported, array_values(array_unique($highlights))];
     }
 
+    /**
+     * @param array<mixed> $existingRow
+     * @param array<mixed> $incomingRow
+     * @param array<mixed> $keyValues
+     * @return list<string>
+     */
     private function collectTemplateScriptHighlights(string $tableAlias, array $existingRow, array $incomingRow, array $keyValues): array
     {
         $trackedColumns = $this->getTrackedTemplateScriptColumns($tableAlias);
@@ -716,6 +755,7 @@ class ConfigImportService
         return $highlights;
     }
 
+    /** @return array<string, string> */
     private function getTrackedTemplateScriptColumns(string $tableAlias): array
     {
         if ($tableAlias !== '#__contentbuilderng_forms') {
@@ -733,6 +773,11 @@ class ConfigImportService
         ];
     }
 
+    /**
+     * @param array<mixed> $existingRow
+     * @param array<mixed> $incomingRow
+     * @param array<mixed> $keyValues
+     */
     private function buildTrackedEntityLabel(string $tableAlias, array $keyValues, array $incomingRow, array $existingRow): string
     {
         if ($tableAlias === '#__contentbuilderng_forms') {
@@ -748,6 +793,11 @@ class ConfigImportService
         return trim((string) ($keyValues['name'] ?? ''));
     }
 
+    /**
+     * @param array<mixed> $idMap
+     * @param array<mixed> $rows
+     * @return list<array<mixed>>
+     */
     private function remapRowsForeignKey(array $rows, string $columnName, array $idMap): array
     {
         $remapped = [];
@@ -766,6 +816,7 @@ class ConfigImportService
         return $remapped;
     }
 
+    /** @param list<int> $ids */
     private function deleteRowsByIds(DatabaseInterface $db, string $tableAlias, string $columnName, array $ids): void
     {
         $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn(int $id): bool => $id > 0)));
@@ -779,6 +830,7 @@ class ConfigImportService
         $db->execute();
     }
 
+    /** @param array<mixed> $columnValues */
     private function findRowIdByColumns(DatabaseInterface $db, string $tableAlias, array $columnValues): int
     {
         $columns = array_keys((array) $db->getTableColumns($tableAlias, false));
@@ -793,6 +845,10 @@ class ConfigImportService
         return (int) $db->loadResult();
     }
 
+    /**
+     * @param array<mixed> $columnValues
+     * @return array<mixed>
+     */
     private function findRowByColumns(DatabaseInterface $db, string $tableAlias, array $columnValues): array
     {
         $query = $db->getQuery(true)->select('*')->from($db->quoteName($tableAlias));
@@ -805,6 +861,10 @@ class ConfigImportService
         return is_array($row) ? $row : [];
     }
 
+    /**
+     * @param array<mixed> $existingRow
+     * @param array<mixed> $updateData
+     */
     private function rowHasDifferences(array $existingRow, array $updateData): bool
     {
         foreach ($updateData as $columnName => $value) {
@@ -818,6 +878,10 @@ class ConfigImportService
         return false;
     }
 
+    /**
+     * @param array<mixed> $row
+     * @return array<mixed>
+     */
     private function stripManagedAuditColumns(string $tableAlias, array $row): array
     {
         foreach ($this->getManagedAuditColumns($tableAlias) as $columnName) {
@@ -826,6 +890,10 @@ class ConfigImportService
         return $row;
     }
 
+    /**
+     * @param array<mixed> $row
+     * @return array<mixed>
+     */
     private function applyAuditColumns(string $tableAlias, array $row, bool $isNew): array
     {
         $now = (new Date())->toSql();
@@ -847,7 +915,7 @@ class ConfigImportService
         }
 
         if ($tableAlias === '#__contentbuilderng_storages') {
-            $actor = trim((string) (($user->username ?? '') !== '' ? $user->username : ($user->name ?? '')));
+            $actor = trim((string) (($user->username ?? '') !== '' ? $user?->username : ($user->name ?? '')));
             if ($actor === '') {
                 $actor = 'system';
             }
@@ -866,6 +934,7 @@ class ConfigImportService
         return $row;
     }
 
+    /** @return list<string> */
     private function getManagedAuditColumns(string $tableAlias): array
     {
         if ($tableAlias === '#__contentbuilderng_forms') {
@@ -877,6 +946,7 @@ class ConfigImportService
         return [];
     }
 
+    /** @param array<mixed> $row */
     private function updateRowById(DatabaseInterface $db, string $tableAlias, int $id, array $row): void
     {
         if ($id <= 0 || $row === []) {
@@ -891,6 +961,10 @@ class ConfigImportService
         $db->execute();
     }
 
+    /**
+     * @param array<mixed> $columnValues
+     * @param array<mixed> $row
+     */
     private function updateRowByColumns(DatabaseInterface $db, string $tableAlias, array $columnValues, array $row): void
     {
         if ($columnValues === [] || $row === []) {
@@ -907,6 +981,7 @@ class ConfigImportService
         $db->execute();
     }
 
+    /** @param array<mixed> $row */
     private function insertRow(DatabaseInterface $db, string $tableAlias, array $row): int
     {
         if ($row === []) {

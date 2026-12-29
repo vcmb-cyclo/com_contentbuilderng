@@ -37,6 +37,11 @@ use CB\Component\Contentbuilderng\Site\Helper\PublishedRecordVisibilityHelper;
 use CB\Component\Contentbuilderng\Site\Service\MenuDataFilterService;
 class DetailsModel extends ListModel
 {
+    /** @var mixed */
+    protected $_id;
+    /** @var mixed */
+    protected $_data;
+
     private function getComponent(): ContentbuilderngComponent
     {
         $component = RuntimeContextHelper::getApplication()->bootComponent('com_contentbuilderng');
@@ -51,29 +56,37 @@ class DetailsModel extends ListModel
     private readonly TemplateRenderService $templateRenderService;
     private readonly RuntimeUtilityService $runtimeUtilityService;
     private readonly ListSupportService $listSupportService;
+    /** @var mixed */
     private $_record_id = 0;
 
+    /** @var bool */
     private $frontend = false;
 
+    /** @var bool */
     private $_show_back_button = true;
 
+    /** @var bool */
     private $_menu_item = false;
 
+    /** @var bool|int */
     private $_show_page_heading = true;
 
-    /** @var array<string, list<string>> */
+    /** @var array<int|string, list<string>> */
     private array $recordFilters = [];
 
     /** @var array<string, int|string> */
     private array $recordFilterOrder = [];
 
+    /** @var mixed */
     private $_latest = false;
 
+    /** @var mixed */
     private $_page_title = '';
 
     private SiteApplication $app;
     private int $directStorageId = 0;
 
+    /** @param array<string, mixed> $config */
     public function __construct(
         array $config = [],
         ?MVCFactoryInterface $factory = null
@@ -164,6 +177,10 @@ class DetailsModel extends ListModel
         return MenuParamHelper::resolveInputOrMenuToggle($this->app, $key, $default);
     }
 
+    /**
+     * @param \stdClass $data
+     * @return \stdClass
+     */
     private function appendListStateData(object $data): object
     {
         $data->cb_record_id = $this->listSupportService->getInternalRecordId(
@@ -190,6 +207,10 @@ class DetailsModel extends ListModel
         return $data;
     }
 
+    /**
+     * @param \stdClass $data
+     * @return \stdClass
+     */
     private function appendRatingData(object $data): object
     {
         $data->list_rating = (int) ($data->list_rating ?? 0);
@@ -234,6 +255,7 @@ class DetailsModel extends ListModel
         return $data;
     }
 
+    /** @return \stdClass */
     private function loadDirectStorageDefinition(): object
     {
         $storageId = $this->getDirectStorageId();
@@ -272,6 +294,7 @@ class DetailsModel extends ListModel
         return $storage;
     }
 
+    /** @return \Joomla\Database\QueryInterface|string */
     private function buildQuery()
     {
         if ($this->isDirectStorageMode()) {
@@ -292,6 +315,7 @@ class DetailsModel extends ListModel
         return $query;
     }
 
+    /** @param \stdClass $data */
     private function shouldRestrictToPublishedOnly(object $data, bool $isAdminPreview): bool
     {
         return PublishedRecordVisibilityHelper::shouldRestrictToPublishedOnly($data, $isAdminPreview);
@@ -299,7 +323,7 @@ class DetailsModel extends ListModel
 
     /**
      * Gets the currencies
-     * @return object|null
+     * @return \stdClass|null
      */
     public function getData()
     {
@@ -381,6 +405,11 @@ class DetailsModel extends ListModel
 
                 if ($data->type && $data->reference_id) {
                     $data->form = \CB\Component\Contentbuilderng\Administrator\Helper\FormSourceFactory::getForm($data->type, $data->reference_id);
+
+                    if (!$data->form) {
+                        throw new \Exception(Text::_('COM_CONTENTBUILDERNG_FORM_NOT_FOUND'), 404);
+                    }
+
                     $isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
                     if ($isAdminPreview && method_exists($data->form, 'synchRecords')) {
                         $data->form->synchRecords((int) $this->_id);
@@ -676,6 +705,7 @@ class DetailsModel extends ListModel
         return null;
     }
 
+    /** @param array<mixed> $items */
     private function buildDirectStorageDetailsTemplate(array $items): string
     {
         $html = '<ul class="category list-striped list-condensed">';
@@ -699,6 +729,7 @@ class DetailsModel extends ListModel
         return $html;
     }
 
+    /** @return array<string, int|string> */
     private function resolveListState(): array
     {
         /** @var SiteApplication $app */
@@ -781,6 +812,10 @@ class DetailsModel extends ListModel
         return $option . '.liststate.' . $scope . '.' . $layout . '.' . $itemId;
     }
 
+    /**
+     * @param array<mixed> $ids
+     * @param \stdClass $data
+     */
     private function isRecordAllowedByMenuFilter(object $data, array $ids): bool
     {
         if ((int) $this->_record_id <= 0 || empty($this->recordFilters)) {

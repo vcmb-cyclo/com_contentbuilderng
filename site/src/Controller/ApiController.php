@@ -74,6 +74,7 @@ class ApiController extends BaseController
         return $component;
     }
 
+    /** @param array<string, mixed> $config */
     public function __construct(
         array $config = [],
         ?MVCFactoryInterface $factory = null,
@@ -90,6 +91,7 @@ class ApiController extends BaseController
         $this->frontend = $this->siteApp->isClient('site');
     }
 
+    /** @param array<mixed> $urlparams */
     #[\Override]
     public function display($cachable = false, $urlparams = []): static
     {
@@ -187,6 +189,7 @@ class ApiController extends BaseController
         return $this;
     }
 
+    /** @return array<mixed> */
     private function handleAction(string $action, int $formId, int $recordId): array
     {
         return match ($action) {
@@ -197,6 +200,7 @@ class ApiController extends BaseController
         };
     }
 
+    /** @return array<mixed> */
     private function getStatsPayload(int $formId): array
     {
         $filter = (array) $this->input->get('filter', [], 'array');
@@ -226,6 +230,7 @@ class ApiController extends BaseController
         return $output;
     }
 
+    /** @return array<array<array<string, mixed>|float|int|string>|float|int> */
     private function getCbstatsPayload(int $formId, string $output): array|int|float|string
     {
         $listOutputs = ['json', 'table', 'pie', 'bar', 'histogram', 'line', 'radar'];
@@ -451,6 +456,10 @@ class ApiController extends BaseController
         };
     }
 
+    /**
+     * @param array<mixed> $payload
+     * @return array<mixed>
+     */
     private function applySparseFieldsets(array $payload, string $method): array
     {
         if ($method !== 'GET') {
@@ -462,6 +471,7 @@ class ApiController extends BaseController
         return (new SparseFieldsetService())->filter($payload, is_array($fieldsets) ? $fieldsets : []);
     }
 
+    /** @return array<string, mixed> */
     private function getUniqueValuesPayload(int $formId): array
     {
         $db = $this->getDatabase();
@@ -491,7 +501,7 @@ class ApiController extends BaseController
         }
 
         $ownerId = $result['own_only_fe'] && !\CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active($formId)
-            ? (int) $this->siteApp->getIdentity()->id
+            ? (int) $this->siteApp->getIdentity()?->id
             : -1;
         $values = $form->getUniqueValues(
             $fieldReferenceId,
@@ -511,6 +521,7 @@ class ApiController extends BaseController
         ];
     }
 
+    /** @return array<string, int|string> */
     private function ratePayload(int $formId, int $recordId): array
     {
         if (!$this->can('rating')) {
@@ -731,6 +742,7 @@ class ApiController extends BaseController
         return $model;
     }
 
+    /** @return array<string, array<array<string, mixed>|int>> */
     private function getListPayload(int $formId): array
     {
         $list = (array) $this->input->get('list', [], 'array');
@@ -807,6 +819,7 @@ class ApiController extends BaseController
         ];
     }
 
+    /** @return array<string, array<mixed>|int> */
     private function getDetailPayload(int $formId, int $recordId): array
     {
         $this->input->set('id', $formId);
@@ -861,6 +874,8 @@ class ApiController extends BaseController
     /**
      * Default API detail format is unitary key => value.
      * Add verbose=1 to keep label/reference metadata per field.
+     * @param array<string, array<string, mixed>> $fields
+     * @return array<mixed>
      */
     private function normalizeDetailFields(array $fields, bool $verbose): array
     {
@@ -929,6 +944,7 @@ class ApiController extends BaseController
         return $savedRecordId;
     }
 
+    /** @return array<mixed> */
     private function extractRequestedFields(): array
     {
         $raw = file_get_contents('php://input');
@@ -968,6 +984,7 @@ class ApiController extends BaseController
         }
     }
 
+    /** @return object */
     private function loadFormObject(int $formId)
     {
         $db = $this->getDatabase();
@@ -1089,6 +1106,7 @@ class ApiController extends BaseController
         $this->siteApp->close();
     }
 
+    /** @param array<mixed> $payload */
     private function sendRawJson(array $payload): void
     {
         $this->setJsonResponseHeaders();

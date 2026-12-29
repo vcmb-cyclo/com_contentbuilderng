@@ -22,6 +22,7 @@ use CB\Component\Contentbuilderng\Site\Helper\PreviewLinkHelper;
 
 class ExportController extends BaseController
 {
+    /** @param array<mixed> $urlparams */
     #[\Override]
     public function display($cachable = false, $urlparams = []): static
     {

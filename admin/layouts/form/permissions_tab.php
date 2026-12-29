@@ -16,6 +16,7 @@
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
+/** @var array<string, mixed> $displayData */
 $item = $displayData['item'] ?? null;
 $session = $displayData['session'] ?? null;
 $gmap = is_array($displayData['gmap'] ?? null) ? $displayData['gmap'] : [];
@@ -56,7 +57,7 @@ $permSectionTitle = static function (string $labelKey, string $iconClass, ?strin
         . '" aria-hidden="true"></span><span>' . $labelHtml . '</span></h3>';
 };
 
-$activePermTab = $session ? $session->get('slideStartOffset', 'permtab1', 'com_contentbuilderng') : 'permtab1';
+$activePermTab = $session ? $session->get('com_contentbuilderng.slideStartOffset', 'permtab1') : 'permtab1';
 $permissionColumnsHiddenByDefault = ['fullarticle', 'language', 'rating'];
 $frontendTabLabel = '<span class="editlinktip hasTip" title="' . htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_PERM_OWN_TIP'), ENT_QUOTES, 'UTF-8') . '">'
     . '<span class="fa-solid fa-globe me-1" aria-hidden="true"></span>'

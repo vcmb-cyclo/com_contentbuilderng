@@ -32,6 +32,12 @@ use Joomla\CMS\Filter\InputFilter;
 
 
 if (!function_exists('mb_wordwrap')) {
+    /**
+     * @param mixed $break
+     * @param mixed $str
+     * @param mixed $width
+     * @return mixed
+     */
     function mb_wordwrap($str, $width = 74, $break = "\r\n")
     {
         // Return short or empty strings untouched
@@ -93,21 +99,37 @@ if (!function_exists('mb_wordwrap')) {
 
 class ContentbuilderngHelper
 {
+    /**
+     * @param mixed $break
+     * @param mixed $charset
+     * @param mixed $cut
+     * @param mixed $str
+     * @param mixed $width
+     * @return mixed
+     */
     public static function contentbuilderng_wordwrap($str, $width = 75, $break = "\n", $cut = false, $charset = null)
     {
         if (function_exists('mb_strlen')) {
-            return mb_wordwrap($str, $width, $break, $cut, $charset);
+            return mb_wordwrap($str, $width, $break);
         } else {
             return wordwrap($str, $width, $break, $cut);
         }
     }
 
+    /**
+     * @param string|false $url
+     * @return bool
+     */
     private static function is_url($url = false)
     {
-        $info = parse_url($url);
+        $info = parse_url((string) $url);
         return ((isset($info['scheme']) && $info['scheme'] == 'http') || (isset($info['scheme']) && $info['scheme'] == 'https') || (isset($info['scheme']) && $info['scheme'] == 'ftp')) && isset($info['host']) && $info['host'] != "";
     }
 
+    /**
+     * @param mixed $path
+     * @return bool
+     */
     public static function is_internal_path($path)
     {
         $path = (string) $path;
@@ -146,6 +168,10 @@ class ContentbuilderngHelper
         return strncasecmp($real, $siteRoot . '/', strlen($siteRoot) + 1) === 0 || strcasecmp($real, $siteRoot) === 0;
     }
 
+    /**
+     * @param mixed $value
+     * @return string
+     */
     public static function cbinternal($value)
     {
         $nl = '';
@@ -167,6 +193,11 @@ class ContentbuilderngHelper
         return $out;
     }
 
+    /**
+     * @param mixed $checkDNS
+     * @param mixed $email
+     * @return bool
+     */
     public static function isEmail($email, $checkDNS = false)
     {
         //      Check that $email is a valid address
@@ -261,7 +292,7 @@ class ContentbuilderngHelper
                 //      Any excluded characters? i.e. <space>, @, [, ], \, ", <comma>
                 if (preg_match('/[ @\\[\\]\\\\",]/', $localElement) > 0) {
                     //      Check all excluded characters are escaped
-                    $stripped = preg_replace('/\\\\[ @\\[\\]\\\\",]/', '', $localElement);
+                    $stripped = (string) preg_replace('/\\\\[ @\\[\\]\\\\",]/', '', $localElement);
                 }
                 if (preg_match('/[ @\\[\\]\\\\",]/', $stripped) > 0) {
                     return false;   //      Unquoted excluded characters
@@ -358,7 +389,7 @@ class ContentbuilderngHelper
             $groupCount     = preg_match_all('/(?:[0-9a-zA-Z][0-9a-zA-Z-]{0,61}[0-9a-zA-Z]|[a-zA-Z])(?:\\.|$)|(.)/', $domain, $matches);
             $level          = count($matches[0]);
 
-            if ($level == 1) {
+            if ($level <= 1) {
                 return false;   //      Mail host can't be a TLD
             }
 
@@ -389,6 +420,11 @@ class ContentbuilderngHelper
         }
     }
 
+    /**
+     * @param string $format
+     * @param string $value
+     * @return bool
+     */
     public static function isValidDate($value, $format = 'YYYY-mm-dd')
     {
         $format = $format = str_replace('%', '', $format);
@@ -398,7 +434,10 @@ class ContentbuilderngHelper
             $separator_only = str_replace(array('m', 'd', 'y'), '', strtolower($format));
             $separator = $separator_only[0]; // separator is first character
 
-            $separator_only2 = preg_replace("/[0-9]/", '', strtolower($value));
+            $separator_only2 = (string) preg_replace("/[0-9]/", '', strtolower($value));
+            if ($separator_only2 === '') {
+                return false;
+            }
             $separator2 = $separator_only2[0]; // separator is first character
 
             if ($separator && strlen($separator_only) == 2) {
@@ -435,7 +474,7 @@ class ContentbuilderngHelper
                     return false;
                 }
 
-                if (@checkdate($value_exploded[$monthindex], $value_exploded[$dayindex], $value_exploded[$yearindex])) {
+                if (checkdate((int) $value_exploded[$monthindex], (int) $value_exploded[$dayindex], (int) $value_exploded[$yearindex])) {
                     return true;
                 }
             }
@@ -444,6 +483,12 @@ class ContentbuilderngHelper
     }
 
 
+    /**
+     * @param mixed $format
+     * @param mixed $srcFormat
+     * @param mixed $value
+     * @return mixed
+     */
     public static function convertDate($value, $srcFormat = 'YYYY-mm-dd', $format = 'YYYY-mm-dd')
     {
 
@@ -455,7 +500,10 @@ class ContentbuilderngHelper
             $separator_only = str_replace(array('m', 'd', 'y'), '', strtolower($format));
             $separator = $separator_only[0]; // separator is first character
 
-            $separator_only2 = preg_replace("/[0-9]/", '', strtolower($value));
+            $separator_only2 = (string) preg_replace("/[0-9]/", '', strtolower($value));
+            if ($separator_only2 === '') {
+                return $value;
+            }
             $separator2 = $separator_only2[0]; // separator is first character
 
             $separator_only3 = str_replace(array('m', 'd', 'y'), '', strtolower($srcFormat));
@@ -514,8 +562,8 @@ class ContentbuilderngHelper
                     return $value;
                 }
 
-                if (strlen(intval($value_exploded[$srcyearindex])) < 4) {
-                    $yearlen = strlen(intval($value_exploded[$srcyearindex]));
+                if (strlen((string) intval($value_exploded[$srcyearindex])) < 4) {
+                    $yearlen = strlen((string) intval($value_exploded[$srcyearindex]));
                     if ($yearlen == 3) {
                         $value_exploded[$srcyearindex] = '0' . intval($value_exploded[$srcyearindex]);
                     } elseif ($yearlen == 2) {
@@ -525,15 +573,15 @@ class ContentbuilderngHelper
                     }
                 }
 
-                if (strlen(intval($value_exploded[$srcmonthindex])) < 2) {
-                    $yearlen = strlen(intval($value_exploded[$srcmonthindex]));
+                if (strlen((string) intval($value_exploded[$srcmonthindex])) < 2) {
+                    $yearlen = strlen((string) intval($value_exploded[$srcmonthindex]));
                     if ($yearlen == 1) {
                         $value_exploded[$srcmonthindex] = '0' . intval($value_exploded[$srcmonthindex]);
                     }
                 }
 
-                if (strlen(intval($value_exploded[$srcdayindex])) < 2) {
-                    $yearlen = strlen(intval($value_exploded[$srcdayindex]));
+                if (strlen((string) intval($value_exploded[$srcdayindex])) < 2) {
+                    $yearlen = strlen((string) intval($value_exploded[$srcdayindex]));
                     if ($yearlen == 1) {
                         $value_exploded[$srcdayindex] = '0' . intval($value_exploded[$srcdayindex]);
                     }
@@ -561,6 +609,15 @@ class ContentbuilderngHelper
         return $value;
     }
 
+    /**
+     * @param string $domain
+     * @param int $i
+     * @param mixed $prefix
+     * @param mixed $publish_icon
+     * @param mixed $row
+     * @param mixed $unpublish_icon
+     * @return string
+     */
     public static function listIncludeInList($domain, $row, $i, $publish_icon = 'fa-solid fa-check', $unpublish_icon = 'fa-solid fa-circle-xmark', $prefix = '')
     {
         return self::renderBooleanStateToggle(
@@ -574,6 +631,15 @@ class ContentbuilderngHelper
         );
     }
 
+    /**
+     * @param string $domain
+     * @param int $i
+     * @param mixed $prefix
+     * @param mixed $publish_icon
+     * @param mixed $row
+     * @param mixed $unpublish_icon
+     * @return string
+     */
     public static function listIncludeInSearch($domain, $row, $i, $publish_icon = 'fa-solid fa-check', $unpublish_icon = 'fa-solid fa-circle-xmark', $prefix = '')
     {
         return self::renderBooleanStateToggle(
@@ -587,6 +653,15 @@ class ContentbuilderngHelper
         );
     }
 
+    /**
+     * @param string $domain
+     * @param int $i
+     * @param mixed $prefix
+     * @param mixed $publish_icon
+     * @param mixed $row
+     * @param mixed $unpublish_icon
+     * @return string
+     */
     public static function listIncludeInExport($domain, $row, $i, $publish_icon = 'fa-solid fa-check', $unpublish_icon = 'fa-solid fa-circle-xmark', $prefix = '')
     {
         return self::renderBooleanStateToggle(
@@ -600,6 +675,15 @@ class ContentbuilderngHelper
         );
     }
 
+    /**
+     * @param string $domain
+     * @param int $i
+     * @param mixed $prefix
+     * @param mixed $publish_icon
+     * @param mixed $row
+     * @param mixed $unpublish_icon
+     * @return string
+     */
     public static function listLinkable($domain, $row, $i, $publish_icon = 'fa-solid fa-check', $unpublish_icon = 'fa-solid fa-circle-xmark', $prefix = '')
     {
         return self::renderBooleanStateToggle(
@@ -613,6 +697,15 @@ class ContentbuilderngHelper
         );
     }
 
+    /**
+     * @param string $domain
+     * @param int $i
+     * @param mixed $prefix
+     * @param mixed $publish_icon
+     * @param mixed $row
+     * @param mixed $unpublish_icon
+     * @return string
+     */
     public static function listDetailInclude($domain, $row, $i, $publish_icon = 'fa-solid fa-check', $unpublish_icon = 'fa-solid fa-circle-xmark', $prefix = '')
     {
         return self::renderBooleanStateToggle(
@@ -626,6 +719,15 @@ class ContentbuilderngHelper
         );
     }
 
+    /**
+     * @param string $domain
+     * @param int $i
+     * @param mixed $prefix
+     * @param mixed $publish_icon
+     * @param mixed $row
+     * @param mixed $unpublish_icon
+     * @return string
+     */
     public static function listEditable($domain, $row, $i, $publish_icon = 'fa-solid fa-check', $unpublish_icon = 'fa-solid fa-circle-xmark', $prefix = '')
     {
         return self::renderBooleanStateToggle(
@@ -639,6 +741,15 @@ class ContentbuilderngHelper
         );
     }
 
+    /**
+     * @param string $domain
+     * @param int $i
+     * @param mixed $prefix
+     * @param mixed $publish_icon
+     * @param mixed $row
+     * @param mixed $unpublish_icon
+     * @return string
+     */
     public static function listApiAllowed($domain, $row, $i, $publish_icon = 'fa-solid fa-check', $unpublish_icon = 'fa-solid fa-circle-xmark', $prefix = '')
     {
         return self::renderBooleanStateToggle(
@@ -652,6 +763,15 @@ class ContentbuilderngHelper
         );
     }
 
+    /**
+     * @param mixed $domain
+     * @param mixed $i
+     * @param mixed $prefix
+     * @param mixed $publish_icon
+     * @param mixed $row
+     * @param mixed $unpublish_icon
+     * @return string
+     */
     public static function listVerifiedView($domain, $row, $i, $publish_icon = 'fa-solid fa-check', $unpublish_icon = 'fa-solid fa-circle-xmark', $prefix = '')
     {
         return self::renderBooleanStateToggle(
@@ -665,6 +785,15 @@ class ContentbuilderngHelper
         );
     }
 
+    /**
+     * @param mixed $domain
+     * @param mixed $i
+     * @param mixed $prefix
+     * @param mixed $publish_icon
+     * @param mixed $row
+     * @param mixed $unpublish_icon
+     * @return string
+     */
     public static function listVerifiedNew($domain, $row, $i, $publish_icon = 'fa-solid fa-check', $unpublish_icon = 'fa-solid fa-circle-xmark', $prefix = '')
     {
         return self::renderBooleanStateToggle(
@@ -678,6 +807,15 @@ class ContentbuilderngHelper
         );
     }
 
+    /**
+     * @param mixed $domain
+     * @param mixed $i
+     * @param mixed $prefix
+     * @param mixed $publish_icon
+     * @param mixed $row
+     * @param mixed $unpublish_icon
+     * @return string
+     */
     public static function listVerifiedEdit($domain, $row, $i, $publish_icon = 'fa-solid fa-check', $unpublish_icon = 'fa-solid fa-circle-xmark', $prefix = '')
     {
         return self::renderBooleanStateToggle(
@@ -691,6 +829,15 @@ class ContentbuilderngHelper
         );
     }
 
+    /**
+     * @param string $domain
+     * @param mixed $i
+     * @param mixed $prefix
+     * @param mixed $publish_icon
+     * @param mixed $row
+     * @param mixed $unpublish_icon
+     * @return mixed
+     */
     public static function listPublish($domain, $row, $i, $publish_icon = 'fa-solid fa-check', $unpublish_icon = 'fa-solid fa-circle-xmark', $prefix = '')
     {
         $states = [
@@ -710,6 +857,13 @@ class ContentbuilderngHelper
         );
     }
 
+    /**
+     * @param mixed $domain
+     * @param mixed $i
+     * @param mixed $prefix
+     * @param mixed $row
+     * @return string
+     */
     public static function listDebug($domain, $row, $i, $prefix = '')
     {
         $enabled = !empty($row->debug_mode);
@@ -730,6 +884,15 @@ class ContentbuilderngHelper
         return $toggle;
     }
 
+    /**
+     * @param mixed $allowed
+     * @param mixed $imgX
+     * @param mixed $imgY
+     * @param mixed $published
+     * @param mixed $url_publish
+     * @param mixed $url_unpublish
+     * @return string
+     */
     public static function publishButton($published, $url_publish, $url_unpublish, $imgY = 'tick.png', $imgX = 'publish_x.png', $allowed = true)
     {
         $isPublished = (bool) $published;

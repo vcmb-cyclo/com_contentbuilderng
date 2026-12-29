@@ -1,0 +1,144 @@
+<?php
+
+/**
+ * Joomla CMS signatures described more precisely than in the core PHPDoc.
+ */
+
+namespace Joomla\CMS\Application;
+
+interface CMSWebApplicationInterface
+{
+    /**
+     * The core passes the default through unchanged, whatever its type.
+     *
+     * @param string $key
+     * @param string $request
+     * @param mixed  $default
+     * @param string $type
+     *
+     * @return mixed
+     */
+    public function getUserStateFromRequest($key, $request, $default = null, $type = 'none');
+}
+
+/**
+ * CMSApplicationInterface and CMSWebApplicationInterface guarantee a document
+ * and a language; only this base class documents them as nullable, before the
+ * application is initialised and any extension code runs.
+ */
+abstract class WebApplication
+{
+    /**
+     * @return \Joomla\CMS\Document\Document
+     */
+    public function getDocument();
+
+    /**
+     * @return \Joomla\CMS\Language\Language
+     */
+    public function getLanguage();
+}
+
+abstract class CMSApplication extends WebApplication implements CMSWebApplicationInterface
+{
+    /**
+     * @param string $key
+     * @param string $request
+     * @param mixed  $default
+     * @param string $type
+     *
+     * @return mixed
+     */
+    public function getUserStateFromRequest($key, $request, $default = null, $type = 'none');
+}
+
+namespace Joomla\CMS\Document;
+
+class Document
+{
+}
+
+class HtmlDocument extends Document
+{
+    /**
+     * Null is only possible when creation is disabled.
+     *
+     * @param string $toolbar
+     * @param bool   $create
+     *
+     * @return ($create is true ? \Joomla\CMS\Toolbar\Toolbar : \Joomla\CMS\Toolbar\Toolbar|null)
+     */
+    public function getToolbar(string $toolbar = 'toolbar', bool $create = true): ?\Joomla\CMS\Toolbar\Toolbar;
+}
+
+namespace Joomla\CMS\Toolbar;
+
+class Toolbar
+{
+}
+
+namespace Joomla\CMS\Language;
+
+class Language
+{
+}
+
+namespace Joomla\CMS\MVC\Model;
+
+abstract class BaseDatabaseModel
+{
+    /**
+     * Rows are loaded with loadObjectList(), which builds \stdClass objects.
+     *
+     * @param \Joomla\Database\QueryInterface|string $query
+     * @param int $limitstart
+     * @param int $limit
+     *
+     * @return array<\stdClass>
+     */
+    protected function _getList($query, $limitstart = 0, $limit = 0);
+}
+
+namespace Joomla\CMS\Extension;
+
+interface ComponentInterface
+{
+}
+
+interface ExtensionManagerInterface
+{
+    /**
+     * @param string $component
+     *
+     * @return ($component is 'com_contentbuilderng' ? \CB\Component\Contentbuilderng\Administrator\Extension\ContentbuilderngComponent : ComponentInterface)
+     */
+    public function bootComponent($component): ComponentInterface;
+}
+
+namespace Joomla\Uri;
+
+interface UriInterface
+{
+    /**
+     * @param bool $toArray
+     *
+     * @return ($toArray is true ? array<mixed> : string)
+     */
+    public function getQuery($toArray = false);
+}
+
+abstract class AbstractUri implements UriInterface
+{
+    /**
+     * @param bool $toArray
+     *
+     * @return ($toArray is true ? array<mixed> : string)
+     */
+    public function getQuery($toArray = false);
+}
+
+namespace CB\Component\Contentbuilderng\Administrator\Extension;
+
+class ContentbuilderngComponent implements \Joomla\CMS\Extension\ComponentInterface
+{
+}
