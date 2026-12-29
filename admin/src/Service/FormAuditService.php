@@ -13,6 +13,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\FormSourceDiagnosticHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\FormSourceFactory;
 use CB\Component\Contentbuilderng\Administrator\Helper\PackedDataHelper;
@@ -212,11 +213,11 @@ final class FormAuditService
 
     /**
      * @param array<string,mixed> $form
-     * @return array{0:string,1:string,2:array<int,array{status:string,message:string,reference?:string}>,3:array<string,mixed>,4:array<string,mixed>}
+     * @return array{0:string,1:string,2:array<int,array{status:string,message:string,reference?:string}>,3:array<mixed>,4:array<mixed>}
      */
     private function auditFrontendPermissions(array $form): array
     {
-        $rawConfig = (string) ($form['config'] ?? '');
+        $rawConfig = CastHelper::toString($form['config'] ?? '');
         $config = $rawConfig === ''
             ? []
             : PackedDataHelper::decodePackedData($rawConfig, null, true);
@@ -338,7 +339,7 @@ final class FormAuditService
     }
 
     /**
-     * @param array<string,mixed> $permissions
+     * @param array<mixed> $permissions
      * @param array<string,string> $actionLabels
      * @return array<int,string>
      */
@@ -356,8 +357,8 @@ final class FormAuditService
     }
 
     /**
-     * @param array<string,mixed>|array<int,mixed> $groupPermissions
-     * @param array<string,mixed> $ownerPermissions
+     * @param array<mixed> $groupPermissions
+     * @param array<mixed> $ownerPermissions
      */
     private function hasFrontendPermission(array $groupPermissions, array $ownerPermissions, string $action): bool
     {
@@ -387,12 +388,12 @@ final class FormAuditService
      */
     private function auditPerformance(array $form, array $publishedElements, array $sourceNames): array
     {
-        if ((string) ($form['type'] ?? '') !== 'com_contentbuilderng') {
+        if (CastHelper::toString($form['type'] ?? '') !== 'com_contentbuilderng') {
             return [[], []];
         }
 
         $db = $this->db;
-        $storageId = (int) ($form['reference_id'] ?? 0);
+        $storageId = CastHelper::toInt($form['reference_id'] ?? 0);
 
         try {
             $query = $db->getQuery(true)
@@ -519,7 +520,7 @@ final class FormAuditService
                 continue;
             }
 
-            $referenceId = (string) ($element['reference_id'] ?? '');
+            $referenceId = CastHelper::toString($element['reference_id'] ?? '');
             $columnName = trim((string) ($sourceNames[$referenceId] ?? ''));
             if ($columnName === '' || in_array(strtolower($columnName), $unindexed, true)) {
                 continue;
@@ -551,7 +552,7 @@ final class FormAuditService
             return Text::_('COM_CONTENTBUILDERNG_AUDIT_INFO_UNAVAILABLE');
         }
 
-        return HTMLHelper::_('date', $value, Text::_('DATE_FORMAT_LC5'));
+        return CastHelper::toString(HTMLHelper::_('date', $value, Text::_('DATE_FORMAT_LC5')));
     }
 
     /**
@@ -576,7 +577,7 @@ final class FormAuditService
         }
 
         foreach ($elements as $element) {
-            $referenceId = (string) $element['reference_id'];
+            $referenceId = CastHelper::toString($element['reference_id']);
             $referenced[$referenceId] = true;
 
             if (!isset($sourceNames[$referenceId])) {
@@ -584,7 +585,7 @@ final class FormAuditService
                     'status' => self::STATUS_ERROR,
                     'message' => Text::sprintf(
                         'COM_CONTENTBUILDERNG_AUDIT_CHECK_SOURCE_MISSING',
-                        (string) $element['label'],
+                        CastHelper::toString($element['label']),
                         $referenceId
                     ),
                     'reference' => 'CBNG-AUDIT-SOURCE-MISSING',
@@ -634,6 +635,7 @@ final class FormAuditService
      */
     private function getBreezingFormsSystemFieldDefinitionsByName(): array
     {
+        /** @var array<string, array<string, mixed>>|null $definitionsByName */
         static $definitionsByName = null;
 
         if (is_array($definitionsByName)) {
@@ -710,13 +712,13 @@ final class FormAuditService
         $labelsByReference = [];
 
         foreach ($elements as $element) {
-            $referenceId = trim((string) ($element['reference_id'] ?? ''));
+            $referenceId = trim(CastHelper::toString($element['reference_id'] ?? ''));
             if ($referenceId === '') {
                 $checks[] = [
                     'status' => self::STATUS_ERROR,
                     'message' => Text::sprintf(
                         'COM_CONTENTBUILDERNG_AUDIT_CHECK_ELEMENT_REFERENCE_EMPTY',
-                        (string) ($element['label'] ?? '')
+                        CastHelper::toString($element['label'] ?? '')
                     ),
                     'reference' => 'CBNG-AUDIT-ELEMENT-REFERENCE-EMPTY',
                     'code' => 'element_reference',
@@ -724,7 +726,7 @@ final class FormAuditService
                 continue;
             }
 
-            $labelsByReference[$referenceId][] = (string) ($element['label'] ?? $referenceId);
+            $labelsByReference[$referenceId][] = CastHelper::toString($element['label'] ?? $referenceId);
         }
 
         foreach ($labelsByReference as $referenceId => $labels) {
@@ -767,8 +769,8 @@ final class FormAuditService
         $hasPublishedDetailElement = false;
         $hasPublishedEditableElement = false;
         foreach ($published as $element) {
-            $hasPublishedDetailElement = $hasPublishedDetailElement || (int) ($element['detail_include'] ?? 0) === 1;
-            $hasPublishedEditableElement = $hasPublishedEditableElement || (int) ($element['editable'] ?? 0) === 1;
+            $hasPublishedDetailElement = $hasPublishedDetailElement || CastHelper::toInt($element['detail_include'] ?? 0) === 1;
+            $hasPublishedEditableElement = $hasPublishedEditableElement || CastHelper::toInt($element['editable'] ?? 0) === 1;
         }
 
         $detailsEmpty = $hasPublishedDetailElement && trim($detailsTemplate) === '' && $hasFrontendViewPermission;
@@ -799,7 +801,7 @@ final class FormAuditService
         }
 
         foreach ($published as $element) {
-            $referenceId = (string) $element['reference_id'];
+            $referenceId = CastHelper::toString($element['reference_id']);
             $name = (string) ($sourceNames[$referenceId] ?? '');
             if ($name === '') {
                 continue;
@@ -811,7 +813,7 @@ final class FormAuditService
             $inDetails = (bool) preg_match('/\\{' . $quoted . ':(label|value|item)\\}/i', $detailsTemplate);
             $hasEditItem = (bool) preg_match('/\\{' . $quoted . ':item\\}/i', $editableTemplate);
             $hasEditAny = $hasEditItem || preg_match('/\\{' . $quoted . ':(label|value)\\}/i', $editableTemplate);
-            $isEditable = (int) $element['editable'] === 1;
+            $isEditable = CastHelper::toInt($element['editable']) === 1;
 
             if ($detailsTemplate !== '' && !$inDetails && $auditDetailsTemplateEmpty) {
                 $checks[] = [
@@ -911,7 +913,7 @@ final class FormAuditService
             return $name;
         }
 
-        $label = trim((string) ($definition['label'] ?? ''));
+        $label = trim(CastHelper::toString($definition['label'] ?? ''));
         if ($label === '') {
             return $name;
         }

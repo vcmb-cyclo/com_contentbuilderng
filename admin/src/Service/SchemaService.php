@@ -16,6 +16,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 require_once __DIR__ . '/../Helper/FormDisplayColumnsHelper.php';
 require_once __DIR__ . '/ExternalTableService.php';
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\FormDisplayColumnsHelper;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Log\Log;
@@ -816,16 +817,17 @@ final class SchemaService
         $parts = [];
 
         foreach ((array) ($indexDefinition['columns'] ?? []) as $columnDefinition) {
+            $columnDefinition = (array) $columnDefinition;
             $parts[] = implode(':', [
-                (string) ($columnDefinition['name'] ?? ''),
-                (string) ($columnDefinition['sub_part'] ?? ''),
-                (string) ($columnDefinition['collation'] ?? ''),
+                CastHelper::toString($columnDefinition['name'] ?? ''),
+                CastHelper::toString($columnDefinition['sub_part'] ?? ''),
+                CastHelper::toString($columnDefinition['collation'] ?? ''),
             ]);
         }
 
         return implode('|', [
-            (string) ($indexDefinition['non_unique'] ?? 1),
-            strtoupper((string) ($indexDefinition['index_type'] ?? 'BTREE')),
+            CastHelper::toString($indexDefinition['non_unique'] ?? 1),
+            strtoupper(CastHelper::toString($indexDefinition['index_type'] ?? 'BTREE')),
             implode(',', $parts),
         ]);
     }
@@ -846,7 +848,7 @@ final class SchemaService
                 continue;
             }
 
-            $signature = (string) ($definition['signature'] ?? '');
+            $signature = CastHelper::toString($definition['signature'] ?? '');
 
             if ($signature !== '') {
                 $signatures[$signature][] = (string) $keyName;
@@ -1053,8 +1055,18 @@ final class SchemaService
         ($this->logger)($message, $priority);
     }
 
+    /**
+     * @template T
+     * @template F = null
+     * @param callable(): T $callback
+     * @param F $fallback
+     * @return T|F
+     */
     private function safe(callable $callback, mixed $fallback = null): mixed
     {
-        return ($this->safeRunner)($callback, $fallback);
+        /** @var T|F $result */
+        $result = ($this->safeRunner)($callback, $fallback);
+
+        return $result;
     }
 }

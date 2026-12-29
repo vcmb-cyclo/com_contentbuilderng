@@ -14,6 +14,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\Logger;
 use Joomla\CMS\Date\Date;
 use Joomla\Database\DatabaseInterface;
@@ -159,7 +160,7 @@ class ConfigExportService
             if (!is_array($sectionPayload)) {
                 continue;
             }
-            $rowCount = (int) ($sectionPayload['row_count'] ?? 0);
+            $rowCount = CastHelper::toInt($sectionPayload['row_count'] ?? 0);
             $rows += $rowCount;
             $details[] = (string) $sectionKey . ': ' . $rowCount;
         }
@@ -192,12 +193,12 @@ class ConfigExportService
             if (!is_array($sectionPayload)) {
                 continue;
             }
-            $type = (string) ($sectionPayload['type'] ?? '');
+            $type = CastHelper::toString($sectionPayload['type'] ?? '');
             if ($type === 'component_params') {
                 $details[] = 'component_params: 1';
                 continue;
             }
-            $rowCount = (int) ($sectionPayload['row_count'] ?? 0);
+            $rowCount = CastHelper::toInt($sectionPayload['row_count'] ?? 0);
             $rows += $rowCount;
             $details[] = (string) $sectionKey . ': ' . $rowCount;
         }
@@ -261,21 +262,21 @@ class ConfigExportService
     ): void {
         if (in_array('forms', $selectedSections, true) && $selectedFormIds !== []) {
             if ($sectionKey === 'forms' && in_array('id', $columns, true)) {
-                $query->where($db->quoteName('id') . ' IN (' . implode(',', array_map('intval', $selectedFormIds)) . ')');
+                $query->where($db->quoteName('id') . ' IN (' . implode(',', array_map(CastHelper::toInt(...), $selectedFormIds)) . ')');
             }
 
             if (in_array($sectionKey, self::FORM_DEPENDENT_SECTIONS, true) && in_array('form_id', $columns, true)) {
-                $query->where($db->quoteName('form_id') . ' IN (' . implode(',', array_map('intval', $selectedFormIds)) . ')');
+                $query->where($db->quoteName('form_id') . ' IN (' . implode(',', array_map(CastHelper::toInt(...), $selectedFormIds)) . ')');
             }
         }
 
         if (in_array('storages', $selectedSections, true) && $selectedStorageIds !== []) {
             if ($sectionKey === 'storages' && in_array('id', $columns, true)) {
-                $query->where($db->quoteName('id') . ' IN (' . implode(',', array_map('intval', $selectedStorageIds)) . ')');
+                $query->where($db->quoteName('id') . ' IN (' . implode(',', array_map(CastHelper::toInt(...), $selectedStorageIds)) . ')');
             }
 
             if ($sectionKey === 'storage_fields' && in_array('storage_id', $columns, true)) {
-                $query->where($db->quoteName('storage_id') . ' IN (' . implode(',', array_map('intval', $selectedStorageIds)) . ')');
+                $query->where($db->quoteName('storage_id') . ' IN (' . implode(',', array_map(CastHelper::toInt(...), $selectedStorageIds)) . ')');
             }
         }
     }
@@ -290,7 +291,7 @@ class ConfigExportService
         $query = $db->getQuery(true)
             ->select([$db->quoteName('id'), $db->quoteName('name'), $db->quoteName('title'), $db->quoteName('bytable')])
             ->from($db->quoteName('#__contentbuilderng_storages'))
-            ->where($db->quoteName('id') . ' IN (' . implode(',', array_map('intval', $selectedStorageIds)) . ')')
+            ->where($db->quoteName('id') . ' IN (' . implode(',', array_map(CastHelper::toInt(...), $selectedStorageIds)) . ')')
             ->order($db->quoteName('title') . ' ASC, ' . $db->quoteName('name') . ' ASC, ' . $db->quoteName('id') . ' ASC');
         $db->setQuery($query);
         $storageRows = (array) $db->loadAssocList();

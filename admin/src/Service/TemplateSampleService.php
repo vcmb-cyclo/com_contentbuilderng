@@ -4,6 +4,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Log\Log;
@@ -36,7 +37,7 @@ class TemplateSampleService
             return null;
         }
 
-        $requestedPlugin = trim((string) $plugin);
+        $requestedPlugin = trim(CastHelper::toString($plugin));
         $activePlugin = $requestedPlugin !== '' ? $requestedPlugin : 'thoth';
 
         if (!PluginHelper::isEnabled('contentbuilderng_themes', $activePlugin)) {
@@ -57,8 +58,7 @@ class TemplateSampleService
             'onContentTemplateSample',
             new \Joomla\CMS\Event\GenericEvent('onContentTemplateSample', [$formId, $form, 'theme' => $activePlugin])
         );
-        $results = $eventResult->getArgument('result') ?: [];
-        $out = implode('', $results);
+        $out = implode('', array_map(CastHelper::toString(...), (array) $eventResult->getArgument('result')));
 
         if ($out === '') {
             $msg = "ContentBuilder NG theme plugin returned empty sample: contentbuilderng_themes/{$activePlugin}";
@@ -98,7 +98,7 @@ class TemplateSampleService
                 ])
                 ->from($db->quoteName('#__contentbuilderng_elements'))
                 ->where($db->quoteName('published') . ' = 1')
-                ->where($db->quoteName('form_id') . ' = ' . (int) $formId)
+                ->where($db->quoteName('form_id') . ' = ' . CastHelper::toInt($formId))
                 ->where($db->quoteName('reference_id') . ' = ' . $db->quote($referenceId));
             $db->setQuery($query);
             $result = $db->loadAssoc();
@@ -140,14 +140,14 @@ class TemplateSampleService
             ->from($this->db->quoteName('#__contentbuilderng_elements'))
             ->where($this->db->quoteName('published') . ' = 1')
             ->where($this->db->quoteName('editable') . ' = 1')
-            ->where($this->db->quoteName('form_id') . ' = ' . (int) $formId);
+            ->where($this->db->quoteName('form_id') . ' = ' . CastHelper::toInt($formId));
         $this->db->setQuery($editableQuery);
 
         if ((int) $this->db->loadResult() < 1) {
             throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_THEME_NO_EDITABLE_ELEMENTS'));
         }
 
-        $requestedPlugin = trim((string) $plugin);
+        $requestedPlugin = trim(CastHelper::toString($plugin));
         $activePlugin = $requestedPlugin !== '' ? $requestedPlugin : 'thoth';
 
         if (!PluginHelper::isEnabled('contentbuilderng_themes', $activePlugin)) {
@@ -168,8 +168,7 @@ class TemplateSampleService
             'onEditableTemplateSample',
             new \Joomla\CMS\Event\GenericEvent('onEditableTemplateSample', [$formId, $form, 'theme' => $activePlugin])
         );
-        $results = $eventResult->getArgument('result') ?: [];
-        $out = implode('', $results);
+        $out = implode('', array_map(CastHelper::toString(...), (array) $eventResult->getArgument('result')));
 
         if ($out === '') {
             $msg = "ContentBuilder NG theme plugin returned empty editable sample: contentbuilderng_themes/{$activePlugin}";

@@ -42,7 +42,7 @@ $helperBasePath = __DIR__ . '/admin/src/Helper';
 // from a different file and fatal. class_exists(..., false) only checks
 // already-declared classes without triggering autoload, so it safely
 // no-ops the require in that case instead of crashing.
-class_exists(CastHelper::class, false)
+class_exists('CB\Component\Contentbuilderng\Administrator\Helper\CastHelper', false)
     || require_once $helperBasePath . '/CastHelper.php';
 class_exists('CB\Component\Contentbuilderng\Administrator\Helper\PackedDataHelper', false)
     || require_once $helperBasePath . '/PackedDataHelper.php';

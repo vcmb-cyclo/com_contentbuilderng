@@ -4,6 +4,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\FormSourceFactory;
 use CB\Component\Contentbuilderng\Administrator\Helper\Logger;
 use Joomla\CMS\Application\CMSApplicationInterface;
@@ -21,17 +22,20 @@ class FormResolverService
      */
     public function getForm($type, $referenceId)
     {
-        static $forms;
+        /** @var array<string, array<int|string, \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng|null>> $forms */
+        static $forms = [];
 
         Logger::info('Form resolver instantiation', [
             'type' => $type,
             'reference_id' => $referenceId,
         ]);
 
-        $type = trim((string) $type);
+        $type = trim(CastHelper::toString($type));
         if ($type === '') {
             return null;
         }
+
+        $referenceId = is_int($referenceId) ? $referenceId : CastHelper::toString($referenceId);
 
         if (isset($forms[$type][$referenceId])) {
             return $forms[$type][$referenceId];
@@ -70,9 +74,6 @@ class FormResolverService
             }
         }
 
-        if (!is_array($forms)) {
-            $forms = [];
-        }
         // Custom types loaded from media/ implement the same methods as the bundled ones.
         /** @var \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng|null $form */
         $forms[$type][$referenceId] = $form;

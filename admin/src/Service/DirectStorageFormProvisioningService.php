@@ -12,6 +12,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Access\Access;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
@@ -129,13 +130,13 @@ final class DirectStorageFormProvisioningService
         $this->db->setQuery($insertQuery);
         $this->db->execute();
 
-        return (int) $this->db->insertid();
+        return CastHelper::toInt($this->db->insertid());
     }
 
     /** @return array<string, array<int, array<string, mixed>>> */
     private function defaultPermissionsConfig(bool $isAdminProvisioned): array
     {
-        $guestGroupId = (int) Factory::getApplication()->get('guest_usergroup');
+        $guestGroupId = CastHelper::toInt(Factory::getApplication()->get('guest_usergroup'));
 
         if (!$isAdminProvisioned) {
             $permissions = $guestGroupId > 0
@@ -261,13 +262,13 @@ final class DirectStorageFormProvisioningService
         $update = $this->db->getQuery(true)->update($this->db->quoteName('#__contentbuilderng_forms'));
 
         if ($editableTemplate === '') {
-            $editableTemplate = (string) $this->formSupportService->createEditableSample($formId, $form, $themePlugin);
+            $editableTemplate = CastHelper::toString($this->formSupportService->createEditableSample($formId, $form, $themePlugin));
             $update->set($this->db->quoteName('editable_template') . ' = :editableTemplate')
                 ->bind(':editableTemplate', $editableTemplate);
         }
 
         if ($detailsTemplate === '') {
-            $detailsTemplate = (string) $this->formSupportService->createDetailsSample($formId, $form, $themePlugin);
+            $detailsTemplate = CastHelper::toString($this->formSupportService->createDetailsSample($formId, $form, $themePlugin));
             $update->set($this->db->quoteName('details_template') . ' = :detailsTemplate')
                 ->bind(':detailsTemplate', $detailsTemplate);
         }

@@ -35,7 +35,8 @@ parameters:
         -
             message: '#\bmixed\b#'
             paths:
-                - admin/src/Service
+                - admin/src/Service/ConfigImportService.php
+                - admin/src/Service/DatatableService.php
                 - admin/src/types
     # Tolerate baseline entries that no longer match: the analysed Joomla core
     # (local install vs CI docker image) may differ slightly in version.
