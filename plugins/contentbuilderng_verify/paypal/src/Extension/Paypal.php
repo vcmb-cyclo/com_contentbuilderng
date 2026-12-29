@@ -24,13 +24,10 @@ use Joomla\CMS\Language\Text;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Registry\Registry;
 use Joomla\CMS\Factory;
-use Joomla\Database\DatabaseAwareInterface;
-use Joomla\Database\DatabaseAwareTrait;
+use Joomla\Database\DatabaseInterface;
 
-final class Paypal extends CMSPlugin implements SubscriberInterface, DatabaseAwareInterface
+final class Paypal extends CMSPlugin implements SubscriberInterface
 {
-    use DatabaseAwareTrait;
-
     protected $autoloadLanguage = true;
 
     /** @var bool */
@@ -229,6 +226,10 @@ final class Paypal extends CMSPlugin implements SubscriberInterface, DatabaseAwa
         if (function_exists('curl_init')) {
             $ch = curl_init();
 
+            if ($ch === false) {
+                return false;
+            }
+
             curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
             curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
             curl_setopt($ch, CURLOPT_URL, $paypal . '/cgi-bin/webscr');
@@ -324,6 +325,11 @@ final class Paypal extends CMSPlugin implements SubscriberInterface, DatabaseAwa
 
         if (function_exists('curl_init')) {
             $ch = curl_init();
+
+            if ($ch === false) {
+                return false;
+            }
+
             $pointer = $ch;
             curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
             curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
@@ -404,8 +410,8 @@ final class Paypal extends CMSPlugin implements SubscriberInterface, DatabaseAwa
 
         if (
             !isset($data['mc_gross'], $data['mc_currency'])
-            || $data['mc_gross'] != (floatval($this->amount) + floatval($this->tax))
-            || $data['mc_currency'] != strtoupper($this->curreny)
+            || round(floatval($data['mc_gross']), 2) !== round(floatval($this->amount) + floatval($this->tax), 2)
+            || $this->stringValue($data['mc_currency']) !== strtoupper($this->curreny)
         ) {
             return false;
         }
@@ -440,7 +446,7 @@ final class Paypal extends CMSPlugin implements SubscriberInterface, DatabaseAwa
      */
     private function isTransactionAlreadyUsed(string $txnId): bool
     {
-        $db = $this->getDatabase();
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
         $needle = '&' . urlencode('txn_id') . '=' . urlencode($txnId) . '&';
         $query = $db->getQuery(true)
             ->select('COUNT(*)')

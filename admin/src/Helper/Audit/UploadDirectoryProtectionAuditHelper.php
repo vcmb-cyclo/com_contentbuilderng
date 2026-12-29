@@ -302,6 +302,13 @@ final class UploadDirectoryProtectionAuditHelper
      * Expand the {cbsite} token and strip the per-record path tokens, keeping
      * the deepest static ancestor: token segments only ever create
      * subdirectories of it.
+     *
+     * The result is a realpath(): an existing local directory, never a URL or
+     * stream wrapper. Callers confine it to the site before writing to it.
+     *
+     * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url
+     * @psalm-taint-escape file
      */
     private static function resolvePath(string $configured): string
     {
