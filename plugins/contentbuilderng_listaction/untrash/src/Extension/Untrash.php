@@ -53,6 +53,10 @@ final class Untrash extends CMSPlugin implements SubscriberInterface
         $lang->load('plg_contentbuilderng_listaction_untrash', JPATH_ADMINISTRATOR);
 
         foreach ($record_ids as $record_id) {
+            if (!is_scalar($record_id)) {
+                continue;
+            }
+
             $db->setQuery(
                 'UPDATE ' . $db->quoteName('#__content') . ' AS ' . $db->quoteName('content')
                 . ', ' . $db->quoteName('#__contentbuilderng_records') . ' AS ' . $db->quoteName('record')
@@ -64,7 +68,7 @@ final class Untrash extends CMSPlugin implements SubscriberInterface
                 . ' AND ' . $db->quoteName('article') . '.' . $db->quoteName('form_id')
                     . ' = ' . (int) $form_id
                 . ' AND ' . $db->quoteName('article') . '.' . $db->quoteName('record_id')
-                    . ' = ' . $db->quote($record_id)
+                    . ' = ' . $db->quote((string) $record_id)
                 . ' AND ' . $db->quoteName('content') . '.' . $db->quoteName('id')
                     . ' = ' . $db->quoteName('article') . '.' . $db->quoteName('article_id')
             );

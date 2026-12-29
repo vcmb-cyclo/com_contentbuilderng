@@ -48,7 +48,7 @@ final class ContentRecordDuplicateAuditHelper
     }
 
     /**
-     * @param array<int,array{id:int|string,type:string,reference_id:int|string,record_id:int|string}> $rows
+     * @param array<array<string, string|int|float|null>> $rows
      * @return array<int,array{type:string,reference_id:int,record_id:int,count:int,keep_id:int,duplicate_ids:array<int,int>}>
      */
     private static function buildGroups(array $rows): array

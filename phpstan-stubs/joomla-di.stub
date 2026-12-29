@@ -1,0 +1,20 @@
+<?php
+
+/**
+ * Joomla registers services under their class name: resolving a class name
+ * returns an instance of that class.
+ */
+
+namespace Joomla\DI;
+
+class Container
+{
+    /**
+     * @template T of object
+     *
+     * @param string|class-string<T> $resourceName
+     *
+     * @return ($resourceName is class-string<T> ? T : mixed)
+     */
+    public function get($resourceName);
+}

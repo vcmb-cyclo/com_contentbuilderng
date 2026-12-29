@@ -259,7 +259,7 @@ class contentbuilderng_com_contentbuilderng
         $elements = array();
         if ($e) {
             foreach ($e as $element) {
-                $elements[$element['id']] = $element['name'];
+                $elements[(string) $element['id']] = $element['name'];
             }
         }
         return $elements;
@@ -1141,7 +1141,7 @@ class contentbuilderng_com_contentbuilderng
         $db->setQuery($query);
         $rows = $db->loadAssocList();
         foreach ($rows as $row) {
-            $list[$row['id']] = $row['title'] . ' (' . $row['name'] . ')';
+            $list[(string) $row['id']] = $row['title'] . ' (' . $row['name'] . ')';
         }
         return $list;
     }
@@ -1525,6 +1525,7 @@ class contentbuilderng_com_contentbuilderng
                         $length = count($upload_fields);
                         for ($i = 0; $i < $length; $i++) {
                             foreach ($upload_fields[$i] as $_value) {
+                                $_value = (string) $_value;
                                 if (strpos(strtolower($_value), '{cbsite}') === 0) {
                                     $_value = str_replace(array('{cbsite}', '{CBSite}'), array(JPATH_SITE, JPATH_SITE), $_value);
                                 }

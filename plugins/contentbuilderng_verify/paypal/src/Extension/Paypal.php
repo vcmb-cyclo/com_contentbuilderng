@@ -33,47 +33,52 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
     private $test = false;
     /** @var string */
     private $url = 'https://www.paypal.com';
-    /** @var mixed */
+    /** @var string */
     private $business = '';
-    /** @var mixed */
+    /** @var string */
     private $token = '';
     /** @var string */
     private $locale = 'EN';
     /** @var string */
     private $curreny = 'USD';
-    /** @var mixed */
-    private $tax = 0;
+    /** @var string */
+    private $tax = '0';
     /** @var bool */
     private $ipn = false;
-    /** @var mixed */
-    private $item_number = 1;
-    /** @var mixed */
+    /** @var string */
+    private $item_number = '1';
+    /** @var string */
     private $name = 'Item';
-    /** @var float|int|string */
+    /** @var int|string */
     private $amount = 0;
     /** @var string */
     private $cancel_url = '';
 
     /**
-     * @param array<string, mixed> $config
-     * @param mixed $subject
+     * @param array<mixed> $config
      */
-    public function __construct($subject, array $config = [])
+    public function __construct(array $config = [])
     {
-        parent::__construct($subject, $config);
+        parent::__construct($config);
 
+        /** @var \stdClass $plugin */
         $plugin = PluginHelper::getPlugin('contentbuilderng_verify', 'paypal');
         $pluginParams = (new Registry())->loadString($plugin->params);
 
         if ($pluginParams->def('test', 0)) {
             $this->test = true;
-            $this->business = $pluginParams->def('test_business', '');
-            $this->token = $pluginParams->def('test_token', '');
+            $this->business = $this->stringValue($pluginParams->def('test_business', ''));
+            $this->token = $this->stringValue($pluginParams->def('test_token', ''));
             $this->url = 'https://www.sandbox.paypal.com';
         } else {
-            $this->business = $pluginParams->def('business', '');
-            $this->token = $pluginParams->def('token', '');
+            $this->business = $this->stringValue($pluginParams->def('business', ''));
+            $this->token = $this->stringValue($pluginParams->def('token', ''));
         }
+    }
+
+    private function stringValue(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
     }
 
     /** @return array<string, string> */
@@ -115,15 +120,19 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
         $return_url = (string) ($args[0] ?? '');
         $options = isset($args[1]) && is_array($args[1]) ? $args[1] : [];
 
-        if (isset($options['plugin_options']) && isset($options['plugin_options']['amount']) && is_numeric($options['plugin_options']['amount'])) {
-            $this->amount = $options['plugin_options']['amount'];
-            $this->name = $options['verification_name'];
-            $this->locale = isset($options['plugin_options']['locale']) && $options['plugin_options']['locale'] ? strtoupper($options['plugin_options']['locale']) : 'EN';
-            $this->curreny = isset($options['plugin_options']['currency-code']) && $options['plugin_options']['currency-code'] ? strtoupper($options['plugin_options']['currency-code']) : 'USD';
-            $this->tax = isset($options['plugin_options']['tax']) && $options['plugin_options']['tax'] ? $options['plugin_options']['tax'] : 0;
-            $this->ipn = isset($options['plugin_options']['use-ipn']) && $options['plugin_options']['use-ipn'] == 'true' ? true : false;
-            $this->item_number = isset($options['plugin_options']['item-number']) && $options['plugin_options']['item-number'] ? $options['plugin_options']['item-number'] : 1;
-            $this->cancel_url = htmlspecialchars(isset($options['plugin_options']['cancel-url']) && $options['plugin_options']['cancel-url'] ? $options['plugin_options']['cancel-url'] : str_replace('&verify=1', '', $return_url), ENT_QUOTES, 'UTF-8');
+        $pluginOptions = isset($options['plugin_options']) && is_array($options['plugin_options'])
+            ? array_map($this->stringValue(...), $options['plugin_options'])
+            : [];
+
+        if (isset($pluginOptions['amount']) && is_numeric($pluginOptions['amount'])) {
+            $this->amount = $pluginOptions['amount'];
+            $this->name = $this->stringValue($options['verification_name'] ?? '');
+            $this->locale = isset($pluginOptions['locale']) && $pluginOptions['locale'] ? strtoupper($pluginOptions['locale']) : 'EN';
+            $this->curreny = isset($pluginOptions['currency-code']) && $pluginOptions['currency-code'] ? strtoupper($pluginOptions['currency-code']) : 'USD';
+            $this->tax = isset($pluginOptions['tax']) && $pluginOptions['tax'] ? $pluginOptions['tax'] : '0';
+            $this->ipn = isset($pluginOptions['use-ipn']) && $pluginOptions['use-ipn'] == 'true' ? true : false;
+            $this->item_number = isset($pluginOptions['item-number']) && $pluginOptions['item-number'] ? $pluginOptions['item-number'] : '1';
+            $this->cancel_url = htmlspecialchars(isset($pluginOptions['cancel-url']) && $pluginOptions['cancel-url'] ? $pluginOptions['cancel-url'] : str_replace('&verify=1', '', $return_url), ENT_QUOTES, 'UTF-8');
         } else {
             return Text::_('PLG_CONTENTBUILDERNG_VERIFY_PAYPAL_AMOUNT_REQUIRED');
         }
@@ -206,7 +215,7 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
         $req = 'cmd=_notify-synch';
 
         $tx_token = Factory::getApplication()->getInput()->get('tx', 0, 'string');
-        $req .= "&tx=" . urlencode($tx_token) . "&at=" . urlencode($auth_token);
+        $req .= "&tx=" . urlencode($this->stringValue($tx_token)) . "&at=" . urlencode($auth_token);
 
         $header = "POST /cgi-bin/webscr HTTP/1.0\r\n";
         $header .= "Content-Type: application/x-www-form-urlencoded\r\n";
@@ -296,7 +305,7 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
         $postback = $_REQUEST;
 
         foreach ($postback as $key => $value) {
-            $value = urlencode(stripslashes($value));
+            $value = urlencode(stripslashes($this->stringValue($value)));
             $req .= "&$key=$value";
         }
 

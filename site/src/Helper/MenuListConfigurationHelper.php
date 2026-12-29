@@ -24,6 +24,7 @@ final class MenuListConfigurationHelper
             ->where($db->quoteName('published') . ' = 1')
             ->where($db->quoteName('type') . ' <> ' . $db->quote('hidden'));
         $db->setQuery($query);
+        /** @var array<array{reference_id: int|string, order_type: string|null}> $rows */
         $rows = $db->loadAssocList();
         $allowed = self::filterSearchableElements(array_column($rows, 'reference_id'), $publishedReferences);
         $types = [];

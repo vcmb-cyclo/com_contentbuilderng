@@ -69,9 +69,9 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 	/**
 	 * @param \stdClass|null $article
 	 * @param mixed $context
-	 * @param mixed $form
+	 * @param \stdClass|null $form
 	 * @param mixed $is_list
-	 * @param mixed $item
+	 * @param \stdClass|null $item
 	 * @param mixed $limitstart
 	 * @param mixed $params
 	 * @return bool
@@ -80,11 +80,13 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 	{
 		if ($context instanceof \Joomla\Event\EventInterface) {
 			$event = $context;
-			$context = (string) ($event->getArgument('context') ?? '');
+			$eventContext = $event->getArgument('context');
+			$context = is_string($eventContext) ? $eventContext : '';
 			/** @var \stdClass|null $article Joomla passes a table or a plain object, both used as property bags. */
 			$article = $event->getArgument('subject') ?? $event->getArgument('article') ?? $event->getArgument('item');
 			$params = $event->getArgument('params') ?? $params;
-			$limitstart = (int) ($event->getArgument('page') ?? $event->getArgument('limitstart') ?? $limitstart);
+			$page = ($event->getArgument('page') ?? $event->getArgument('limitstart') ?? $limitstart);
+			$limitstart = is_numeric($page) ? (int) $page : 0;
 		}
 
 
@@ -104,11 +106,13 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 		}
 		$max_time = !empty ($max_exec_time) ? intval($max_exec_time) / 2 : 15;
 
+		/** @var \stdClass $plugin */
 		$plugin = PluginHelper::getPlugin('content', 'contentbuilderng_image_scale');
 		$pluginParams = (new Registry)->loadString($plugin->params);
 
 
-		$max_filesize = (8 * 8 * 8 * 1024 * 2) * intval($pluginParams->def('max_filesize', 4)); // 4M default
+		$maxFilesizeMb = $pluginParams->def('max_filesize', 4);
+		$max_filesize = (8 * 8 * 8 * 1024 * 2) * (is_numeric($maxFilesizeMb) ? (int) $maxFilesizeMb : 0); // 4M default
 
 		
 		/*
@@ -124,9 +128,10 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 		}
 
 		// if this content plugin has been called from within list context
+		$listFieldName = '';
 		if ($is_list) {
 
-			if (!$article || !trim($article->text)) {
+			if (!$article || !$form || !$item || !trim($article->text)) {
 				return true;
 			}
 
@@ -134,6 +139,7 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 			$article->cbrecord->items = array();
 			$article->cbrecord->items[0] = $item;
 			$article->cbrecord->record_id = $item->colRecord;
+			$listFieldName = $item->recName;
 
 		}
 
@@ -304,7 +310,7 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 					$height = 0;
 					$original_width = 0;
 					$original_height = 0;
-					$field = $is_list ? $article->cbrecord->items[0]->recName : '';
+					$field = $is_list ? $listFieldName : '';
 					$folder = $default_folder;
 					$bgcolor = null;
 					$title = '';
@@ -337,7 +343,7 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 									$original_height = $value;
 									break;
 								case 'field':
-									$field = $is_list ? $article->cbrecord->items[0]->recName : $value;
+									$field = $is_list ? $listFieldName : $value;
 									break;
 								case 'background-color':
 									$bgcolor = $value;
@@ -421,6 +427,7 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 
 							if (is_array($record)) {
 
+								/** @var \stdClass $item */
 								foreach ($record as $item) {
 									if ($default_title == $item->recElementId) {
 										$default_title = ContentbuilderngHelper::cbinternal($item->recValue);
@@ -432,6 +439,7 @@ final class ContentbuilderngImageScale extends CMSPlugin implements SubscriberIn
 									}
 								}
 
+								/** @var \stdClass $item */
 								foreach ($record as $item) {
 
 									if ($item->recName == $field) {

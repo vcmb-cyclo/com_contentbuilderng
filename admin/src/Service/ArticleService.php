@@ -190,9 +190,9 @@ class ArticleService
             ->where($db->quoteName('record_id') . ' = ' . $db->quote($recordId));
         $db->setQuery($query);
         $stateData = $db->loadAssoc();
-        $publishUpRecord = $stateData['publish_up'];
-        $publishDownRecord = $stateData['publish_down'];
-        $state = $stateData['is_future'] ? 1 : $stateData['published'];
+        $publishUpRecord = $stateData['publish_up'] ?? null;
+        $publishDownRecord = $stateData['publish_down'] ?? null;
+        $state = !empty($stateData['is_future']) ? 1 : ($stateData['published'] ?? null);
 
         $alias = '';
         $query = $db->getQuery(true)

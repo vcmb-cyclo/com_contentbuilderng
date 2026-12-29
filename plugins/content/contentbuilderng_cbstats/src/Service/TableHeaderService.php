@@ -9,7 +9,7 @@ namespace CB\Plugin\Content\ContentbuilderngStats\Service;
 final class TableHeaderService
 {
     /**
-     * @param array<string, mixed> $field
+     * @param array{requested?: string, label?: string, ...} $field
      * @param array<string, string> $labels
      * @return array{category: string, value: string}
      */

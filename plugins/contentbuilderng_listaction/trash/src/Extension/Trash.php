@@ -67,6 +67,10 @@ final class Trash extends CMSPlugin implements SubscriberInterface
         $lang->load('plg_contentbuilderng_listaction_trash', JPATH_ADMINISTRATOR);
 
         foreach ($record_ids as $record_id) {
+            if (!is_scalar($record_id)) {
+                continue;
+            }
+
             $recordIdValue = (string) $record_id;
             $query = $this->db->getQuery(true)
                 ->update($this->db->quoteName('#__content', 'content'))

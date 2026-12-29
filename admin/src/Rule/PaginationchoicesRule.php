@@ -4,6 +4,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Rule;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\ListLimitHelper;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Form\FormRule;
@@ -14,7 +15,7 @@ final class PaginationchoicesRule extends FormRule
     public function test(\SimpleXMLElement $element, $value, $group = null, ?Registry $input = null, ?Form $form = null): bool
     {
         try {
-            ListLimitHelper::parsePaginationChoices((string) $value);
+            ListLimitHelper::parsePaginationChoices(CastHelper::toString($value));
         } catch (\UnexpectedValueException) {
             return false;
         }

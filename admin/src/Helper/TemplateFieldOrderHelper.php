@@ -10,10 +10,11 @@ final class TemplateFieldOrderHelper
 {
     /**
      * @param \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng $form
-     * @return array<string, mixed>
+     * @return array<int|string, string>
      */
     public static function getOrderedNames(DatabaseInterface $db, int $formId, object $form): array
     {
+        /** @var array<int|string, string> $sourceNames */
         $sourceNames = (array) $form->getElementNames();
         $query = $db->getQuery(true)
             ->select($db->quoteName('reference_id'))

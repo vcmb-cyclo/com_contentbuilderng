@@ -20,6 +20,13 @@ use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\QueryInterface;
 
+/**
+ * @phpstan-type CbStatsPayload array{
+ *     records?: array{total?: int|float, ...},
+ *     field?: array{requested?: string, label?: string, values?: array<int|string, int|float>, sum?: int|float|null, min?: int|float|string|null, max?: int|float|string|null, avg?: int|float|null, distinct?: int|null, ...},
+ *     ...
+ * }
+ */
 final class StatsService
 {
     public const CBSTATS_ERROR_INVALID_ADD = 1001;
@@ -57,7 +64,7 @@ final class StatsService
 
     /**
      * @param array<string, mixed> $options
-     * @return array<string, mixed>
+     * @return CbStatsPayload
      */
     public function getStatsPayload(int $formId, array $options = []): array
     {

@@ -431,6 +431,7 @@ class DetailsModel extends ListModel
                             ->where($db->quoteName('published') . ' = 1')
                             ->order($db->quoteName('ordering'));
                         $db->setQuery($query);
+                        /** @var array<array{reference_id: int|string, detail_include: int|string, ...}> $rows */
                         $rows = $db->loadAssocList();
                         $filterElementIds = array();
                         $ids = array();

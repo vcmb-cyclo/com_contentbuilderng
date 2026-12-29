@@ -46,7 +46,7 @@ final class ContentbuilderngVerify extends CMSPlugin implements SubscriberInterf
 
     /**
      * @param string $value
-     * @return mixed
+     * @return string
      */
     public function getValueByLanguage($value)
     {
@@ -62,7 +62,7 @@ final class ContentbuilderngVerify extends CMSPlugin implements SubscriberInterf
                 }
                 $lang = strtolower(trim($keyval[0]));
                 $val = trim($keyval[1]);
-                if ($lang && $lang == strtolower(Factory::getApplication()->getInput()->get('lang', '', 'string'))) {
+                if ($lang && $lang == strtolower(Factory::getApplication()->getInput()->getString('lang', ''))) {
                     return $val;
                 }
             }
@@ -76,7 +76,7 @@ final class ContentbuilderngVerify extends CMSPlugin implements SubscriberInterf
     }
 
     /**
-     * @param mixed $article
+     * @param \stdClass|null $article
      * @param mixed $context
      * @param mixed $limitstart
      * @param mixed $params
@@ -86,10 +86,13 @@ final class ContentbuilderngVerify extends CMSPlugin implements SubscriberInterf
     {
         if ($context instanceof \Joomla\Event\EventInterface) {
             $event = $context;
-            $context = (string) ($event->getArgument('context') ?? '');
+            $eventContext = $event->getArgument('context');
+            $context = is_string($eventContext) ? $eventContext : '';
+            /** @var \stdClass|null $article Joomla passes a table or a plain object, both used as property bags. */
             $article = $event->getArgument('subject') ?? $event->getArgument('article') ?? $event->getArgument('item');
             $params = $event->getArgument('params') ?? $params;
-            $limitstart = (int) ($event->getArgument('page') ?? $event->getArgument('limitstart') ?? $limitstart);
+            $page = ($event->getArgument('page') ?? $event->getArgument('limitstart') ?? $limitstart);
+            $limitstart = is_numeric($page) ? (int) $page : 0;
         }
 
         if (!$article || !isset($article->text)) {
@@ -108,12 +111,12 @@ final class ContentbuilderngVerify extends CMSPlugin implements SubscriberInterf
                 $verification_name = '';
                 $verification_msg = '';
                 $image = 'none';
-                $image_width = 0;
-                $image_height = 0;
+                $image_width = '';
+                $image_height = '';
                 $desc = 'Verify';
-                $verify_view = 0;
+                $verify_view = '';
                 $verify_levels = '';
-                $require_view = 0;
+                $require_view = '0';
                 $plugin_options = array();
 
                 $options = explode(';', trim($match));
@@ -181,8 +184,7 @@ final class ContentbuilderngVerify extends CMSPlugin implements SubscriberInterf
                     $link = Uri::root(true) . '/index.php?option=com_contentbuilderng&view=verify&plugin=' . urlencode($plugin) . '&verification_name=' . urlencode($verification_name) . '&format=raw';
                     PluginHelper::importPlugin('contentbuilderng_verify', $plugin);
                     $eventResult = $this->app->getDispatcher()->dispatch('onViewport', new \Joomla\CMS\Event\GenericEvent('onViewport', array($link, $plugin_settings)));
-                    $results = $eventResult->getArgument('result') ?: [];
-                    $viewport_result = implode('', $results);
+                    $viewport_result = implode('', array_filter((array) $eventResult->getArgument('result'), 'is_string'));
 
                     if ($viewport_result) {
                         $article->text = str_replace($matches[0][$i], $viewport_result, $article->text);
@@ -201,7 +203,7 @@ final class ContentbuilderngVerify extends CMSPlugin implements SubscriberInterf
     }
 
     /**
-     * @param array<string, mixed> $query_array
+     * @param array<string, string> $query_array
      * @return string
      */
     private function buildStr($query_array)

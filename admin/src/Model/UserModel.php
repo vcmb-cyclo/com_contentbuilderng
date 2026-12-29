@@ -247,7 +247,7 @@ class UserModel extends BaseDatabaseModel
             $this->getDatabase()->setQuery($query);
             $this->_data = $this->getDatabase()->loadObject();
 
-            if ($this->_data->published === null) {
+            if ($this->_data && $this->_data->published === null) {
                 $this->_data->published = 1;
             }
 

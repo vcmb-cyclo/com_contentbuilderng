@@ -540,8 +540,8 @@ class contentbuilderng_com_breezingformsng
 
             $radio_buttons = array();
             foreach ($this->elements as $element) {
-                if (!isset($radio_buttons[$element['name']])) {
-                    $radio_buttons[$element['name']] = true;
+                if (!isset($radio_buttons[(string) $element['name']])) {
+                    $radio_buttons[(string) $element['name']] = true;
                     $elements[] = $element;
                 }
             }
@@ -698,7 +698,7 @@ class contentbuilderng_com_breezingformsng
         if ($e) {
             foreach ($e as $element) {
                 if (!in_array($element['name'], $fakeNames, true)) {
-                    $elements[$element['id']] = $element['name'];
+                    $elements[(string) $element['id']] = $element['name'];
                 }
             }
         }
@@ -1668,7 +1668,7 @@ class contentbuilderng_com_breezingformsng
         $db->setQuery($query);
         $rows = $db->loadAssocList();
         foreach ($rows as $row) {
-            $list[$row['id']] = $row['title'] . ' (' . $row['name'] . ')';
+            $list[(string) $row['id']] = $row['title'] . ' (' . $row['name'] . ')';
         }
         return $list;
     }
@@ -1743,12 +1743,12 @@ class contentbuilderng_com_breezingformsng
                     ->select($db->quoteName('data1'))
                     ->from($db->quoteName('#__facileforms_elements'))
                     ->where($db->quoteName('type') . ' IN (' . $db->quote('Radio Button') . ',' . $db->quote('Checkbox') . ')')
-                    ->where($db->quoteName('name') . ' = ' . $db->quote(trim($name)));
+                    ->where($db->quoteName('name') . ' = ' . $db->quote(trim((string) $name)));
                 $db->setQuery($valuesQuery);
                 $values = $db->loadColumn();
 
                 foreach ($values as $value) {
-                    $return[$value] = '';
+                    $return[(string) $value] = '';
                 }
             }
 
@@ -1912,9 +1912,9 @@ class contentbuilderng_com_breezingformsng
                             (int) $insert_id,
                             $db->quote($value),
                             $db->quote($id),
-                            $db->quote($the_element['title']),
-                            $db->quote($the_element['name']),
-                            $db->quote($the_element['type']),
+                            $db->quote($the_element['title'] ?? null),
+                            $db->quote($the_element['name'] ?? null),
+                            $db->quote($the_element['type'] ?? null),
                         ]));
                     $db->setQuery($subInsert);
                     $db->execute();
@@ -1932,9 +1932,9 @@ class contentbuilderng_com_breezingformsng
                             (int) $record_id,
                             $db->quote($value),
                             $db->quote($id),
-                            $db->quote($the_element['title']),
-                            $db->quote($the_element['name']),
-                            $db->quote($the_element['type']),
+                            $db->quote($the_element['title'] ?? null),
+                            $db->quote($the_element['name'] ?? null),
+                            $db->quote($the_element['type'] ?? null),
                         ]));
                     $db->setQuery($subInsert);
                     $db->execute();
@@ -1968,8 +1968,8 @@ class contentbuilderng_com_breezingformsng
                     ->delete($db->quoteName('#__facileforms_subrecords'))
                     ->where($db->quoteName('record') . ' = ' . (int) $record_id);
 
-                if (in_array((string) $the_element['type'], ['Radio Button', 'Checkbox'], true)) {
-                    $replaceQuery->where($db->quoteName('name') . ' = ' . $db->quote($the_element['name']));
+                if (in_array((string) ($the_element['type'] ?? ''), ['Radio Button', 'Checkbox'], true)) {
+                    $replaceQuery->where($db->quoteName('name') . ' = ' . $db->quote($the_element['name'] ?? null));
                 } else {
                     $replaceQuery->where($db->quoteName('element') . ' = ' . (int) $id);
                 }
@@ -1987,9 +1987,9 @@ class contentbuilderng_com_breezingformsng
                             $db->quote($groupValue),
                             (int) $record_id,
                             (int) $id,
-                            $db->quote($the_element['title']),
-                            $db->quote($the_element['name']),
-                            $db->quote($the_element['type']),
+                            $db->quote($the_element['title'] ?? null),
+                            $db->quote($the_element['name'] ?? null),
+                            $db->quote($the_element['type'] ?? null),
                         ]));
                     }
 
@@ -2050,7 +2050,7 @@ class contentbuilderng_com_breezingformsng
             $files = $db->loadColumn();
 
             foreach ($files as $file) {
-                $_values = explode("\n", $file);
+                $_values = explode("\n", (string) $file);
                 foreach ($_values as $_value) {
                     if (strpos(strtolower($_value), '{cbsite}') === 0) {
                         $_value = str_replace(array('{cbsite}', '{CBSite}'), array(JPATH_SITE, JPATH_SITE), $_value);

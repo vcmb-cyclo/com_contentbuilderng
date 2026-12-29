@@ -304,7 +304,9 @@ class HtmlView extends BaseHtmlView
                     ->where($db->quoteName('reference_id') . ' = ' . $storageId)
                     ->order($db->quoteName('title'));
                 $db->setQuery($query);
-                $this->usingForms = $db->loadObjectList() ?: [];
+                /** @var array<int, object{id: int, name: string, title: string}> $usingForms */
+                $usingForms = $db->loadObjectList();
+                $this->usingForms = $usingForms;
             } catch (\Throwable $e) {
                 Logger::exception($e);
             }

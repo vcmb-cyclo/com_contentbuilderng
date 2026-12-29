@@ -26,6 +26,50 @@ interface DatabaseInterface
      * @return ($name is array ? array<string> : string)
      */
     public function quoteName($name, $as = null);
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $class
+     *
+     * @return T|null
+     */
+    public function loadObject($class = \stdClass::class);
+
+    /**
+     * @template T of object
+     *
+     * @param string          $key
+     * @param class-string<T> $class
+     *
+     * @return array<T>
+     */
+    public function loadObjectList($key = '', $class = \stdClass::class);
+
+    /**
+     * @return array<string, string|int|float|null>|null
+     */
+    public function loadAssoc();
+
+    /**
+     * @param string|null $key
+     * @param string|null $column
+     *
+     * @return ($column is null ? array<array<string, string|int|float|null>> : array<string|int|float|null>)
+     */
+    public function loadAssocList($key = null, $column = null);
+
+    /**
+     * @param int $offset
+     *
+     * @return list<string|int|float|null>
+     */
+    public function loadColumn($offset = 0);
+
+    /**
+     * @return string|int|float|null
+     */
+    public function loadResult();
 }
 
 abstract class DatabaseDriver implements DatabaseInterface
@@ -55,6 +99,50 @@ abstract class DatabaseDriver implements DatabaseInterface
      * @return ($name is array ? array<string> : string)
      */
     public function qn($name, $as = null);
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $class
+     *
+     * @return T|null
+     */
+    public function loadObject($class = \stdClass::class);
+
+    /**
+     * @template T of object
+     *
+     * @param string          $key
+     * @param class-string<T> $class
+     *
+     * @return array<T>
+     */
+    public function loadObjectList($key = '', $class = \stdClass::class);
+
+    /**
+     * @return array<string, string|int|float|null>|null
+     */
+    public function loadAssoc();
+
+    /**
+     * @param string|null $key
+     * @param string|null $column
+     *
+     * @return ($column is null ? array<array<string, string|int|float|null>> : array<string|int|float|null>)
+     */
+    public function loadAssocList($key = null, $column = null);
+
+    /**
+     * @param int $offset
+     *
+     * @return list<string|int|float|null>
+     */
+    public function loadColumn($offset = 0);
+
+    /**
+     * @return string|int|float|null
+     */
+    public function loadResult();
 }
 
 interface QueryInterface

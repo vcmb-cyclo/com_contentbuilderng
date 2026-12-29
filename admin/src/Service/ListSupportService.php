@@ -69,9 +69,9 @@ class ListSupportService
         $db->setQuery($query);
 
         foreach ((array) $db->loadAssocList() as $row) {
-            $meta['state_ids'][$row['record_id']] = (int) $row['state_id'];
-            $meta['state_colors'][$row['record_id']] = $row['color'];
-            $meta['state_titles'][$row['record_id']] = $row['title'];
+            $meta['state_ids'][(string) $row['record_id']] = (int) $row['state_id'];
+            $meta['state_colors'][(string) $row['record_id']] = $row['color'];
+            $meta['state_titles'][(string) $row['record_id']] = $row['title'];
         }
 
         if ($referenceId) {
@@ -89,9 +89,9 @@ class ListSupportService
             $db->setQuery($query);
 
             foreach ((array) $db->loadAssocList() as $row) {
-                $meta['published_items'][$row['record_id']] = $row['published'];
-                $meta['lang_codes'][$row['record_id']] = $row['lang_code'];
-                $meta['cb_record_ids'][$row['record_id']] = (int) $row['id'];
+                $meta['published_items'][(string) $row['record_id']] = $row['published'];
+                $meta['lang_codes'][(string) $row['record_id']] = $row['lang_code'];
+                $meta['cb_record_ids'][(string) $row['record_id']] = (int) $row['id'];
             }
         }
 
@@ -228,7 +228,7 @@ class ListSupportService
 
         $out = [];
         foreach ((array) $db->loadAssocList() as $row) {
-            $out[$row['record_id']] = $row['color'];
+            $out[(string) $row['record_id']] = $row['color'];
         }
 
         return $out;
@@ -266,7 +266,7 @@ class ListSupportService
 
         $out = [];
         foreach ((array) $db->loadAssocList() as $row) {
-            $out[$row['record_id']] = (int) $row['state_id'];
+            $out[(string) $row['record_id']] = (int) $row['state_id'];
         }
 
         return $out;
@@ -304,7 +304,7 @@ class ListSupportService
 
         $out = [];
         foreach ((array) $db->loadAssocList() as $row) {
-            $out[$row['record_id']] = $row['title'];
+            $out[(string) $row['record_id']] = $row['title'];
         }
 
         return $out;
@@ -341,7 +341,7 @@ class ListSupportService
 
         $out = [];
         foreach ((array) $db->loadAssocList() as $row) {
-            $out[$row['record_id']] = $row['published'];
+            $out[(string) $row['record_id']] = $row['published'];
         }
 
         return $out;
@@ -377,7 +377,7 @@ class ListSupportService
 
         $out = [];
         foreach ((array) $db->loadAssocList() as $row) {
-            $out[$row['record_id']] = $row['lang_code'];
+            $out[(string) $row['record_id']] = $row['lang_code'];
         }
 
         return $out;

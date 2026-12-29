@@ -22,6 +22,7 @@ final class ImageScaleListItemTest extends TestCase
         self::assertIsString($source);
         self::assertStringContainsString('$article->cbrecord->items[0] = $item;', $source);
         self::assertStringNotContainsString('$article->items[', $source);
-        self::assertSame(2, substr_count($source, '$is_list ? $article->cbrecord->items[0]->recName'));
+        self::assertStringContainsString('$listFieldName = $item->recName;', $source);
+        self::assertSame(2, substr_count($source, '$is_list ? $listFieldName'));
     }
 }

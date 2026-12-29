@@ -7,7 +7,6 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
-use Joomla\Event\DispatcherInterface;
 use CB\Plugin\Content\ContentbuilderngRating\Extension\ContentbuilderngRating;
 
 return new class implements ServiceProviderInterface {
@@ -17,7 +16,6 @@ return new class implements ServiceProviderInterface {
             PluginInterface::class,
             static function (Container $container) {
                 $plugin = new ContentbuilderngRating(
-                    $container->get(DispatcherInterface::class),
                     (array) PluginHelper::getPlugin('content', 'contentbuilderng_rating')
                 );
                 $plugin->setApplication(Factory::getApplication());

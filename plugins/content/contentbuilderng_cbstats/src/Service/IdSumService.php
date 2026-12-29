@@ -8,6 +8,9 @@ namespace CB\Plugin\Content\ContentbuilderngStats\Service;
 
 use CB\Component\Contentbuilderng\Site\Service\StatsService;
 
+/**
+ * @phpstan-import-type CbStatsPayload from StatsService
+ */
 final class IdSumService
 {
     /**
@@ -59,11 +62,11 @@ final class IdSumService
     }
 
     /**
-     * @param list<int> $ids
-     * @param callable(int, array<string, mixed>): array<string, mixed> $loader
+     * @param non-empty-list<int> $ids
+     * @param callable(int, array<string, mixed>): CbStatsPayload $loader
      * @param array<string, mixed> $options
      *
-     * @return list<array<string, mixed>>
+     * @return non-empty-list<CbStatsPayload>
      */
     public static function collectPayloads(array $ids, callable $loader, array $options): array
     {
@@ -79,9 +82,9 @@ final class IdSumService
     /**
      * Merge already filtered and grouped view payloads before additions, title mappings and sorting.
      *
-     * @param list<array<string, mixed>> $payloads
+     * @param non-empty-list<CbStatsPayload> $payloads
      *
-     * @return array<string, mixed>
+     * @return CbStatsPayload
      */
     public static function mergePayloads(array $payloads): array
     {

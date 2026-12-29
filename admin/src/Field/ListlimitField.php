@@ -4,6 +4,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Field;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\ListLimitHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use Joomla\CMS\Document\HtmlDocument;
@@ -32,10 +33,10 @@ class ListlimitField extends FormField
         $inheritValue = $mode === 'view' ? (string) ListLimitHelper::INHERIT : '';
         $storedValue = $this->value;
 
-        if ($storedValue === null || $storedValue === '' || (int) $storedValue < ListLimitHelper::ALL) {
+        if ($storedValue === null || $storedValue === '' || CastHelper::toInt($storedValue) < ListLimitHelper::ALL) {
             $storedValue = $inheritValue;
         } else {
-            $storedValue = (string) max(ListLimitHelper::ALL, (int) $storedValue);
+            $storedValue = (string) max(ListLimitHelper::ALL, CastHelper::toInt($storedValue));
         }
 
         $allLabel = Text::_('JALL');
@@ -97,11 +98,11 @@ class ListlimitField extends FormField
         string $allLabel,
         array $choices
     ): string {
-        if ($mode !== 'global' && ($storedValue === '' || (int) $storedValue < ListLimitHelper::ALL)) {
+        if ($mode !== 'global' && ($storedValue === '' || CastHelper::toInt($storedValue) < ListLimitHelper::ALL)) {
             return $defaultLabel;
         }
 
-        $value = (int) $storedValue;
+        $value = CastHelper::toInt($storedValue);
         if ($value === ListLimitHelper::ALL) {
             return $allLabel;
         }

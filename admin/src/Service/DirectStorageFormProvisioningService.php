@@ -310,7 +310,7 @@ final class DirectStorageFormProvisioningService
         $searchableIds = [];
 
         foreach ($fields as $field) {
-            if (in_array(StorageColumnTypeHelper::normalize($field['sql_type'] ?? null), $searchableTypes, true)) {
+            if (in_array(StorageColumnTypeHelper::normalize((string) ($field['sql_type'] ?? '')), $searchableTypes, true)) {
                 $searchableIds[] = (int) $field['id'];
             }
         }
