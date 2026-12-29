@@ -53,7 +53,7 @@ if (trim($themeJs) !== '') {
     </button>
 </div>
 <h1 class="display-6 mb-4">
-    <?php echo $this->page_title; ?>
+    <?php echo $this->escape((string) $this->page_title); ?>
 </h1>
 <?php echo $this->event->afterDisplayTitle; ?>
 <?php
@@ -70,7 +70,7 @@ if ($showAuthorToggle === 1) {
     <?php if ($this->created_by): ?>
         <span class="small created-by">
             <?php echo Text::_('COM_CONTENTBUILDERNG_BY'); ?>
-            <?php echo $this->created_by; ?>
+            <?php echo $this->escape((string) $this->created_by); ?>
         </span>
     <?php endif; ?>
     </div>
@@ -100,7 +100,7 @@ if ($showAuthorToggle === 1) {
 
         <span class="small created-by">
             <?php echo Text::_('COM_CONTENTBUILDERNG_BY'); ?>
-            <?php echo $this->modified_by; ?>
+            <?php echo $this->escape((string) $this->modified_by); ?>
         </span>
         </div>
     <?php endif; ?>
