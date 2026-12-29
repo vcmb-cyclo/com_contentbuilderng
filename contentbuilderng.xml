@@ -59,6 +59,7 @@
     <submenu>
         <menu view="forms">COM_CONTENTBUILDERNG_LIST</menu>
         <menu view="storages">COM_CONTENTBUILDERNG_STORAGES</menu>
+        <menu link="option=com_categories&amp;view=categories&amp;extension=com_contentbuilderng">COM_CONTENTBUILDERNG_CATEGORIES</menu>
         <menu view="about">COM_CONTENTBUILDERNG_ABOUT</menu>
     </submenu>
 

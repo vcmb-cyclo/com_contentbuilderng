@@ -96,7 +96,7 @@ final class DirectStorageFormProvisioningService
         }
 
         $type = self::TYPE;
-        $tag = 'Auto';
+        $catid = (new FormCategoryService($this->db))->resolve(0);
         $name = (string) $storage['name'];
         $title = (string) $storage['title'];
         $config = PackedDataHelper::encodePackedData($this->defaultPermissionsConfig($isAdminProvisioned));
@@ -111,19 +111,19 @@ final class DirectStorageFormProvisioningService
                 'reference_id',
                 'name',
                 'title',
-                'tag',
+                'catid',
                 'published',
                 'create_articles',
                 'config',
                 'created',
                 'created_by',
             ]))
-            ->values(':cbType, :cbReferenceId, :cbName, :cbTitle, :cbTag, 1, 0, :cbConfig, :cbCreated, :cbCreatedBy')
+            ->values(':cbType, :cbReferenceId, :cbName, :cbTitle, :cbCatid, 1, 0, :cbConfig, :cbCreated, :cbCreatedBy')
             ->bind(':cbType', $type)
             ->bind(':cbReferenceId', $storageId, ParameterType::INTEGER)
             ->bind(':cbName', $name)
             ->bind(':cbTitle', $title)
-            ->bind(':cbTag', $tag)
+            ->bind(':cbCatid', $catid, ParameterType::INTEGER)
             ->bind(':cbConfig', $config)
             ->bind(':cbCreated', $now)
             ->bind(':cbCreatedBy', $userId);

@@ -106,7 +106,8 @@ CREATE TABLE IF NOT EXISTS `#__contentbuilderng_elements`
 --   type                            Source component type ("com_breezingformsng", …).
 --   reference_id                    ID of the source form in the source component.
 --   name                            Internal machine name (unique slug).
---   tag                             Optional grouping tag.
+--   tag                             Former free-text grouping, kept to file existing views.
+--   catid                           Joomla category (com_contentbuilderng) the view is filed under.
 --   title                           Human-readable view title.
 --
 -- -- Templates --
@@ -268,6 +269,7 @@ CREATE TABLE IF NOT EXISTS `#__contentbuilderng_forms`
     `reference_id`                        int          NOT NULL DEFAULT '0',
     `name`                                varchar(255) COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT '',
     `tag`                                 varchar(255) COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT '',
+    `catid`                               int unsigned NOT NULL DEFAULT '0',
     `title`                               varchar(255) COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT '',
     `details_template`                    longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci,
     `details_template_locked`             tinyint(1)   NOT NULL DEFAULT '0',
@@ -407,7 +409,8 @@ CREATE TABLE IF NOT EXISTS `#__contentbuilderng_forms`
     PRIMARY KEY (`id`),
     KEY `reference_id`    (`reference_id`),
     KEY `rand_date_update` (`rand_date_update`),
-    KEY `tag`             (`tag`)
+    KEY `tag`             (`tag`),
+    KEY `catid`           (`catid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 

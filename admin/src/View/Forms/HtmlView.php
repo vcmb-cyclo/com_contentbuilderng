@@ -31,8 +31,8 @@ class HtmlView extends BaseHtmlView
 {
     /** @var mixed */
     public $ordering;
-    /** @var mixed */
-    public $tags;
+    /** @var array<int, object> */
+    public $categories;
     /** @var mixed */
     public $state;
     /** @var mixed */
@@ -133,19 +133,19 @@ class HtmlView extends BaseHtmlView
         /** @var \Joomla\Registry\Registry $state */
         $state      = $model->getState();
 
-        $tags = $model->getTags();
+        $categories = $model->getCategories();
 
         $lists['order']      = CastHelper::toString($state->get('list.ordering', 'a.ordering'));
         $lists['order_Dir']  = CastHelper::toString($state->get('list.direction', 'ASC'));
         $lists['state']      = HTMLHelper::_('grid.state', CastHelper::toString($state->get('filter.state', '')));
         $lists['filter_state'] = CastHelper::toString($state->get('filter.state', ''));
         $lists['filter_search'] = CastHelper::toString($state->get('filter.search', ''));
-        $lists['filter_tag'] = CastHelper::toString($state->get('filter.tag', ''));
+        $lists['filter_category'] = CastHelper::toInt($state->get('filter.category', 0));
 
         $ordering = ($lists['order'] === 'a.ordering' && strtoupper($lists['order_Dir']) === 'ASC');
 
         $this->ordering = $ordering;
-        $this->tags = $tags;
+        $this->categories = $categories;
         $this->state = $state;
         $this->lists = $lists;
         $this->items = $items;
