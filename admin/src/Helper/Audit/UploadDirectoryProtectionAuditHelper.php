@@ -132,7 +132,10 @@ final class UploadDirectoryProtectionAuditHelper
         foreach (self::collectConfiguredDirectories($db, $errors) as $entry) {
             $path = self::resolvePath($entry['path']);
 
-            if ($path === '') {
+            // A token-only destination can resolve to the site root. Never
+            // install a directory guard there: it would deny the entire site.
+            $root = rtrim(str_replace('\\', '/', realpath(JPATH_SITE) ?: JPATH_SITE), '/');
+            if ($path === '' || $path === $root) {
                 continue;
             }
 

@@ -91,13 +91,15 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
      * Upload directory of a field: its own setting, else the view's, with
      * {CBSite} resolved and any token part ({userid}...) cut off.
      */
-    private function resolveUploadBase(int $elementId, string $formUploadDirectory): string
+    private function resolveUploadBase(int $formId, int $elementId, string $formUploadDirectory): string
     {
         $query = $this->db->getQuery(true)
             ->select('`options`')
             ->from('`#__contentbuilderng_elements`')
-            ->where('`id` = :id')
-            ->bind(':id', $elementId, \Joomla\Database\ParameterType::INTEGER);
+            ->where('`form_id` = :formId')
+            ->where('`reference_id` = :elementId')
+            ->bind(':formId', $formId, \Joomla\Database\ParameterType::INTEGER)
+            ->bind(':elementId', $elementId, \Joomla\Database\ParameterType::INTEGER);
         $this->db->setQuery($query);
 
         $options = PackedDataHelper::decodePackedData((string) $this->db->loadResult(), null, false);
@@ -130,9 +132,9 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
      * field. Without a configured directory only the file-type and site-root
      * checks apply, as before.
      */
-    private function isInsideUploadDirectory(string $file, int $elementId, string $formUploadDirectory): bool
+    private function isInsideUploadDirectory(string $file, int $formId, int $elementId, string $formUploadDirectory): bool
     {
-        $base = $this->resolveUploadBase($elementId, $formUploadDirectory);
+        $base = $this->resolveUploadBase($formId, $elementId, $formUploadDirectory);
 
         if ($base === '') {
             return true;
@@ -492,7 +494,7 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
                                         // containment check a crafted field value turns this plugin
                                         // into an arbitrary file read primitive.
                                         $exists = DeliverableFileHelper::isDeliverable($the_value)
-                                            && $this->isInsideUploadDirectory($the_value, (int) $item->recElementId, $formUploadDirectory);
+                                            && $this->isInsideUploadDirectory($the_value, (int) $form_id, (int) $item->recElementId, $formUploadDirectory);
 
                                         if ($exists) {
 

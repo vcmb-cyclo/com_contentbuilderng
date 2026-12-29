@@ -153,6 +153,24 @@ namespace CB\Component\Contentbuilderng\Tests\Unit\Helper {
             }
         }
 
+        public function testNeitherUpdateNorRepairWritesAGuardAtTheSiteRoot(): void
+        {
+            $target = JPATH_SITE . '/.htaccess';
+            $original = \is_file($target) ? \file_get_contents($target) : false;
+
+            foreach (['{CBSite}', '{CBSite}/{userid}', '{CBSite}|{userid}', '{CBSite}/' . $this->base . '/..'] as $directory) {
+                $db = $this->database([$this->form(15, $directory, 1)]);
+                $result = UploadDirectoryProtectionAuditHelper::protectMissingGuards($db);
+                $repair = UploadDirectoryProtectionAuditHelper::repair($db);
+
+                self::assertSame([], $result['created'], $directory);
+                self::assertSame(0, $repair['repaired'], $directory);
+                self::assertSame(0, $repair['issues'], $directory);
+            }
+
+            self::assertSame($original, \is_file($target) ? \file_get_contents($target) : false);
+        }
+
         public function testUpdateReportsADatabaseFailureWithoutThrowing(): void
         {
             $result = UploadDirectoryProtectionAuditHelper::protectMissingGuards(new UploadProtectionDatabase([], [], true));
