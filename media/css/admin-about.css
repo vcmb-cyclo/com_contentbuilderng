@@ -634,12 +634,17 @@
     opacity: 1;
 }
 .cb-about-version-header {
+    align-items: center;
     border-bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
     padding-bottom: 0;
 }
 .cb-about-version-badge {
     display: inline-flex;
     gap: .6rem;
+    white-space: nowrap;
 }
 .cb-about-version-sub {
     color: var(--bs-secondary-color);
@@ -730,4 +735,9 @@
 .cb-about-log-content {
     max-height: 420px;
     overflow: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+#cb-about-log {
+    min-width: 0;
 }
