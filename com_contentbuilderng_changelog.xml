@@ -3,6 +3,24 @@
     <changelog>
         <element>com_contentbuilderng</element>
         <type>component</type>
+        <version>6.1.25</version>
+        <security>
+            <item>Stored field and storage table names are now quoted safely when ContentBuilder NG builds the queries that read form data, so unusual names can no longer alter those queries.</item>
+            <item>Request values and plain-text titles are now escaped in the site list, edit, details, print and public forms layouts, including the page title, record authors and the preview return link.</item>
+            <item>Download fields are now resolved within their own view, so a file can only be served from the upload folder configured for that field.</item>
+        </security>
+        <fix>
+            <item>Sorting by a single column and a view’s initial sort order work again in storage lists.</item>
+            <item>Upload folder protection no longer blocks the whole site when an upload destination resolves to the Joomla root folder.</item>
+            <item>Delete confirmations and the configuration import preview now display translated texts correctly, even when they contain apostrophes or quotes (common in French).</item>
+        </fix>
+        <change>
+            <item>The element options window now offers both Save, which keeps the window open, and Save &amp; Close.</item>
+        </change>
+    </changelog>
+    <changelog>
+        <element>com_contentbuilderng</element>
+        <type>component</type>
         <version>6.1.23</version>
         <security>
             <item>CVE-2026-158930 — XLSX exports now require list access and export permission for the requested view. Exports cannot use another view’s permissions.</item>
