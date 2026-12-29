@@ -91,4 +91,30 @@ final class StorageWizardLayoutTest extends TestCase
         // Hidden option fields are never "required": validation is server-side.
         self::assertStringNotContainsString(' required', $template);
     }
+
+    public function testStorageScreenKeepsWizardContextOnApply(): void
+    {
+        $controller = \file_get_contents(\dirname(__DIR__, 4) . '/admin/src/Controller/StorageController.php');
+        self::assertIsString($controller);
+
+        $start = \strpos($controller, 'function getRedirectToItemAppend');
+        self::assertIsInt($start);
+        self::assertStringContainsString("\$append .= '&wizard=1';", \substr($controller, $start));
+    }
+
+    public function testWizardIgnoresSystemFieldsWhenCountingFields(): void
+    {
+        $service = \file_get_contents(\dirname(__DIR__, 4) . '/admin/src/Service/StorageWizardService.php');
+        self::assertIsString($service);
+
+        self::assertStringContainsString('StorageModel::SYSTEM_FIELD_NAMES', $service);
+    }
+
+    public function testStorageScreenReloadAfterAjaxFieldAddKeepsWizardContext(): void
+    {
+        $template = \file_get_contents(\dirname(__DIR__, 4) . '/admin/tmpl/storage/default.php');
+        self::assertIsString($template);
+
+        self::assertMatchesRegularExpression('/const cbStorageEditUrl = .*wizardReturnUrl.*&wizard=1/', $template);
+    }
 }
