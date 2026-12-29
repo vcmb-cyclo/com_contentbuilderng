@@ -880,7 +880,7 @@ class contentbuilderng_com_breezingformsng
             $isGroupType = in_array($element['type'], $groupTypes, true);
 
             if ($element['type'] == 'Radio Button' || $element['type'] == 'Checkbox') {
-                $selectors .= "GROUP_CONCAT( DISTINCT ( Case When s.`name` = '{$element['name']}' Then s.`value` End ) Order By s.`id` SEPARATOR ', ' ) As `col{$element['id']}Value`,";
+                $selectors .= "GROUP_CONCAT( DISTINCT ( Case When s.`name` = " . $db->quote((string) $element['name']) . " Then s.`value` End ) Order By s.`id` SEPARATOR ', ' ) As `col{$element['id']}Value`,";
             } else {
                 $selectors .= "GROUP_CONCAT( DISTINCT ( Case When s.`element` = '{$element['id']}' Then s.`value` End ) Order By s.`id` SEPARATOR ', ' ) As `col{$element['id']}Value`,";
             }
@@ -894,7 +894,7 @@ class contentbuilderng_com_breezingformsng
                 $rawSeparator = $db->quote(chr(31));
 
                 if ($element['type'] == 'Radio Button' || $element['type'] == 'Checkbox') {
-                    $selectors .= "GROUP_CONCAT( DISTINCT ( Case When s.`name` = '{$element['name']}' Then s.`value` End ) Order By s.`id` SEPARATOR {$rawSeparator} ) As `col{$element['id']}Raw`,";
+                    $selectors .= "GROUP_CONCAT( DISTINCT ( Case When s.`name` = " . $db->quote((string) $element['name']) . " Then s.`value` End ) Order By s.`id` SEPARATOR {$rawSeparator} ) As `col{$element['id']}Raw`,";
                 } else {
                     $selectors .= "GROUP_CONCAT( DISTINCT ( Case When s.`element` = '{$element['id']}' Then s.`value` End ) Order By s.`id` SEPARATOR {$rawSeparator} ) As `col{$element['id']}Raw`,";
                 }
@@ -1142,7 +1142,7 @@ class contentbuilderng_com_breezingformsng
                     }
                 }
                 if ($element['type'] == 'Checkbox' || $element['type'] == 'Checkbox Group' || $element['type'] == 'Select List') {
-                    $baseExpr = "GROUP_CONCAT( DISTINCT ( Case When s.`name` = '{$element['name']}' Then s.`value` End ) Order By s.`id` SEPARATOR ', ' )";
+                    $baseExpr = "GROUP_CONCAT( DISTINCT ( Case When s.`name` = " . $db->quote((string) $element['name']) . " Then s.`value` End ) Order By s.`id` SEPARATOR ', ' )";
                 } else {
                     $baseExpr = "max( case when s.`element` = '{$element['id']}' then s.`value` end )";
                 }
@@ -1228,7 +1228,7 @@ class contentbuilderng_com_breezingformsng
                 }
 
                 if ($type == 'Checkbox' || $type == 'Checkbox Group' || $type == 'Select List') {
-                    $selectors .= $cast_open . "GROUP_CONCAT( DISTINCT ( Case When s.`name` = '$name' Then s.`value` End ) Order By s.`id` SEPARATOR ', ' )" . $cast_close . " As `col$id`,";
+                    $selectors .= $cast_open . "GROUP_CONCAT( DISTINCT ( Case When s.`name` = " . $db->quote((string) $name) . " Then s.`value` End ) Order By s.`id` SEPARATOR ', ' )" . $cast_close . " As `col$id`,";
                 } else {
                     $selectors .= $cast_open . "max( case when s.`element` = '" . CastHelper::toInt($id) . "' then s.`value` end )" . $cast_close . " As `col$id`,";
                 }

@@ -431,7 +431,7 @@ class contentbuilderng_com_contentbuilderng
         $elSize = count($this->elements);
         $selectors = '';
         foreach ($this->elements as $element) {
-            $selectors .= "r.`" . $element['name'] . "` As `col" . $element['id'] . "Value`" . ($i + 1 < $elSize ? ',' : '');
+            $selectors .= "r." . $db->quoteName((string) $element['name']) . " As `col" . $element['id'] . "Value`" . ($i + 1 < $elSize ? ',' : '');
             $i++;
         }
 
@@ -442,7 +442,7 @@ class contentbuilderng_com_contentbuilderng
                 joined_records.rating_count As colRatingCount,
                 joined_records.rating_sum As colRatingSum
             From
-                " . $this->bytable . $this->property('name') . " As r
+                " . $db->quoteName($this->bytable . $this->property('name')) . " As r
                 Left Join #__contentbuilderng_records As joined_records On ( joined_records.`type` = 'com_contentbuilderng' And joined_records.record_id = r.id And joined_records.reference_id = " . $recordReference . " ) 
                 
             Where
@@ -550,7 +550,7 @@ class contentbuilderng_com_contentbuilderng
             // filtering the ids above, we have them already, but we need all the other fields,
             // so we can search for their values from the fontend
             if (!in_array($element['id'], $ids)) {
-                $bottom .= "r.`" . $element['name'] . "` As `col" . $element['id'] . "`,";
+                $bottom .= "r." . $db->quoteName((string) $element['name']) . " As `col" . $element['id'] . "`,";
             }
             $names[(string) $element['id']] = $element['name'];
         }
@@ -562,7 +562,7 @@ class contentbuilderng_com_contentbuilderng
                     continue;
                 }
 
-                $selectors .= "r.`" . $names[$id] . "` As `col" . $id . "`,";
+                $selectors .= "r." . $db->quoteName((string) $names[$id]) . " As `col" . $id . "`,";
             } else {
                 switch ($act_as_registration[$id]) {
                     case 'registration_name_field':
@@ -811,7 +811,7 @@ class contentbuilderng_com_contentbuilderng
         $fromClause = "
             From
                 (
-                    " . $this->bytable . $this->property('name') . " As r,
+                    " . $db->quoteName($this->bytable . $this->property('name')) . " As r,
                     #__contentbuilderng_records As joined_records
                 )
                 Left Join (
