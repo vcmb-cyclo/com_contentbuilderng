@@ -15,6 +15,7 @@ use CB\Component\Contentbuilderng\Administrator\Controller\AboutController;
 use CB\Component\Contentbuilderng\Administrator\Service\TrashInventoryService;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\User\User;
 use Joomla\CMS\User\UserFactoryInterface;
@@ -25,6 +26,7 @@ $container->alias('session.web', 'session.web.administrator')->alias('session', 
     ->alias(Joomla\Session\SessionInterface::class, 'session.web.administrator');
 $app = $container->get(AdministratorApplication::class);
 Factory::$application = $app;
+$app->loadLanguage($container->get(LanguageFactoryInterface::class)->createLanguage('en-GB', false));
 $app->createExtensionNamespaceMap();
 $db = $container->get(DatabaseInterface::class);
 $adminId = (int) $db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id = 8')->loadResult();

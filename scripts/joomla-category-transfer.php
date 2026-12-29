@@ -14,6 +14,7 @@ require JPATH_BASE . '/includes/framework.php';
 use CB\Component\Contentbuilderng\Administrator\Service\FormCategoryService;
 use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\Table\Category;
 use Joomla\CMS\User\User;
 use Joomla\Database\DatabaseInterface;
@@ -23,6 +24,7 @@ $container->alias('session.web', 'session.web.site')->alias('session', 'session.
     ->alias(Joomla\Session\SessionInterface::class, 'session.web.site');
 $app = $container->get(SiteApplication::class);
 Factory::$application = $app;
+$app->loadLanguage($container->get(LanguageFactoryInterface::class)->createLanguage('en-GB', false));
 $app->createExtensionNamespaceMap();
 $app->loadIdentity(new User());
 $app->bootComponent('com_contentbuilderng');
