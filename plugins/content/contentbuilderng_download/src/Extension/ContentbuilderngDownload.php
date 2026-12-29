@@ -96,9 +96,9 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
     private function resolveUploadBase(int $elementId, string $formUploadDirectory): string
     {
         $query = $this->db->getQuery(true)
-            ->select($this->db->quoteName('options'))
-            ->from($this->db->quoteName('#__contentbuilderng_elements'))
-            ->where($this->db->quoteName('id') . ' = :id')
+            ->select('`options`')
+            ->from('`#__contentbuilderng_elements`')
+            ->where('`id` = :id')
             ->bind(':id', $elementId, \Joomla\Database\ParameterType::INTEGER);
         $this->db->setQuery($query);
 
