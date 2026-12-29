@@ -464,7 +464,9 @@ if ($showRatingControl) {
 }
 
 $wa = $app->getDocument()->getWebAssetManager();
+$wa->useScript('core');
 $wa->useStyle('com_contentbuilderng.edit');
+Text::script('COM_CONTENTBUILDERNG_CONFIRM_DELETE_MESSAGE');
 if (!empty($this->debug_mode)) {
     $wa->useStyle('com_contentbuilderng.debug-panel');
 }
@@ -505,7 +507,7 @@ PreviewColorModeHelper::registerAssets($wa, $previewColorMode);
 </form>
 <script>
     function contentbuilderng_delete() {
-        var confirmed = confirm('<?php echo Text::_('COM_CONTENTBUILDERNG_CONFIRM_DELETE_MESSAGE'); ?>');
+        var confirmed = confirm(Joomla.Text._('COM_CONTENTBUILDERNG_CONFIRM_DELETE_MESSAGE'));
         if (confirmed) {
             document.getElementById('contentbuilderng-delete-form').submit();
         }

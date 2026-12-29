@@ -46,6 +46,7 @@ $wa = $document->getWebAssetManager();
 $wa->getRegistry()->addExtensionRegistryFile('com_contentbuilderng');
 $wa->useScript('core');
 $wa->useScript('com_contentbuilderng.contentbuilderng');
+Text::script('COM_CONTENTBUILDERNG_CONFIRM_DELETE_MESSAGE');
 $wa->useStyle('com_contentbuilderng.admin-list');
 
 ?>
@@ -81,7 +82,7 @@ if ($themeJs !== '') {
         document.adminForm.submit();
     }
     function contentbuilderng_delete() {
-        const confirmed = confirm('<?php echo Text::_('COM_CONTENTBUILDERNG_CONFIRM_DELETE_MESSAGE'); ?>');
+        const confirmed = confirm(Joomla.Text._('COM_CONTENTBUILDERNG_CONFIRM_DELETE_MESSAGE'));
         if (confirmed) {
             document.getElementById('controller').value = 'edit';
             document.getElementById('view').value = 'edit';
