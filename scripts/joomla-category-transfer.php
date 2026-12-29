@@ -5,6 +5,9 @@ declare(strict_types=1);
 
 define('_JEXEC', 1);
 define('JPATH_BASE', '/var/www/html');
+$_SERVER['HTTP_HOST'] = 'localhost';
+$_SERVER['SCRIPT_NAME'] = '/index.php';
+$_SERVER['REQUEST_URI'] = '/index.php';
 require JPATH_BASE . '/includes/defines.php';
 require JPATH_BASE . '/includes/framework.php';
 
