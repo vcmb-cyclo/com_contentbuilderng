@@ -44,7 +44,7 @@ class FormTable extends Table
     /** @var mixed */
     public $tag = '';
 
-    /** Joomla category (com_contentbuilderng) the view is filed under. */
+    /** @var int|string Joomla category (com_contentbuilderng) the view is filed under. */
     public $catid = 0;
     /** @var mixed */
     public $created = null;

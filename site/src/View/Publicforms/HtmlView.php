@@ -17,6 +17,7 @@ namespace CB\Component\Contentbuilderng\Site\View\PublicForms;
 \defined('_JEXEC') or die('Restricted access');
 
 use Joomla\CMS\HTML\HTMLHelper;
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\View\Contentbuilderng\HtmlView as BaseHtmlView;
 use CB\Component\Contentbuilderng\Site\Model\PublicformsModel;
 
@@ -75,7 +76,7 @@ class HtmlView extends BaseHtmlView
         $lists['order'] = $state->get('forms_filter_order') ?? '`name`';
         $lists['state'] = HTMLHelper::_('grid.state', $state->get('forms_filter_state') ?? '');
         $lists['limitstart'] = $state->get('limitstart') ?? 0;
-        $lists['filter_category'] = (int) ($state->get('forms_filter_category') ?? 0);
+        $lists['filter_category'] = CastHelper::toInt($state->get('forms_filter_category') ?? 0);
 
         $ordering = ($lists['order'] == 'ordering');
 

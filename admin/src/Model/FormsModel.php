@@ -127,7 +127,7 @@ class FormsModel extends ListModel
             }
         }
 
-        $this->setState('filter.category', max(0, (int) $filterCategory));
+        $this->setState('filter.category', max(0, CastHelper::toInt($filterCategory)));
     }
 
     private function loadUserProfileValue(int $userId, string $profileKey): string
@@ -207,7 +207,7 @@ class FormsModel extends ListModel
         }
 
         // Category filter.
-        $filterCategory = (int) $this->getState('filter.category');
+        $filterCategory = CastHelper::toInt($this->getState('filter.category'));
         if ($filterCategory > 0) {
             $query->where($db->quoteName('a.catid') . ' = ' . $filterCategory);
         }
@@ -329,6 +329,9 @@ class FormsModel extends ListModel
      */
     public function getCategories(): array
     {
-        return HTMLHelper::_('category.options', 'com_contentbuilderng');
+        /** @var array<int, object> $categories */
+        $categories = HTMLHelper::_('category.options', 'com_contentbuilderng');
+
+        return $categories;
     }
 }
