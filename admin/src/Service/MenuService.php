@@ -4,6 +4,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\Database\DatabaseInterface;
 
 class MenuService
@@ -14,8 +15,8 @@ class MenuService
     }
 
     /**
-     * @param mixed $contentbuilderngFormId
-     * @param mixed $name
+     * @param int $contentbuilderngFormId
+     * @param string $name
      * @param mixed $update
      */
     public function createBackendMenuItem($contentbuilderngFormId, $name, $update): void
@@ -24,8 +25,8 @@ class MenuService
     }
 
     /**
-     * @param mixed $contentbuilderngFormId
-     * @param mixed $name
+     * @param int $contentbuilderngFormId
+     * @param string $name
      * @param mixed $update
      */
     public function createBackendMenuItem15($contentbuilderngFormId, $name, $update): void
@@ -108,7 +109,7 @@ class MenuService
                         $db->quote('com_contentbuilderng'),
                         $db->quote('media/com_contentbuilderng/images/logo_icon_cb.png'),
                         1,
-                        (int) $parentId,
+                        CastHelper::toInt($parentId),
                     ]));
             } else {
                 $query = $db->getQuery(true)
@@ -116,7 +117,7 @@ class MenuService
                     ->set([
                         $db->quoteName('name') . ' = ' . $db->quote($name),
                         $db->quoteName('admin_menu_alt') . ' = ' . $db->quote($name),
-                        $db->quoteName('parent') . ' = ' . (int) $parentId,
+                        $db->quoteName('parent') . ' = ' . CastHelper::toInt($parentId),
                     ])
                     ->where($db->quoteName('id') . ' = ' . (int) $menuitem);
             }
@@ -126,8 +127,8 @@ class MenuService
     }
 
     /**
-     * @param mixed $contentbuilderngFormId
-     * @param mixed $name
+     * @param int $contentbuilderngFormId
+     * @param string $name
      * @param mixed $update
      */
     public function createBackendMenuItem16($contentbuilderngFormId, $name, $update): void
@@ -233,7 +234,7 @@ class MenuService
                     ordering, level, component_id, client_id, img,lft,rgt
                 )
                 values (
-                    " . $db->quote($name) . ", " . $db->quote($name) . ", 'main', " . (int) $parentId . ",
+                    " . $db->quote($name) . ", " . $db->quote($name) . ", 'main', " . CastHelper::toInt($parentId) . ",
                     'index.php?option=com_contentbuilderng&task=list.display&id=" . (int) $contentbuilderngFormId . "',
                     '0', 1, " . (int) $result . ", 1, 'media/com_contentbuilderng/images/logo_icon_cb.png',
                     ( Select mlftrgt From (Select max(mlft.rgt)+1 As mlftrgt From #__menu As mlft) As tbone), ( Select mrgtrgt From (Select max(mrgt.rgt)+2 As mrgtrgt From #__menu As mrgt) As filet)
@@ -262,7 +263,7 @@ class MenuService
                 ->set([
                     $db->quoteName('title') . ' = ' . $db->quote($name),
                     $db->quoteName('alias') . ' = ' . $db->quote($name),
-                    $db->quoteName('parent_id') . ' = ' . (int) $parentId,
+                    $db->quoteName('parent_id') . ' = ' . CastHelper::toInt($parentId),
                 ])
                 ->where($db->quoteName('id') . ' = ' . (int) $menuitem);
             $db->setQuery($query);
@@ -271,8 +272,8 @@ class MenuService
     }
 
     /**
-     * @param mixed $contentbuilderngFormId
-     * @param mixed $name
+     * @param int $contentbuilderngFormId
+     * @param string $name
      * @param mixed $update
      */
     public function createBackendMenuItem3($contentbuilderngFormId, $name, $update): void
@@ -378,7 +379,7 @@ class MenuService
                     level, component_id, client_id, img,lft,rgt
                 )
                 values (
-                    '',''," . $db->quote($name) . ", " . $db->quote($name) . ", 'main', 'component', " . (int) $parentId . ",
+                    '',''," . $db->quote($name) . ", " . $db->quote($name) . ", 'main', 'component', " . CastHelper::toInt($parentId) . ",
                     'index.php?option=com_contentbuilderng&task=list.display&id=" . (int) $contentbuilderngFormId . "',
                     1, " . (int) $result . ", 1, 'media/com_contentbuilderng/images/logo_icon_cb.png',
                     ( Select mlftrgt From (Select max(mlft.rgt)+1 As mlftrgt From #__menu As mlft) As tbone), ( Select mrgtrgt From (Select max(mrgt.rgt)+2 As mrgtrgt From #__menu As mrgt) As filet)
@@ -407,7 +408,7 @@ class MenuService
                 ->set([
                     $db->quoteName('title') . ' = ' . $db->quote($name),
                     $db->quoteName('alias') . ' = ' . $db->quote($name),
-                    $db->quoteName('parent_id') . ' = ' . (int) $parentId,
+                    $db->quoteName('parent_id') . ' = ' . CastHelper::toInt($parentId),
                 ])
                 ->where($db->quoteName('id') . ' = ' . (int) $menuitem);
             $db->setQuery($query);

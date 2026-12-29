@@ -4,6 +4,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\FormSourceFactory;
 use CB\Component\Contentbuilderng\Administrator\Helper\PackedDataHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\StorageColumnTypeHelper;
@@ -134,7 +135,7 @@ class FormSupportService
         $messages = [];
         foreach ($lockedTemplates as $column => $template) {
             try {
-                $regenerated = (string) $this->{$template['generator']}($formId, $sourceForm, $themePlugin);
+                $regenerated = CastHelper::toString($this->{$template['generator']}($formId, $sourceForm, $themePlugin));
                 if (trim($regenerated) === '') {
                     throw new \RuntimeException(Text::sprintf('COM_CONTENTBUILDERNG_DETAILS_SAMPLE_EMPTY', $themePlugin));
                 }
@@ -180,7 +181,7 @@ class FormSupportService
     {
         [$sourceForm, $themePlugin, $formName] = $this->resolveFormForTemplateRegeneration($formId);
 
-        $editableTemplate = (string) $this->createEditableSample($formId, $sourceForm, $themePlugin);
+        $editableTemplate = CastHelper::toString($this->createEditableSample($formId, $sourceForm, $themePlugin));
 
         if (trim($editableTemplate) === '') {
             throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_AUDIT_EDITABLE_TEMPLATE_REPAIR_EMPTY'));
@@ -205,7 +206,7 @@ class FormSupportService
     {
         [$sourceForm, $themePlugin, $formName] = $this->resolveFormForTemplateRegeneration($formId);
 
-        $detailsTemplate = (string) $this->createDetailsSample($formId, $sourceForm, $themePlugin);
+        $detailsTemplate = CastHelper::toString($this->createDetailsSample($formId, $sourceForm, $themePlugin));
 
         if (trim($detailsTemplate) === '') {
             throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_AUDIT_DETAILS_TEMPLATE_REPAIR_EMPTY'));
@@ -422,7 +423,7 @@ class FormSupportService
         $query = $db->getQuery(true)
             ->select([$db->quoteName('reference_id'), $db->quoteName('label')])
             ->from($db->quoteName('#__contentbuilderng_elements'))
-            ->where($db->quoteName('form_id') . ' = ' . (int) $formId);
+            ->where($db->quoteName('form_id') . ' = ' . CastHelper::toInt($formId));
         $db->setQuery($query);
         $existingRows = (array) $db->loadAssocList();
         $existingByReference = [];
@@ -454,7 +455,7 @@ class FormSupportService
             $query = $db->getQuery(true)
                 ->select($db->quoteName(['id', 'type', 'change_type', 'options']))
                 ->from($db->quoteName('#__contentbuilderng_elements'))
-                ->where($db->quoteName('form_id') . ' = ' . (int) $formId)
+                ->where($db->quoteName('form_id') . ' = ' . CastHelper::toInt($formId))
                 ->where($db->quoteName('reference_id') . ' = ' . $db->quote($referenceId));
             $db->setQuery($query);
             $assoc = $db->loadAssoc();
@@ -463,7 +464,7 @@ class FormSupportService
                 $orderingQuery = $db->getQuery(true)
                     ->select('MAX(' . $db->quoteName('ordering') . ') + 1')
                     ->from($db->quoteName('#__contentbuilderng_elements'))
-                    ->where($db->quoteName('form_id') . ' = ' . (int) $formId);
+                    ->where($db->quoteName('form_id') . ' = ' . CastHelper::toInt($formId));
                 $db->setQuery($orderingQuery);
                 $ordering = $db->loadResult();
 
@@ -472,7 +473,7 @@ class FormSupportService
                     ->columns($db->quoteName(['label', 'form_id', 'reference_id', 'type', 'options', 'list_include', 'search_include', 'ordering']))
                     ->values(implode(',', [
                         $db->quote($title),
-                        $db->quote($formId),
+                        $db->quote(CastHelper::toString($formId)),
                         $db->quote($referenceId),
                         $db->quote((string) ($editableTypes[(string) $referenceId] ?? 'text')),
                         $db->quote(PackedDataHelper::encodePackedData($options)),
@@ -498,7 +499,7 @@ class FormSupportService
                         ->update($db->quoteName('#__contentbuilderng_elements'))
                         ->set($db->quoteName('type') . ' = ' . $db->quote($expectedType))
                         ->where($db->quoteName('id') . ' = ' . $elementId)
-                        ->where($db->quoteName('form_id') . ' = ' . (int) $formId);
+                        ->where($db->quoteName('form_id') . ' = ' . CastHelper::toInt($formId));
                     $db->setQuery($updateTypeQuery);
                     $db->execute();
                 }
@@ -510,7 +511,7 @@ class FormSupportService
         if ($removeMissing && $ids !== []) {
             $deleteQuery = $db->getQuery(true)
                 ->delete($db->quoteName('#__contentbuilderng_elements'))
-                ->where($db->quoteName('form_id') . ' = ' . (int) $formId)
+                ->where($db->quoteName('form_id') . ' = ' . CastHelper::toInt($formId))
                 ->where($db->quoteName('reference_id') . ' NOT IN (' . implode(',', $ids) . ')');
             $db->setQuery($deleteQuery);
             $db->execute();
@@ -588,7 +589,7 @@ class FormSupportService
      */
     public function getForms($type): array
     {
-        $type = trim((string) $type);
+        $type = trim(CastHelper::toString($type));
 
         if ($type === '') {
             return [];
@@ -648,7 +649,7 @@ class FormSupportService
 
         uasort(
             $forms,
-            static fn(mixed $a, mixed $b): int => strnatcasecmp((string) $a, (string) $b)
+            static fn(mixed $a, mixed $b): int => strnatcasecmp(CastHelper::toString($a), CastHelper::toString($b))
         );
 
         return $forms;

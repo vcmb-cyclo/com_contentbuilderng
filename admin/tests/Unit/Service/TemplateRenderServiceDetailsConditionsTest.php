@@ -50,11 +50,11 @@ final class TemplateRenderServiceDetailsConditionsTest extends TestCase
             $this->source
         );
         self::assertStringContainsString(
-            '$this->debugFieldNamePrefix((int) $contentbuilderngFormId, (string) $key, (string) ($result[\'type\'] ?? \'\')) . (string) $item[\'label\']',
+            '$this->debugFieldNamePrefix(CastHelper::toInt($contentbuilderngFormId), (string) $key, (string) ($result[\'type\'] ?? \'\')) . CastHelper::toString($item[\'label\'])',
             $this->source
         );
         self::assertStringContainsString(
-            '$template = $this->replaceTemplateFieldToken($template, (string) $key, \'value\', (string) $item[\'value\']);',
+            '$template = $this->replaceTemplateFieldToken($template, (string) $key, \'value\', CastHelper::toString($item[\'value\']));',
             $this->source
         );
     }

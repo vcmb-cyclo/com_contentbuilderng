@@ -13,6 +13,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
 
@@ -312,7 +313,7 @@ final class MigrationService
      */
     public static function modernizeClassicListMenu(array $row): ?array
     {
-        $link = (string) ($row['link'] ?? '');
+        $link = CastHelper::toString($row['link'] ?? '');
         $queryString = (string) (parse_url(str_replace('&amp;', '&', $link), PHP_URL_QUERY) ?? '');
         parse_str($queryString, $query);
 
@@ -329,7 +330,7 @@ final class MigrationService
         $fragment = (string) (parse_url($link, PHP_URL_FRAGMENT) ?? '');
         $modernLink = $path . '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986)
             . ($fragment !== '' ? '#' . $fragment : '');
-        $rawParams = trim((string) ($row['params'] ?? ''));
+        $rawParams = trim(CastHelper::toString($row['params'] ?? ''));
         $params = $rawParams === '' ? [] : json_decode($rawParams, true);
 
         if (!is_array($params)) {
@@ -372,8 +373,8 @@ final class MigrationService
         }
 
         return [
-            'id' => (int) ($row['id'] ?? 0),
-            'title' => (string) ($row['title'] ?? ''),
+            'id' => CastHelper::toInt($row['id'] ?? 0),
+            'title' => CastHelper::toString($row['title'] ?? ''),
             'link' => $modernLink,
             'params' => $encodedParams,
             'hadLegacyConfiguration' => $hadLegacyConfiguration,
@@ -386,7 +387,7 @@ final class MigrationService
             return $value !== [];
         }
 
-        return trim((string) ($value ?? '')) !== '';
+        return trim(CastHelper::toString($value ?? '')) !== '';
     }
 
     public function repairLegacyMenuTitleKeys(): void
@@ -487,8 +488,18 @@ final class MigrationService
         ($this->logger)($message, $priority);
     }
 
+    /**
+     * @template T
+     * @template F = null
+     * @param callable(): T $callback
+     * @param F $fallback
+     * @return T|F
+     */
     private function safe(callable $callback, mixed $fallback = null): mixed
     {
-        return ($this->safeRunner)($callback, $fallback);
+        /** @var T|F $result */
+        $result = ($this->safeRunner)($callback, $fallback);
+
+        return $result;
     }
 }

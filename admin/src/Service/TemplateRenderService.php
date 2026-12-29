@@ -4,6 +4,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\TemplatePrepareHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\PackedDataHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\StorageColumnTypeHelper;
@@ -167,7 +168,7 @@ class TemplateRenderService
     /**
      * @param mixed $referenceId
      * @param mixed $type
-     * @return mixed
+     * @return \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng|null
      */
     private function getForm($type, $referenceId)
     {
@@ -576,7 +577,7 @@ class TemplateRenderService
      * provide one, e.g. BreezingForms), then a best-effort match against the
      * flattened, comma-joined stored value.
      * @param mixed $defaultValue
-     * @param mixed $elementReferenceId
+     * @param int|string $elementReferenceId
      * @param array<mixed> $failedValues
      * @param array<mixed> $groupDefinition
      * @param array<string, mixed> $item
@@ -593,20 +594,20 @@ class TemplateRenderService
         ?array $sourceDefaultValues = null
     ): array {
         if ($failedValues !== null && isset($failedValues[$elementReferenceId]) && is_array($failedValues[$elementReferenceId])) {
-            return array_map(static fn($failedValue): string => trim((string) $failedValue), $failedValues[$elementReferenceId]);
+            return array_map(static fn($failedValue): string => trim(CastHelper::toString($failedValue)), $failedValues[$elementReferenceId]);
         }
 
         if ($hasRecords && isset($item['values']) && is_array($item['values'])) {
-            return array_map(static fn($v): string => trim((string) $v), $item['values']);
+            return array_map(static fn($v): string => trim(CastHelper::toString($v)), $item['values']);
         }
 
-        if (!$hasRecords && trim((string) $defaultValue) === '' && $sourceDefaultValues !== null) {
-            return array_map(static fn($value): string => trim((string) $value), $sourceDefaultValues);
+        if (!$hasRecords && trim(CastHelper::toString($defaultValue)) === '' && $sourceDefaultValues !== null) {
+            return array_map(static fn($value): string => trim(CastHelper::toString($value)), $sourceDefaultValues);
         }
 
         return $this->matchSelectedGroupValues(
             array_map('strval', array_keys($groupDefinition)),
-            (string) ($hasRecords ? $item['value'] : $defaultValue)
+            CastHelper::toString($hasRecords ? $item['value'] : $defaultValue)
         );
     }
 
@@ -623,7 +624,7 @@ class TemplateRenderService
         }
 
         $selectedValues = $exactValues !== null
-            ? array_values(array_unique(array_map(static fn($v): string => trim((string) $v), $exactValues)))
+            ? array_values(array_unique(array_map(static fn($v): string => trim(CastHelper::toString($v)), $exactValues)))
             : $this->matchSelectedGroupValues(array_map('strval', array_keys($groupDefinition)), $value);
         if ($elementType === 'select') {
             $selectedLabels = [];
@@ -697,8 +698,9 @@ class TemplateRenderService
         $dispatcher = $this->getDispatcher();
         $textUtilityService = $this->getTextUtilityService();
 
+        /** @var \stdClass $item */
         foreach ($items as $item) {
-            foreach ($item as $key => $value) {
+            foreach (get_object_vars($item) as $key => $value) {
                 if (!isset($wrapperMap[$key])) {
                     continue;
                 }
@@ -717,8 +719,7 @@ class TemplateRenderService
                     $this->importContentPluginsForWrapper($w);
                     $templateBody = (string) end($w);
 
-                    $article->text = trim($templateBody) ? trim($templateBody) : $value;
-                    $article->text = str_replace('{value_inline}', $value, $article->text);
+                    $article->text = str_replace('{value_inline}', CastHelper::toString($value), trim($templateBody) ? trim($templateBody) : CastHelper::toString($value));
                     $recc = new \stdClass();
                     $recc->recName = $wrapper['label'];
                     $recc->recValue = $value;
@@ -817,7 +818,7 @@ class TemplateRenderService
                         str_replace(
                             array('{CBSite}', '{cbsite}', JPATH_SITE),
                             Uri::getInstance()->getScheme() . '://' . Uri::getInstance()->getHost() . (Uri::getInstance()->getPort() == 80 ? '' : ':' . Uri::getInstance()->getPort()) . Uri::root(true),
-                            $value ?? ''
+                            CastHelper::toString($value)
                         ),
                         $item->$key
                     );
@@ -882,9 +883,10 @@ class TemplateRenderService
             return '';
         }
 
+        /** @var array<string, string>|null $_template */
         static $_template;
 
-        $hash = md5($contentbuilderngFormId . $recordId . implode(',', $elementsAllowed));
+        $hash = md5(CastHelper::toString($contentbuilderngFormId) . CastHelper::toString($recordId) . implode(',', array_map(CastHelper::toString(...), $elementsAllowed)));
 
         if (is_array($_template) && isset($_template[$hash])) {
             return $_template[$hash];
@@ -907,7 +909,7 @@ class TemplateRenderService
                 $db->quoteName('registration_password_repeat_field'),
             ])
             ->from($db->quoteName('#__contentbuilderng_forms'))
-            ->where($db->quoteName('id') . ' = ' . (int) $contentbuilderngFormId);
+            ->where($db->quoteName('id') . ' = ' . CastHelper::toInt($contentbuilderngFormId));
         $db->setQuery($query);
         $result = $db->loadAssoc();
 
@@ -918,6 +920,10 @@ class TemplateRenderService
                 : [];
             $user = null;
             if ($result['act_as_registration']) {
+                if ($form === null) {
+                    throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_FORM_NOT_FOUND'), 404);
+                }
+
                 $meta = $form->getRecordMetadata($recordId);
                 $query = $db->getQuery(true)
                     ->select('*')
@@ -939,7 +945,7 @@ class TemplateRenderService
                     $db->quoteName('options'),
                 ])
                 ->from($db->quoteName('#__contentbuilderng_elements'))
-                ->where($db->quoteName('form_id') . ' = ' . (int) $contentbuilderngFormId);
+                ->where($db->quoteName('form_id') . ' = ' . CastHelper::toInt($contentbuilderngFormId));
             $db->setQuery($query);
             $labels_ = $db->loadAssocList();
 
@@ -952,27 +958,29 @@ class TemplateRenderService
             }
 
             $template = $this->normalizeTemplateMarkers((string) $result['details_template']);
+            /** @var array<int|string, array<string, mixed>> $items */
             $items = array();
             $hasLabels = count($labels);
             $seenElementIds = array();
 
+            /** @var object{recElementId: int|string, recName: string, recTitle: string, recValue: float|int|string|null, recValues?: array<mixed>|null}&\stdClass $item */
             foreach ($record as $item) {
                 if (!in_array($item->recElementId, $elementsAllowed)) {
                     continue;
                 }
 
-                $this->addCaseMismatchWarnings((int) $contentbuilderngFormId, $template, (string) $item->recName);
+                $this->addCaseMismatchWarnings(CastHelper::toInt($contentbuilderngFormId), $template, (string) $item->recName);
                 $seenElementIds[(string) $item->recElementId] = true;
                 $items[$item->recName] = array();
-                $items[$item->recName]['label'] = $hasLabels ? $labels[$item->recElementId] : $item->recTitle;
+                $items[$item->recName]['label'] = $labels[$item->recElementId] ?? $item->recTitle;
 
                 if ($result['act_as_registration'] && $user !== null) {
                     if ($result['registration_name_field'] == $item->recElementId) {
-                        $item->recValue = $user->name;
+                        $item->recValue = CastHelper::toString($user->name);
                     } elseif ($result['registration_username_field'] == $item->recElementId) {
-                        $item->recValue = $user->username;
+                        $item->recValue = CastHelper::toString($user->username);
                     } elseif ($result['registration_email_field'] == $item->recElementId) {
-                        $item->recValue = $user->email;
+                        $item->recValue = CastHelper::toString($user->email);
                     } elseif ($result['registration_email_repeat_field'] == $item->recElementId || $result['registration_password_field'] == $item->recElementId || $result['registration_password_repeat_field'] == $item->recElementId) {
                         $item->recValue = '';
                     }
@@ -1008,7 +1016,7 @@ class TemplateRenderService
                         continue;
                     }
 
-                    $this->addCaseMismatchWarnings((int) $contentbuilderngFormId, $template, (string) $name);
+                    $this->addCaseMismatchWarnings(CastHelper::toInt($contentbuilderngFormId), $template, (string) $name);
                     $items[$name] = [
                         'id' => $elementId,
                         'label' => $hasLabels ? ($labels[$elementId] ?? ($elementLabels[$elementId] ?? $name)) : ($elementLabels[$elementId] ?? $name),
@@ -1018,11 +1026,11 @@ class TemplateRenderService
                 }
             }
 
-            $template = $this->removeUnknownTemplateMarkers((int) $contentbuilderngFormId, $template, array_keys($items));
-            $this->addUnclosedHideIfEmptyWarnings((int) $contentbuilderngFormId, $template);
+            $template = $this->removeUnknownTemplateMarkers(CastHelper::toInt($contentbuilderngFormId), $template, array_keys($items));
+            $this->addUnclosedHideIfEmptyWarnings(CastHelper::toInt($contentbuilderngFormId), $template);
 
             foreach ($items as $key => $item) {
-                $rawValue = $item['raw_value'];
+                $rawValue = CastHelper::toString($item['raw_value'] ?? '');
                 $template = $this->applyDetailsHideIfEmpty($template, (string) $key, $rawValue);
                 $template = $this->applyDetailsHideIfMatches($template, (string) $key, $rawValue);
             }
@@ -1030,16 +1038,18 @@ class TemplateRenderService
             $template = (string) preg_replace("/\\{hide-if-matches\\s+([^}]*)\\}(.*?)\\{\\/hide-if-matches\\}/is", '$2', $template);
 
             $item = null;
+            /** @var array<int|string, array<string, mixed>> $rawItems */
             $rawItems = $items;
             $textUtilityService = $this->getTextUtilityService();
             foreach ($items as $key => $item) {
                 if (!isset($item['label']) || !isset($item['id'])) {
                     continue;
                 }
-                $items[$key]['label'] = htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8');
-                $items[$key]['value'] = isset($renderedGroupFields[$item['id']])
+                $items[$key]['label'] = htmlspecialchars(CastHelper::toString($item['label']), ENT_QUOTES, 'UTF-8');
+                $itemId = CastHelper::toString($item['id']);
+                $items[$key]['value'] = isset($renderedGroupFields[$itemId])
                     ? $item['value']
-                    : (isset($allowHtml[$item['id']])
+                    : (isset($allowHtml[$itemId])
                     ? $textUtilityService->cleanString($item['value'])
                     : nl2br($textUtilityService->allhtmlspecialchars($this->callContentbuilderngHelper('cbinternal', $item['value']))));
             }
@@ -1062,12 +1072,12 @@ class TemplateRenderService
                     $template,
                     (string) $key,
                     'label',
-                    $this->debugFieldNamePrefix((int) $contentbuilderngFormId, (string) $key, (string) ($result['type'] ?? '')) . (string) $item['label']
+                    $this->debugFieldNamePrefix(CastHelper::toInt($contentbuilderngFormId), (string) $key, (string) ($result['type'] ?? '')) . CastHelper::toString($item['label'])
                 );
-                $template = $this->replaceTemplateFieldToken($template, (string) $key, 'value', (string) $item['value']);
+                $template = $this->replaceTemplateFieldToken($template, (string) $key, 'value', CastHelper::toString($item['value']));
                 $template = (string) preg_replace(
                     '/\\{webpath\\s+' . preg_quote((string) $key, '/') . '\\}/i',
-                    str_replace(['\\', '$'], ['\\\\', '\\$'], str_replace(array('{CBSite}', '{cbsite}', JPATH_SITE), Uri::getInstance()->getScheme() . '://' . Uri::getInstance()->getHost() . (Uri::getInstance()->getPort() == 80 ? '' : ':' . Uri::getInstance()->getPort()) . Uri::root(true), $rawItems[$key]['value'] ?? '')),
+                    str_replace(['\\', '$'], ['\\\\', '\\$'], str_replace(array('{CBSite}', '{cbsite}', JPATH_SITE), Uri::getInstance()->getScheme() . '://' . Uri::getInstance()->getHost() . (Uri::getInstance()->getPort() == 80 ? '' : ':' . Uri::getInstance()->getPort()) . Uri::root(true), CastHelper::toString($rawItems[$key]['value'] ?? ''))),
                     $template
                 );
             }
@@ -1093,9 +1103,10 @@ class TemplateRenderService
      */
     public function getEmailTemplate($contentbuilderngFormId, $recordId, array $record, array $elementsAllowed, $isAdmin)
     {
+        /** @var array<string, string>|null $_template */
         static $_template;
 
-        $hash = md5(($isAdmin ? 'admin' : 'user') . $contentbuilderngFormId . $recordId . implode(',', $elementsAllowed));
+        $hash = md5(($isAdmin ? 'admin' : 'user') . $contentbuilderngFormId . CastHelper::toString($recordId) . implode(',', array_map(CastHelper::toString(...), $elementsAllowed)));
 
         if (is_array($_template) && isset($_template[$hash])) {
             return $_template[$hash];
@@ -1125,6 +1136,10 @@ class TemplateRenderService
             $user = null;
             if ($result['act_as_registration']) {
                 $form = $this->getForm($result['type'], $result['reference_id']);
+                if ($form === null) {
+                    throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_FORM_NOT_FOUND'), 404);
+                }
+
                 $meta = $form->getRecordMetadata($recordId);
                 $query = $db->getQuery(true)
                     ->select('*')
@@ -1160,22 +1175,22 @@ class TemplateRenderService
             $template = (string) ($isAdmin ? $result['email_admin_template'] : $result['email_template']);
             $html = $isAdmin ? $result['email_admin_html'] : $result['email_html'];
             $items = array();
-            $hasLabels = count($labels);
 
+            /** @var object{recElementId: int|string, recName: string, recTitle: string, recValue: float|int|string|null, recValues?: array<mixed>|null}&\stdClass $item */
             foreach ($record as $item) {
                 if (!in_array($item->recElementId, $elementsAllowed)) {
                     continue;
                 }
 
                 $items[$item->recName] = array();
-                $items[$item->recName]['label'] = $hasLabels ? $labels[$item->recElementId] : $item->recTitle;
+                $items[$item->recName]['label'] = $labels[$item->recElementId] ?? $item->recTitle;
                 if ($result['act_as_registration'] && $user !== null) {
                     if ($result['registration_name_field'] == $item->recElementId) {
-                        $item->recValue = $user->name;
+                        $item->recValue = CastHelper::toString($user->name);
                     } elseif ($result['registration_username_field'] == $item->recElementId) {
-                        $item->recValue = $user->username;
+                        $item->recValue = CastHelper::toString($user->username);
                     } elseif ($result['registration_email_field'] == $item->recElementId) {
-                        $item->recValue = $user->email;
+                        $item->recValue = CastHelper::toString($user->email);
                     }
                 }
 
@@ -1187,7 +1202,7 @@ class TemplateRenderService
                 preg_match_all($regex2, $template, $matches);
 
                 if (isset($matches[2]) && in_array($item->recValue, $matches[2])) {
-                    $regex3 = "/([\{]hide-if-matches " . $item->recName . " " . trim($item->recValue) . "[\}])(.*)([\{][\/]-if-matches[\}])/isU";
+                    $regex3 = "/([\{]hide-if-matches " . $item->recName . " " . trim((string) $item->recValue) . "[\}])(.*)([\{][\/]-if-matches[\}])/isU";
                     $template = (string) preg_replace($regex3, "", $template);
                 }
 
@@ -1202,18 +1217,21 @@ class TemplateRenderService
             $regex3 = "/([\{]hide-if-matches (.*) (.*)[\}])(.*)([\{][\/]-if-matches[\}])/isU";
             $template = (string) preg_replace($regex3, '$4', $template);
 
-            $template = str_replace(array('{RECORD_ID}', '{record_id}'), $recordId, $template);
+            $template = str_replace(array('{RECORD_ID}', '{record_id}'), CastHelper::toString($recordId), $template);
             $template = str_replace(array('{USER_ID}', '{user_id}'), (string) $this->getCurrentUserId(), $template);
             $template = str_replace(array('{USERNAME}', '{username}'), $this->getCurrentUsername(), $template);
             $template = str_replace(array('{USER_FULL_NAME}', '{user_full_name}'), $this->getCurrentUserFullName(), $template);
             $template = str_replace(array('{VIEW_NAME}', '{view_name}'), (string) $result['name'], $template);
             $template = str_replace(array('{VIEW_ID}', '{view_id}'), (string) $contentbuilderngFormId, $template);
-            $template = str_replace(array('{IP}', '{ip}'), $_SERVER['REMOTE_ADDR'], $template);
+            $template = str_replace(array('{IP}', '{ip}'), CastHelper::toString($_SERVER['REMOTE_ADDR']), $template);
 
             foreach ($items as $key => $item) {
-                $template = str_replace('{' . $key . ':label}', $html ? htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8') : $item['label'], $template);
-                $template = str_replace('{' . $key . ':value}', isset($allowHtml[$item['id']]) && $html ? ($this->callContentbuilderngHelper('is_internal_path', $item['value']) ? basename($item['value']) : $item['value']) : nl2br(strip_tags(($this->callContentbuilderngHelper('is_internal_path', $item['value']) ? basename($item['value']) : $item['value']))), $template);
-                $template = str_replace('{webpath ' . $key . '}', str_replace(array('{CBSite}', '{cbsite}', JPATH_SITE), Uri::getInstance()->getScheme() . '://' . Uri::getInstance()->getHost() . (Uri::getInstance()->getPort() == 80 ? '' : ':' . Uri::getInstance()->getPort()) . Uri::root(true), $item['value']), $template);
+                $itemLabel = CastHelper::toString($item['label']);
+                $itemValue = CastHelper::toString($item['value']);
+                $displayValue = $this->callContentbuilderngHelper('is_internal_path', $itemValue) ? basename($itemValue) : $itemValue;
+                $template = str_replace('{' . $key . ':label}', $html ? htmlspecialchars($itemLabel, ENT_QUOTES, 'UTF-8') : $itemLabel, $template);
+                $template = str_replace('{' . $key . ':value}', isset($allowHtml[$item['id']]) && $html ? $displayValue : nl2br(strip_tags($displayValue)), $template);
+                $template = str_replace('{webpath ' . $key . '}', str_replace(array('{CBSite}', '{cbsite}', JPATH_SITE), Uri::getInstance()->getScheme() . '://' . Uri::getInstance()->getHost() . (Uri::getInstance()->getPort() == 80 ? '' : ':' . Uri::getInstance()->getPort()) . Uri::root(true), $itemValue), $template);
             }
 
             $_template[$hash] = $template;
@@ -1239,6 +1257,7 @@ class TemplateRenderService
 
         $failedValuesKey = 'com_contentbuilderng.' . $contentbuilderngFormId . '.cb_failed_values';
         $failedValues = $session->get($failedValuesKey);
+        $failedValues = is_array($failedValues) ? $failedValues : null;
 
         if ($failedValues !== null) {
             $session->remove($failedValuesKey);
@@ -1279,6 +1298,10 @@ class TemplateRenderService
         if ($result['act_as_registration']) {
             if ($recordId) {
                 $form = $this->getForm($result['type'], $result['reference_id']);
+                if ($form === null) {
+                    throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_FORM_NOT_FOUND'), 404);
+                }
+
                 $meta = $form->getRecordMetadata($recordId);
                 $query = $db->getQuery(true)
                     ->select('*')
@@ -1316,13 +1339,13 @@ class TemplateRenderService
             }
         }
 
-        $hasLabels = count($labels);
         $formType = $result['type'];
         $formReferenceId = $result['reference_id'];
         $form = $this->getForm($formType, $formReferenceId);
         $template = (string) $result['editable_template'];
         $items = array();
 
+        /** @var object{recElementId: int|string, recName: string, recTitle: string, recValue: float|int|string|null, recValues?: array<mixed>|null}&\stdClass $item */
         foreach ($record as $item) {
             if (!in_array($item->recElementId, $elementsAllowed)) {
                 continue;
@@ -1330,15 +1353,15 @@ class TemplateRenderService
 
             $items[$item->recName] = array();
             $items[$item->recName]['id'] = $item->recElementId;
-            $items[$item->recName]['label'] = $hasLabels ? $labels[$item->recElementId] : $item->recTitle;
+            $items[$item->recName]['label'] = $labels[$item->recElementId] ?? $item->recTitle;
 
             if ($result['act_as_registration'] && $user !== null) {
                 if ($result['registration_name_field'] == $item->recElementId) {
-                    $item->recValue = $user->name;
+                    $item->recValue = CastHelper::toString($user->name);
                 } elseif ($result['registration_username_field'] == $item->recElementId) {
-                    $item->recValue = $user->username;
+                    $item->recValue = CastHelper::toString($user->username);
                 } elseif ($result['registration_email_field'] == $item->recElementId || $result['registration_email_repeat_field'] == $item->recElementId) {
-                    $item->recValue = $user->email;
+                    $item->recValue = CastHelper::toString($user->email);
                 }
             }
             $items[$item->recName]['value'] = ($item->recValue ? $item->recValue : '');
@@ -1348,6 +1371,10 @@ class TemplateRenderService
         $hasRecords = true;
         if (!count($record)) {
             $hasRecords = false;
+            if ($form === null) {
+                throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_FORM_NOT_FOUND'), 404);
+            }
+
             $names = $form->getElementNames();
             $elementLabels = $form->getElementLabels();
             foreach ($names as $elementId => $name) {
@@ -1405,39 +1432,41 @@ class TemplateRenderService
 
         $theInitScripts = "\n" . '<script type="text/javascript">' . "\n" . '<!--' . "\n";
 
+        /** @var array<int|string, array<string, mixed>> $items */
         foreach ($items as $key => $item) {
-            $hideIfEmptyValue = $failedValues !== null && isset($failedValues[$item['id']])
-                ? $failedValues[$item['id']]
+            $itemId = CastHelper::toString($item['id']);
+            $hideIfEmptyValue = $failedValues !== null && isset($failedValues[$itemId])
+                ? $failedValues[$itemId]
                 : ($hasRecords ? ($item['value'] ?? '') : '');
             if (is_array($hideIfEmptyValue)) {
                 $hideIfEmptyValue = array_values(array_filter($hideIfEmptyValue, static fn($v) => $v !== null && $v !== '' && $v !== 'cbGroupMark'));
-                $hideIfEmptyValue = implode(', ', $hideIfEmptyValue);
+                $hideIfEmptyValue = implode(', ', array_map(CastHelper::toString(...), $hideIfEmptyValue));
             }
-            $template = $this->applyEditableHideIfEmpty($template, (string) $key, (string) $hideIfEmptyValue);
-            $template = $this->applyEditableHideIfMatches($template, (string) $key, (string) $hideIfEmptyValue);
+            $template = $this->applyEditableHideIfEmpty($template, (string) $key, CastHelper::toString($hideIfEmptyValue));
+            $template = $this->applyEditableHideIfMatches($template, (string) $key, CastHelper::toString($hideIfEmptyValue));
 
             $query = $db->getQuery(true)
                 ->select('*')
                 ->from($db->quoteName('#__contentbuilderng_elements'))
                 ->where($db->quoteName('published') . ' = 1')
-                ->where($db->quoteName('reference_id') . ' = ' . $db->quote($item['id']))
+                ->where($db->quoteName('reference_id') . ' = ' . $db->quote($itemId))
                 ->where($db->quoteName('form_id') . ' = ' . (int) $contentbuilderngFormId)
                 ->order($db->quoteName('ordering'));
             $db->setQuery($query);
             $element = $db->loadAssoc();
 
             if (!is_array($element) || !$element) {
-                $rawValue = ($failedValues !== null && isset($failedValues[$item['id']]))
-                    ? $failedValues[$item['id']]
+                $rawValue = ($failedValues !== null && isset($failedValues[$itemId]))
+                    ? $failedValues[$itemId]
                     : ($hasRecords ? ($item['value'] ?? '') : '');
 
                 if (is_array($rawValue)) {
                     $rawValue = array_values(array_filter($rawValue, static fn($v) => $v !== null && $v !== '' && $v !== 'cbGroupMark'));
-                    $rawValue = implode(', ', $rawValue);
+                    $rawValue = implode(', ', array_map(CastHelper::toString(...), $rawValue));
                 }
 
-                $fallbackLabel = htmlspecialchars((string) ($item['label'] ?? ''), ENT_QUOTES, 'UTF-8');
-                $fallbackValue = htmlspecialchars((string) $rawValue, ENT_QUOTES, 'UTF-8');
+                $fallbackLabel = htmlspecialchars(CastHelper::toString($item['label'] ?? ''), ENT_QUOTES, 'UTF-8');
+                $fallbackValue = htmlspecialchars(CastHelper::toString($rawValue), ENT_QUOTES, 'UTF-8');
                 $fallbackLabelHtml = $this->debugFieldNamePrefix((int) $contentbuilderngFormId, (string) $key, (string) ($result['type'] ?? '')) . '<label>' . $fallbackLabel . '</label>';
 
                 $template = $this->replaceEditableReadonlyPair($template, (string) $key, $fallbackLabelHtml, $fallbackValue);
@@ -1513,7 +1542,7 @@ class TemplateRenderService
             $normalizeScalarValue = static function ($value): string {
                 if (is_array($value)) {
                     $value = array_values(array_filter($value, static fn($v) => $v !== null && $v !== '' && $v !== 'cbGroupMark'));
-                    return implode(', ', array_map(static fn($v) => (string) $v, $value));
+                    return implode(', ', array_map(static fn($v) => CastHelper::toString($v), $value));
                 }
 
                 if ($value === null) {
@@ -1530,12 +1559,9 @@ class TemplateRenderService
                     PluginHelper::importPlugin('contentbuilderng_form_elements', $elementType);
                     $dispatcher = $this->getDispatcher();
                     $eventResult = $dispatcher->dispatch('onRenderElement', new \Joomla\CMS\Event\GenericEvent('onRenderElement', array($item, $element, $options, $failedValues, $result, $hasRecords)));
-                    $results = $eventResult->getArgument('result') ?: [];
+                    $results = (array) $eventResult->getArgument('result');
                     $dispatcher->clearListeners('onRenderElement');
-                    if (count($results)) {
-                        $results = $results[0];
-                    }
-                    $theItem = $results;
+                    $theItem = CastHelper::toString($results[0] ?? '');
                     break;
                 case '':
                 case 'text':
@@ -1548,19 +1574,19 @@ class TemplateRenderService
                     $textStyle = ($options->length ? 'width:' . $options->length . ';' : '') . $textPresentation['style'];
                     $textStyleAttribute = $textStyle !== '' ? 'style="' . $textStyle . '" ' : '';
                     $textClass = 'form-control form-control-sm' . ($textPresentation['class'] !== '' ? ' ' . $textPresentation['class'] : '');
-                    $theItem = '<div class="cbFormField cbTextField"><input class="' . $textClass . '" ' . $autocomplete . '' . ($options->readonly ? 'readonly="readonly" ' : '') . $textStyleAttribute . ($options->maxlength ? 'maxlength="' . (int) $options->maxlength . '" ' : '') . 'type="' . (isset($element['force_password']) || $options->password ? 'password' : 'text') . '" id="cb_' . $item['id'] . '" name="cb_' . $item['id'] . '" value="' . htmlspecialchars($textPresentation['value'], ENT_QUOTES, 'UTF-8') . '"/></div>';
+                    $theItem = '<div class="cbFormField cbTextField"><input class="' . $textClass . '" ' . $autocomplete . '' . ($options->readonly ? 'readonly="readonly" ' : '') . $textStyleAttribute . ($options->maxlength ? 'maxlength="' . (int) $options->maxlength . '" ' : '') . 'type="' . (isset($element['force_password']) || $options->password ? 'password' : 'text') . '" id="cb_' . $itemId . '" name="cb_' . $itemId . '" value="' . htmlspecialchars($textPresentation['value'], ENT_QUOTES, 'UTF-8') . '"/></div>';
                     break;
                 case 'number':
                     $numberValue = $normalizeScalarValue($failedValues !== null && isset($failedValues[$element['reference_id']]) ? $failedValues[$element['reference_id']] : ($hasRecords ? $item['value'] : $element['default_value']));
-                    $theItem = '<div class="cbFormField cbNumberField"><input class="form-control form-control-sm" type="number" step="1" min="' . StorageColumnTypeHelper::INT_MIN . '" max="' . StorageColumnTypeHelper::INT_MAX . '" id="cb_' . $item['id'] . '" name="cb_' . $item['id'] . '" value="' . htmlspecialchars($numberValue, ENT_QUOTES, 'UTF-8') . '"/></div>';
+                    $theItem = '<div class="cbFormField cbNumberField"><input class="form-control form-control-sm" type="number" step="1" min="' . StorageColumnTypeHelper::INT_MIN . '" max="' . StorageColumnTypeHelper::INT_MAX . '" id="cb_' . $itemId . '" name="cb_' . $itemId . '" value="' . htmlspecialchars($numberValue, ENT_QUOTES, 'UTF-8') . '"/></div>';
                     break;
                 case 'decimal':
                     $decimalValue = $normalizeScalarValue($failedValues !== null && isset($failedValues[$element['reference_id']]) ? $failedValues[$element['reference_id']] : ($hasRecords ? $item['value'] : $element['default_value']));
-                    $theItem = '<div class="cbFormField cbDecimalField"><input class="form-control form-control-sm" type="number" step="0.0001" min="-99999999999.9999" max="99999999999.9999" inputmode="decimal" id="cb_' . $item['id'] . '" name="cb_' . $item['id'] . '" value="' . htmlspecialchars($decimalValue, ENT_QUOTES, 'UTF-8') . '"/></div>';
+                    $theItem = '<div class="cbFormField cbDecimalField"><input class="form-control form-control-sm" type="number" step="0.0001" min="-99999999999.9999" max="99999999999.9999" inputmode="decimal" id="cb_' . $itemId . '" name="cb_' . $itemId . '" value="' . htmlspecialchars($decimalValue, ENT_QUOTES, 'UTF-8') . '"/></div>';
                     break;
                 case 'boolean':
                     $booleanValue = $normalizeScalarValue($failedValues !== null && isset($failedValues[$element['reference_id']]) ? $failedValues[$element['reference_id']] : ($hasRecords ? $item['value'] : $element['default_value']));
-                    $theItem = '<div class="cbFormField cbBooleanField"><select class="form-select form-select-sm" id="cb_' . $item['id'] . '" name="cb_' . $item['id'] . '">'
+                    $theItem = '<div class="cbFormField cbBooleanField"><select class="form-select form-select-sm" id="cb_' . $itemId . '" name="cb_' . $itemId . '">'
                         . '<option value="">' . htmlspecialchars(Text::_('JSELECT'), ENT_QUOTES, 'UTF-8') . '</option>'
                         . '<option value="0"' . ($booleanValue === '0' ? ' selected="selected"' : '') . '>' . htmlspecialchars(Text::_('JNO'), ENT_QUOTES, 'UTF-8') . '</option>'
                         . '<option value="1"' . ($booleanValue === '1' ? ' selected="selected"' : '') . '>' . htmlspecialchars(Text::_('JYES'), ENT_QUOTES, 'UTF-8') . '</option>'
@@ -1575,14 +1601,14 @@ class TemplateRenderService
                     $options->allow_raw = $options->allow_raw ?? false;
                     $textareaValue = $normalizeScalarValue($failedValues !== null && isset($failedValues[$element['reference_id']]) ? $failedValues[$element['reference_id']] : ($hasRecords ? $item['value'] : $element['default_value']));
                     if ($options->allow_html || $options->allow_raw) {
-                        $editor = Editor::getInstance($app->get('editor'));
-                        $theItem = '<div class="cbFormField cbTextArea">' . $editor->display('cb_' . $item['id'], htmlspecialchars($textareaValue, ENT_QUOTES, 'UTF-8'), $options->width ? $options->width : '100%', $options->height ? $options->height : '550', 75, 20) . '</div>';
+                        $editor = Editor::getInstance(CastHelper::toString($app->get('editor')));
+                        $theItem = '<div class="cbFormField cbTextArea">' . $editor->display('cb_' . $itemId, htmlspecialchars($textareaValue, ENT_QUOTES, 'UTF-8'), $options->width ? $options->width : '100%', $options->height ? $options->height : '550', 75, 20) . '</div>';
                     } else {
                         $textareaPresentation = $this->normalizeEditableFieldPresentation($textareaValue);
                         $textareaStyle = ($options->width || $options->height ? ($options->width ? 'width:' . $options->width . ';' : '') . ($options->height ? 'height:' . $options->height . ';' : '') : '') . $textareaPresentation['style'];
                         $textareaStyleAttribute = $textareaStyle !== '' ? 'style="' . $textareaStyle . '" ' : '';
                         $textareaClass = 'form-control form-control-sm' . ($textareaPresentation['class'] !== '' ? ' ' . $textareaPresentation['class'] : '');
-                        $theItem = '<div class="cbFormField cbTextArea form-control form-control-sm"><textarea class="' . $textareaClass . '" ' . ($options->readonly ? 'readonly="readonly" ' : '') . $textareaStyleAttribute . 'id="cb_' . $item['id'] . '" name="cb_' . $item['id'] . '">' . htmlspecialchars($textareaPresentation['value'], ENT_QUOTES, 'UTF-8') . '</textarea></div>';
+                        $theItem = '<div class="cbFormField cbTextArea form-control form-control-sm"><textarea class="' . $textareaClass . '" ' . ($options->readonly ? 'readonly="readonly" ' : '') . $textareaStyleAttribute . 'id="cb_' . $itemId . '" name="cb_' . $itemId . '">' . htmlspecialchars($textareaPresentation['value'], ENT_QUOTES, 'UTF-8') . '</textarea></div>';
                     }
                     break;
                 case 'checkboxgroup':
@@ -1590,20 +1616,20 @@ class TemplateRenderService
                     $options->seperator = ',';
                     $options->horizontal = $options->horizontal ?? true;
                     $options->horizontal_length = $options->horizontal_length ?? '';
-                    if ($form->isGroup($item['id'])) {
-                        $groupdef = $form->getGroupDefinition($item['id']);
+                    if ($form !== null && $form->isGroup($itemId)) {
+                        $groupdef = $form->getGroupDefinition($itemId);
                         $sourceGroupDefaults = is_object($form) && method_exists($form, 'getGroupDefaultValues')
-                            ? (array) $form->getGroupDefaultValues($item['id'])
+                            ? (array) $form->getGroupDefaultValues($itemId)
                             : null;
                         $i = 0;
                         $group = $this->resolveEditableGroupValues($groupdef, $failedValues, $element['reference_id'], $item, $hasRecords, $element['default_value'], $sourceGroupDefaults);
-                        $theItem = '<input name="cb_' . $item['id'] . '[]" type="hidden" value="cbGroupMark"/>';
+                        $theItem = '<input name="cb_' . $itemId . '[]" type="hidden" value="cbGroupMark"/>';
                         $theItem .= '<div class="cbFormField cbGroupFields d-flex flex-wrap align-items-center gap-3">';
                         foreach ($groupdef as $value => $label) {
                             $checked = in_array(trim((string) $value), $group, true) ? ' checked="checked"' : '';
                             $for = $i != 0 ? '_' . $i : '';
                             $groupStyleAttribute = $options->horizontal_length ? ' style="width: ' . $options->horizontal_length . ';"' : '';
-                            $theItem .= '<div class="cbGroupField form-check form-check-inline d-inline-flex align-items-center gap-1 mb-0"' . $groupStyleAttribute . '><input class="form-check-input mt-0" id="cb_' . $item['id'] . $for . '" name="cb_' . $item['id'] . '[]" type="' . ($elementType == 'checkboxgroup' ? 'checkbox' : 'radio') . '" value="' . htmlspecialchars(trim($value), ENT_QUOTES, 'UTF-8') . '"' . $checked . '/> <label class="form-check-label" for="cb_' . $item['id'] . $for . '">' . htmlspecialchars(trim($label), ENT_QUOTES, 'UTF-8') . '</label> </div>';
+                            $theItem .= '<div class="cbGroupField form-check form-check-inline d-inline-flex align-items-center gap-1 mb-0"' . $groupStyleAttribute . '><input class="form-check-input mt-0" id="cb_' . $itemId . $for . '" name="cb_' . $itemId . '[]" type="' . ($elementType == 'checkboxgroup' ? 'checkbox' : 'radio') . '" value="' . htmlspecialchars(trim($value), ENT_QUOTES, 'UTF-8') . '"' . $checked . '/> <label class="form-check-label" for="cb_' . $itemId . $for . '">' . htmlspecialchars(trim($label), ENT_QUOTES, 'UTF-8') . '</label> </div>';
                             $i++;
                         }
                         $theItem .= '</div>';
@@ -1615,15 +1641,15 @@ class TemplateRenderService
                     $options->seperator = ',';
                     $options->multiple = $options->multiple ?? 0;
                     $options->length = $options->length ?? '';
-                    if ($form->isGroup($item['id'])) {
-                        $groupdef = $form->getGroupDefinition($item['id']);
+                    if ($form !== null && $form->isGroup($itemId)) {
+                        $groupdef = $form->getGroupDefinition($itemId);
                         $sourceGroupDefaults = is_object($form) && method_exists($form, 'getGroupDefaultValues')
-                            ? (array) $form->getGroupDefaultValues($item['id'])
+                            ? (array) $form->getGroupDefaultValues($itemId)
                             : null;
                         $multi = $options->multiple;
                         $group = $this->resolveEditableGroupValues($groupdef, $failedValues, $element['reference_id'], $item, $hasRecords, $element['default_value'], $sourceGroupDefaults);
-                        $theItem = '<input name="cb_' . $item['id'] . '[]" type="hidden" value="cbGroupMark"/>';
-                        $theItem .= '<div class="cbFormField cbSelectField"><select class="form-select form-select-sm" id="cb_' . $item['id'] . '" ' . ($options->length ? 'style="width:' . $options->length . ';" ' : '') . 'name="cb_' . $item['id'] . '[]"' . ($multi ? ' multiple="multiple"' : '') . '>';
+                        $theItem = '<input name="cb_' . $itemId . '[]" type="hidden" value="cbGroupMark"/>';
+                        $theItem .= '<div class="cbFormField cbSelectField"><select class="form-select form-select-sm" id="cb_' . $itemId . '" ' . ($options->length ? 'style="width:' . $options->length . ';" ' : '') . 'name="cb_' . $itemId . '[]"' . ($multi ? ' multiple="multiple"' : '') . '>';
                         foreach ($groupdef as $value => $label) {
                             $checked = in_array(trim((string) $value), $group, true) ? ' selected="selected"' : '';
                             $theItem .= '<option value="' . htmlspecialchars(trim($value), ENT_QUOTES, 'UTF-8') . '"' . $checked . '>' . htmlspecialchars(trim($label), ENT_QUOTES, 'UTF-8') . '</option>';
@@ -1634,11 +1660,11 @@ class TemplateRenderService
                     }
                     break;
                 case 'upload':
-                    $deletable = isset($validations[$item['id']]) && $validations[$item['id']] == '';
+                    $deletable = isset($validations[$itemId]) && $validations[$itemId] == '';
                     $theItem = '<div class="cbFormField cbUploadField">';
-                    $theItem .= '<input type="file" id="cb_' . $item['id'] . '" name="cb_' . $item['id'] . '"/>';
-                    if (trim($item['value']) != '') {
-                        $theItem .= '<div>' . ($deletable ? '<label for="cb_delete_' . $item['id'] . '">' . Text::_('COM_CONTENTBUILDERNG_DELETE') . '</label> <input type="checkbox" id="cb_delete_' . $item['id'] . '" name="cb_delete_' . $item['id'] . '" value="1"/> ' : '') . htmlspecialchars(basename($item['value']), ENT_QUOTES, 'UTF-8') . '</div><div style="clear:both;"></div>';
+                    $theItem .= '<input type="file" id="cb_' . $itemId . '" name="cb_' . $itemId . '"/>';
+                    if (trim(CastHelper::toString($item['value'])) != '') {
+                        $theItem .= '<div>' . ($deletable ? '<label for="cb_delete_' . $itemId . '">' . Text::_('COM_CONTENTBUILDERNG_DELETE') . '</label> <input type="checkbox" id="cb_delete_' . $itemId . '" name="cb_delete_' . $itemId . '" value="1"/> ' : '') . htmlspecialchars(basename(CastHelper::toString($item['value'])), ENT_QUOTES, 'UTF-8') . '</div><div style="clear:both;"></div>';
                     }
                     $theItem .= '</div>';
                     break;
@@ -1647,7 +1673,7 @@ class TemplateRenderService
                     $captchaUrl = Uri::root(true) . '/media/com_contentbuilderng/images/securimage/securimage_show.php';
                     $theItem .= '<img width="250" height="80" id="cbCaptcha" alt="captcha" src="' . $captchaUrl . '?rand=' . rand(0, getrandmax()) . '"/>';
                     $theItem .= '<div>';
-                    $theItem .= '<input class="form-control form-control-sm mt-1" autocomplete="off" id="cb_' . $item['id'] . '" name="cb_' . $item['id'] . '" type="text" maxlength="12" />';
+                    $theItem .= '<input class="form-control form-control-sm mt-1" autocomplete="off" id="cb_' . $itemId . '" name="cb_' . $itemId . '" type="text" maxlength="12" />';
                     $theItem .= '<img style="cursor: pointer; padding-left: 7px;" onclick="document.getElementById(\'cbCaptcha\').src = \'' . $captchaUrl . '?\' + Math.random(); blur(); return false" border="0" alt="refresh" src="' . Uri::root(true) . '/media/com_contentbuilderng/images/securimage/refresh-captcha.png"/>';
                     $theItem .= '</div></div>';
                     break;
@@ -1659,26 +1685,26 @@ class TemplateRenderService
                     $options->transfer_format = $options->transfer_format ?? 'YYYY-mm-dd';
                     $calval = htmlspecialchars($normalizeScalarValue($failedValues !== null && isset($failedValues[$element['reference_id']]) ? $failedValues[$element['reference_id']] : ($hasRecords ? $item['value'] : $element['default_value'])), ENT_QUOTES, 'UTF-8');
                     $calval = $this->callContentbuilderngHelper('convertDate', $calval, $options->transfer_format, $options->format);
-                    $calAttr = ['class' => 'cb_' . $item['id'], 'showTime' => true, 'timeFormat' => '24', 'singleHeader' => false, 'todayBtn' => true, 'weekNumbers' => true, 'minYear' => 1000, 'maxYear' => 9999, 'firstDay' => '1'];
-                    $theItem = '<div class="cbFormField cbCalendarField">' . "\n" . '<div id="field-calendar_cb_' . $item['id'] . '">' . "\n" . '<div class="input-group">' . "\n";
-                    $theItem .= HTMLHelper::_('calendar', $calval, 'cb_' . $item['id'], 'cb_' . $item['id'], $options->format, $calAttr);
+                    $calAttr = ['class' => 'cb_' . $itemId, 'showTime' => true, 'timeFormat' => '24', 'singleHeader' => false, 'todayBtn' => true, 'weekNumbers' => true, 'minYear' => 1000, 'maxYear' => 9999, 'firstDay' => '1'];
+                    $theItem = '<div class="cbFormField cbCalendarField">' . "\n" . '<div id="field-calendar_cb_' . $itemId . '">' . "\n" . '<div class="input-group">' . "\n";
+                    $theItem .= CastHelper::toString(HTMLHelper::_('calendar', $calval, 'cb_' . $itemId, 'cb_' . $itemId, $options->format, $calAttr));
                     $theItem .= "</div>\n\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t</div>";
                     break;
                 case 'datetime':
                     $dateTimeValue = $normalizeScalarValue($failedValues !== null && isset($failedValues[$element['reference_id']]) ? $failedValues[$element['reference_id']] : ($hasRecords ? $item['value'] : $element['default_value']));
-                    $dateTimeAttr = ['class' => 'cb_' . $item['id'], 'showTime' => true, 'timeFormat' => '24', 'singleHeader' => false, 'todayBtn' => true, 'weekNumbers' => true, 'minYear' => 1000, 'maxYear' => 9999, 'firstDay' => '1'];
-                    $theItem = '<div class="cbFormField cbDateTimeField">' . "\n" . '<div id="field-calendar-cb_' . $item['id'] . '">' . "\n" . '<div class="input-group">' . "\n";
-                    $theItem .= HTMLHelper::_('calendar', $dateTimeValue, 'cb_' . $item['id'], 'cb_' . $item['id'], '%Y-%m-%d %H:%M:%S', $dateTimeAttr);
+                    $dateTimeAttr = ['class' => 'cb_' . $itemId, 'showTime' => true, 'timeFormat' => '24', 'singleHeader' => false, 'todayBtn' => true, 'weekNumbers' => true, 'minYear' => 1000, 'maxYear' => 9999, 'firstDay' => '1'];
+                    $theItem = '<div class="cbFormField cbDateTimeField">' . "\n" . '<div id="field-calendar-cb_' . $itemId . '">' . "\n" . '<div class="input-group">' . "\n";
+                    $theItem .= CastHelper::toString(HTMLHelper::_('calendar', $dateTimeValue, 'cb_' . $itemId, 'cb_' . $itemId, '%Y-%m-%d %H:%M:%S', $dateTimeAttr));
                     $theItem .= "</div>\n\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t</div>";
                     break;
                 case 'hidden':
                     $hiddenValue = $normalizeScalarValue($failedValues !== null && $elementReferenceId !== '' && isset($failedValues[$elementReferenceId]) ? $failedValues[$elementReferenceId] : ($hasRecords ? $item['value'] : $element['default_value']));
-                    $theItem = '<input type="hidden" id="cb_' . $item['id'] . '" name="cb_' . $item['id'] . '" value="' . htmlspecialchars($hiddenValue, ENT_QUOTES, 'UTF-8') . '"/>';
+                    $theItem = '<input type="hidden" id="cb_' . $itemId . '" name="cb_' . $itemId . '" value="' . htmlspecialchars($hiddenValue, ENT_QUOTES, 'UTF-8') . '"/>';
                     break;
             }
 
             if ($isSourceRequired && $isEditable && in_array($elementType, ['', 'text', 'number', 'decimal', 'boolean', 'textarea', 'select', 'calendar', 'datetime'], true)) {
-                $theItem = $this->markFirstEditableControlRequired((string) $theItem);
+                $theItem = $this->markFirstEditableControlRequired(CastHelper::toString($theItem));
 
                 // Custom editable templates often contain a literal label
                 // instead of {field:label}; in that case $asterisk cannot be
@@ -1705,7 +1731,7 @@ class TemplateRenderService
                     return $tag;
                 };
 
-                $theItem = preg_replace_callback('/<input\b[^>]*>/i', static fn($m) => $disableControl($m[0], true), (string) $theItem);
+                $theItem = preg_replace_callback('/<input\b[^>]*>/i', static fn($m) => $disableControl($m[0], true), CastHelper::toString($theItem));
                 $theItem = preg_replace_callback('/<textarea\b[^>]*>/i', static fn($m) => $disableControl($m[0], true), (string) $theItem);
                 $theItem = preg_replace_callback('/<select\b[^>]*>/i', static fn($m) => $disableControl($m[0], false), (string) $theItem);
                 $theItem = preg_replace_callback('/<button\b[^>]*>/i', static fn($m) => $disableControl($m[0], false), (string) $theItem);
@@ -1731,7 +1757,7 @@ class TemplateRenderService
 
                 if (is_array($rawValue)) {
                     $rawValue = array_values(array_filter($rawValue, static fn($v) => $v !== null && $v !== '' && $v !== 'cbGroupMark'));
-                    $rawValue = implode(', ', $rawValue);
+                    $rawValue = implode(', ', array_map(CastHelper::toString(...), $rawValue));
                 }
 
                 $theItem = htmlspecialchars((string) $rawValue, ENT_QUOTES, 'UTF-8');
@@ -1740,7 +1766,7 @@ class TemplateRenderService
 
             if ($theItem !== '' || $replaceTokens) {
                 $tip = 'hasTip';
-                $tipPrefix = htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8') . '::';
+                $tipPrefix = htmlspecialchars(CastHelper::toString($item['label']), ENT_QUOTES, 'UTF-8') . '::';
                 $readOnlyText = Text::_('COM_CONTENTBUILDERNG_FIELD_READ_ONLY');
                 $readOnlyBadge = $isReadOnly
                     ? ' <span class="cbReadOnlyBadge badge rounded-pill text-bg-secondary" title="'
@@ -1750,8 +1776,8 @@ class TemplateRenderService
                         . '</span>'
                     : '';
                 $labelHtml = $this->debugFieldNamePrefix((int) $contentbuilderngFormId, (string) $key, (string) ($result['type'] ?? ''))
-                    . '<label ' . ($elementHint ? 'class="editlinktip ' . $tip . '" title="' . $tipPrefix . $elementHint . '" ' : '') . 'for="cb_' . $item['id'] . '">' . $item['label'] . $asterisk . $readOnlyBadge . ($elementHint ? ' <img style="cursor: pointer;" src="' . Uri::root(true) . '/media/com_contentbuilderng/images/icon_info.png" border="0"/>' : '') . '</label>';
-                $valueHtml = nl2br(htmlspecialchars((string) $hideIfEmptyValue, ENT_QUOTES, 'UTF-8'));
+                    . '<label ' . ($elementHint ? 'class="editlinktip ' . $tip . '" title="' . $tipPrefix . $elementHint . '" ' : '') . 'for="cb_' . $itemId . '">' . CastHelper::toString($item['label']) . $asterisk . $readOnlyBadge . ($elementHint ? ' <img style="cursor: pointer;" src="' . Uri::root(true) . '/media/com_contentbuilderng/images/icon_info.png" border="0"/>' : '') . '</label>';
+                $valueHtml = nl2br(htmlspecialchars(CastHelper::toString($hideIfEmptyValue), ENT_QUOTES, 'UTF-8'));
                 if ($isReadOnly) {
                     $valueHtml = '<span class="cbReadOnlyValue">' . $valueHtml . '</span>';
                 }

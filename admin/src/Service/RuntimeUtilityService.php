@@ -4,6 +4,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\PhpTemplateHelper;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Date\Date;
@@ -53,9 +54,9 @@ class RuntimeUtilityService
     }
 
     /**
-     * @param mixed $limit
-     * @param mixed $limitstart
-     * @param mixed $total
+     * @param int $limit
+     * @param int $limitstart
+     * @param int $total
      * @return string|false
      */
     public function getPagination($limitstart, $limit, $total)
@@ -88,7 +89,7 @@ class RuntimeUtilityService
         if (count($expl_url = explode('?', $url)) > 1) {
             $impl = '';
             foreach ($query as $key => $value) {
-                $impl .= $key . '=' . $value . '&';
+                $impl .= $key . '=' . CastHelper::toString($value) . '&';
             }
             $impl = trim($impl, '&');
             $url = $expl_url[0] . '?' . $impl;
@@ -162,7 +163,7 @@ class RuntimeUtilityService
     /** @param mixed $result */
     public function execPhp($result): string
     {
-        return PhpTemplateHelper::evaluate((string) $result);
+        return PhpTemplateHelper::evaluate(CastHelper::toString($result));
     }
 
     private function startsWithIgnoreCase(string $value, string $prefix): bool

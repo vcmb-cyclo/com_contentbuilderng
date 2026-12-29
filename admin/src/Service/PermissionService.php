@@ -4,6 +4,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\PackedDataHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use Joomla\CMS\Access\Access;
@@ -74,7 +75,7 @@ class PermissionService
      */
     private function getEffectiveGroupIds(): array
     {
-        $groupIds = array_map('intval', Access::getGroupsByUser($this->getCurrentUserId()));
+        $groupIds = array_map(CastHelper::toInt(...), Access::getGroupsByUser($this->getCurrentUserId()));
 
         if ($groupIds === []) {
             return [];
@@ -112,7 +113,7 @@ class PermissionService
             }
         }
 
-        return array_map('intval', array_keys($effectiveGroupIds));
+        return array_map(CastHelper::toInt(...), array_keys($effectiveGroupIds));
     }
 
     /**
@@ -151,7 +152,11 @@ class PermissionService
     {
         $input = $this->getInput();
 
-        $ids = array_map('intval', (array) $input->get('cid', [], 'array'));
+        // A nested value is never part of the granted set, so it is refused instead of dropped.
+        $ids = array_map(
+            static fn(mixed $id): int => is_array($id) ? PHP_INT_MAX : CastHelper::toInt($id),
+            (array) $input->get('cid', [], 'array')
+        );
         $ids = array_values(array_filter($ids, static fn(int $id): bool => $id > 0));
 
         if ($ids === []) {
@@ -173,7 +178,7 @@ class PermissionService
     private static function normaliseRecordIds(mixed $recordId): array
     {
         $ids = is_array($recordId) ? $recordId : [$recordId];
-        $ids = array_map('intval', $ids);
+        $ids = array_map(CastHelper::toInt(...), $ids);
         $ids = array_values(array_filter($ids, static fn(int $id): bool => $id > 0));
 
         sort($ids);
@@ -202,7 +207,7 @@ class PermissionService
 
         // Direct-storage mode dispatches without a form id; the key lookup has
         // already scoped the set in that case.
-        if ($requestFormId > 0 && (int) ($context['form_id'] ?? -1) !== $requestFormId) {
+        if ($requestFormId > 0 && CastHelper::toInt($context['form_id'] ?? -1) !== $requestFormId) {
             return false;
         }
 
@@ -232,9 +237,9 @@ class PermissionService
         /** @var CMSApplication $app */
         $app = $this->getApp();
         $session = $app->getSession();
-        $key = $this->permissionKey((int) $formId, $suffix);
-        $this->getInput()->set(self::SCOPE_INPUT_KEY, (int) $formId);
-        $isAdminPreview = $this->isSignedAdminPreviewRequest((int) $formId) || \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active((int) $formId);
+        $key = $this->permissionKey(CastHelper::toInt($formId), $suffix);
+        $this->getInput()->set(self::SCOPE_INPUT_KEY, CastHelper::toInt($formId));
+        $isAdminPreview = $this->isSignedAdminPreviewRequest(CastHelper::toInt($formId)) || \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active(CastHelper::toInt($formId));
         $formPublishedClause = $isAdminPreview ? '' : ' And published = 1';
 
         $session->remove($key);
@@ -247,7 +252,7 @@ class PermissionService
                 $db->quoteName('reference_id'),
             ])
             ->from($db->quoteName('#__contentbuilderng_forms'))
-            ->where($db->quoteName('id') . ' = ' . (int) $formId);
+            ->where($db->quoteName('id') . ' = ' . CastHelper::toInt($formId));
         if (!$isAdminPreview) {
             $query->where($db->quoteName('published') . ' = 1');
         }
@@ -325,14 +330,14 @@ class PermissionService
                 . ' ON (' . $db->quoteName('contentbuilderng_users.form_id') . ' = ' . $db->quoteName('forms.id')
                 . ' AND ' . $db->quoteName('contentbuilderng_users.userid') . ' = ' . $this->getCurrentUserId() . ')'
             )
-            ->where($db->quoteName('forms.id') . ' = ' . (int) $formId);
+            ->where($db->quoteName('forms.id') . ' = ' . CastHelper::toInt($formId));
         if ($recordId && !is_array($recordId)) {
             $query->join(
                 'LEFT',
                 $db->quoteName('#__contentbuilderng_records', 'contentbuilderng_records')
                 . ' ON (' . $db->quoteName('contentbuilderng_records.type') . ' = ' . $db->quote(isset($_type) ? $_type : '')
                 . ' AND ' . $db->quoteName('contentbuilderng_records.reference_id') . ' = ' . $db->quoteName('forms.reference_id')
-                . ' AND ' . $db->quoteName('contentbuilderng_records.record_id') . ' = ' . $db->quote($recordId) . ')'
+                . ' AND ' . $db->quoteName('contentbuilderng_records.record_id') . ' = ' . $db->quote(CastHelper::toString($recordId)) . ')'
             );
         }
         if (!$isAdminPreview) {
@@ -350,7 +355,7 @@ class PermissionService
                 'verify_new' => false,
                 'verify_edit' => false,
                 self::CONTEXT_KEY => [
-                    'form_id'    => (int) $formId,
+                    'form_id'    => CastHelper::toInt($formId),
                     'record_ids' => self::normaliseRecordIds($recordId),
                 ],
             ];
@@ -394,26 +399,39 @@ class PermissionService
         $permissions['verify_new'] = $this->resolveVerificationPermission('new', $result, $jdate->toSql());
         $permissions['verify_edit'] = $this->resolveVerificationPermission('edit', $result, $jdate->toSql());
 
+        $ownConfig = is_array($config['own' . $suffix] ?? null) ? $config['own' . $suffix] : [];
+        $ownPermissions = [];
+
         foreach (['view', 'edit', 'delete', 'state', 'publish', 'fullarticle', 'language', 'rating', 'api', 'listaccess', 'new'] as $action) {
-            if (isset($config['own' . $suffix][$action]) && $config['own' . $suffix][$action]) {
-                $permissions['own' . $suffix] ??= [];
-                $permissions['own' . $suffix][$action] = ['own' => true, 'form_id' => $formId, 'record_id' => $recordId];
+            if (!empty($ownConfig[$action])) {
+                $ownPermissions[$action] = ['own' => true, 'form_id' => $formId, 'record_id' => $recordId];
             }
         }
 
+        if ($ownPermissions !== []) {
+            $permissions['own' . $suffix] = $ownPermissions;
+        }
+
         $groups = $this->getEffectiveGroupIds();
+        $groupsConfig = is_array($config['permissions' . $suffix] ?? null) ? $config['permissions' . $suffix] : [];
 
         foreach ($groups as $group) {
+            $groupConfig = is_array($groupsConfig[$group] ?? null) ? $groupsConfig[$group] : [];
+            $groupPermissions = [];
+
             foreach (['view', 'new', 'edit', 'delete', 'state', 'publish', 'fullarticle', 'language', 'rating', 'api', 'stats', 'listaccess'] as $action) {
-                if (isset($config['permissions' . $suffix][$group][$action]) && $config['permissions' . $suffix][$group][$action]) {
-                    $permissions[$group] ??= [];
-                    $permissions[$group][$action] = true;
+                if (!empty($groupConfig[$action])) {
+                    $groupPermissions[$action] = true;
                 }
+            }
+
+            if ($groupPermissions !== []) {
+                $permissions[$group] = $groupPermissions;
             }
         }
 
         $permissions[self::CONTEXT_KEY] = [
-            'form_id'    => (int) $formId,
+            'form_id'    => CastHelper::toInt($formId),
             'record_ids' => self::normaliseRecordIds($recordId),
         ];
 
@@ -421,7 +439,7 @@ class PermissionService
     }
 
     /**
-     * @param mixed $action
+     * @param string $action
      * @param string $errorMsg
      * @return mixed
      */
@@ -434,7 +452,7 @@ class PermissionService
         $currentSessionId = $session->getId();
         $requestFormId = $this->requestScopeFormId();
         $key = $this->permissionKey($requestFormId, $suffix);
-        $permissions = $session->get($key, []);
+        $permissions = (array) $session->get($key, []);
 
         if (!$this->contextMatchesRequest($permissions, $requestFormId)) {
             return $this->deny($errorMsg, $auth);
@@ -476,21 +494,24 @@ class PermissionService
         $gids = $this->getEffectiveGroupIds();
 
         foreach ($permissions as $groupId => $groupAction) {
-            if (isset($groupAction[$action]) && $groupAction[$action] && in_array($groupId, $gids, true)) {
+            if (is_array($groupAction) && !empty($groupAction[$action]) && in_array($groupId, $gids, true)) {
                 $allowed = true;
                 break;
             }
         }
 
-        if (!$allowed && isset($permissions['own' . $suffix][$action])) {
-            $userReturn = $permissions['own' . $suffix][$action];
+        $ownPermissions = $permissions['own' . $suffix] ?? null;
+
+        if (!$allowed && is_array($ownPermissions) && isset($ownPermissions[$action])) {
+            $userReturn = $ownPermissions[$action];
 
             if (is_array($userReturn) && !empty($userReturn['own'])) {
                 $db = $this->getDatabase();
-                static $typeref;
+                /** @var array<int, array<string, mixed>|null> $typeref */
+                static $typeref = [];
 
-                if (isset($typeref[(int) $userReturn['form_id']]) && is_array($typeref[(int) $userReturn['form_id']])) {
-                    $typerefid = $typeref[(int) $userReturn['form_id']];
+                if (isset($typeref[CastHelper::toInt($userReturn['form_id'])]) && is_array($typeref[CastHelper::toInt($userReturn['form_id'])])) {
+                    $typerefid = $typeref[CastHelper::toInt($userReturn['form_id'])];
                 } else {
                     $query = $db->getQuery(true)
                         ->select([
@@ -498,10 +519,10 @@ class PermissionService
                             $db->quoteName('reference_id'),
                         ])
                         ->from($db->quoteName('#__contentbuilderng_forms'))
-                        ->where($db->quoteName('id') . ' = ' . (int) $userReturn['form_id']);
+                        ->where($db->quoteName('id') . ' = ' . CastHelper::toInt($userReturn['form_id']));
                     $db->setQuery($query);
                     $typerefid = $db->loadAssoc();
-                    $typeref[(int) $userReturn['form_id']] = $typerefid;
+                    $typeref[CastHelper::toInt($userReturn['form_id'])] = $typerefid;
                 }
 
                 if (is_array($typerefid)) {
@@ -514,9 +535,9 @@ class PermissionService
                             $query = $db->getQuery(true)
                                 ->select($db->quoteName('session_id'))
                                 ->from($db->quoteName('#__contentbuilderng_records'))
-                                ->where($db->quoteName('record_id') . ' = ' . $db->quote($recid))
-                                ->where($db->quoteName('type') . ' = ' . $db->quote($typerefid['type']))
-                                ->where($db->quoteName('reference_id') . ' = ' . $db->quote($typerefid['reference_id']));
+                                ->where($db->quoteName('record_id') . ' = ' . $db->quote(CastHelper::toString($recid)))
+                                ->where($db->quoteName('type') . ' = ' . $db->quote(CastHelper::toString($typerefid['type'])))
+                                ->where($db->quoteName('reference_id') . ' = ' . $db->quote(CastHelper::toString($typerefid['reference_id'])));
                             $db->setQuery($query);
                             $sessionId = $db->loadResult();
 
@@ -531,16 +552,16 @@ class PermissionService
                         $query = $db->getQuery(true)
                             ->select($db->quoteName('session_id'))
                             ->from($db->quoteName('#__contentbuilderng_records'))
-                            ->where($db->quoteName('record_id') . ' = ' . $db->quote($userReturn['record_id']))
-                            ->where($db->quoteName('type') . ' = ' . $db->quote($typerefid['type']))
-                            ->where($db->quoteName('reference_id') . ' = ' . $db->quote($typerefid['reference_id']));
+                            ->where($db->quoteName('record_id') . ' = ' . $db->quote(CastHelper::toString($userReturn['record_id'])))
+                            ->where($db->quoteName('type') . ' = ' . $db->quote(CastHelper::toString($typerefid['type'])))
+                            ->where($db->quoteName('reference_id') . ' = ' . $db->quote(CastHelper::toString($typerefid['reference_id'])));
                         $db->setQuery($query);
                         $sessionId = $db->loadResult();
 
                         if (
                             $form
                             && (
-                                ((string) $userReturn['record_id'] === '0' || $userReturn['record_id'] == false)
+                                (CastHelper::toString($userReturn['record_id']) === '0' || $userReturn['record_id'] == false)
                                     ? in_array($action, ['new', 'listaccess'], true)
                                     : ($sessionId == $currentSessionId || ($this->getCurrentUserId() > 0 && $form->isOwner($this->getCurrentUserId(), $userReturn['record_id'])))
                             )
@@ -702,7 +723,7 @@ class PermissionService
             return false;
         }
 
-        $secret = (string) $app->get('secret');
+        $secret = CastHelper::toString($app->get('secret'));
 
         if ($secret === '') {
             return false;
@@ -732,14 +753,15 @@ class PermissionService
             return true;
         }
 
-        $days = (float) ($result['verification_days_' . $action] ?? 0) * 86400;
-        $date = !empty($result['verification_date_' . $action]) ? strtotime((string) $result['verification_date_' . $action]) : 0;
+        $verificationDays = (float) CastHelper::toString($result['verification_days_' . $action] ?? 0);
+        $days = $verificationDays * 86400;
+        $date = !empty($result['verification_date_' . $action]) ? strtotime(CastHelper::toString($result['verification_date_' . $action])) : 0;
         $validUntil = $date + $days;
         $now = strtotime($nowSql);
         $verified = !empty($result['verified_' . $action]);
-        $url = trim((string) ($result['verification_url_' . $action] ?? ''));
+        $url = trim(CastHelper::toString($result['verification_url_' . $action] ?? ''));
 
-        if ($verified && ($now < $validUntil || (float) ($result['verification_days_' . $action] ?? 0) <= 0)) {
+        if ($verified && ($now < $validUntil || $verificationDays <= 0)) {
             return true;
         }
 
