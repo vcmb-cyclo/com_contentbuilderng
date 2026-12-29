@@ -120,4 +120,29 @@ final class AuditHardeningTest extends TestCase
             self::assertStringContainsString("enqueueMessage(\$this->safeErrorMessage(\$e), 'warning')", $source, $file);
         }
     }
+
+    /** @return iterable<string, array{string, string, string}> */
+    public static function guardedTasks(): iterable
+    {
+        yield 'forms delete' => ['admin/src/Controller/FormsController.php', 'public function delete(): void', 'core.delete'];
+        yield 'forms copy' => ['admin/src/Controller/FormsController.php', 'public function copy(): void', 'core.create'];
+        yield 'storages copy' => ['admin/src/Controller/StoragesController.php', 'public function copy(): void', 'core.create'];
+        yield 'storage delete' => ['admin/src/Controller/StorageController.php', 'public function delete()', 'core.delete'];
+        yield 'storage list delete' => ['admin/src/Controller/StorageController.php', 'public function listDelete(): bool', 'core.delete'];
+        yield 'form add' => ['admin/src/Controller/FormController.php', 'public function add()', 'core.create'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('guardedTasks')]
+    public function testDestructiveAndCreatingTasksCheckTheirOwnPermission(string $file, string $signature, string $action): void
+    {
+        $source = self::source($file);
+        $start = \strpos($source, $signature);
+
+        self::assertNotFalse($start, $signature);
+        self::assertStringContainsString(
+            "\$this->assertComponentPermission('" . $action . "');",
+            \substr($source, $start, 400),
+            $file . ' ' . $signature
+        );
+    }
 }

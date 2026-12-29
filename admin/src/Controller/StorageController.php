@@ -869,6 +869,7 @@ class StorageController extends BaseFormController
     public function delete()
     {
         $this->checkToken();
+        $this->assertComponentPermission('core.delete');
 
         $input = $this->getApp()->getInput();
 
@@ -1037,6 +1038,7 @@ class StorageController extends BaseFormController
     public function listDelete(): bool
     {
         $this->checkToken();
+        $this->assertComponentPermission('core.delete');
 
         $cids = array_values(array_filter(array_map(CastHelper::toInt(...), (array) $this->input->get('cid', [], 'array'))));
 

@@ -104,6 +104,7 @@ final class StoragesController extends AdminController
     {
         // Vérif CSRF.
         $this->checkToken();
+        $this->assertComponentPermission('core.create');
 
         $cid = (array) $this->input->get('cid', [], 'array');
         $cid = array_values(array_filter(array_map(CastHelper::toInt(...), $cid)));

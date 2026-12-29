@@ -136,6 +136,8 @@ class FormController extends BaseFormController
     #[\Override]
     public function add()
     {
+        $this->assertComponentPermission('core.create');
+
         try {
             // Tu peux aussi faire: return parent::add();
             $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&task=form.display&layout=edit&id=0', false));
