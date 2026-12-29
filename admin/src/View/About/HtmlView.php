@@ -25,6 +25,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Language\Language;
 use Joomla\Database\DatabaseInterface;
 use CB\Component\Contentbuilderng\Administrator\Service\OpenApiSpecService;
+use CB\Component\Contentbuilderng\Administrator\Service\TrashInventoryService;
 use CB\Component\Contentbuilderng\Administrator\Extension\ContentbuilderngComponent;
 
 class HtmlView extends BaseHtmlView
@@ -49,6 +50,9 @@ class HtmlView extends BaseHtmlView
     protected array $logReport = [];
     /** @var array<mixed> */
     protected array $packedPayloadReport = [];
+    /** @var list<array{form_id: int, form_name: string, items: list<array{id: int, title: string, record_id: string}>}> */
+    protected array $trashedArticles = [];
+    protected int $trashedTotal = 0;
 
     private function getApp(): AdministratorApplication
     {
@@ -140,6 +144,7 @@ class HtmlView extends BaseHtmlView
         $subScreenTitles = [
             'libraries' => 'COM_CONTENTBUILDERNG_ABOUT_LIBRARIES_TITLE',
             'log' => 'COM_CONTENTBUILDERNG_ABOUT_SHOW_LOG',
+            'trash' => 'COM_CONTENTBUILDERNG_ABOUT_TRASH_TITLE',
             'extensions' => 'COM_CONTENTBUILDERNG_ABOUT_EXTENSIONS',
         ];
         $breadcrumb = Text::_('COM_CONTENTBUILDERNG') . ' › ' . Text::_('COM_CONTENTBUILDERNG_ABOUT');
@@ -166,7 +171,7 @@ class HtmlView extends BaseHtmlView
 
         // The maintenance actions are the tiles of the page, like the dashboard of BreezingForms NG:
         // the toolbar only brings back to the page from its sub-screens.
-        if (in_array($layout, ['libraries', 'log', 'extensions'], true)) {
+        if (in_array($layout, ['libraries', 'log', 'trash', 'extensions'], true)) {
             $toolbar->linkButton('about_back')
                 ->url(Route::_('index.php?option=com_contentbuilderng&view=about', false))
                 ->text('JTOOLBAR_BACK')
@@ -209,6 +214,19 @@ class HtmlView extends BaseHtmlView
             $auditReport = $app->getUserState('com_contentbuilderng.about.audit', []);
             $this->auditReport = is_array($auditReport) ? $auditReport : [];
             $app->setUserState('com_contentbuilderng.about.audit', []);
+        }
+
+        // The trash lists the titles of generated articles: it belongs to administrators, like the other tools.
+        if ($app->getIdentity()?->authorise('core.admin', 'com_contentbuilderng')) {
+            $trash = new TrashInventoryService($this->getDatabase());
+
+            if ($layout === 'trash') {
+                $this->trashedArticles = $trash->getTrashedArticles();
+            } elseif ($layout === 'default') {
+                $this->trashedTotal = $trash->countTrashedArticles();
+            }
+        } elseif ($layout === 'trash') {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
         $this->packedPayloadReport = $this->getLayout() === 'packedpayload'

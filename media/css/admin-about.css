@@ -678,7 +678,7 @@
     display: grid;
     font: inherit;
     gap: .35rem .6rem;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto; /* icon, title, badge on one line */
     padding: .7rem;
     text-align: start;
     text-decoration: none;
@@ -701,6 +701,9 @@
 .cb-tile__title {
     font-weight: 600;
     grid-area: 1 / 2;
+}
+.cb-tile__badge {
+    grid-area: 1 / 3;
 }
 .cb-tile__desc {
     color: var(--bs-secondary-color);
