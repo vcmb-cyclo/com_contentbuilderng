@@ -91,4 +91,33 @@ final class AuditHardeningTest extends TestCase
 
         self::assertMatchesRegularExpression('/name="protect_upload_directory" type="checkbox" default="1"/', $form);
     }
+
+    /** @return iterable<string, array{string}> */
+    public static function visitorFacingFiles(): iterable
+    {
+        yield 'edit model' => ['site/src/Model/EditModel.php'];
+        yield 'verify model' => ['admin/src/Model/VerifyModel.php'];
+        yield 'categories field' => ['site/src/Field/CategoriesField.php'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('visitorFacingFiles')]
+    public function testDatabaseErrorsAreLoggedAndNotShownToTheVisitor(string $file): void
+    {
+        $source = self::source($file);
+
+        self::assertStringNotContainsString("Text::sprintf('COM_USERS_DATABASE_ERROR', \$e->getMessage())", $source, $file);
+        self::assertStringNotContainsString("enqueueMessage(\$e->getMessage()", $source, $file);
+        self::assertStringContainsString("Text::_('COM_CONTENTBUILDERNG_ERROR_DATABASE_GENERIC')", $source, $file);
+        self::assertStringContainsString('Logger::exception($e', $source, $file);
+    }
+
+    public function testFrontendDeleteFailuresGoThroughTheSafeErrorMessage(): void
+    {
+        foreach (['site/src/Controller/EditController.php', 'site/src/Controller/ListController.php'] as $file) {
+            $source = self::source($file);
+
+            self::assertStringContainsString('use SafeErrorMessageTrait;', $source, $file);
+            self::assertStringContainsString("enqueueMessage(\$this->safeErrorMessage(\$e), 'warning')", $source, $file);
+        }
+    }
 }

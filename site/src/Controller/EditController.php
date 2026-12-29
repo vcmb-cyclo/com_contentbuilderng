@@ -36,12 +36,15 @@ use CB\Component\Contentbuilderng\Site\Helper\NavigationLinkHelper;
 use CB\Component\Contentbuilderng\Site\Helper\PreviewColorModeHelper;
 use CB\Component\Contentbuilderng\Site\Helper\PreviewLinkHelper;
 use CB\Component\Contentbuilderng\Site\Helper\PreviewThemeHelper;
+use CB\Component\Contentbuilderng\Administrator\Controller\Traits\SafeErrorMessageTrait;
 use CB\Component\Contentbuilderng\Site\Model\EditModel;
 use CB\Component\Contentbuilderng\Site\Service\EmbeddedListContextService;
 use CB\Component\Contentbuilderng\Site\Service\EmbeddedListActionFilterService;
 
 class EditController extends BaseController
 {
+    use SafeErrorMessageTrait;
+
     private SiteApplication $siteApp;
     private bool $frontend;
 
@@ -362,7 +365,7 @@ class EditController extends BaseController
             $model->delete();
         } catch (\Throwable $e) {
             $ok = false;
-            $this->siteApp->enqueueMessage($e->getMessage(), 'warning');
+            $this->siteApp->enqueueMessage($this->safeErrorMessage($e), 'warning');
         }
         if ($ok) {
             $deletedCount = count($selectedItems);

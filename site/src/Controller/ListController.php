@@ -29,12 +29,15 @@ use CB\Component\Contentbuilderng\Site\Service\EmbeddedListActionFilterService;
 use CB\Component\Contentbuilderng\Administrator\Extension\ContentbuilderngComponent;
 use CB\Component\Contentbuilderng\Administrator\Service\DirectStorageFormProvisioningService;
 use CB\Component\Contentbuilderng\Administrator\Service\PermissionService;
+use CB\Component\Contentbuilderng\Administrator\Controller\Traits\SafeErrorMessageTrait;
 use CB\Component\Contentbuilderng\Administrator\Helper\Logger;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\ListLimitHelper;
 
 class ListController extends BaseController
 {
+    use SafeErrorMessageTrait;
+
     private function getDatabase(): DatabaseInterface
     {
         return RuntimeContextHelper::getDatabase();
@@ -148,7 +151,7 @@ class ListController extends BaseController
             $model->delete();
         } catch (\Throwable $e) {
             $ok = false;
-            $this->app->enqueueMessage($e->getMessage(), 'warning');
+            $this->app->enqueueMessage($this->safeErrorMessage($e), 'warning');
         }
 
         if ($ok) {

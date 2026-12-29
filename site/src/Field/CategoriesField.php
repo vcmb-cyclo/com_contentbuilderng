@@ -13,6 +13,7 @@
 
 namespace CB\Component\Contentbuilderng\Site\Field;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\Logger;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 
 \defined('_JEXEC') or die('Direct Access to this location is not allowed.');
@@ -52,7 +53,8 @@ class CategoriesField extends FormField
         try {
             $options = $db->loadObjectList();
         } catch (\Exception $e) {
-            $app->enqueueMessage($e->getMessage(), 'error');
+            Logger::exception($e, ['context' => 'categories_field']);
+            $app->enqueueMessage(Text::_('COM_CONTENTBUILDERNG_ERROR_DATABASE_GENERIC'), 'error');
         }
 
         for ($i = 0, $n = count($options); $i < $n; $i++) {

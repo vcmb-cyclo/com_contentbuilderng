@@ -17,6 +17,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Model;
 \defined('_JEXEC') or die('Restricted access');
 
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
+use CB\Component\Contentbuilderng\Administrator\Helper\Logger;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\User\UserFactoryInterface;
@@ -660,7 +661,8 @@ class VerifyModel extends BaseDatabaseModel
             try {
                 $rows = $db->loadObjectList();
             } catch (\RuntimeException $e) {
-                $this->app->enqueueMessage(Text::sprintf('COM_USERS_DATABASE_ERROR', $e->getMessage()), 'error');
+                Logger::exception($e, ['context' => 'verify_model_admin_recipients']);
+                $this->app->enqueueMessage(Text::_('COM_CONTENTBUILDERNG_ERROR_DATABASE_GENERIC'), 'error');
                 return false;
             }
 

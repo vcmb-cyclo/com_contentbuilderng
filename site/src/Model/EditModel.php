@@ -17,6 +17,7 @@ namespace CB\Component\Contentbuilderng\Site\Model;
 \defined('_JEXEC') or die('Restricted access');
 
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
+use CB\Component\Contentbuilderng\Administrator\Helper\Logger;
 use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Application\CMSApplicationInterface;
@@ -2540,7 +2541,8 @@ var contentbuilderng = new function(){
             try {
                 $rows = $db->loadObjectList();
             } catch (\RuntimeException $e) {
-                $this->app->enqueueMessage(Text::sprintf('COM_USERS_DATABASE_ERROR', $e->getMessage()), 'error');
+                Logger::exception($e, ['context' => 'edit_model_admin_recipients']);
+                $this->app->enqueueMessage(Text::_('COM_CONTENTBUILDERNG_ERROR_DATABASE_GENERIC'), 'error');
                 return false;
             }
 
