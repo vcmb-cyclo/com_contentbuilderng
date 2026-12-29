@@ -150,6 +150,15 @@ final class AboutDashboardTilesTest extends TestCase
         self::assertStringContainsString("HTMLHelper::_('form.token')", $template);
     }
 
+    public function testTrashFormActionIsNotEscapedTwice(): void
+    {
+        $template = $this->read('admin/tmpl/about/trash.php');
+
+        // Route::_() escapes the address by default; escaping it again would turn "&" into "&amp;amp;"
+        // and the task would never reach the controller.
+        self::assertStringContainsString("'index.php?option=com_contentbuilderng&task=about.' . \$task, false)", $template);
+    }
+
     public function testTrashActionsCheckTokenRightsAndOnlyTouchTrashedArticles(): void
     {
         $controller = $this->read('admin/src/Controller/AboutController.php');
