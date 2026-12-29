@@ -132,7 +132,10 @@ final class UploadDirectoryProtectionAuditHelper
         foreach (self::collectConfiguredDirectories($db, $errors) as $entry) {
             $path = self::resolvePath($entry['path']);
 
-            if ($path === '') {
+            // A token-only destination can resolve to the site root. Never
+            // install a directory guard there: it would deny the entire site.
+            $root = rtrim(str_replace('\\', '/', realpath(JPATH_SITE) ?: JPATH_SITE), '/');
+            if ($path === '' || $path === $root) {
                 continue;
             }
 
@@ -307,7 +310,9 @@ final class UploadDirectoryProtectionAuditHelper
      * stream wrapper. Callers confine it to the site before writing to it.
      *
      * @psalm-taint-escape ssrf
-     * @psalm-taint-escape url
+     * @psalm-taint-escape url_component
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_scheme
      * @psalm-taint-escape file
      */
     private static function resolvePath(string $configured): string
@@ -389,7 +394,9 @@ final class UploadDirectoryProtectionAuditHelper
      * a .htaccess symlink must not point outside the installed site.
      *
      * @psalm-taint-escape ssrf
-     * @psalm-taint-escape url
+     * @psalm-taint-escape url_component
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_scheme
      * @psalm-taint-escape file
      */
     private static function localGuardPath(string $target): ?string

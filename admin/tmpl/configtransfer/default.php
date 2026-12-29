@@ -43,6 +43,10 @@ $selectedStorageIds = array_fill_keys(array_map('intval', (array) ($this->select
 $exportStorageContent = (int) (($this->exportStorageContent ?? false) ? 1 : 0) === 1;
 Text::script('COM_CONTENTBUILDERNG_ABOUT_EXPORT_CONFIGURATION_SUCCESS');
 Text::script('COM_CONTENTBUILDERNG_ABOUT_EXPORT_CONFIGURATION_DOWNLOAD_FAILED');
+Text::script('COM_CONTENTBUILDERNG_NOT_AVAILABLE');
+Text::script('COM_CONTENTBUILDERNG_ABOUT_IMPORT_STORAGE_CONTENT');
+Text::script('COM_CONTENTBUILDERNG_ABOUT_IMPORT_STORAGE_CONTENT_NOT_AVAILABLE');
+Text::script('COM_CONTENTBUILDERNG_ABOUT_IMPORT_STORAGE_CONTENT_NOT_AVAILABLE_EXTERNAL');
 ?>
 
 <form
@@ -665,7 +669,7 @@ Text::script('COM_CONTENTBUILDERNG_ABOUT_EXPORT_CONFIGURATION_DOWNLOAD_FAILED');
             }
 
             if (!rows.length) {
-                list.innerHTML = '<div class="alert alert-secondary mb-0"><?php echo Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE'); ?></div>';
+                list.innerHTML = '<div class="alert alert-secondary mb-0">' + escapeHtml(Joomla.Text._('COM_CONTENTBUILDERNG_NOT_AVAILABLE')) + '</div>';
                 return;
             }
 
@@ -684,7 +688,7 @@ Text::script('COM_CONTENTBUILDERNG_ABOUT_EXPORT_CONFIGURATION_DOWNLOAD_FAILED');
                     + '</div>';
             }
 
-            list.innerHTML = markup !== '' ? markup : '<div class="alert alert-secondary mb-0"><?php echo Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE'); ?></div>';
+            list.innerHTML = markup !== '' ? markup : '<div class="alert alert-secondary mb-0">' + escapeHtml(Joomla.Text._('COM_CONTENTBUILDERNG_NOT_AVAILABLE')) + '</div>';
         }
 
         function getStorageContentMap(payload) {
@@ -720,7 +724,7 @@ Text::script('COM_CONTENTBUILDERNG_ABOUT_EXPORT_CONFIGURATION_DOWNLOAD_FAILED');
             }
 
             if (!rows.length) {
-                list.innerHTML = '<div class="alert alert-secondary mb-0"><?php echo Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE'); ?></div>';
+                list.innerHTML = '<div class="alert alert-secondary mb-0">' + escapeHtml(Joomla.Text._('COM_CONTENTBUILDERNG_NOT_AVAILABLE')) + '</div>';
                 return;
             }
 
@@ -749,18 +753,18 @@ Text::script('COM_CONTENTBUILDERNG_ABOUT_EXPORT_CONFIGURATION_DOWNLOAD_FAILED');
                     var contentId = id + '_content';
                     markup += '<div class="form-check ms-4">';
                     markup += '<input class="form-check-input cb-config-import-storage-content-item" type="checkbox" id="' + escapeHtml(contentId) + '" value="' + escapeHtml(name) + '">';
-                    markup += '<label class="form-check-label" for="' + escapeHtml(contentId) + '"><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_IMPORT_STORAGE_CONTENT'); ?> (' + escapeHtml(String(contentCount)) + ')</label>';
+                    markup += '<label class="form-check-label" for="' + escapeHtml(contentId) + '">' + escapeHtml(Joomla.Text._('COM_CONTENTBUILDERNG_ABOUT_IMPORT_STORAGE_CONTENT')) + ' (' + escapeHtml(String(contentCount)) + ')</label>';
                     markup += '</div>';
                 } else {
                     markup += '<small class="text-muted d-block ms-4">' + (isExternalTable
-                        ? '<?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_IMPORT_STORAGE_CONTENT_NOT_AVAILABLE_EXTERNAL'); ?>'
-                        : '<?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_IMPORT_STORAGE_CONTENT_NOT_AVAILABLE'); ?>') + '</small>';
+                        ? escapeHtml(Joomla.Text._('COM_CONTENTBUILDERNG_ABOUT_IMPORT_STORAGE_CONTENT_NOT_AVAILABLE_EXTERNAL'))
+                        : escapeHtml(Joomla.Text._('COM_CONTENTBUILDERNG_ABOUT_IMPORT_STORAGE_CONTENT_NOT_AVAILABLE'))) + '</small>';
                 }
 
                 markup += '</div>';
             }
 
-            list.innerHTML = markup !== '' ? markup : '<div class="alert alert-secondary mb-0"><?php echo Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE'); ?></div>';
+            list.innerHTML = markup !== '' ? markup : '<div class="alert alert-secondary mb-0">' + escapeHtml(Joomla.Text._('COM_CONTENTBUILDERNG_NOT_AVAILABLE')) + '</div>';
         }
 
         function bindImportPreviewCheckboxes() {

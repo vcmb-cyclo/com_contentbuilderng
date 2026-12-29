@@ -42,6 +42,7 @@ $wa->getRegistry()->addExtensionRegistryFile('com_contentbuilderng');
 
 $wa->useScript('core');
 $wa->useScript('com_contentbuilderng.contentbuilderng');
+Text::script('COM_CONTENTBUILDERNG_CONFIRM_DELETE_MESSAGE');
 
 $wa->useStyle('com_contentbuilderng.admin-list');
 
@@ -77,7 +78,7 @@ if ($themeJs !== '') {
         if (!btn) return;
         switch (btn.dataset.cbAction) {
             case 'delete': {
-                const ok = confirm('<?php echo Text::_('COM_CONTENTBUILDERNG_CONFIRM_DELETE_MESSAGE'); ?>');
+                const ok = confirm(Joomla.Text._('COM_CONTENTBUILDERNG_CONFIRM_DELETE_MESSAGE'));
                 if (ok) cbSetTask('list.delete');
                 break;
             }

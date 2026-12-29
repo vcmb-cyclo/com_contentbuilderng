@@ -47,6 +47,8 @@ $helperBasePath = __DIR__ . '/admin/src/Helper';
 // no-ops the require in that case instead of crashing.
 class_exists('CB\Component\Contentbuilderng\Administrator\Helper\CastHelper', false)
     || require_once $helperBasePath . '/CastHelper.php';
+class_exists('CB\Component\Contentbuilderng\Administrator\Helper\XmlReaderHelper', false)
+    || require_once $helperBasePath . '/XmlReaderHelper.php';
 class_exists('CB\Component\Contentbuilderng\Administrator\Helper\PackedDataHelper', false)
     || require_once $helperBasePath . '/PackedDataHelper.php';
 class_exists(PackedDataMigrationHelper::class, false)
@@ -787,6 +789,13 @@ class com_contentbuilderngInstallerScript
 
         try {
             $app = Factory::getApplication();
+
+            // Messages go through Joomla's session-backed queue so they survive the installer
+            // redirect; never push them to CLI or non-HTML (JSON) responses. The install log keeps them.
+            if (!$app->isClient('administrator') || $app->getInput()->getCmd('format', 'html') !== 'html') {
+                return;
+            }
+
             $type = match ($priority) {
                 Log::ERROR   => 'error',
                 Log::WARNING => 'warning',

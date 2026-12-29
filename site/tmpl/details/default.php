@@ -256,6 +256,7 @@ if (!empty($this->debug_mode)) {
     $wa->useStyle('com_contentbuilderng.debug-panel');
 }
 $wa->useScript('com_contentbuilderng.contentbuilderng');
+Text::script('COM_CONTENTBUILDERNG_CONFIRM_DELETE_MESSAGE');
 PreviewColorModeHelper::registerAssets($wa, $previewColorMode);
 ?>
 
@@ -315,7 +316,7 @@ if ($themeJs !== '') {
 </form>
 <script>
     function contentbuilderng_delete() {
-        var confirmed = confirm('<?php echo Text::_('COM_CONTENTBUILDERNG_CONFIRM_DELETE_MESSAGE'); ?>');
+        var confirmed = confirm(Joomla.Text._('COM_CONTENTBUILDERNG_CONFIRM_DELETE_MESSAGE'));
         if (confirmed) {
             document.getElementById('contentbuilderng-delete-form').submit();
         }
@@ -431,7 +432,7 @@ if ($themeJs !== '') {
                         <?php echo Text::_('COM_CONTENTBUILDERNG_PREVIEW_OPEN_DETAIL_SCREEN'); ?>
                     </a>
                 <?php endif; ?>
-                <a class="btn btn-sm btn-outline-secondary" href="<?php echo $adminReturnUrl; ?>" data-cb-close-preview>
+                <a class="btn btn-sm btn-outline-secondary" href="<?php echo htmlspecialchars($adminReturnUrl, ENT_QUOTES, 'UTF-8'); ?>" data-cb-close-preview>
                     <span class="fa-solid fa-xmark me-1" aria-hidden="true"></span>
                     <?php echo Text::_('COM_CONTENTBUILDERNG_CLOSE_PREVIEW'); ?>
                 </a>

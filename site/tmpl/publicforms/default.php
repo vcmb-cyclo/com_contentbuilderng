@@ -41,7 +41,7 @@ $th = 'th';
 if ($this->page_heading) {
     ?>
     <h1 class="display-6 mb-4">
-        <?php $app = \CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper::getApplication();/** @var CMSApplication $app */ echo $app->getDocument()->getTitle(); ?>
+        <?php $app = \CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper::getApplication();/** @var CMSApplication $app */ echo $this->escape((string) $app->getDocument()->getTitle()); ?>
     </h1>
     <?php
 }

@@ -35,6 +35,12 @@ final class StorageMissingFieldListTest extends TestCase
             $queries[] = (string) $query;
         });
         $db->method('quote')->willReturnCallback(static fn($text): string => "'" . str_replace("'", "''", (string) $text) . "'");
+        $db->method('quoteName')->willReturnCallback(
+            static fn($name): string => implode('.', array_map(
+                static fn(string $part): string => '`' . str_replace('`', '``', $part) . '`',
+                explode('.', (string) $name)
+            ))
+        );
         $db->method('loadObjectList')->willReturn([$record]);
         $db->method('loadResult')->willReturn(1);
 
