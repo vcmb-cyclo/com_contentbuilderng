@@ -65,6 +65,9 @@ $wizardStarted = (bool) ($this->wizardState['started'] ?? false);
             <?php endforeach; ?>
         </ul>
 
+        <?php if ($wizardStarted) : ?>
+            <p class="text-muted small mb-2"><?php echo Text::sprintf('COM_CONTENTBUILDERNG_WIZARD_STEP_OF', $currentIndex + 1, count($this->steps)); ?></p>
+        <?php endif; ?>
         <div class="card">
             <div class="card-body">
                 <?php if (!$wizardStarted) : ?>
@@ -94,267 +97,119 @@ $wizardStarted = (bool) ($this->wizardState['started'] ?? false);
                     </button>
 
                 <?php elseif ($currentStep === StorageWizardService::STEP_STORAGE) :
-                    $storageSubstep = (string) ($this->wizardState['storage_substep'] ?? StorageWizardService::SUBSTEP_MODE);
-                    $storageMode = (string) ($this->wizardState['storage_mode'] ?? '');
-                    $creationMode = (string) ($this->wizardState['creation_mode'] ?? '');
-                    $saveStorageTask = ($this->wizardState['storage_source'] ?? '') === StorageWizardService::STORAGE_SOURCE_INTERNAL
-                        ? 'storagewizard.saveStorageDetails'
-                        : 'storagewizard.saveStorage';
+                    $pendingSource = (string) ($pendingStorageInput['source'] ?? StorageWizardService::SOURCE_NEW);
+                    $pendingSource = in_array($pendingSource, StorageWizardService::SOURCES, true)
+                        ? $pendingSource
+                        : StorageWizardService::SOURCE_NEW;
+                    $pendingFieldsMode = (string) ($pendingStorageInput['fields_mode'] ?? StorageWizardService::FIELDS_MANUAL);
+                    $hasTables = !empty($this->tables);
+                    $hasStorages = !empty($this->existingStorages);
                 ?>
-
-                    <?php if ($storageSubstep === StorageWizardService::SUBSTEP_PICK_EXISTING) : ?>
-                        <h2 class="h5"><span class="fa-solid fa-wand-magic-sparkles me-2" aria-hidden="true"></span><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_PICK_EXISTING_STORAGE_TITLE'); ?></h2>
-                        <p class="text-muted"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_PICK_EXISTING_STORAGE_DESC'); ?></p>
-                        <?php if (empty($this->existingStorages)) : ?>
-                            <div class="alert alert-warning"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_PICK_EXISTING_STORAGE_NONE'); ?></div>
-                        <?php else : ?>
-                            <div class="mb-3">
-                                <label class="form-label" for="cb-wizard-existing-storage"><?php echo Text::_('COM_CONTENTBUILDERNG_STORAGES'); ?></label>
-                                <select class="form-select" id="cb-wizard-existing-storage" name="existing_storage_id" required>
-                                    <option value="">— <?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_PICK_EXISTING_STORAGE_PLACEHOLDER'); ?> —</option>
-                                    <?php foreach ($this->existingStorages as $existingStorage) : ?>
-                                        <option value="<?php echo (int) $existingStorage->id; ?>">
-                                            <?php echo htmlspecialchars((string) ($existingStorage->title !== '' ? $existingStorage->title : $existingStorage->name), ENT_QUOTES, 'UTF-8'); ?>
-                                        </option>
-                                    <?php endforeach; ?>
-                                </select>
-                            </div>
-                            <button
-                                type="button"
-                                class="btn btn-primary"
-                                onclick="Joomla.submitbutton('storagewizard.selectExistingStorage')"
-                                title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_WIZARD_NEXT_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
-                                data-bs-toggle="tooltip"
-                                data-bs-placement="top"
-                            >
-                                <?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_NEXT'); ?>
-                                <span class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></span>
-                            </button>
-                        <?php endif; ?>
-
-                    <?php elseif ($storageSubstep === StorageWizardService::SUBSTEP_CREATION_MODE) : ?>
-                        <h2 class="h5"><span class="fa-solid fa-wand-magic-sparkles me-2" aria-hidden="true"></span><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_CREATION_MODE_TITLE'); ?></h2>
-                        <p class="text-muted"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_CREATION_MODE_DESC'); ?></p>
-                        <div class="list-group mb-3">
-                            <label class="list-group-item d-flex gap-3">
-                                <input class="form-check-input flex-shrink-0" type="radio" name="storage_source" value="<?php echo StorageWizardService::STORAGE_SOURCE_INTERNAL; ?>" checked>
-                                <span>
-                                    <strong class="d-block"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_STORAGE_SOURCE_INTERNAL'); ?></strong>
-                                    <small class="text-muted"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_STORAGE_SOURCE_INTERNAL_DESC'); ?></small>
-                                </span>
+                    <h2 class="h5"><span class="fa-solid fa-wand-magic-sparkles me-2" aria-hidden="true"></span><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_STORAGE_CHOICE_TITLE'); ?></h2>
+                    <p class="text-muted"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_STORAGE_CHOICE_DESC'); ?></p>
+                    <div class="list-group mb-3">
+                        <div class="list-group-item cb-wizard-option">
+                            <input class="form-check-input" type="radio" name="storage_source" id="cb-wizard-source-new" value="<?php echo StorageWizardService::SOURCE_NEW; ?>" <?php echo $pendingSource === StorageWizardService::SOURCE_NEW ? 'checked' : ''; ?>>
+                            <label for="cb-wizard-source-new">
+                                <strong class="d-block"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_STORAGE_SOURCE_INTERNAL'); ?></strong>
+                                <small class="text-muted"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_STORAGE_SOURCE_INTERNAL_DESC'); ?></small>
                             </label>
-                            <?php if (!empty($this->tables)) : ?>
-                                <label class="list-group-item d-flex gap-3">
-                                    <input class="form-check-input flex-shrink-0" type="radio" name="storage_source" value="<?php echo StorageWizardService::CREATION_MODE_EXISTING_TABLE; ?>">
-                                    <span>
-                                        <strong class="d-block"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_CREATION_MODE_EXISTING_TABLE'); ?></strong>
-                                        <small class="text-muted"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_CREATION_MODE_EXISTING_TABLE_DESC'); ?></small>
-                                    </span>
+                            <div class="cb-wizard-option-fields">
+                                <div class="mb-3">
+                                    <label class="form-label" for="cb-wizard-title"><?php echo Text::_('COM_CONTENTBUILDERNG_STORAGE_TITLE'); ?></label>
+                                    <input class="form-control" type="text" id="cb-wizard-title" name="title" maxlength="255" value="<?php echo htmlspecialchars((string) ($pendingSource === StorageWizardService::SOURCE_NEW ? ($pendingStorageInput['title'] ?? '') : ''), ENT_QUOTES, 'UTF-8'); ?>">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="cb-wizard-name"><?php echo Text::_('COM_CONTENTBUILDERNG_NAME'); ?></label>
+                                    <input class="form-control" type="text" id="cb-wizard-name" name="name" maxlength="255" aria-describedby="cb-wizard-name-hint" value="<?php echo htmlspecialchars((string) ($pendingSource === StorageWizardService::SOURCE_NEW ? ($pendingStorageInput['name'] ?? '') : ''), ENT_QUOTES, 'UTF-8'); ?>">
+                                    <div id="cb-wizard-name-hint" class="form-text"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_NAME_OPTIONAL_HINT'); ?></div>
+                                </div>
+                                <fieldset class="mb-1">
+                                    <legend class="form-label fs-6"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_FIELDS_METHOD'); ?></legend>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="fields_mode" id="cb-wizard-fields-manual" value="<?php echo StorageWizardService::FIELDS_MANUAL; ?>" <?php echo $pendingFieldsMode !== StorageWizardService::FIELDS_FILE ? 'checked' : ''; ?>>
+                                        <label class="form-check-label" for="cb-wizard-fields-manual">
+                                            <?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_CREATION_MODE_MANUAL'); ?>
+                                            <small class="text-muted d-block"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_CREATION_MODE_MANUAL_DESC'); ?></small>
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="fields_mode" id="cb-wizard-fields-file" value="<?php echo StorageWizardService::FIELDS_FILE; ?>" <?php echo $pendingFieldsMode === StorageWizardService::FIELDS_FILE ? 'checked' : ''; ?>>
+                                        <label class="form-check-label" for="cb-wizard-fields-file">
+                                            <?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_CREATION_MODE_FILE'); ?>
+                                            <small class="text-muted d-block"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_CREATION_MODE_FILE_DESC'); ?></small>
+                                        </label>
+                                    </div>
+                                </fieldset>
+                            </div>
+                        </div>
+
+                        <?php if ($hasTables) : ?>
+                            <div class="list-group-item cb-wizard-option">
+                                <input class="form-check-input" type="radio" name="storage_source" id="cb-wizard-source-table" value="<?php echo StorageWizardService::SOURCE_EXISTING_TABLE; ?>" <?php echo $pendingSource === StorageWizardService::SOURCE_EXISTING_TABLE ? 'checked' : ''; ?>>
+                                <label for="cb-wizard-source-table">
+                                    <strong class="d-block"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_CREATION_MODE_EXISTING_TABLE'); ?></strong>
+                                    <small class="text-muted"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_CREATION_MODE_EXISTING_TABLE_DESC'); ?></small>
                                 </label>
-                            <?php endif; ?>
-                        </div>
-                        <button
-                            type="button"
-                            class="btn btn-primary"
-                            onclick="Joomla.submitbutton('storagewizard.chooseCreationMode')"
-                            title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_WIZARD_NEXT_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
-                            data-bs-toggle="tooltip"
-                            data-bs-placement="top"
-                        >
-                            <?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_NEXT'); ?>
-                            <span class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></span>
-                        </button>
-
-                    <?php elseif ($storageSubstep === StorageWizardService::SUBSTEP_INITIALIZATION_MODE) : ?>
-                        <h2 class="h5"><span class="fa-solid fa-wand-magic-sparkles me-2" aria-hidden="true"></span><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_INITIALIZATION_MODE_TITLE'); ?></h2>
-                        <p class="text-muted"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_INITIALIZATION_MODE_DESC'); ?></p>
-                        <div class="list-group mb-3">
-                            <label class="list-group-item d-flex gap-3">
-                                <input class="form-check-input flex-shrink-0" type="radio" name="creation_mode" value="<?php echo StorageWizardService::CREATION_MODE_MANUAL; ?>" checked>
-                                <span>
-                                    <strong class="d-block"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_CREATION_MODE_MANUAL'); ?></strong>
-                                    <small class="text-muted"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_CREATION_MODE_MANUAL_DESC'); ?></small>
-                                </span>
-                            </label>
-                            <label class="list-group-item d-flex gap-3">
-                                <input class="form-check-input flex-shrink-0" type="radio" name="creation_mode" value="<?php echo StorageWizardService::CREATION_MODE_FILE; ?>">
-                                <span>
-                                    <strong class="d-block"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_CREATION_MODE_FILE'); ?></strong>
-                                    <small class="text-muted"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_CREATION_MODE_FILE_DESC'); ?></small>
-                                </span>
-                            </label>
-                        </div>
-                        <button
-                            type="button"
-                            class="btn btn-primary"
-                            onclick="Joomla.submitbutton('storagewizard.chooseInitializationMode')"
-                            title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_WIZARD_NEXT_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
-                            data-bs-toggle="tooltip"
-                            data-bs-placement="top"
-                        >
-                            <?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_NEXT'); ?>
-                            <span class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></span>
-                        </button>
-
-                    <?php elseif ($storageSubstep === StorageWizardService::SUBSTEP_NAME) : ?>
-                        <h2 class="h5"><span class="fa-solid fa-wand-magic-sparkles me-2" aria-hidden="true"></span><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_STEP_STORAGE'); ?></h2>
-                        <p class="text-muted"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_STEP_STORAGE_DESC'); ?></p>
-                        <div class="mb-3">
-                            <label class="form-label" for="cb-wizard-title"><?php echo Text::_('COM_CONTENTBUILDERNG_STORAGE_TITLE'); ?></label>
-                            <input
-                                class="form-control"
-                                type="text"
-                                id="cb-wizard-title"
-                                name="title"
-                                required
-                                maxlength="255"
-                                value="<?php echo htmlspecialchars((string) ($pendingStorageInput['title'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
-                            >
-                        </div>
-                        <?php if ($creationMode === StorageWizardService::CREATION_MODE_EXISTING_TABLE && !empty($this->tables)) : ?>
-                            <div class="mb-3">
-                                <label class="form-label" for="cb-wizard-bytable"><b><?php echo Text::_('COM_CONTENTBUILDERNG_CHOOSE_TABLE'); ?></b></label>
-                                <select
-                                    class="form-select"
-                                    id="cb-wizard-bytable"
-                                    name="bytable"
-                                    required
-                                    onchange="
-                                        var nameField = document.getElementById('cb-wizard-name');
-                                        if (this.value !== '') {
-                                            nameField.value = this.value;
-                                            nameField.disabled = true;
-                                            var selectedOption = this.options[this.selectedIndex];
-                                            var joomlaIcon = document.getElementById('cb-wizard-selected-joomla-table-icon');
-                                            if (joomlaIcon) {
-                                                joomlaIcon.classList.toggle('d-none', selectedOption.dataset.sourceType !== 'joomla');
-                                            }
-                                            if (window.ContentBuilderNgAdmin && typeof window.ContentBuilderNgAdmin.warnBeforeExistingTable === 'function') {
-                                                window.ContentBuilderNgAdmin.warnBeforeExistingTable(this, {
-                                                    readonly: '<?php echo addslashes(Text::_('COM_CONTENTBUILDERNG_READONLY_EXTERNAL_STORAGE_MSG')); ?>',
-                                                    custom: '<?php echo addslashes(Text::_('COM_CONTENTBUILDERNG_CUSTOM_STORAGE_MSG')); ?>'
-                                                });
-                                            }
-                                        } else {
-                                            nameField.disabled = false;
-                                            var joomlaIcon = document.getElementById('cb-wizard-selected-joomla-table-icon');
-                                            if (joomlaIcon) {
-                                                joomlaIcon.classList.add('d-none');
-                                            }
-                                        }
-                                    "
-                                >
-                                    <option value=""> - <?php echo Text::_('COM_CONTENTBUILDERNG_NONE'); ?> -</option>
-                                    <?php foreach ($this->tables as $table) : ?>
-                                        <option
-                                            value="<?php echo htmlspecialchars($table, ENT_QUOTES, 'UTF-8'); ?>"
-                                            data-bytable-mode="<?php echo (int) ($this->tableModes[$table] ?? 1); ?>"
-                                            data-source-type="<?php echo htmlspecialchars((string) ($this->tableSourceTypes[$table] ?? 'external'), ENT_QUOTES, 'UTF-8'); ?>"
-                                            <?php echo ($pendingStorageInput['bytable'] ?? '') === $table ? 'selected' : ''; ?>
-                                        >
-                                            <?php
-                                            $sourceLabel = (string) ($this->tableSourceLabels[$table] ?? '');
-                                            echo htmlspecialchars(
-                                                $table . ($sourceLabel !== '' ? ' (' . $sourceLabel . ')' : ''),
-                                                ENT_QUOTES,
-                                                'UTF-8'
-                                            );
+                                <div class="cb-wizard-option-fields">
+                                    <div class="mb-3">
+                                        <label class="form-label" for="cb-wizard-bytable"><?php echo Text::_('COM_CONTENTBUILDERNG_CHOOSE_TABLE'); ?></label>
+                                        <select class="form-select" id="cb-wizard-bytable" name="bytable">
+                                            <option value="">— <?php echo Text::_('COM_CONTENTBUILDERNG_NONE'); ?> —</option>
+                                            <?php foreach ($this->tables as $table) :
+                                                $sourceLabel = (string) ($this->tableSourceLabels[$table] ?? '');
                                             ?>
-                                        </option>
-                                    <?php endforeach; ?>
-                                </select>
-                                <span id="cb-wizard-selected-joomla-table-icon" class="icon-joomla fs-4 ms-2 d-none" aria-label="Joomla"></span>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label" for="cb-wizard-name"><?php echo Text::_('COM_CONTENTBUILDERNG_NAME'); ?></label>
-                                <input
-                                    class="form-control"
-                                    type="text"
-                                    id="cb-wizard-name"
-                                    name="name"
-                                    required
-                                    maxlength="255"
-                                    value="<?php echo htmlspecialchars((string) ($pendingStorageInput['name'] ?? $pendingStorageInput['bytable'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
-                                    disabled
-                                >
-                            </div>
-                        <?php else : ?>
-                            <?php if ($creationMode === StorageWizardService::CREATION_MODE_FILE) : ?>
-                                <p class="alert alert-info">
-                                    <span class="fa-solid fa-circle-info me-1" aria-hidden="true"></span>
-                                    <?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_CREATION_MODE_FILE_HINT'); ?>
-                                </p>
-                            <?php endif; ?>
-                            <div class="mb-3">
-                                <label class="form-label" for="cb-wizard-name"><?php echo Text::_('COM_CONTENTBUILDERNG_NAME'); ?></label>
-                                <input
-                                    class="form-control"
-                                    type="text"
-                                    id="cb-wizard-name"
-                                    name="name"
-                                    required
-                                    maxlength="255"
-                                    value="<?php echo htmlspecialchars((string) ($pendingStorageInput['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
-                                >
+                                                <option
+                                                    value="<?php echo htmlspecialchars($table, ENT_QUOTES, 'UTF-8'); ?>"
+                                                    data-bytable-mode="<?php echo (int) ($this->tableModes[$table] ?? 1); ?>"
+                                                    data-source-type="<?php echo htmlspecialchars((string) ($this->tableSourceTypes[$table] ?? 'external'), ENT_QUOTES, 'UTF-8'); ?>"
+                                                    <?php echo ($pendingStorageInput['bytable'] ?? '') === $table ? 'selected' : ''; ?>
+                                                >
+                                                    <?php echo htmlspecialchars($table . ($sourceLabel !== '' ? ' (' . $sourceLabel . ')' : ''), ENT_QUOTES, 'UTF-8'); ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="mb-1">
+                                        <label class="form-label" for="cb-wizard-existing-title"><?php echo Text::_('COM_CONTENTBUILDERNG_STORAGE_TITLE'); ?></label>
+                                        <input class="form-control" type="text" id="cb-wizard-existing-title" name="existing_title" maxlength="255" value="<?php echo htmlspecialchars((string) ($pendingSource === StorageWizardService::SOURCE_EXISTING_TABLE ? ($pendingStorageInput['title'] ?? '') : ''), ENT_QUOTES, 'UTF-8'); ?>">
+                                    </div>
+                                </div>
                             </div>
                         <?php endif; ?>
-                        <button
-                            type="button"
-                            class="btn btn-primary"
-                            onclick="Joomla.submitbutton('<?php echo htmlspecialchars($saveStorageTask, ENT_QUOTES, 'UTF-8'); ?>')"
-                            title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_WIZARD_NEXT_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
-                            data-bs-toggle="tooltip"
-                            data-bs-placement="top"
-                        >
-                            <?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_NEXT'); ?>
-                            <span class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></span>
-                        </button>
 
-                    <?php else : ?>
-                        <h2 class="h5"><span class="fa-solid fa-wand-magic-sparkles me-2" aria-hidden="true"></span><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_STEP_STORAGE_MODE_TITLE'); ?></h2>
-                        <p class="text-muted"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_STEP_STORAGE_MODE_DESC'); ?></p>
-                        <div class="list-group mb-3">
-                            <label class="list-group-item d-flex gap-3">
-                                <input class="form-check-input flex-shrink-0" type="radio" name="storage_mode" value="<?php echo StorageWizardService::MODE_NEW; ?>" checked>
-                                <span>
-                                    <strong class="d-block"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_MODE_NEW'); ?></strong>
-                                    <small class="text-muted"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_MODE_NEW_DESC'); ?></small>
-                                </span>
-                            </label>
-                            <label class="list-group-item d-flex gap-3">
-                                <input class="form-check-input flex-shrink-0" type="radio" name="storage_mode" value="<?php echo StorageWizardService::MODE_RESUME; ?>">
-                                <span>
+                        <?php if ($hasStorages) : ?>
+                            <div class="list-group-item cb-wizard-option">
+                                <input class="form-check-input" type="radio" name="storage_source" id="cb-wizard-source-resume" value="<?php echo StorageWizardService::SOURCE_RESUME; ?>" <?php echo $pendingSource === StorageWizardService::SOURCE_RESUME ? 'checked' : ''; ?>>
+                                <label for="cb-wizard-source-resume">
                                     <strong class="d-block"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_MODE_RESUME'); ?></strong>
                                     <small class="text-muted"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_MODE_RESUME_DESC'); ?></small>
-                                </span>
-                            </label>
-                        </div>
-                        <button
-                            type="button"
-                            class="btn btn-primary"
-                            onclick="Joomla.submitbutton('storagewizard.chooseStorageMode')"
-                            title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_WIZARD_NEXT_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
-                            data-bs-toggle="tooltip"
-                            data-bs-placement="top"
-                        >
-                            <?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_NEXT'); ?>
-                            <span class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></span>
-                        </button>
-                    <?php endif; ?>
-
-                    <?php if ($storageSubstep !== StorageWizardService::SUBSTEP_MODE) : ?>
-                        <button
-                            type="button"
-                            class="btn btn-link mt-2 ms-n2"
-                            onclick="Joomla.submitbutton('storagewizard.backSubstep')"
-                            title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_WIZARD_PREVIOUS_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
-                            data-bs-toggle="tooltip"
-                            data-bs-placement="top"
-                        >
-                            <span class="fa-solid fa-arrow-left me-1" aria-hidden="true"></span>
-                            <?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_PREVIOUS'); ?>
-                        </button>
-                    <?php endif; ?>
+                                </label>
+                                <div class="cb-wizard-option-fields">
+                                    <label class="form-label" for="cb-wizard-existing-storage"><?php echo Text::_('COM_CONTENTBUILDERNG_STORAGES'); ?></label>
+                                    <select class="form-select" id="cb-wizard-existing-storage" name="existing_storage_id">
+                                        <option value="">— <?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_PICK_EXISTING_STORAGE_PLACEHOLDER'); ?> —</option>
+                                        <?php foreach ($this->existingStorages as $existingStorage) : ?>
+                                            <option value="<?php echo (int) $existingStorage->id; ?>" <?php echo (int) ($pendingStorageInput['existing_storage_id'] ?? 0) === (int) $existingStorage->id ? 'selected' : ''; ?>>
+                                                <?php echo htmlspecialchars((string) ($existingStorage->title !== '' ? $existingStorage->title : $existingStorage->name), ENT_QUOTES, 'UTF-8'); ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        onclick="Joomla.submitbutton('storagewizard.saveStorage')"
+                        title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_WIZARD_NEXT_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                    >
+                        <?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_NEXT'); ?>
+                        <span class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></span>
+                    </button>
 
                 <?php elseif ($currentStep === StorageWizardService::STEP_FIELDS) : ?>
                     <h2 class="h5"><span class="fa-solid fa-wand-magic-sparkles me-2" aria-hidden="true"></span><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_STEP_FIELDS'); ?></h2>
@@ -384,6 +239,11 @@ $wizardStarted = (bool) ($this->wizardState['started'] ?? false);
                             <?php endif; ?>
                         </div>
                     <?php endif; ?>
+                    <?php if ($this->fieldCount < 1) : ?>
+                        <div class="alert alert-warning"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_FIELDS_EMPTY_HINT'); ?></div>
+                    <?php else : ?>
+                        <div class="alert alert-success"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_FIELDS_READY_HINT'); ?></div>
+                    <?php endif; ?>
                     <div>
                         <button
                             type="button"
@@ -403,6 +263,7 @@ $wizardStarted = (bool) ($this->wizardState['started'] ?? false);
                     <h2 class="h5"><span class="fa-solid fa-wand-magic-sparkles me-2" aria-hidden="true"></span><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_STEP_FORM'); ?></h2>
                     <p class="text-muted"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_STEP_FORM_DESC'); ?></p>
                     <?php if (!$this->form) : ?>
+                        <p class="alert alert-info"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_FORM_EMPTY_HINT'); ?></p>
                         <button
                             type="button"
                             class="btn btn-primary"
@@ -415,6 +276,7 @@ $wizardStarted = (bool) ($this->wizardState['started'] ?? false);
                             <?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_CREATE_FORM'); ?>
                         </button>
                     <?php else : ?>
+                        <p class="alert alert-success"><?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_FORM_READY_HINT'); ?></p>
                         <p>
                             <a
                                 class="btn btn-outline-primary mb-3"
@@ -486,7 +348,7 @@ $wizardStarted = (bool) ($this->wizardState['started'] ?? false);
                     </button>
                 <?php endif; ?>
 
-                <?php if ($currentIndex > 1) : ?>
+                <?php if ($wizardStarted && $currentIndex > 0) : ?>
                     <button
                         type="button"
                         class="btn btn-link mt-2 ms-n2"
@@ -514,6 +376,18 @@ document.addEventListener('DOMContentLoaded', function () {
     var adminUi = window.ContentBuilderNgAdmin;
     if (adminUi && typeof adminUi.initBootstrapTooltips === 'function') {
         adminUi.initBootstrapTooltips(document);
+    }
+
+    var tableSelect = document.getElementById('cb-wizard-bytable');
+    if (tableSelect) {
+        tableSelect.addEventListener('change', function () {
+            if (this.value !== '' && adminUi && typeof adminUi.warnBeforeExistingTable === 'function') {
+                window.ContentBuilderNgAdmin.warnBeforeExistingTable(this, {
+                    readonly: <?php echo json_encode(Text::_('COM_CONTENTBUILDERNG_READONLY_EXTERNAL_STORAGE_MSG'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
+                    custom: <?php echo json_encode(Text::_('COM_CONTENTBUILDERNG_CUSTOM_STORAGE_MSG'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>
+                });
+            }
+        });
     }
 });
 </script>

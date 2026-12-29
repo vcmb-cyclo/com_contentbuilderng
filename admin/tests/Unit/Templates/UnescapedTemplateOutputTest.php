@@ -73,7 +73,8 @@ final class UnescapedTemplateOutputTest extends TestCase
         'admin/tmpl/list/select.php' => 26,
         'admin/tmpl/storage/default.php' => 4,
         'admin/tmpl/storages/default.php' => 13,
-        'admin/tmpl/storagewizard/default.php' => 3,
+        // Wizard: fixed step class/icon, and ternaries whose only branches are the literals 'checked'/'disabled'.
+        'admin/tmpl/storagewizard/default.php' => 8,
         'admin/tmpl/user/default.php' => 10,
         'admin/tmpl/users/default.php' => 13,
         // renderCheckbox() returns trusted Joomla checkbox markup.

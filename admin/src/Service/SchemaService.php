@@ -274,6 +274,30 @@ final class SchemaService
         }
     }
 
+    /** Adds the Joomla category column of the views; additive and replayable. */
+    public function ensureFormsCategoryColumn(): void
+    {
+        $db = $this->db();
+
+        try {
+            $cols = $db->getTableColumns('#__contentbuilderng_forms', false);
+
+            if (!is_array($cols) || array_key_exists('catid', $cols)) {
+                return;
+            }
+
+            $db->setQuery(
+                'ALTER TABLE ' . $db->quoteName('#__contentbuilderng_forms')
+                . ' ADD COLUMN ' . $db->quoteName('catid') . " INT UNSIGNED NOT NULL DEFAULT '0' AFTER " . $db->quoteName('tag')
+                . ', ADD KEY ' . $db->quoteName('catid') . ' (' . $db->quoteName('catid') . ')'
+            );
+            $db->execute();
+            $this->log('[OK] Added #__contentbuilderng_forms.catid column.');
+        } catch (\Throwable $e) {
+            $this->log('[WARNING] Failed adding #__contentbuilderng_forms.catid column: ' . $e->getMessage(), Log::WARNING);
+        }
+    }
+
     public function ensureFormsFilterExactMatchDefault(): void
     {
         $db = $this->db();

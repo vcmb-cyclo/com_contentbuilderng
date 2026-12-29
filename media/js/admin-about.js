@@ -270,6 +270,7 @@
             buttons.forEach(function (button, index) {
                 button.addEventListener('click', function () {
                     var direction = button.parentElement.getAttribute('aria-sort') === 'ascending' ? -1 : 1;
+                    var numeric = button.dataset.cbTableSort === 'number';
                     var rows = Array.from(body.rows).map(function (row, position) {
                         var cell = row.cells[index];
 
@@ -281,7 +282,9 @@
                     });
 
                     rows.sort(function (left, right) {
-                        var comparison = left.value.localeCompare(right.value, undefined, { sensitivity: 'base', numeric: true });
+                        var comparison = numeric
+                            ? Number(left.value) - Number(right.value)
+                            : left.value.localeCompare(right.value, undefined, { sensitivity: 'base', numeric: true });
 
                         return comparison === 0 ? left.position - right.position : comparison * direction;
                     });

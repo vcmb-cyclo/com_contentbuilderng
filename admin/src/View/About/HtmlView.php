@@ -12,6 +12,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\About;
 \defined('_JEXEC') or die('Restricted access');
 
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
+use CB\Component\Contentbuilderng\Administrator\Helper\DatabaseAuditHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\XmlReaderHelper;
 use Joomla\CMS\Language\Text;
@@ -146,6 +147,7 @@ class HtmlView extends BaseHtmlView
             'log' => 'COM_CONTENTBUILDERNG_ABOUT_SHOW_LOG',
             'trash' => 'COM_CONTENTBUILDERNG_ABOUT_TRASH_TITLE',
             'extensions' => 'COM_CONTENTBUILDERNG_ABOUT_EXTENSIONS',
+            'statistics' => 'COM_CONTENTBUILDERNG_ABOUT_STATISTICS',
         ];
         $breadcrumb = Text::_('COM_CONTENTBUILDERNG') . ' › ' . Text::_('COM_CONTENTBUILDERNG_ABOUT');
 
@@ -171,7 +173,7 @@ class HtmlView extends BaseHtmlView
 
         // The maintenance actions are the tiles of the page, like the dashboard of BreezingForms NG:
         // the toolbar only brings back to the page from its sub-screens.
-        if (in_array($layout, ['libraries', 'log', 'trash', 'extensions'], true)) {
+        if (in_array($layout, ['libraries', 'log', 'trash', 'extensions', 'statistics'], true)) {
             $toolbar->linkButton('about_back')
                 ->url(Route::_('index.php?option=com_contentbuilderng&view=about', false))
                 ->text('JTOOLBAR_BACK')
@@ -231,6 +233,9 @@ class HtmlView extends BaseHtmlView
         $this->packedPayloadReport = $this->getLayout() === 'packedpayload'
             ? $this->getPackedPayloadReport($app)
             : [];
+        if ($layout === 'statistics') {
+            $this->auditReport = DatabaseAuditHelper::collectTableStatistics();
+        }
         // 3️⃣ Affichage du layout
         parent::display($tpl);
     }

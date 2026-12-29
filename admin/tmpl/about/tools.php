@@ -41,6 +41,9 @@ $maintenanceTiles[] = ['id' => 'cb-tools-titlesets', 'icon' => 'fa-list', 'title
     'url' => Route::_('index.php?option=com_contentbuilderng&view=titlesets', false)];
 
 $informationTiles = [
+    ['id' => 'cb-tools-statistics', 'icon' => 'fa-chart-column', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_STATISTICS',
+        'description' => Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_CB_TABLE_STATS'),
+        'url' => Route::_('index.php?option=com_contentbuilderng&view=about&layout=statistics', false)],
     ['id' => 'cb-tools-libraries', 'icon' => 'fa-book', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_LIBRARIES_TITLE',
         'description' => $libraryCounts,
         'url' => Route::_('index.php?option=com_contentbuilderng&view=about&layout=libraries', false)],

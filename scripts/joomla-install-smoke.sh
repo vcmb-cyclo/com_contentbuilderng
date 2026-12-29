@@ -285,5 +285,10 @@ docker exec --user www-data "${web_container}" php /tmp/cbng-export-security.php
 
 docker cp scripts/joomla-trash-actions.php "${web_container}:/tmp/cbng-trash-actions.php" >/dev/null
 docker exec --user www-data "${web_container}" php /tmp/cbng-trash-actions.php
+docker cp scripts/joomla-category-transfer.php "${web_container}:/tmp/cbng-category-transfer.php" >/dev/null
+docker exec --user www-data "${web_container}" php /tmp/cbng-category-transfer.php
+
+docker cp scripts/joomla-wizard-fields.php "${web_container}:/tmp/cbng-wizard-fields.php" >/dev/null
+docker exec --user www-data "${web_container}" php /tmp/cbng-wizard-fields.php
 
 echo "Joomla installation, update, migration, database maintenance, API and export security smoke tests passed."
