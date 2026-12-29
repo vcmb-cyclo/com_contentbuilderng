@@ -127,11 +127,42 @@ final class AboutDashboardTilesTest extends TestCase
         self::assertStringContainsString("authorise('core.admin', 'com_contentbuilderng')", $view);
         self::assertStringContainsString('TrashInventoryService', $view);
         self::assertStringContainsString("throw new \\RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403)", $view);
-        // The inventory joins the generated articles on the trashed state of Joomla, read-only.
+        // The inventory joins the generated articles on the trashed state of Joomla.
         self::assertStringContainsString('#__contentbuilderng_articles', $service);
         self::assertStringContainsString('TRASHED = -2', $service);
-        self::assertStringNotContainsString('->delete(', $service);
-        self::assertStringNotContainsString('->update(', $service);
         self::assertStringContainsString('filter[published]=-2', $template);
+    }
+
+    /** @return array<string, array{string}> */
+    public static function trashTasks(): array
+    {
+        return ['restore' => ['restoreTrash'], 'delete' => ['deleteTrash'], 'empty' => ['emptyTrash']];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('trashTasks')]
+    public function testTrashActionIsAButtonWithTokenAndRights(string $task): void
+    {
+        $controller = $this->read('admin/src/Controller/AboutController.php');
+        $template = $this->read('admin/tmpl/about/trash.php');
+
+        self::assertStringContainsString('public function ' . $task . '(): void', $controller);
+        self::assertStringContainsString("'" . $task . "'", $template);
+        self::assertStringContainsString("HTMLHelper::_('form.token')", $template);
+    }
+
+    public function testTrashActionsCheckTokenRightsAndOnlyTouchTrashedArticles(): void
+    {
+        $controller = $this->read('admin/src/Controller/AboutController.php');
+        $start = (int) strpos($controller, 'private function applyToTrash');
+        $body = substr($controller, $start, 3600);
+
+        self::assertStringContainsString('$this->checkToken();', $body);
+        self::assertStringContainsString('getAuthorizedApplication()', $body);
+        // Identifiers from the request are narrowed to the articles of the trash before any action.
+        self::assertStringContainsString('onlyTrashed(', $body);
+        // The Joomla article model does the work, and checks the rights on each article.
+        self::assertStringContainsString("createModel('Article', 'Administrator'", $body);
+        self::assertStringContainsString('->publish($ids, 0)', $body);
+        self::assertStringContainsString('->delete($ids)', $body);
     }
 }
