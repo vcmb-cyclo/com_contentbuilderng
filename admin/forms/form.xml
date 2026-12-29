@@ -53,9 +53,9 @@
            label="COM_CONTENTBUILDERNG_FIELD_NAME"
            required="false" filter="string" maxlength="255" />
 
-    <field name="tag" type="text"
+    <field name="catid" type="category"
            label="COM_CONTENTBUILDERNG_FIELD_TAG"
-           default="default" filter="string" maxlength="255" />
+           extension="com_contentbuilderng" filter="integer" />
 
     <field name="title" type="text"
            label="JGLOBAL_TITLE"

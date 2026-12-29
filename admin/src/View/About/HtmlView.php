@@ -12,6 +12,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\About;
 \defined('_JEXEC') or die('Restricted access');
 
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
+use CB\Component\Contentbuilderng\Administrator\Helper\DatabaseAuditHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\XmlReaderHelper;
 use Joomla\CMS\Language\Text;
@@ -146,7 +147,7 @@ class HtmlView extends BaseHtmlView
 
         /** @var Toolbar $toolbar */
         $toolbar = $document->getToolbar('toolbar');
-        if ($layout !== 'extensions') {
+        if (!in_array($layout, ['extensions', 'statistics'], true)) {
             $maintenanceDropdown = $toolbar->dropdownButton('about-maintenance-group');
             $maintenanceDropdown->text(Text::_('COM_CONTENTBUILDERNG_TOOLBAR_ACTIONS'));
             $maintenanceDropdown->toggleSplit(false);
@@ -188,6 +189,18 @@ class HtmlView extends BaseHtmlView
                 ->url(Route::_('index.php?option=com_contentbuilderng&view=about&layout=extensions', false))
                 ->text('COM_CONTENTBUILDERNG_ABOUT_EXTENSIONS')
                 ->icon('fa-solid fa-plug');
+
+            $toolbar->linkButton('about_statistics')
+                ->url(Route::_('index.php?option=com_contentbuilderng&view=about&layout=statistics', false))
+                ->text('COM_CONTENTBUILDERNG_ABOUT_STATISTICS')
+                ->icon('fa-solid fa-chart-column');
+        }
+
+        if ($layout === 'statistics') {
+            $toolbar->linkButton('about_statistics_back')
+                ->url(Route::_('index.php?option=com_contentbuilderng&view=about', false))
+                ->text('JTOOLBAR_BACK')
+                ->icon('fa-solid fa-arrow-left');
         }
 
         $configReturn = urlencode(base64_encode(
@@ -223,6 +236,10 @@ class HtmlView extends BaseHtmlView
         $logReport = $app->getUserState('com_contentbuilderng.about.log', []);
         $this->logReport = is_array($logReport) ? $logReport : [];
         $app->setUserState('com_contentbuilderng.about.log', []);
+        if ($layout === 'statistics') {
+            // Read-only: the table inventory of the audit, without its repair actions.
+            $this->auditReport = DatabaseAuditHelper::collectTableStatistics();
+        }
         $this->packedPayloadReport = $this->getLayout() === 'packedpayload'
             ? $this->getPackedPayloadReport($app)
             : [];
