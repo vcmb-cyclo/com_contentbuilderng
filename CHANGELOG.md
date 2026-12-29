@@ -1,5 +1,23 @@
 # Changelog
 
+## 6.1.25 — Unreleased
+
+### Security
+
+- Stored field and storage table names are now quoted safely when ContentBuilder NG builds the queries that read form data, so unusual names can no longer alter those queries.
+- Request values and plain-text titles are now escaped in the site list, edit, details, print and public forms layouts, including the page title, record authors and the preview return link.
+- Download fields are now resolved within their own view, so a file can only be served from the upload folder configured for that field.
+
+### Fixed
+
+- Sorting by a single column and a view’s initial sort order work again in storage lists.
+- Upload folder protection no longer blocks the whole site when an upload destination resolves to the Joomla root folder.
+- Delete confirmations and the configuration import preview now display translated texts correctly, even when they contain apostrophes or quotes (common in French).
+
+### Changed
+
+- The element options window now offers both Save, which keeps the window open, and Save & Close.
+
 ## 6.1.23 — 2026-12-29
 
 ### Security
