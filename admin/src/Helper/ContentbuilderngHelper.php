@@ -507,7 +507,10 @@ class ContentbuilderngHelper
             $separator2 = $separator_only2[0]; // separator is first character
 
             $separator_only3 = str_replace(array('m', 'd', 'y'), '', strtolower($srcFormat));
-            $separator3 = $separator_only2[0]; // separator is first character
+            if ($separator_only3 === '') {
+                return $value;
+            }
+            $separator3 = $separator_only3[0]; // separator is first character
 
             if ($separator && strlen($separator_only) == 2) {
                 $value_exploded  = explode($separator2, $value);

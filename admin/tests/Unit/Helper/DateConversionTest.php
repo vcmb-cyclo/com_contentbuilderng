@@ -25,4 +25,15 @@ final class DateConversionTest extends TestCase
         self::assertFalse(ContentbuilderngHelper::isValidDate('31.02.2024', 'dd.mm.yyyy'));
         self::assertSame('2024-01-31', ContentbuilderngHelper::convertDate('31.01.2024', 'dd.mm.yyyy', 'yyyy-mm-dd'));
     }
+
+    public function testValueSeparatorMayDifferFromTheSourceFormatSeparator(): void
+    {
+        self::assertSame('2024-01-31', ContentbuilderngHelper::convertDate('31/01/2024', 'dd.mm.yyyy', 'yyyy-mm-dd'));
+        self::assertSame('31.01.2024', ContentbuilderngHelper::convertDate('2024-01-31', 'yyyy/mm/dd', 'dd.mm.yyyy'));
+    }
+
+    public function testSourceFormatWithoutSeparatorLeavesTheValueUnchanged(): void
+    {
+        self::assertSame('31/01/2024', ContentbuilderngHelper::convertDate('31/01/2024', 'ddmmyyyy', 'yyyy-mm-dd'));
+    }
 }
