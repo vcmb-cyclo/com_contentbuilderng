@@ -215,39 +215,9 @@ use Joomla\CMS\Router\Route;
                         <td><?php echo $staleInstallerTempDirsCount; ?></td>
                     </tr>
                     <tr>
-                        <td class="text-muted text-end pe-2"><?php echo $auditSummaryRowNumber('cb_tables_total'); ?></td>
-                        <th scope="row"><?php echo $renderAuditSummaryLink('cb_table_stats', Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_CB_TABLES_TOTAL')); ?></th>
-                        <td><?php echo (int) ($cbTableSummary['tables_total'] ?? 0); ?></td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted text-end pe-2"><?php echo $auditSummaryRowNumber('cb_ng_tables'); ?></td>
-                        <th scope="row"><?php echo $renderAuditSummaryLink('cb_table_stats', Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_CB_NG_TABLES')); ?></th>
-                        <td><?php echo (int) ($cbTableSummary['tables_ng_total'] ?? 0); ?></td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted text-end pe-2"><?php echo $auditSummaryRowNumber('cb_ng_tables_expected'); ?></td>
-                        <th scope="row"><?php echo $renderAuditSummaryLink('cb_table_stats', Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_CB_NG_TABLES_EXPECTED')); ?></th>
-                        <td><?php echo (int) ($cbTableSummary['tables_ng_expected'] ?? 0); ?></td>
-                    </tr>
-                    <tr>
                         <td class="text-muted text-end pe-2"><?php echo $auditSummaryRowNumber('cb_ng_tables_missing'); ?></td>
                         <th scope="row"><?php echo $renderAuditSummaryLink('cb_ng_tables_missing', Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_CB_NG_TABLES_MISSING')); ?></th>
                         <td><?php echo (int) ($cbTableSummary['tables_ng_missing'] ?? 0); ?></td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted text-end pe-2"><?php echo $auditSummaryRowNumber('cb_storage_tables'); ?></td>
-                        <th scope="row"><?php echo $renderAuditSummaryLink('cb_table_stats', Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_CB_STORAGE_TABLES')); ?></th>
-                        <td><?php echo (int) ($cbTableSummary['tables_storage_total'] ?? 0); ?></td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted text-end pe-2"><?php echo $auditSummaryRowNumber('cb_estimated_rows'); ?></td>
-                        <th scope="row"><?php echo $renderAuditSummaryLink('cb_table_stats', Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_CB_ESTIMATED_ROWS')); ?></th>
-                        <td><?php echo number_format((int) ($cbTableSummary['rows_total'] ?? 0), 0, '.', ' '); ?></td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted text-end pe-2"><?php echo $auditSummaryRowNumber('cb_estimated_size'); ?></td>
-                        <th scope="row"><?php echo $renderAuditSummaryLink('cb_table_stats', Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_CB_ESTIMATED_SIZE')); ?></th>
-                        <td><?php echo $formatBytes((int) ($cbTableSummary['size_bytes_total'] ?? 0)); ?></td>
                     </tr>
                     </tbody>
                 </table>
@@ -1898,43 +1868,6 @@ use Joomla\CMS\Router\Route;
                                 <td><?php echo htmlspecialchars((string) ($collationStat['collation'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td><?php echo (int) ($collationStat['count'] ?? 0); ?></td>
                                 <td><?php echo htmlspecialchars(implode(', ', (array) ($collationStat['tables'] ?? [])), ENT_QUOTES, 'UTF-8'); ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
-            <?php endif; ?>
-            </div>
-
-            <div id="<?php echo htmlspecialchars($getAuditSectionHeadingId('cb_table_stats'), ENT_QUOTES, 'UTF-8'); ?>" class="cb-audit-section-block" style="order: 37;">
-                <h4 class="h6 mt-3"><?php echo $renderNumberedAuditTitle('cb_table_stats', Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_CB_TABLE_STATS'), false); ?></h4>
-            <?php if (empty($cbTableDetails)) : ?>
-                <div class="alert cb-audit-ok-alert">
-                    <?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_NO_CB_TABLE_STATS'); ?>
-                </div>
-            <?php else : ?>
-                <div class="table-responsive">
-                    <table id="cb-audit-cb-table-stats-table" class="table table-sm table-striped align-middle">
-                        <thead>
-                        <tr>
-                            <th scope="col"><?php echo $auditRowNumberLabel; ?></th>
-                            <th scope="col"><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_TABLE'); ?></th>
-                            <th scope="col"><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_COUNT'); ?></th>
-                            <th scope="col"><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_SIZE'); ?></th>
-                            <th scope="col"><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_ENGINE'); ?></th>
-                            <th scope="col"><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_COLLATION'); ?></th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <?php $cbTableDetailRowNumber = 1; ?>
-                        <?php foreach ($cbTableDetails as $cbTableDetail) : ?>
-                            <tr>
-                                <td><?php echo $cbTableDetailRowNumber++; ?></td>
-                                <td><?php echo htmlspecialchars((string) ($cbTableDetail['table'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
-                                <td><?php echo number_format((int) ($cbTableDetail['rows'] ?? 0), 0, '.', ' '); ?></td>
-                                <td><?php echo $formatBytes((int) ($cbTableDetail['size_bytes'] ?? 0)); ?></td>
-                                <td><?php echo htmlspecialchars((string) (($cbTableDetail['engine'] ?? '') !== '' ? $cbTableDetail['engine'] : Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE')), ENT_QUOTES, 'UTF-8'); ?></td>
-                                <td><?php echo htmlspecialchars((string) (($cbTableDetail['collation'] ?? '') !== '' ? $cbTableDetail['collation'] : Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE')), ENT_QUOTES, 'UTF-8'); ?></td>
                             </tr>
                         <?php endforeach; ?>
                         </tbody>
