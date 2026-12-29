@@ -1,0 +1,1 @@
+Follow AGENTS.md and SECURITY.md before acting. Keep release candidates and all undisclosed security work private, including branches, CI, logs and artifacts. Publish only approved stable versions after green CI.

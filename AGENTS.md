@@ -1,5 +1,7 @@
 # AGENTS.md
 
+Read and follow the mandatory private testing and stable release policy in [SECURITY.md](SECURITY.md) before any Git, CI, packaging or publication work. Never publish RC artifacts or undisclosed fixes in a public repository.
+
 ## Scope
 - Joomla 6 only.
 - PHP 8.3+ only.
@@ -24,8 +26,13 @@
 - Keep changes minimal and targeted.
 - Stop after completing the requested task.
 
+## Verification and release candidates
+- For an RC, choose at most one targeted local check for the specific change. Run the full automated suite in GitHub Actions on the pull request, and require green CI before merging or publishing a stable release.
+- If a local check fails, stop the test sequence and diagnose it. Make at most one targeted correction and rerun only the affected check when the cause is understood; otherwise report the blocker and let GitHub CI provide the complete result. Never repeat an unchanged failing command.
+- Before a requested local Joomla test, check that Docker Desktop can reach its engine. If it cannot, tell Gilles to start Docker Desktop. Use container PHP only when it sees the exact changed file. Do not require Windows PHP, WSL2, Docker or a package build before privately reviewing an RC; report checks not run locally.
+
 ## Local Git branches
-- Current development branch: `gil_6.1.16`. Version 6.1.15 is published.
+- Use the development version agreed with Gilles.
 - Before editing files, check the active local branch and working tree status.
 - Work on a local branch named `gil_<development-version>`, for example
   `gil_6.1.15` for version 6.1.15 under development. Use the development version
