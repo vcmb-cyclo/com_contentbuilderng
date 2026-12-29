@@ -316,22 +316,24 @@ class UsersController extends BaseController
 
         if ($id) {
             $msg = Text::_('COM_CONTENTBUILDERNG_SAVED');
+            $msgType = 'message';
         } else {
             $msg = Text::_('COM_CONTENTBUILDERNG_ERROR');
+            $msgType = 'error';
         }
 
         $limit = 0;
         $additionalParams = '';
         if ($keep_task) {
             if ($id) {
-                $additionalParams = '&task=User.edit&joomla_userid=' . $id;
+                $additionalParams = '&task=users.edit&joomla_userid=' . $id;
                 $limit = $this->input->getInt('limitstart');
             }
         }
 
         // Check the table in so it can be edited.... we are done with it anyway
         $link = $this->getUsersListLink($limit, $additionalParams);
-        $this->setRedirect(Route::_($link, false), $msg);
+        $this->setRedirect(Route::_($link, false), $msg, $msgType);
     }
 
     /** @return void */
