@@ -1757,8 +1757,8 @@ $cbListInitScriptVersion = is_file($cbListInitScriptPath) ? (string) filemtime($
 	<?php endif; ?>
 	<input type="hidden" name="list[start]" value="<?php echo (int) ($this->lists['liststart'] ?? 0); ?>" />
 	<input type="hidden" name="id" value="<?php echo \CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper::getApplication()->getInput()->getInt('id', 0) ?>" />
-	<input type="hidden" name="list[ordering]" value="<?php echo $this->lists['order']; ?>" />
-	<input type="hidden" name="list[direction]" value="<?php echo $this->lists['order_Dir']; ?>" />
-	<input type="hidden" name="list[fullordering]" value="<?php echo trim(($this->lists['order'] ?? '') . ' ' . ($this->lists['order_Dir'] ?? '')); ?>" />
+	<input type="hidden" name="list[ordering]" value="<?php echo htmlspecialchars((string) $this->lists['order'], ENT_QUOTES, 'UTF-8'); ?>" />
+	<input type="hidden" name="list[direction]" value="<?php echo htmlspecialchars((string) $this->lists['order_Dir'], ENT_QUOTES, 'UTF-8'); ?>" />
+	<input type="hidden" name="list[fullordering]" value="<?php echo htmlspecialchars(trim(($this->lists['order'] ?? '') . ' ' . ($this->lists['order_Dir'] ?? '')), ENT_QUOTES, 'UTF-8'); ?>" />
 	<?php echo HTMLHelper::_('form.token'); ?>
 </form>

@@ -46,7 +46,8 @@ class FormResolverService
         if ((!$form || !($form->exists ?? false)) && $allowUnpublishedSource) {
             $namespace = 'CB\\Component\\Contentbuilderng\\Administrator\\types\\';
             $classCandidates = [$namespace . 'contentbuilderng_' . $type];
-            if ($type !== 'com_contentbuilderng') {
+            // The type is part of an included file path: letters, digits and underscores only.
+            if ($type !== 'com_contentbuilderng' && preg_match('/^[A-Za-z0-9_]+$/', (string) $type) === 1) {
                 $siteCandidate = JPATH_SITE . '/media/contentbuilderng/types/' . $type . '.php';
                 if (file_exists($siteCandidate)) {
                     require_once $siteCandidate;

@@ -590,7 +590,8 @@ class FormSupportService
     {
         $type = trim((string) $type);
 
-        if ($type === '') {
+        // The type is part of an included file path: letters, digits and underscores only.
+        if (preg_match('/^[A-Za-z0-9_]+$/', $type) !== 1) {
             return [];
         }
 

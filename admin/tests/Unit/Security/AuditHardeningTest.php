@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace CB\Component\Contentbuilderng\Tests\Unit\Security;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Regression checks for the points C-03, C-05 and C-11 of docs/security/audit-bfng-2026-12.md.
+ */
+final class AuditHardeningTest extends TestCase
+{
+    private static function source(string $relativePath): string
+    {
+        $source = \file_get_contents(\dirname(__DIR__, 4) . '/' . $relativePath);
+        self::assertIsString($source, 'Unable to read ' . $relativePath);
+
+        return $source;
+    }
+
+    public function testStoragePublishAndUnpublishCheckTheFormToken(): void
+    {
+        $source = self::source('admin/src/Controller/StorageController.php');
+
+        self::assertMatchesRegularExpression(
+            '/private function storagesPublish\(int \$state, string \$successMsgKey\)\s*\{\s*\$this->checkToken\(\);/',
+            $source
+        );
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function includedTypeFiles(): iterable
+    {
+        yield 'form support' => ['admin/src/Service/FormSupportService.php'];
+        yield 'permission' => ['admin/src/Service/PermissionService.php'];
+        yield 'form resolver' => ['admin/src/Service/FormResolverService.php'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('includedTypeFiles')]
+    public function testViewTypeIsRestrictedBeforeBuildingAnIncludedPath(string $file): void
+    {
+        $source = self::source($file);
+        $pattern = "preg_match('/^[A-Za-z0-9_]+$/'";
+
+        self::assertStringContainsString($pattern, $source);
+    }
+
+    public function testSortDirectionIsLimitedToAscAndDescInTheListState(): void
+    {
+        $source = self::source('site/src/Model/ListModel.php');
+
+        self::assertStringContainsString('public static function normalizeSortDirection(string $direction): string', $source);
+        self::assertStringNotContainsString("strtolower(CastHelper::toString(\$list['direction']))", $source);
+        self::assertStringNotContainsString('strtolower((string) $parts[1])', $source);
+        self::assertStringContainsString("self::normalizeSortDirection(CastHelper::toString(\$list['direction']))", $source);
+        self::assertStringContainsString('self::normalizeSortDirection((string) $parts[1])', $source);
+    }
+
+    public function testListFormEscapesTheSortValuesItPrints(): void
+    {
+        $template = self::source('site/tmpl/list/default.php');
+
+        self::assertStringNotContainsString("value=\"<?php echo \$this->lists['order']; ?>\"", $template);
+        self::assertStringNotContainsString("value=\"<?php echo \$this->lists['order_Dir']; ?>\"", $template);
+        self::assertStringContainsString("htmlspecialchars((string) \$this->lists['order_Dir'], ENT_QUOTES, 'UTF-8')", $template);
+    }
+}

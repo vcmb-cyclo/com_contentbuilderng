@@ -1107,6 +1107,8 @@ class StorageController extends BaseFormController
     /** @return bool */
     private function storagesPublish(int $state, string $successMsgKey)
     {
+        $this->checkToken();
+
         try {
             $cids = array_values(array_filter(array_map(CastHelper::toInt(...), (array) $this->input->get('cid', [], 'array'))));
 

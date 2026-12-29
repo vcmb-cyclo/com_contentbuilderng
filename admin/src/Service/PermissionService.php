@@ -269,7 +269,8 @@ class PermissionService
         // contentbuilderng_com_breezingformsng::getNumRecordsQuery()).
         $numRecordsQuery = '';
 
-        if (is_array($type)) {
+        // The type is part of an included file path: letters, digits and underscores only.
+        if (is_array($type) && preg_match('/^[A-Za-z0-9_]+$/', (string) $type['type']) === 1) {
             $referenceId = $type['reference_id'];
             $resolvedType = $type['type'];
             $_type = $resolvedType;
