@@ -47,6 +47,8 @@ $helperBasePath = __DIR__ . '/admin/src/Helper';
 // no-ops the require in that case instead of crashing.
 class_exists('CB\Component\Contentbuilderng\Administrator\Helper\CastHelper', false)
     || require_once $helperBasePath . '/CastHelper.php';
+class_exists('CB\Component\Contentbuilderng\Administrator\Helper\XmlReaderHelper', false)
+    || require_once $helperBasePath . '/XmlReaderHelper.php';
 class_exists('CB\Component\Contentbuilderng\Administrator\Helper\PackedDataHelper', false)
     || require_once $helperBasePath . '/PackedDataHelper.php';
 class_exists(PackedDataMigrationHelper::class, false)

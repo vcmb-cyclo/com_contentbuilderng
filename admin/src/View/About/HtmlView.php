@@ -13,6 +13,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\About;
 
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
+use CB\Component\Contentbuilderng\Administrator\Helper\XmlReaderHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
@@ -289,7 +290,7 @@ class HtmlView extends BaseHtmlView
             return $versionInformation;
         }
 
-        $manifest = simplexml_load_file($manifestPath);
+        $manifest = XmlReaderHelper::loadFile($manifestPath);
 
         if ($manifest instanceof \SimpleXMLElement) {
             $manifestValues = [
