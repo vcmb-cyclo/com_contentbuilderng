@@ -240,7 +240,7 @@ jobs:
             --coverage-text
 
       - name: Enforce coverage threshold
-        run: php scripts/check-coverage.php admin/coverage/clover.xml 5
+        run: php scripts/check-coverage.php admin/coverage/clover.xml 5 coverage-baseline.txt
 
       - name: Upload coverage reports
         uses: actions/upload-artifact@v7

@@ -1,0 +1,5 @@
+# Line coverage baseline (percent) enforced by scripts/check-coverage.php.
+# NOT MEASURED YET: no coverage driver (PCOV/Xdebug) was available when this file was added.
+# Take the "Line coverage" value printed by the "Enforce coverage threshold" step of the unit-tests
+# job (PHP 8.4, pcov) and put it below as a single number. Until then the ratchet is inactive.
+# The build fails below this value minus 0.5 point; raise it when coverage rises by more than 1 point.
