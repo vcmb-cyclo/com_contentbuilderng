@@ -36,7 +36,7 @@ use LogicException;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 
 
-class ContentbuilderngComponent extends MVCComponent implements BootableExtensionInterface, RouterServiceInterface, CategoryServiceInterface
+final class ContentbuilderngComponent extends MVCComponent implements BootableExtensionInterface, RouterServiceInterface, CategoryServiceInterface
 {
     use CategoryServiceTrait;
     use HTMLRegistryAwareTrait;
