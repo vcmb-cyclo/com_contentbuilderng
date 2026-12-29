@@ -34,6 +34,17 @@ final class ApiSecurityContractTest extends TestCase
         self::assertStringContainsString("->get->set('list', \$list)", $source);
     }
 
+    public function testBothStatsActionsRefuseMalformedFilters(): void
+    {
+        $source = (string) file_get_contents(self::CONTROLLER);
+
+        self::assertSame(2, substr_count($source, 'if (!(new StatsFilterValueService())->hasScalarParts($filter)) {'));
+        self::assertMatchesRegularExpression(
+            '/function getStatsPayload\(int \$formId\): array.*?hasScalarParts\(\$filter\).*?, 400\);.*?->getStatsPayload\(\$formId/s',
+            $source
+        );
+    }
+
     public function testWritesAcceptDocumentedCsrfHeaderAndJsonErrorsAreStrict(): void
     {
         $source = (string) file_get_contents(self::CONTROLLER);

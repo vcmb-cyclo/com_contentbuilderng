@@ -469,22 +469,22 @@ class ListController extends BaseController
             : $configuredLimit;
 
         if ($explicitLimitRequest && array_key_exists('start', $list)) {
-            $start = max(0, (int) $list['start']);
+            $start = max(0, CastHelper::toInt($list['start']));
         } else {
             $start = 0;
         }
 
-        $ordering = isset($list['ordering']) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $list['ordering']) : '';
+        $ordering = isset($list['ordering']) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', CastHelper::toString($list['ordering'])) : '';
         if ($ordering === '') {
             $ordering = CastHelper::toString($app->getUserState($option . '.formsd_filter_order', ''));
         }
 
-        $direction = isset($list['direction']) ? strtolower((string) $list['direction']) : '';
+        $direction = isset($list['direction']) ? strtolower(CastHelper::toString($list['direction'])) : '';
         if ($direction === '') {
             $direction = CastHelper::toString($app->getUserState($option . '.formsd_filter_order_Dir', ''));
         }
         if ($ordering === '' && isset($list['fullordering'])) {
-            $parts = preg_split('/\s+/', trim((string) $list['fullordering']));
+            $parts = preg_split('/\s+/', trim(CastHelper::toString($list['fullordering'])));
             $ordering = isset($parts[0]) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $parts[0]) : '';
             $direction = isset($parts[1]) ? strtolower((string) $parts[1]) : $direction;
         }

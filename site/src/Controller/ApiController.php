@@ -206,6 +206,10 @@ class ApiController extends BaseController
     {
         $filter = (array) $this->input->get('filter', [], 'array');
 
+        if (!(new StatsFilterValueService())->hasScalarParts($filter)) {
+            throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_API_CBSTATS_INVALID_FILTER'), 400);
+        }
+
         return $this->getStatsService()->getStatsPayload($formId, [
             'field' => trim((string) $this->input->getString('field', '')),
             'filter' => [
@@ -257,15 +261,13 @@ class ApiController extends BaseController
             throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_API_CBSTATS_PERCENTAGE_VALUE_REQUIRED'), 400);
         }
         $filter = (array) $this->input->get('filter', [], 'array');
-        $rawFilterField = $filter['field'] ?? '';
-        $rawFilterValue = $filter['value'] ?? '';
 
-        if (!is_scalar($rawFilterField) || !is_scalar($rawFilterValue)) {
+        if (!(new StatsFilterValueService())->hasScalarParts($filter)) {
             throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_API_CBSTATS_INVALID_FILTER'), 400);
         }
 
-        $filterField = trim((string) $rawFilterField);
-        $filterValue = trim((string) $rawFilterValue);
+        $filterField = trim(CastHelper::toString($filter['field'] ?? ''));
+        $filterValue = trim(CastHelper::toString($filter['value'] ?? ''));
 
         if (($filterField === '') !== ($filterValue === '')) {
             throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_API_CBSTATS_INVALID_FILTER'), 400);
