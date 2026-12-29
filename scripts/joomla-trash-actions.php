@@ -17,6 +17,7 @@ use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\Session\Session;
+use Joomla\CMS\Table\Content;
 use Joomla\CMS\User\User;
 use Joomla\CMS\User\UserFactoryInterface;
 use Joomla\Database\DatabaseInterface;
@@ -50,8 +51,10 @@ try {
             'introtext' => '', 'fulltext' => '', 'images' => '{}', 'urls' => '{}', 'attribs' => '{}',
             'metadata' => '{}', 'created' => gmdate('Y-m-d H:i:s'), 'created_by' => $adminId,
         ];
-        $db->insertObject('#__content', $article, 'id');
-        $id = (int) $article->id;
+        $table = new Content($db);
+        $table->setCurrentUser($app->getIdentity());
+        $check($table->bind((array) $article) && $table->check() && $table->store(), 'Could not create article fixture.');
+        $id = (int) $table->id;
         $ids[] = $id;
 
         // The last article is deliberately unrelated to ContentBuilder NG.
@@ -96,7 +99,10 @@ try {
 } finally {
     foreach ($ids as $id) {
         $db->setQuery('DELETE FROM #__contentbuilderng_articles WHERE article_id = ' . $id)->execute();
-        $db->setQuery('DELETE FROM #__content WHERE id = ' . $id)->execute();
+        $table = new Content($db);
+        if ($table->load($id)) {
+            $table->delete();
+        }
     }
 }
 
