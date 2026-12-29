@@ -238,7 +238,7 @@ class HtmlView extends BaseHtmlView
         $app->setUserState('com_contentbuilderng.about.log', []);
         if ($layout === 'statistics') {
             // Read-only: the table inventory of the audit, without its repair actions.
-            $this->auditReport = DatabaseAuditHelper::run();
+            $this->auditReport = DatabaseAuditHelper::collectTableStatistics();
         }
         $this->packedPayloadReport = $this->getLayout() === 'packedpayload'
             ? $this->getPackedPayloadReport($app)

@@ -190,7 +190,7 @@ $wizardStarted = (bool) ($this->wizardState['started'] ?? false);
                                     <select class="form-select" id="cb-wizard-existing-storage" name="existing_storage_id">
                                         <option value="">— <?php echo Text::_('COM_CONTENTBUILDERNG_WIZARD_PICK_EXISTING_STORAGE_PLACEHOLDER'); ?> —</option>
                                         <?php foreach ($this->existingStorages as $existingStorage) : ?>
-                                            <option value="<?php echo (int) $existingStorage->id; ?>">
+                                            <option value="<?php echo (int) $existingStorage->id; ?>" <?php echo (int) ($pendingStorageInput['existing_storage_id'] ?? 0) === (int) $existingStorage->id ? 'selected' : ''; ?>>
                                                 <?php echo htmlspecialchars((string) ($existingStorage->title !== '' ? $existingStorage->title : $existingStorage->name), ENT_QUOTES, 'UTF-8'); ?>
                                             </option>
                                         <?php endforeach; ?>

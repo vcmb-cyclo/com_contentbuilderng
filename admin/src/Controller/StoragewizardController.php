@@ -106,8 +106,7 @@ final class StoragewizardController extends BaseController
         $message = '';
 
         if ($currentIndex === 1) {
-            $state['storage_id'] = 0;
-            $state['form_id'] = 0;
+            $state = $wizardService->returnToStorage($state);
             $message = Text::_('COM_CONTENTBUILDERNG_WIZARD_BACK_STORAGE_NOTE');
         }
 
