@@ -114,7 +114,11 @@ final class AboutController extends BaseController
     {
         $container = $this->getComponent()->getContainer();
 
-        return new ConfigImportService($container->get(DatabaseInterface::class), $this->getApp());
+        return new ConfigImportService(
+            $container->get(DatabaseInterface::class),
+            $this->getApp(),
+            $container->get(DatatableService::class)
+        );
     }
 
     private function getAuthorizedApplication(): AdministratorApplication
@@ -977,8 +981,12 @@ final class AboutController extends BaseController
 
             $service->logReport($summary, $selectedSections, $importMode);
 
-            $rowsImported = (int) ($summary['rows'] ?? 0);
-            $tablesImported = (int) ($summary['tables'] ?? 0);
+            foreach ($summary['warnings'] as $warning) {
+                $app->enqueueMessage(htmlspecialchars($warning, ENT_QUOTES, 'UTF-8'), 'warning');
+            }
+
+            $rowsImported = $summary['rows'];
+            $tablesImported = $summary['tables'];
             $messageKey = $rowsImported > 0
                 ? 'COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION_SUCCESS'
                 : 'COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION_NO_CHANGES';
@@ -1002,7 +1010,13 @@ final class AboutController extends BaseController
                 'sections' => $selectedSections,
                 'error' => $this->safeErrorMessage($e),
             ]);
-            $this->setMessage(Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION_FAILED', $this->safeErrorMessage($e)), 'error');
+            $this->setMessage(
+                Text::sprintf(
+                    'COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION_FAILED',
+                    htmlspecialchars($this->safeErrorMessage($e), ENT_QUOTES, 'UTF-8')
+                ),
+                'error'
+            );
         }
 
         $this->setRedirect($this->buildConfigTransferRedirect('import'));

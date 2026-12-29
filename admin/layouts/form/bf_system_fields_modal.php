@@ -12,10 +12,13 @@
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Language\Text;
 
+/** @var \stdClass|null $item */
 $item              = $displayData['item'] ?? null;
 /** @var array<string, mixed> $displayData */
+/** @var array<int|string, array{label: string, name: string, type: string, description: string, added: bool, element_id: int}> $allBfSystemFields */
 $allBfSystemFields = is_array($displayData['allBfSystemFields'] ?? null) ? $displayData['allBfSystemFields'] : [];
 
 if (!is_object($item) || $allBfSystemFields === []) {
@@ -95,7 +98,7 @@ if (!is_object($item) || $allBfSystemFields === []) {
                                         class="form-check-input cb-bf-system-field-toggle"
                                         id="cbBfField<?php echo abs((int) $systemRefId); ?>"
                                         data-reference-id="<?php echo (int) $systemRefId; ?>"
-                                        data-element-id="<?php echo (int) $systemField['element_id']; ?>"
+                                        data-element-id="<?php echo CastHelper::toInt($systemField['element_id']); ?>"
                                         <?php echo $systemField['added'] ? 'checked' : ''; ?>
                                         aria-label="<?php echo htmlspecialchars($systemField['label'], ENT_QUOTES, 'UTF-8'); ?>">
                                 </div>

@@ -22,6 +22,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Model;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Date\Date;
 use Joomla\Utilities\ArrayHelper;
 use Joomla\CMS\Language\Text;
@@ -44,7 +45,7 @@ class FormModel extends AdminModel
 {
     protected int $formId = 0;
 
-    /** @var array<mixed> */
+    /** @var array<int, array<string, mixed>> */
     private array $_default_list_states = [];
 
     /** @param array<string, mixed> $config */
@@ -99,19 +100,18 @@ class FormModel extends AdminModel
 
     private function getCurrentFormId(): int
     {
-        return (int) $this->getState($this->getName() . '.id');
+        return CastHelper::toInt($this->getState($this->getName() . '.id'));
     }
 
-    /** @return list<mixed> */
+    /** @return list<int> */
     private function getSelectedElementIdsFromRequest(): array
     {
-        $items = $this->getInput()->post->get('cid', [], 'array');
-        ArrayHelper::toInteger($items);
+        $items = array_map(CastHelper::toInt(...), (array) $this->getInput()->post->get('cid', [], 'array'));
 
         return array_values(array_filter($items, static fn(int $item): bool => $item > 0));
     }
 
-    /** @return list<array<string, int|string>> */
+    /** @return array<int, array<string, mixed>> */
     private function buildDefaultListStates(): array
     {
         $states = [];
@@ -137,7 +137,7 @@ class FormModel extends AdminModel
 
     private function normalizeListStateColor(mixed $value): string
     {
-        $hex = strtoupper(ltrim(trim((string) $value), '#'));
+        $hex = strtoupper(ltrim(trim(CastHelper::toString($value)), '#'));
 
         if (preg_match('/^[0-9A-F]{3}$/', $hex)) {
             $hex = $hex[0] . $hex[0]
@@ -194,19 +194,19 @@ class FormModel extends AdminModel
 
             $label   = $labels[$elementId] ?? '';
             $wrap    = $wordwrap[$elementId] ?? 0;
-            $wrap    = max(0, min(9999, (int) $wrap));
+            $wrap    = max(0, min(9999, CastHelper::toInt($wrap)));
             $otype   = $orderTypes[$elementId] ?? '';
-            $ord     = isset($order[$elementId]) ? (int) $order[$elementId] : 0;
+            $ord     = isset($order[$elementId]) ? CastHelper::toInt($order[$elementId]) : 0;
 
             $set = [
-                $db->quoteName('order_type') . ' = ' . $db->quote((string) $otype),
-                $db->quoteName('label') . ' = ' . $db->quote((string) $label),
+                $db->quoteName('order_type') . ' = ' . $db->quote(CastHelper::toString($otype)),
+                $db->quoteName('label') . ' = ' . $db->quote(CastHelper::toString($label)),
                 $db->quoteName('wordwrap') . ' = ' . (int) $wrap,
                 $db->quoteName('ordering') . ' = ' . (int) $ord,
             ];
 
             if (array_key_exists($elementId, $itemWrapper)) {
-                $set[] = $db->quoteName('item_wrapper') . ' = ' . $db->quote(trim((string) $itemWrapper[$elementId]));
+                $set[] = $db->quoteName('item_wrapper') . ' = ' . $db->quote(trim(CastHelper::toString($itemWrapper[$elementId])));
             }
 
             $query = $db->getQuery(true)
@@ -224,7 +224,7 @@ class FormModel extends AdminModel
     {
         $clean = array();
         foreach ($labels as $label) {
-            $value = trim(strip_tags((string) $label));
+            $value = trim(strip_tags(CastHelper::toString($label)));
             if ($value !== '') {
                 $clean[] = $value;
             }
@@ -251,8 +251,8 @@ class FormModel extends AdminModel
     {
         $added = (array) ($syncReport['added'] ?? array());
         $removed = (array) ($syncReport['removed'] ?? array());
-        $addedCount = (int) ($syncReport['added_count'] ?? count($added));
-        $removedCount = (int) ($syncReport['removed_count'] ?? count($removed));
+        $addedCount = CastHelper::toInt($syncReport['added_count'] ?? count($added));
+        $removedCount = CastHelper::toInt($syncReport['removed_count'] ?? count($removed));
 
         if ($addedCount < 1 && $removedCount < 1) {
             return;
@@ -343,8 +343,8 @@ class FormModel extends AdminModel
 
         // 3) Fallback si on arrive via POST (save/apply etc.)
         if (!$formId) {
-            $jform = $input->post->get('jform', [], 'array');
-            $formId = (int) ($jform['id'] ?? 0);
+            $jform = (array) $input->post->get('jform', [], 'array');
+            $formId = CastHelper::toInt($jform['id'] ?? 0);
         }
 
         // 4) État standard Joomla pour un AdminModel
@@ -360,7 +360,7 @@ class FormModel extends AdminModel
         $app = $this->getApp();
         $data = $app->getUserState('com_contentbuilderng.edit.form.data', []);
 
-        return !empty($data) ? $data : (array) $this->getItem();
+        return !empty($data) ? (array) $data : (array) $this->getItem();
     }
 
 
@@ -410,7 +410,7 @@ class FormModel extends AdminModel
     /** @return void */
     public function setListSearchInclude()
     {
-        $formId = (int) $this->getState($this->getName() . '.id');
+        $formId = CastHelper::toInt($this->getState($this->getName() . '.id'));
         if ($formId <= 0) {
             return;
         }
@@ -587,7 +587,7 @@ class FormModel extends AdminModel
     public function getItem($formId = null)
     {
         if ($formId === null) {
-            $formId = (int) $this->getState($this->getName() . '.id');
+            $formId = CastHelper::toInt($this->getState($this->getName() . '.id'));
         }
 
         $db = $this->getDatabase();
@@ -858,7 +858,7 @@ class FormModel extends AdminModel
                 $data->form = null;
                 $data->type_name = '';
             } else {
-                if (isset($data->form->properties) && isset($data->form->properties->name)) {
+                if (isset($data->form->properties) && is_object($data->form->properties) && isset($data->form->properties->name)) {
                     $data->type_name = trim($data->form->properties->name);
                 } else {
                     $data->type_name = '';
@@ -992,7 +992,7 @@ class FormModel extends AdminModel
         $jformHtml = (array) $input->post->getHtml('jform');
 
         // ID (standard admin)
-        $id = (int) ($input->getInt('id', 0) ?: (int) ($jform['id'] ?? 0));
+        $id = CastHelper::toInt($input->getInt('id', 0) ?: CastHelper::toInt($jform['id'] ?? 0));
         $jform['id'] = $id;
 
         Logger::info('Form save flags', [
@@ -1290,7 +1290,7 @@ class FormModel extends AdminModel
                     'warning'
                 );
             }
-            $jform['details_template'] = (string) $sample;
+            $jform['details_template'] = CastHelper::toString($sample);
         }
 
         $createEditableSample = !empty($jform['create_editable_sample']);
@@ -1306,11 +1306,11 @@ class FormModel extends AdminModel
             }
 
             try {
-                $editableSample = (string) $formSupportService->createEditableSample(
+                $editableSample = CastHelper::toString($formSupportService->createEditableSample(
                     $id,
                     $formObj,
                     $jform['theme_plugin']
-                );
+                ));
 
                 if (trim($editableSample) === '') {
                     throw new \RuntimeException(
@@ -1373,7 +1373,7 @@ class FormModel extends AdminModel
             }
 
             try {
-                $regenerated = (string) $lockedTemplate['generate']();
+                $regenerated = CastHelper::toString($lockedTemplate['generate']());
             } catch (\Throwable $e) {
                 $app->enqueueMessage(
                     Text::sprintf(
@@ -1453,7 +1453,7 @@ class FormModel extends AdminModel
         if ($isBreezingFormsType && $editByTypeEnabled) {
             $typeName = trim((string) ($jform['type_name'] ?? ''));
 
-            if ($typeName === '' && is_object($formObj) && isset($formObj->properties->name)) {
+            if ($typeName === '' && is_object($formObj) && isset($formObj->properties) && is_object($formObj->properties) && isset($formObj->properties->name)) {
                 $typeName = trim((string) $formObj->properties->name);
                 $jform['type_name'] = $typeName;
             }
@@ -1509,7 +1509,7 @@ class FormModel extends AdminModel
         }
 
         // 9) POST-SAVE : on récupère l'ID officiel
-        $formId = (int) $this->getState($this->getName() . '.id');
+        $formId = CastHelper::toInt($this->getState($this->getName() . '.id'));
         if ($formId < 1) {
             // ne devrait pas arriver, mais on sécurise
             return false;
@@ -1594,10 +1594,10 @@ class FormModel extends AdminModel
                     ->values(
                         implode(', ', [
                             (int) $formId,
-                            $db->quote((string) $defaultState['title']),
-                            $db->quote((string) $defaultState['color']),
-                            $db->quote((string) $defaultState['action']),
-                            (int) $defaultState['published'],
+                            $db->quote(CastHelper::toString($defaultState['title'])),
+                            $db->quote(CastHelper::toString($defaultState['color'])),
+                            $db->quote(CastHelper::toString($defaultState['action'])),
+                            CastHelper::toInt($defaultState['published']),
                         ])
                     );
                 $db->setQuery($query);
@@ -1614,10 +1614,10 @@ class FormModel extends AdminModel
                     ->values(
                         implode(', ', [
                             (int) $formId,
-                            $db->quote((string) $defaultState['title']),
-                            $db->quote((string) $defaultState['color']),
-                            $db->quote((string) $defaultState['action']),
-                            (int) $defaultState['published'],
+                            $db->quote(CastHelper::toString($defaultState['title'])),
+                            $db->quote(CastHelper::toString($defaultState['color'])),
+                            $db->quote(CastHelper::toString($defaultState['action'])),
+                            CastHelper::toInt($defaultState['published']),
                         ])
                     );
                 $db->setQuery($query);
@@ -1664,7 +1664,7 @@ class FormModel extends AdminModel
             );
         }
 
-        $pks = array_filter(array_map('intval', $pks));
+        $pks = array_filter(array_map(CastHelper::toInt(...), $pks));
 
         return $this->deleteByIds($pks);
     }
@@ -1820,7 +1820,7 @@ class FormModel extends AdminModel
 
     public function move(int $direction): bool
     {
-        $pk = (int) $this->getState($this->getName() . '.id');
+        $pk = CastHelper::toInt($this->getState($this->getName() . '.id'));
 
         $row = $this->getTable('Form', '');
 
@@ -1846,7 +1846,7 @@ class FormModel extends AdminModel
             );
         }
 
-        $pks = array_filter(array_map('intval', $pks));
+        $pks = array_filter(array_map(CastHelper::toInt(...), $pks));
 
         return $this->copyByIds($pks);
     }

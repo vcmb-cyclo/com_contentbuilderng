@@ -12,23 +12,26 @@
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use CB\Component\Contentbuilderng\Administrator\Helper\ListLimitHelper;
 
 /** @var array<string, mixed> $displayData */
-$storageId   = (int) ($displayData['storageId'] ?? 0);
+$storageId   = CastHelper::toInt($displayData['storageId'] ?? 0);
+/** @var \stdClass|null $item */
 $item        = $displayData['item'] ?? null;
 $records     = is_iterable($displayData['records'] ?? null) ? $displayData['records'] : [];
 $labels      = is_array($displayData['columnLabels'] ?? null) ? $displayData['columnLabels'] : [];
 $hasPk       = (bool) ($displayData['hasPrimaryKey'] ?? false);
+/** @var \Joomla\CMS\Pagination\Pagination|null $pagination */
 $pagination  = $displayData['pagination'] ?? null;
-$listLimit   = max(0, (int) ($displayData['listLimit'] ?? 20));
-$listStart   = max(0, (int) ($displayData['listStart'] ?? 0));
-$search      = (string) ($displayData['search'] ?? '');
-$ordering    = (string) ($displayData['ordering'] ?? '');
-$direction   = strtolower((string) ($displayData['direction'] ?? 'asc')) === 'desc' ? 'desc' : 'asc';
-$editBaseUrl = (string) ($displayData['editBaseUrl'] ?? '');
+$listLimit   = max(0, CastHelper::toInt($displayData['listLimit'] ?? 20));
+$listStart   = max(0, CastHelper::toInt($displayData['listStart'] ?? 0));
+$search      = CastHelper::toString($displayData['search'] ?? '');
+$ordering    = CastHelper::toString($displayData['ordering'] ?? '');
+$direction   = strtolower(CastHelper::toString($displayData['direction'] ?? 'asc')) === 'desc' ? 'desc' : 'asc';
+$editBaseUrl = CastHelper::toString($displayData['editBaseUrl'] ?? '');
 
 $columns = array_keys($labels);
 $isReadOnly = (int) ($item->bytable ?? 0) === 2;
@@ -124,7 +127,7 @@ $truncate = static function ($value): string {
                 <thead>
                     <tr>
                         <?php foreach ($columns as $column) : ?>
-                            <th class="text-nowrap"><?php echo $sortHeader((string) $column, (string) ($labels[$column] ?? $column)); ?></th>
+                            <th class="text-nowrap"><?php echo $sortHeader(CastHelper::toString($column), CastHelper::toString($labels[$column] ?? $column)); ?></th>
                         <?php endforeach; ?>
                         <?php if ($canMutate) : ?>
                             <th width="90" class="text-center" aria-label="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_STORAGE_DATA_EDIT_RECORD'), ENT_QUOTES, 'UTF-8'); ?>"></th>
@@ -142,11 +145,11 @@ $truncate = static function ($value): string {
                     <?php foreach ($records as $record) : ?>
                         <?php
                         $record = (array) $record;
-                        $recordId = (int) ($record['id'] ?? 0);
+                        $recordId = CastHelper::toInt($record['id'] ?? 0);
                         $rowLabel = '';
                         foreach ($columns as $column) {
-                            if ($column !== 'id' && trim((string) ($record[$column] ?? '')) !== '') {
-                                $rowLabel = (string) $record[$column];
+                            if ($column !== 'id' && trim(CastHelper::toString($record[$column] ?? '')) !== '') {
+                                $rowLabel = CastHelper::toString($record[$column]);
                                 break;
                             }
                         }

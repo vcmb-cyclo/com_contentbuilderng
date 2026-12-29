@@ -16,13 +16,13 @@ namespace CB\Component\Contentbuilderng\Administrator\Model;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\File;
-use Joomla\Utilities\ArrayHelper;
 use CB\Component\Contentbuilderng\Administrator\Extension\ContentbuilderngComponent;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\Logger;
@@ -52,20 +52,17 @@ class ElementoptionsModel extends BaseDatabaseModel
         return $component;
     }
 
-    /** @return mixed */
-    private function getApp()
+    private function getApp(): CMSApplicationInterface
     {
         return $this->getComponent()->getContainer()->get(CMSApplicationInterface::class);
     }
 
-    /** @return mixed */
-    private function getInput()
+    private function getInput(): \Joomla\Input\Input
     {
         return $this->getApp()->getInput();
     }
 
-    /** @return mixed */
-    private function getAppDispatcher()
+    private function getAppDispatcher(): \Joomla\Event\DispatcherInterface
     {
         return $this->getApp()->getDispatcher();
     }
@@ -86,7 +83,7 @@ class ElementoptionsModel extends BaseDatabaseModel
         if ($elementId < 1) {
             $cid = (array) $input->get('cid', [], 'array');
             if (!empty($cid)) {
-                $elementId = (int) reset($cid);
+                $elementId = CastHelper::toInt(reset($cid));
             }
         }
 
@@ -274,7 +271,7 @@ class ElementoptionsModel extends BaseDatabaseModel
     public function store()
     {
         $input = $this->getInput();
-        $itemWrapper = trim((string) $input->post->get('item_wrapper', '', 'raw'));
+        $itemWrapper = trim(CastHelper::toString($input->post->get('item_wrapper', '', 'raw')));
 
         if ($input->getInt('type_change', 0)) {
             $db = $this->getDatabase();
@@ -302,39 +299,35 @@ class ElementoptionsModel extends BaseDatabaseModel
         $db = $this->getDatabase();
         switch ($type) {
             case in_array($input->getCmd('field_type', ''), $formSupportService->getFormElementsPlugins()):
-                $hint = $input->post->get('hint', '', 'html');
+                $hint = CastHelper::toString($input->post->get('hint', '', 'html'));
 
                 \Joomla\CMS\Plugin\PluginHelper::importPlugin('contentbuilderng_form_elements', $input->getCmd('field_type', ''));
 
                 $dispatcher = $this->getAppDispatcher();
                 $eventResult = $dispatcher->dispatch('onSettingsStore', new \Joomla\CMS\Event\GenericEvent('onSettingsStore', array()));
-                $results = $eventResult->getArgument('result') ?: [];
+                $results = (array) $eventResult->getArgument('result');
                 $this->getAppDispatcher()->clearListeners('onSettingsStore');
 
-                if (count($results)) {
-                    $results = $results[0];
-                }
+                $the_item = (array) ($results[0] ?? []);
 
-                $the_item = $results;
-
-                $setClauses[] = $db->quoteName('options') . ' = ' . $db->quote(PackedDataHelper::encodePackedData($the_item['options']));
+                $setClauses[] = $db->quoteName('options') . ' = ' . $db->quote(PackedDataHelper::encodePackedData($the_item['options'] ?? null));
                 $setClauses[] = $db->quoteName('type') . ' = ' . $db->quote($input->getCmd('field_type', ''));
                 $setClauses[] = $db->quoteName('change_type') . ' = ' . $db->quote($input->getCmd('field_type', ''));
                 $setClauses[] = $db->quoteName('hint') . ' = ' . $db->quote($hint);
-                $setClauses[] = $db->quoteName('default_value') . ' = ' . $db->quote($the_item['default_value']);
+                $setClauses[] = $db->quoteName('default_value') . ' = ' . $db->quote(CastHelper::toString($the_item['default_value'] ?? ''));
                 break;
 
             case '':
             case 'text':
-                $length = $input->get('length', '', 'string');
+                $length = $input->getString('length', '');
                 $maxlength = $input->getInt('maxlength', '');
                 $password = $input->getInt('password', 0);
                 $readonly = $input->getInt('readonly', 0);
-                $default_value = $input->post->get('default_value', '', 'raw');
-                $class = $input->get('class', '', 'string');
+                $default_value = CastHelper::toString($input->post->get('default_value', '', 'raw'));
+                $class = $input->getString('class', '');
                 $allow_raw = $input->getInt('allow_encoding', 0) == 2 ? true : false; // 0 = filter on, 1 = allow html, 2 = allow raw
                 $allow_html = $input->getInt('allow_encoding', 0) == 1 ? true : false;
-                $hint = $input->post->get('hint', '', 'html');
+                $hint = CastHelper::toString($input->post->get('hint', '', 'html'));
 
                 $options = new \stdClass();
                 $options->length = $length;
@@ -354,14 +347,14 @@ class ElementoptionsModel extends BaseDatabaseModel
 
             case 'textarea':
                 $maxlength = $input->getInt('maxlength', '');
-                $width = $input->get('width', '', 'string');
-                $height = $input->get('height', '', 'string');
-                $default_value = $input->post->get('default_value', '', 'raw');
-                $class = $input->get('class', '', 'string');
+                $width = $input->getString('width', '');
+                $height = $input->getString('height', '');
+                $default_value = CastHelper::toString($input->post->get('default_value', '', 'raw'));
+                $class = $input->getString('class', '');
                 $readonly = $input->getInt('readonly', 0);
                 $allow_raw = $input->getInt('allow_encoding', 0) == 2 ? true : false; // 0 = filter on, 1 = allow html, 2 = allow raw
                 $allow_html = $input->getInt('allow_encoding', 0) == 1 ? true : false;
-                $hint = $input->post->get('hint', '', 'html');
+                $hint = CastHelper::toString($input->post->get('hint', '', 'html'));
 
                 $options = new \stdClass();
                 $options->class = $class;
@@ -382,18 +375,18 @@ class ElementoptionsModel extends BaseDatabaseModel
             case 'checkboxgroup':
             case 'radiogroup':
             case 'select':
-                $seperator = $input->post->get('seperator', ',', 'raw');
+                $seperator = CastHelper::toString($input->post->get('seperator', ',', 'raw'));
 
                 if ($seperator == '\n') {
                     $seperator = "\n";
                 }
 
-                $defaultValues = $input->post->get('default_value', [], 'array');
+                $defaultValues = array_map(CastHelper::toString(...), (array) $input->post->get('default_value', [], 'array'));
                 $default_value = implode($seperator, $defaultValues);
-                $class = $input->get('class', '', 'string');
+                $class = $input->getString('class', '');
                 $allow_raw = $input->getInt('allow_encoding', 0) == 2 ? true : false; // 0 = filter on, 1 = allow html, 2 = allow raw
                 $allow_html = $input->getInt('allow_encoding', 0) == 1 ? true : false;
-                $hint = $input->post->get('hint', '', 'html');
+                $hint = CastHelper::toString($input->post->get('hint', '', 'html'));
 
                 $options = new \stdClass();
                 $options->class = $class;
@@ -404,12 +397,12 @@ class ElementoptionsModel extends BaseDatabaseModel
                 if ($type == 'select') {
                     $multi = $input->getInt('multiple', 0);
                     $options->multiple = $multi;
-                    $options->length = $input->get('length', '', 'string');
+                    $options->length = $input->getString('length', '');
                 }
 
                 if ($type == 'checkboxgroup' || $type == 'radiogroup') {
                     $options->horizontal = $input->getBool('horizontal', 0);
-                    $options->horizontal_length = $input->get('horizontal_length', '', 'string');
+                    $options->horizontal_length = $input->getString('horizontal_length', '');
                 }
 
                 $setClauses[] = $db->quoteName('options') . ' = ' . $db->quote(PackedDataHelper::encodePackedData($options));
@@ -448,7 +441,7 @@ class ElementoptionsModel extends BaseDatabaseModel
                     $setupUploadDirectory = 'media/com_contentbuilderng' . substr($setupUploadDirectory, strlen('media/contentbuilderng'));
                 }
 
-                $upl_ex2 = explode('|', trim((string) $input->get('upload_directory', '', 'string')), 2);
+                $upl_ex2 = explode('|', trim((string) $input->getString('upload_directory', '')), 2);
                 $optionUploadDirectory = trim((string) ($upl_ex2[0] ?? ''));
                 $optionUploadDirectory = str_replace('\\', '/', $optionUploadDirectory);
                 $optionUploadDirectory = str_ireplace(
@@ -539,13 +532,13 @@ class ElementoptionsModel extends BaseDatabaseModel
                     }
                 }
 
-                $default_value = $input->get('default_value', '', 'string');
-                $hint = $input->post->get('hint', '', 'html');
+                $default_value = $input->getString('default_value', '');
+                $hint = CastHelper::toString($input->post->get('hint', '', 'html'));
 
                 $options = new \stdClass();
                 $options->upload_directory = is_dir($upload_directory) ? ($is_relative ? $tmp_upload_directory : $upload_directory) . $tokens : '';
-                $options->allowed_file_extensions = $input->get('allowed_file_extensions', '', 'string');
-                $options->max_filesize = $input->get('max_filesize', '', 'string');
+                $options->allowed_file_extensions = $input->getString('allowed_file_extensions', '');
+                $options->max_filesize = $input->getString('max_filesize', '');
 
                 $setClauses[] = $db->quoteName('options') . ' = ' . $db->quote(PackedDataHelper::encodePackedData($options));
                 $setClauses[] = $db->quoteName('type') . ' = ' . $db->quote($type);
@@ -554,8 +547,8 @@ class ElementoptionsModel extends BaseDatabaseModel
                 $setClauses[] = $db->quoteName('default_value') . ' = ' . $db->quote($default_value);
                 break;
             case 'captcha':
-                $default_value = $input->get('default_value', '', 'string');
-                $hint = $input->post->get('hint', '', 'html');
+                $default_value = $input->getString('default_value', '');
+                $hint = CastHelper::toString($input->post->get('hint', '', 'html'));
 
                 $options = new \stdClass();
 
@@ -566,13 +559,13 @@ class ElementoptionsModel extends BaseDatabaseModel
                 $setClauses[] = $db->quoteName('default_value') . ' = ' . $db->quote($default_value);
                 break;
             case 'calendar':
-                $length = $input->get('length', '', 'string');
-                $format = $input->get('format', '', 'string');
-                $transfer_format = $input->get('transfer_format', '', 'string');
+                $length = $input->getString('length', '');
+                $format = $input->getString('format', '');
+                $transfer_format = $input->getString('transfer_format', '');
                 $maxlength = $input->getInt('maxlength', '');
                 $readonly = $input->getInt('readonly', 0);
-                $default_value = $input->post->get('default_value', '', 'raw');
-                $hint = $input->post->get('hint', '', 'html');
+                $default_value = CastHelper::toString($input->post->get('default_value', '', 'raw'));
+                $hint = CastHelper::toString($input->post->get('hint', '', 'html'));
 
                 $options = new \stdClass();
                 $options->length = $length;
@@ -590,7 +583,7 @@ class ElementoptionsModel extends BaseDatabaseModel
             case 'hidden':
                 $allow_raw = $input->getInt('allow_encoding', 0) == 2 ? true : false; // 0 = filter on, 1 = allow html, 2 = allow raw
                 $allow_html = $input->getInt('allow_encoding', 0) == 1 ? true : false;
-                $default_value = $input->post->get('default_value', '', 'raw');
+                $default_value = CastHelper::toString($input->post->get('default_value', '', 'raw'));
                 $hint = '';
 
                 $options = new \stdClass();
@@ -606,12 +599,11 @@ class ElementoptionsModel extends BaseDatabaseModel
         }
 
         if (!empty($setClauses)) {
-            $custom_init_script = $input->post->get('custom_init_script', '', 'raw');
-            $custom_action_script = $input->post->get('custom_action_script', '', 'raw');
-            $custom_validation_script = $input->post->get('custom_validation_script', '', 'raw');
-            $validation_message = $input->get('validation_message', '', 'string');
-            $validations = $input->get('validations', [], 'array');
-            $validations = is_array($validations) ? $validations : [];
+            $custom_init_script = CastHelper::toString($input->post->get('custom_init_script', '', 'raw'));
+            $custom_action_script = CastHelper::toString($input->post->get('custom_action_script', '', 'raw'));
+            $custom_validation_script = CastHelper::toString($input->post->get('custom_validation_script', '', 'raw'));
+            $validation_message = $input->getString('validation_message', '');
+            $validations = array_map(CastHelper::toString(...), (array) $input->get('validations', [], 'array'));
 
             $setClauses[] = $db->quoteName('validations') . ' = ' . $db->quote(implode(',', $validations));
             $setClauses[] = $db->quoteName('custom_init_script') . ' = ' . $db->quote($custom_init_script);
@@ -645,8 +637,7 @@ class ElementoptionsModel extends BaseDatabaseModel
             );
         }
 
-        ArrayHelper::toInteger($pks);
-        $pks = array_filter($pks);
+        $pks = array_values(array_filter(array_map(CastHelper::toInt(...), $pks)));
 
         Logger::info('DB publish', [
             'value' => $value,
@@ -656,7 +647,7 @@ class ElementoptionsModel extends BaseDatabaseModel
         $value = (int) $value;
         $db = $this->getDatabase();
         // Safely implode integer array for WHERE IN clause
-        $safePks = array_map('intval', $pks);
+        $safePks = array_map(CastHelper::toInt(...), $pks);
         $query = $db->getQuery(true)
             ->update($db->quoteName('#__contentbuilderng_elements'))
             ->set($db->quoteName('published') . ' = ' . $value)
@@ -686,8 +677,7 @@ class ElementoptionsModel extends BaseDatabaseModel
             );
         }
 
-        ArrayHelper::toInteger($pks);
-        $pks = array_filter($pks);
+        $pks = array_values(array_filter(array_map(CastHelper::toInt(...), $pks)));
 
         Logger::info('DB publish', [
             'value' => $value,
@@ -698,7 +688,7 @@ class ElementoptionsModel extends BaseDatabaseModel
         $db = $this->getDatabase();
 
         // Safely implode integer array for WHERE IN clause
-        $safePks = array_map('intval', $pks);
+        $safePks = array_map(CastHelper::toInt(...), $pks);
         $query = $db->getQuery(true)
             ->update($db->quoteName('#__contentbuilderng_elements'))
             ->set($db->quoteName($field) . ' = ' . (int) $value)

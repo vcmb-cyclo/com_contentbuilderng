@@ -839,7 +839,7 @@ class ContentbuilderngHelper
      * @param mixed $publish_icon
      * @param object|null $row
      * @param mixed $unpublish_icon
-     * @return mixed
+     * @return string
      */
     public static function listPublish($domain, $row, $i, $publish_icon = 'fa-solid fa-check', $unpublish_icon = 'fa-solid fa-circle-xmark', $prefix = '')
     {
@@ -848,7 +848,7 @@ class ContentbuilderngHelper
             0 => ['publish', 'JUNPUBLISHED', 'JLIB_HTML_PUBLISH_ITEM', 'JUNPUBLISHED', false, 'unpublish', 'unpublish'],
         ];
 
-        return HTMLHelper::_(
+        return CastHelper::toString(HTMLHelper::_(
             'jgrid.state',
             $states,
             !empty($row->published) ? 1 : 0,
@@ -857,7 +857,7 @@ class ContentbuilderngHelper
             true,
             true,
             'cb'
-        );
+        ));
     }
 
     /**

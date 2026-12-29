@@ -20,6 +20,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
@@ -125,7 +126,7 @@ class ElementsModel extends ListModel
         $formId = (int) $this->getInput()->getInt('id', 0);
 
         if (!$formId) {
-            $formId = (int) $this->getState('form.id', 0);
+            $formId = CastHelper::toInt($this->getState('form.id', 0));
         }
 
         return $formId;
@@ -152,8 +153,8 @@ class ElementsModel extends ListModel
 
         // 3) Sinon POST
         if (!$formId) {
-            $jform  = $app->getInput()->post->get('jform', [], 'array');
-            $formId = (int) ($jform['id'] ?? 0);
+            $jform  = (array) $app->getInput()->post->get('jform', [], 'array');
+            $formId = CastHelper::toInt($jform['id'] ?? 0);
         }
 
         $this->formId = $formId;
@@ -162,7 +163,7 @@ class ElementsModel extends ListModel
 
 
         $context = $this->context ?: 'com_contentbuilderng.elements';
-        $referrer = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+        $referrer = CastHelper::toString($_SERVER['HTTP_REFERER'] ?? '');
         $isContentbuilderReferrer = str_contains($referrer, 'option=com_contentbuilderng');
         $isFormEditReferrer = str_contains($referrer, 'view=form') && str_contains($referrer, 'layout=edit');
         $isFormTaskReferrer = str_contains($referrer, 'task=form.');
@@ -180,7 +181,7 @@ class ElementsModel extends ListModel
         // Pagination (scope local à l'onglet View de la vue courante).
         $configuredLimit = max(
             0,
-            (int) ComponentHelper::getParams('com_contentbuilderng')->get('view_elements_limit', 20)
+            CastHelper::toInt(ComponentHelper::getParams('com_contentbuilderng')->get('view_elements_limit', 20))
         );
         $hasExplicitLimit = array_key_exists(
             'limit',
@@ -188,24 +189,24 @@ class ElementsModel extends ListModel
         ) || $app->getInput()->get('limit', null, 'raw') !== null;
         $limit = $enteredFromOtherView && !$hasExplicitLimit
             ? $configuredLimit
-            : $app->getUserStateFromRequest($context . '.list.limit', 'limit', $configuredLimit, 'uint');
+            : CastHelper::toInt($app->getUserStateFromRequest($context . '.list.limit', 'limit', $configuredLimit, 'uint'));
         $app->setUserState($context . '.list.limit', $limit);
         $this->setState('list.limit', $limit);
 
-        $startDefault = $enteredFromOtherView ? 0 : (int) $app->getUserState($context . '.list.start', 0);
-        $value = $app->getUserStateFromRequest($context . '.list.start', 'limitstart', $startDefault, 'int');
-        $limitstart = ($limit != 0 ? (floor($value / $limit) * $limit) : 0);
+        $startDefault = $enteredFromOtherView ? 0 : CastHelper::toInt($app->getUserState($context . '.list.start', 0));
+        $value = CastHelper::toInt($app->getUserStateFromRequest($context . '.list.start', 'limitstart', $startDefault, 'int'));
+        $limitstart = ($limit != 0 ? (int) (floor($value / $limit) * $limit) : 0);
         $this->setState('list.start', $limitstart);
 
         // Tri
         $list = (array) $app->getInput()->get('list', [], 'array');
 
-        $orderCol = (string) ($list['ordering'] ?? $app->getUserState($context . '.list.ordering', 'ordering'));
+        $orderCol = CastHelper::toString($list['ordering'] ?? $app->getUserState($context . '.list.ordering', 'ordering'));
         if (!in_array($orderCol, $this->filter_fields, true)) {
             $orderCol = 'ordering';
         }
 
-        $orderDirn = strtoupper((string) ($list['direction'] ?? $app->getUserState($context . '.list.direction', 'ASC')));
+        $orderDirn = strtoupper(CastHelper::toString($list['direction'] ?? $app->getUserState($context . '.list.direction', 'ASC')));
         $orderDirn = $orderDirn === 'DESC' ? 'DESC' : 'ASC';
 
         $app->setUserState($context . '.list.ordering', $orderCol);
@@ -219,11 +220,11 @@ class ElementsModel extends ListModel
         if (array_key_exists('limit', $listInput)) {
             $effectiveLimit = (int) $listInput['limit'];
         } elseif ($app->getInput()->get('limit', null, 'raw') !== null) {
-            $effectiveLimit = (int) $app->getInput()->getInt('limit', (int) $limit);
+            $effectiveLimit = CastHelper::toInt($app->getInput()->getInt('limit', CastHelper::toInt($limit)));
         } elseif ($enteredFromOtherView) {
-            $effectiveLimit = (int) $limit;
+            $effectiveLimit = CastHelper::toInt($limit);
         } else {
-            $effectiveLimit = (int) $app->getUserState($context . '.list.limit', (int) $limit);
+            $effectiveLimit = CastHelper::toInt($app->getUserState($context . '.list.limit', CastHelper::toInt($limit)));
         }
         $effectiveLimit = max(0, $effectiveLimit);
 
@@ -236,7 +237,7 @@ class ElementsModel extends ListModel
         } elseif ($enteredFromOtherView) {
             $requestedStart = 0;
         } else {
-            $requestedStart = (int) $app->getUserState($context . '.list.start', 0);
+            $requestedStart = CastHelper::toInt($app->getUserState($context . '.list.start', 0));
         }
 
         $effectiveStart = ($effectiveLimit !== 0) ? (int) (floor($requestedStart / $effectiveLimit) * $effectiveLimit) : 0;
@@ -298,7 +299,7 @@ class ElementsModel extends ListModel
             ]
         )
             ->from($db->quoteName('#__contentbuilderng_elements'))
-            ->where($db->quoteName('form_id') . ' = ' . (int) $this->getState('form.id'));  // Filtre par form_id
+            ->where($db->quoteName('form_id') . ' = ' . CastHelper::toInt($this->getState('form.id')));  // Filtre par form_id
 
         // Filtre publié (si défini)
         $published = $this->getState('filter.published');
@@ -307,7 +308,7 @@ class ElementsModel extends ListModel
         }
 
         // Recherche sur le label ou le type (si défini)
-        $search = $this->getState('filter.search');
+        $search = CastHelper::toString($this->getState('filter.search'));
         if (!empty($search)) {
             $search = $db->quote('%' . $db->escape($search, true) . '%');
             $query->where('(' . $db->quoteName('label') . ' LIKE ' . $search .
@@ -315,11 +316,11 @@ class ElementsModel extends ListModel
         }
 
         // Tri sécurisé (grâce à filter_fields)
-        $orderCol  = (string) $this->getState('list.ordering', 'ordering');
+        $orderCol  = CastHelper::toString($this->getState('list.ordering', 'ordering'));
         if (!in_array($orderCol, $this->filter_fields, true)) {
             $orderCol = 'ordering';
         }
-        $orderDirn = strtoupper((string) $this->getState('list.direction', 'ASC'));
+        $orderDirn = strtoupper(CastHelper::toString($this->getState('list.direction', 'ASC')));
         $orderDirn = $orderDirn === 'DESC' ? 'DESC' : 'ASC';
 
         // Application du tri (tri principal + ordre de secours sur "ordering")
@@ -338,9 +339,8 @@ class ElementsModel extends ListModel
             return false;
         }
 
-        $cid = $this->getInput()->get('cid', [], 'array');
-        ArrayHelper::toInteger($cid);
-        $pk = (int) ($cid[0] ?? 0);
+        $cid = array_map(CastHelper::toInt(...), (array) $this->getInput()->get('cid', [], 'array'));
+        $pk = CastHelper::toInt($cid[0] ?? 0);
 
         if (!$pk) {
             return false;
@@ -380,7 +380,7 @@ class ElementsModel extends ListModel
         $submittedOrder = [];
         foreach ($pks as $i => $id) {
             if ($id > 0) {
-                $submittedOrder[$id] = max(0, (int) ($order[$i] ?? 0));
+                $submittedOrder[$id] = max(0, CastHelper::toInt($order[$i] ?? 0));
             }
         }
 
@@ -503,8 +503,8 @@ class ElementsModel extends ListModel
             ->where($db->quoteName('form_id') . ' = ' . (int) $this->formId)
             ->order($db->quoteName('ordering') . ' ASC')
             ->setLimit(
-                (int) $this->getState('limit', 0),
-                (int) $this->getState('limitstart', 0)
+                CastHelper::toInt($this->getState('limit', 0)),
+                CastHelper::toInt($this->getState('limitstart', 0))
             );
         $db->setQuery($query);
         $elements = $db->loadObjectList();

@@ -16,7 +16,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Model;
 // No direct access
 \defined('_JEXEC') or die;
 
-use Joomla\Utilities\ArrayHelper;
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use CB\Component\Contentbuilderng\Administrator\Extension\ContentbuilderngComponent;
@@ -24,9 +24,9 @@ use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 
 class UserModel extends BaseDatabaseModel
 {
-    /** @var mixed */
+    /** @var int */
     protected $_id;
-    /** @var mixed */
+    /** @var \stdClass|null */
     protected $_data;
 
     /** @var int */
@@ -43,14 +43,12 @@ class UserModel extends BaseDatabaseModel
         return $component;
     }
 
-    /** @return mixed */
-    private function getApp()
+    private function getApp(): CMSApplicationInterface
     {
         return $this->getComponent()->getContainer()->get(CMSApplicationInterface::class);
     }
 
-    /** @return mixed */
-    private function getInput()
+    private function getInput(): \Joomla\Input\Input
     {
         return $this->getApp()->getInput();
     }
@@ -63,8 +61,7 @@ class UserModel extends BaseDatabaseModel
     /** @return array<mixed> */
     private function getSelectedUserIds(): array
     {
-        $items = (array) $this->getInput()->post->get('cid', [], 'array');
-        ArrayHelper::toInteger($items);
+        $items = array_map(CastHelper::toInt(...), (array) $this->getInput()->post->get('cid', [], 'array'));
         return $items;
     }
 
@@ -124,7 +121,7 @@ class UserModel extends BaseDatabaseModel
         $items = $this->getSelectedUserIds();
         if (count($items)) {
             foreach ($items as $cid) {
-                $this->ensureContentbuilderngUserRow($this->getCurrentFormId(), (int) $cid);
+                $this->ensureContentbuilderngUserRow($this->getCurrentFormId(), CastHelper::toInt($cid));
             }
 
             $db = $this->getDatabase();
@@ -132,7 +129,7 @@ class UserModel extends BaseDatabaseModel
                 ->update($db->quoteName('#__contentbuilderng_users'))
                 ->set($db->quoteName('verified_view') . ' = 1')
                 ->where($db->quoteName('form_id') . ' = ' . (int)$this->_form_id)
-                ->where($db->quoteName('userid') . ' IN (' . implode(',', array_map('intval', $items)) . ')');
+                ->where($db->quoteName('userid') . ' IN (' . implode(',', array_map(CastHelper::toInt(...), $items)) . ')');
             $db->setQuery($query);
             $db->execute();
         }
@@ -144,7 +141,7 @@ class UserModel extends BaseDatabaseModel
         $items = $this->getSelectedUserIds();
         if (count($items)) {
             foreach ($items as $cid) {
-                $this->ensureContentbuilderngUserRow($this->getCurrentFormId(), (int) $cid);
+                $this->ensureContentbuilderngUserRow($this->getCurrentFormId(), CastHelper::toInt($cid));
             }
 
             $db = $this->getDatabase();
@@ -152,7 +149,7 @@ class UserModel extends BaseDatabaseModel
                 ->update($db->quoteName('#__contentbuilderng_users'))
                 ->set($db->quoteName('verified_view') . ' = 0')
                 ->where($db->quoteName('form_id') . ' = ' . (int)$this->_form_id)
-                ->where($db->quoteName('userid') . ' IN (' . implode(',', array_map('intval', $items)) . ')');
+                ->where($db->quoteName('userid') . ' IN (' . implode(',', array_map(CastHelper::toInt(...), $items)) . ')');
             $db->setQuery($query);
             $db->execute();
         }
@@ -164,7 +161,7 @@ class UserModel extends BaseDatabaseModel
         $items = $this->getSelectedUserIds();
         if (count($items)) {
             foreach ($items as $cid) {
-                $this->ensureContentbuilderngUserRow($this->getCurrentFormId(), (int) $cid);
+                $this->ensureContentbuilderngUserRow($this->getCurrentFormId(), CastHelper::toInt($cid));
             }
 
             $db = $this->getDatabase();
@@ -172,7 +169,7 @@ class UserModel extends BaseDatabaseModel
                 ->update($db->quoteName('#__contentbuilderng_users'))
                 ->set($db->quoteName('verified_new') . ' = 1')
                 ->where($db->quoteName('form_id') . ' = ' . (int)$this->_form_id)
-                ->where($db->quoteName('userid') . ' IN (' . implode(',', array_map('intval', $items)) . ')');
+                ->where($db->quoteName('userid') . ' IN (' . implode(',', array_map(CastHelper::toInt(...), $items)) . ')');
             $db->setQuery($query);
             $db->execute();
         }
@@ -184,7 +181,7 @@ class UserModel extends BaseDatabaseModel
         $items = $this->getSelectedUserIds();
         if (count($items)) {
             foreach ($items as $cid) {
-                $this->ensureContentbuilderngUserRow($this->getCurrentFormId(), (int) $cid);
+                $this->ensureContentbuilderngUserRow($this->getCurrentFormId(), CastHelper::toInt($cid));
             }
 
             $db = $this->getDatabase();
@@ -192,7 +189,7 @@ class UserModel extends BaseDatabaseModel
                 ->update($db->quoteName('#__contentbuilderng_users'))
                 ->set($db->quoteName('verified_new') . ' = 0')
                 ->where($db->quoteName('form_id') . ' = ' . (int)$this->_form_id)
-                ->where($db->quoteName('userid') . ' IN (' . implode(',', array_map('intval', $items)) . ')');
+                ->where($db->quoteName('userid') . ' IN (' . implode(',', array_map(CastHelper::toInt(...), $items)) . ')');
             $db->setQuery($query);
             $db->execute();
         }
@@ -204,7 +201,7 @@ class UserModel extends BaseDatabaseModel
         $items = $this->getSelectedUserIds();
         if (count($items)) {
             foreach ($items as $cid) {
-                $this->ensureContentbuilderngUserRow($this->getCurrentFormId(), (int) $cid);
+                $this->ensureContentbuilderngUserRow($this->getCurrentFormId(), CastHelper::toInt($cid));
             }
 
             $db = $this->getDatabase();
@@ -212,7 +209,7 @@ class UserModel extends BaseDatabaseModel
                 ->update($db->quoteName('#__contentbuilderng_users'))
                 ->set($db->quoteName('verified_edit') . ' = 1')
                 ->where($db->quoteName('form_id') . ' = ' . (int)$this->_form_id)
-                ->where($db->quoteName('userid') . ' IN (' . implode(',', array_map('intval', $items)) . ')');
+                ->where($db->quoteName('userid') . ' IN (' . implode(',', array_map(CastHelper::toInt(...), $items)) . ')');
             $db->setQuery($query);
             $db->execute();
         }
@@ -224,7 +221,7 @@ class UserModel extends BaseDatabaseModel
         $items = $this->getSelectedUserIds();
         if (count($items)) {
             foreach ($items as $cid) {
-                $this->ensureContentbuilderngUserRow($this->getCurrentFormId(), (int) $cid);
+                $this->ensureContentbuilderngUserRow($this->getCurrentFormId(), CastHelper::toInt($cid));
             }
 
             $db = $this->getDatabase();
@@ -232,7 +229,7 @@ class UserModel extends BaseDatabaseModel
                 ->update($db->quoteName('#__contentbuilderng_users'))
                 ->set($db->quoteName('verified_edit') . ' = 0')
                 ->where($db->quoteName('form_id') . ' = ' . (int)$this->_form_id)
-                ->where($db->quoteName('userid') . ' IN (' . implode(',', array_map('intval', $items)) . ')');
+                ->where($db->quoteName('userid') . ' IN (' . implode(',', array_map(CastHelper::toInt(...), $items)) . ')');
             $db->setQuery($query);
             $db->execute();
         }
@@ -280,10 +277,10 @@ class UserModel extends BaseDatabaseModel
             $insert = $this->getDatabase()->insertid();
         }
 
-        $data = $input->post->getArray();
+        $data = (array) $input->post->getArray();
 
         if (!$insert) {
-            $data['id'] = intval($data['cb_id']);
+            $data['id'] = CastHelper::toInt($data['cb_id']);
         } else {
             $data['id'] = $insert;
         }
@@ -296,9 +293,21 @@ class UserModel extends BaseDatabaseModel
         $data['verified_edit'] = $input->getInt('verified_edit', 0);
         $data['published'] = $input->getInt('published', 0);
 
+        // Both limits are empty in the form until the user has a record for this view.
+        $data['limit_add'] = $input->getInt('limit_add', 0);
+        $data['limit_edit'] = $input->getInt('limit_edit', 0);
+
+        // An empty date field means "no verification date".
+        foreach (['verification_date_view', 'verification_date_new', 'verification_date_edit'] as $dateColumn) {
+            if (($data[$dateColumn] ?? '') === '') {
+                $data[$dateColumn] = null;
+            }
+        }
+
         $row = $this->getTable('Cbuser');
 
-        if (!$row->bind($data)) {
+        // Load first: storing null dates must not reset the columns missing from the form.
+        if (!$row->load($data['id']) || !$row->bind($data)) {
             return false;
         }
 
@@ -306,7 +315,7 @@ class UserModel extends BaseDatabaseModel
             return false;
         }
 
-        $storeRes = $row->store();
+        $storeRes = $row->store(true);
 
         if (!$storeRes) {
             return false;

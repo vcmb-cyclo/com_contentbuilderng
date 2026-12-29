@@ -22,6 +22,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Model;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Application\CMSApplicationInterface;
@@ -30,7 +31,6 @@ use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Filesystem\File;
-use Joomla\Utilities\ArrayHelper;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use CB\Component\Contentbuilderng\Administrator\Extension\ContentbuilderngComponent;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
@@ -218,13 +218,15 @@ class StorageModel extends AdminModel
         return $form ?: false;
     }
 
-    /** @return array<mixed> */
+    /** @return array<mixed>|object */
     #[\Override]
     protected function loadFormData()
     {
         $data = $this->getItem();
         $app  = $this->getApp();
-        return $app->getUserState($this->option . '.edit.storage.data', $data);
+        $data = $app->getUserState($this->option . '.edit.storage.data', $data);
+
+        return is_array($data) || is_object($data) ? $data : [];
     }
 
     #[\Override]
@@ -250,19 +252,19 @@ class StorageModel extends AdminModel
 
         // Lire le POST
         $input = $this->getInput();
-        $jform = $input->post->get('jform', [], 'array');
+        $jform = (array) $input->post->get('jform', [], 'array');
 
-        $fieldname = trim((string) ($jform['fieldname'] ?? ''));
+        $fieldname = trim(CastHelper::toString($jform['fieldname'] ?? ''));
         if ($fieldname === '') {
             return false;
         }
 
-        $fieldtitle = trim((string) ($jform['fieldtitle'] ?? ''));
-        $sqlType = StorageColumnTypeHelper::normalize((string) ($jform['sql_type'] ?? StorageColumnTypeHelper::DEFAULT_TYPE));
+        $fieldtitle = trim(CastHelper::toString($jform['fieldtitle'] ?? ''));
+        $sqlType = StorageColumnTypeHelper::normalize(CastHelper::toString($jform['sql_type'] ?? StorageColumnTypeHelper::DEFAULT_TYPE));
         $fieldSize = StorageColumnTypeHelper::normalizeSize($sqlType, $jform['field_size'] ?? null);
         $required   = !empty($jform['required']);
-        $isGroup    = (int) ($jform['is_group'] ?? 0);
-        $groupDef   = (string) ($jform['group_definition'] ?? '');
+        $isGroup    = CastHelper::toInt($jform['is_group'] ?? 0);
+        $groupDef   = CastHelper::toString($jform['group_definition'] ?? '');
 
         // Normalisation
         $newfieldname = $this->normalizeFieldIdentifier($fieldname);
@@ -443,8 +445,8 @@ class StorageModel extends AdminModel
         }
 
         $input = $this->getInput();
-        $jform = $input->post->get('jform', [], 'array');
-        $column = trim((string) ($jform['index_column'] ?? ''));
+        $jform = (array) $input->post->get('jform', [], 'array');
+        $column = trim(CastHelper::toString($jform['index_column'] ?? ''));
 
         if ($column === '' || !preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $column)) {
             throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_INDEX_ADD_FAILED_NO_COLUMN'));
@@ -550,8 +552,8 @@ class StorageModel extends AdminModel
         parent::prepareTable($table);
 
         // "bytable" is a flag in DB, but the form sends the table name.
-        $jform = $this->getInput()->post->get('jform', [], 'array');
-        $rawBytable = isset($jform['bytable']) ? trim((string) $jform['bytable']) : '';
+        $jform = (array) $this->getInput()->post->get('jform', [], 'array');
+        $rawBytable = isset($jform['bytable']) ? trim(CastHelper::toString($jform['bytable'])) : '';
 
         $bytable = (string) ($table->bytable ?? '');
         $name    = (string) ($table->name ?? '');
@@ -1029,14 +1031,14 @@ class StorageModel extends AdminModel
         $input = $this->getInput();
         $db = $this->getDatabase();
 
-        $listnames  = $input->post->get('itemNames', [], 'array');
+        $listnames  = (array) $input->post->get('itemNames', [], 'array');
         if (empty($listnames)) {
             return;
         }
 
-        $listtitles = $input->post->get('itemTitles', [], 'array');
-        $listisgroup = $input->post->get('itemIsGroup', [], 'array');
-        $listgroupdefinitions = $input->post->get('itemGroupDefinitions', [], 'array');
+        $listtitles = (array) $input->post->get('itemTitles', [], 'array');
+        $listisgroup = (array) $input->post->get('itemIsGroup', [], 'array');
+        $listgroupdefinitions = (array) $input->post->get('itemGroupDefinitions', [], 'array');
 
         Logger::info('syncEditedFields', [
             'storageId' => $storageId,
@@ -1045,18 +1047,18 @@ class StorageModel extends AdminModel
         ]);
 
         foreach ($listnames as $field_id => $name) {
-            $field_id = (int) $field_id;
+            $field_id = CastHelper::toInt($field_id);
 
-            $name = (string) preg_replace("/[^a-zA-Z0-9_\s]/isU", "_", trim((string)$name));
+            $name = (string) preg_replace("/[^a-zA-Z0-9_\s]/isU", "_", trim(CastHelper::toString($name)));
             $name = str_replace([' ', "\n", "\r", "\t"], [''], $name);
             $name = (string) preg_replace("/^([0-9\s])/isU", "field$1$2", $name);
             $name = $name === '' ? ('field' . mt_rand(0, mt_getrandmax())) : $name;
 
-            $title = trim((string)($listtitles[$field_id] ?? ''));
+            $title = trim(CastHelper::toString($listtitles[$field_id] ?? ''));
             $title = $title !== '' ? $title : $name;
 
-            $isGroup = (int)($listisgroup[$field_id] ?? 0);
-            $groupDef = (string)($listgroupdefinitions[$field_id] ?? '');
+            $isGroup = CastHelper::toInt($listisgroup[$field_id] ?? 0);
+            $groupDef = CastHelper::toString($listgroupdefinitions[$field_id] ?? '');
 
             if (!$bytable) {
                 // old name
@@ -1221,8 +1223,7 @@ class StorageModel extends AdminModel
     #[\Override]
     public function delete(&$pks)
     {
-        $pks = (array) $pks;
-        ArrayHelper::toInteger($pks);
+        $pks = array_filter(array_map(CastHelper::toInt(...), (array) $pks));
 
         $db = $this->getDatabase();
         $row = $this->getTable('Storage');
@@ -1289,15 +1290,15 @@ class StorageModel extends AdminModel
     {
         $this->lastImportSummary = [];
         $start = microtime(true);
-        $data = $this->getInput()->post->getArray();
-        $fileName = (string) ($file['name'] ?? '');
+        $data = (array) $this->getInput()->post->getArray();
+        $fileName = CastHelper::toString($file['name'] ?? '');
 
         $resolvedStorageId = (int) ($storageId ?? 0);
         if ($resolvedStorageId <= 0) {
-            $resolvedStorageId = (int) ($data['id'] ?? 0);
+            $resolvedStorageId = CastHelper::toInt($data['id'] ?? 0);
         }
         if ($resolvedStorageId <= 0) {
-            $resolvedStorageId = (int) $this->getState($this->getName() . '.id', 0);
+            $resolvedStorageId = CastHelper::toInt($this->getState($this->getName() . '.id', 0));
         }
         if ($resolvedStorageId <= 0) {
             $this->setError('Missing storage id for import');
@@ -1326,15 +1327,15 @@ class StorageModel extends AdminModel
             unset($data['bytable']);
         }
 
-        $extension = strtolower((string) pathinfo((string) ($file['name'] ?? ''), PATHINFO_EXTENSION));
+        $extension = strtolower(CastHelper::toString(pathinfo(CastHelper::toString($file['name'] ?? ''), PATHINFO_EXTENSION)));
         $supportedExtensions = ['csv', 'xlsx', 'xls'];
         if (!in_array($extension, $supportedExtensions, true)) {
             $this->setError(Text::_('COM_CONTENTBUILDERNG_STORAGE_IMPORT_UNSUPPORTED_FORMAT'));
             return false;
         }
 
-        $dest = JPATH_SITE . '/tmp/' . md5((string) mt_rand(0, mt_getrandmax())) . '_' . $file['name'];
-        $uploaded = File::upload($file['tmp_name'], $dest, false);
+        $dest = JPATH_SITE . '/tmp/' . md5((string) mt_rand(0, mt_getrandmax())) . '_' . $fileName;
+        $uploaded = File::upload(CastHelper::toString($file['tmp_name'] ?? ''), $dest, false);
 
         if (!$uploaded) {
             $this->setError('Could not upload the import file to tmp');
@@ -1404,19 +1405,19 @@ class StorageModel extends AdminModel
      */
     private function store(array $data): string
     {
-        $storageId = (int) ($data['id'] ?? $this->storageId);
+        $storageId = CastHelper::toInt($data['id'] ?? $this->storageId);
         if ($storageId <= 0) {
             throw new \RuntimeException('Missing storage id for CSV import field creation');
         }
 
-        $fieldname = trim((string) ($data['fieldname'] ?? ''));
+        $fieldname = trim(CastHelper::toString($data['fieldname'] ?? ''));
         if ($fieldname === '') {
             throw new \RuntimeException('Missing field name for CSV import');
         }
 
-        $fieldtitle = trim((string) ($data['fieldtitle'] ?? $fieldname));
+        $fieldtitle = trim(CastHelper::toString($data['fieldtitle'] ?? $fieldname));
         $isGroup = (int) (!empty($data['is_group']));
-        $groupDef = (string) ($data['group_definition'] ?? '');
+        $groupDef = CastHelper::toString($data['group_definition'] ?? '');
 
         $newfieldname = $this->normalizeFieldIdentifier($fieldname);
         $newfieldname = $newfieldname === '' ? $this->makeFallbackFieldIdentifier() : $newfieldname;
@@ -1533,14 +1534,14 @@ class StorageModel extends AdminModel
             return [];
         }
 
-        $safeName = File::makeSafe((string) $file['name']);
+        $safeName = File::makeSafe(CastHelper::toString($file['name']));
         $extension = strtolower((string) pathinfo($safeName, PATHINFO_EXTENSION));
         if (!in_array($extension, ['csv', 'xlsx', 'xls'], true)) {
             return [];
         }
 
         $dest = JPATH_SITE . '/tmp/' . md5((string) mt_rand(0, mt_getrandmax())) . '_' . $safeName;
-        $uploaded = File::upload((string) $file['tmp_name'], $dest, false);
+        $uploaded = File::upload(CastHelper::toString($file['tmp_name']), $dest, false);
         if (!$uploaded) {
             return [];
         }
@@ -1587,7 +1588,7 @@ class StorageModel extends AdminModel
 
         $normalized = [];
         foreach ($columns as $column) {
-            $value = trim((string) $column);
+            $value = trim(CastHelper::toString($column));
             if ($value !== '') {
                 $normalized[] = $value;
             }
@@ -1795,11 +1796,11 @@ class StorageModel extends AdminModel
                     ? $data
                     : array_map(static fn ($colIndex) => $data[$colIndex] ?? null, $includedColumnIndexes);
 
-                $query = "$insert_query_prefix (" . join(", ", $this->quoteAllArray($rowValues)) . ")";
+                $query = "$insert_query_prefix (" . join(", ", array_map($this->quoteAll(...), $rowValues)) . ")";
                 $this->getDatabase()->setQuery($query);
                 $this->getDatabase()->execute();
                 $db = $this->getDatabase();
-                $recordIdValue = (string) intval($db->insertid());
+                $recordIdValue = (string) CastHelper::toInt($db->insertid());
                 $referenceIdValue = (string) $this->storageId;
                 $insertQuery = $db->getQuery(true)
                     ->insert($db->quoteName('#__contentbuilderng_records'))
@@ -1833,30 +1834,13 @@ class StorageModel extends AdminModel
         return $this->storageId;
     }
 
-    /**
-     * @param array<mixed> $values
-     * @return array<mixed>
-     */
-    private function quoteAllArray(array $values): array
-    {
-        foreach ($values as $key => $value) {
-            if (is_array($value)) {
-                $values[$key] = $this->quoteAllArray($value);
-            } else {
-                $values[$key] = $this->quoteAll($value);
-            }
-        }
-        return $values;
-    }
-
     private function quoteAll(mixed $value): string
     {
         if (is_null($value)) {
             return "''";
         }
 
-        $value = $this->getDatabase()->quote($value);
-        return $value;
+        return $this->getDatabase()->quote(CastHelper::toString($value));
     }
 
     // Give the database tables list.

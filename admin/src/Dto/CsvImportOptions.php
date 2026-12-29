@@ -32,7 +32,7 @@ final readonly class CsvImportOptions
     }
 
     /**
-     * @param array<string,mixed> $postData
+     * @param array<mixed> $postData
      */
     public static function fromPostData(array $postData): self
     {

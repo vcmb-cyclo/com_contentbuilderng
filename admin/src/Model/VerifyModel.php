@@ -16,6 +16,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Model;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\User\UserFactoryInterface;
@@ -52,8 +53,7 @@ class VerifyModel extends BaseDatabaseModel
         return $component;
     }
 
-    /** @return mixed */
-    private function createMailer()
+    private function createMailer(): \Joomla\CMS\Mail\Mail
     {
         return $this->getComponent()->getContainer()->get(MailerFactoryInterface::class)->createMailer();
     }
@@ -124,16 +124,16 @@ class VerifyModel extends BaseDatabaseModel
         $option = 'com_contentbuilderng';
 
         $input = $this->getInput();
-        $plugin = $input->get('plugin', '', 'string');
-        $verification_name = $input->get('verification_name', '', 'string');
+        $plugin = $input->getString('plugin', '');
+        $verification_name = $input->getString('verification_name', '');
 
-        $verification_id = $input->get('verification_id', '', 'string');
+        $verification_id = $input->getString('verification_id', '');
         $setup = '';
         $user_id = 0;
 
         if ($input->getBool('verify_by_admin', 0)) {
 
-            $this->activate_by_admin($input->get('token', '', 'string'));
+            $this->activate_by_admin($input->getString('token', ''));
         }
 
         if (!$verification_id) {
@@ -155,6 +155,8 @@ class VerifyModel extends BaseDatabaseModel
             }
         }
 
+        $user_id = CastHelper::toInt($user_id);
+        $setup = CastHelper::toString($setup);
         $out = array();
 
         if ($setup) {
@@ -187,7 +189,7 @@ class VerifyModel extends BaseDatabaseModel
         if (isset($out['require_view']) && is_numeric($out['require_view']) && intval($out['require_view']) > 0) {
 
             if ($this->app->getSession()->get('com_contentbuilderng.cb_last_record_user_id', 0)) {
-                $user_id = $this->app->getSession()->get('com_contentbuilderng.cb_last_record_user_id', 0);
+                $user_id = CastHelper::toInt($this->app->getSession()->get('com_contentbuilderng.cb_last_record_user_id', 0));
                 $this->app->getSession()->remove('com_contentbuilderng.cb_last_record_user_id');
             }
 
@@ -223,7 +225,7 @@ class VerifyModel extends BaseDatabaseModel
                 $ids[] = $reference_id;
             }
 
-            if (intval($user_id) == 0) {
+            if ($user_id === 0) {
                 $this->app->redirect('index.php?option=com_contentbuilderng&lang=' . $input->getCmd('lang', '') . '&return=' . base64_encode(Uri::getInstance()->toString()) . '&task=edit.display&record_id=&id=' . $id . '&rand=' . rand(0, getrandmax()));
             }
 
@@ -250,7 +252,7 @@ class VerifyModel extends BaseDatabaseModel
             $verification_data = rtrim($verification_data, '&');
         }
 
-        if (!$input->getBool('verify', 0) && !$input->get('token', '', 'string')) {
+        if (!$input->getBool('verify', 0) && !$input->getString('token', '')) {
             $___now = $_now->toSql();
 
             $verification_id = md5(uniqid("", true) . mt_rand(0, mt_getrandmax()) . $user_id);
@@ -270,11 +272,11 @@ class VerifyModel extends BaseDatabaseModel
                     $this->getDatabase()->quote($verification_id),
                     $this->getDatabase()->quote($___now),
                     $this->getDatabase()->quote('type=normal&' . $verification_data),
-                    (int) $user_id,
+                    CastHelper::toInt($user_id),
                     $this->getDatabase()->quote($plugin),
-                    $this->getDatabase()->quote($_SERVER['REMOTE_ADDR']),
+                    $this->getDatabase()->quote(CastHelper::toString($_SERVER['REMOTE_ADDR'] ?? '')),
                     $this->getDatabase()->quote($setup),
-                    (int) ($out['client'] ?? 0),
+                    CastHelper::toInt($out['client'] ?? 0),
                 ]));
             $this->getDatabase()->setQuery($query);
             $this->getDatabase()->execute();
@@ -290,7 +292,7 @@ class VerifyModel extends BaseDatabaseModel
             $this_page = $urlex[0] . '?' . http_build_query($data1, '', '&');
         }
          */
-        if (intval($out['client']) && !$this->app->isClient('administrator')) {
+        if (CastHelper::toInt($out['client'] ?? 0) && !$this->app->isClient('administrator')) {
             $this_page = Uri::getInstance()->base() . 'administrator/index.php?' . Uri::getInstance()->getQuery();
         } else {
             $this_page = Uri::getInstance()->toString();
@@ -299,7 +301,13 @@ class VerifyModel extends BaseDatabaseModel
         PluginHelper::importPlugin('contentbuilderng_verify', $plugin);
 
         $eventResult = $this->app->getDispatcher()->dispatch('onSetup', new \Joomla\CMS\Event\GenericEvent('onSetup', array($this_page, $out)));
-        $setup_result = $eventResult->getArgument('result') ?: [];
+        // Any answer other than empty text is a setup failure, whatever its type.
+        $setup_result = array_map(
+            static fn (mixed $answer): string => is_array($answer) || is_object($answer)
+                ? (string) json_encode($answer)
+                : CastHelper::toString($answer),
+            (array) $eventResult->getArgument('result')
+        );
         if (!implode('', $setup_result)) {
 
             if (!$input->getBool('verify', 0)) {
@@ -317,7 +325,7 @@ class VerifyModel extends BaseDatabaseModel
                 }
 
                 $eventResult = $this->app->getDispatcher()->dispatch('onForward', new \Joomla\CMS\Event\GenericEvent('onForward', array($this_page, $out)));
-                $forward_result = $eventResult->getArgument('result') ?: [];
+                $forward_result = array_map(CastHelper::toString(...), (array) $eventResult->getArgument('result'));
                 $forward = implode('', $forward_result);
 
                 if ($forward) {
@@ -329,32 +337,35 @@ class VerifyModel extends BaseDatabaseModel
 
                     $msg = '';
                     $eventResult = $this->app->getDispatcher()->dispatch('onVerify', new \Joomla\CMS\Event\GenericEvent('onVerify', array($this_page, $out)));
-                    $verify_result = $eventResult->getArgument('result') ?: [];
+                    $verify_result = (array) ($eventResult->getArgument('result') ?: []);
 
                     if (count($verify_result)) {
 
-                        if ($verify_result[0] === false) {
+                        $verify_answer = $verify_result[0] ?? null;
+                        $verify_details = is_array($verify_answer) ? $verify_answer : [];
+
+                        if ($verify_answer === false) {
 
                             $msg = Text::_('COM_CONTENTBUILDERNG_VERIFICATION_FAILED');
 
                         } else {
 
-                            if (isset($verify_result[0]['msg']) && $verify_result[0]['msg']) {
+                            if (!empty($verify_details['msg'])) {
 
-                                $msg = $verify_result[0]['msg'];
+                                $msg = CastHelper::toString($verify_details['msg']);
                             } else {
                                 if (isset($out['verification_msg']) && $out['verification_msg']) {
-                                    $msg = urldecode((string) $out['verification_msg']);
+                                    $msg = urldecode(CastHelper::toString($out['verification_msg']));
                                 } else {
                                     $msg = Text::_('COM_CONTENTBUILDERNG_VERIFICATION_SUCCESS');
                                 }
                             }
 
                             if ((!$out['client'] && (!isset($out['return-site']) || !$out['return-site'])) || ($out['client'] && (!isset($out['return-admin']) || !$out['return-admin']))) {
-                                if (intval($out['client']) && !$this->app->isClient('administrator')) {
-                                    $redirect_view = Uri::getInstance()->base() . 'administrator/index.php?option=com_contentbuilderng&task=list.display&lang=' . $input->getCmd('lang', '') . '&id=' . (int) $out['verify_view'];
+                                if (CastHelper::toInt($out['client'] ?? 0) && !$this->app->isClient('administrator')) {
+                                    $redirect_view = Uri::getInstance()->base() . 'administrator/index.php?option=com_contentbuilderng&task=list.display&lang=' . $input->getCmd('lang', '') . '&id=' . CastHelper::toInt($out['verify_view']);
                                 } else {
-                                    $redirect_view = 'index.php?option=com_contentbuilderng&task=list.display&lang=' . $input->getCmd('lang', '') . '&id=' . (int) $out['verify_view'];
+                                    $redirect_view = 'index.php?option=com_contentbuilderng&task=list.display&lang=' . $input->getCmd('lang', '') . '&id=' . CastHelper::toInt($out['verify_view']);
                                 }
                             }
 
@@ -362,11 +373,11 @@ class VerifyModel extends BaseDatabaseModel
                                 ->select($this->getDatabase()->quoteName('id'))
                                 ->from($this->getDatabase()->quoteName('#__contentbuilderng_users'))
                                 ->where($this->getDatabase()->quoteName('userid') . ' = ' . $this->getDatabase()->quote($user_id))
-                                ->where($this->getDatabase()->quoteName('form_id') . ' = ' . (int) $out['verify_view']);
+                                ->where($this->getDatabase()->quoteName('form_id') . ' = ' . CastHelper::toInt($out['verify_view']));
                             $this->getDatabase()->setQuery($query);
                             $usertableid = $this->getDatabase()->loadResult();
 
-                            $levels = explode(',', (string) $out['verify_levels']);
+                            $levels = explode(',', CastHelper::toString($out['verify_levels']));
                             $___now = $_now->toSql();
                             if ($usertableid) {
                                 $query = $this->getDatabase()->getQuery(true)
@@ -389,7 +400,7 @@ class VerifyModel extends BaseDatabaseModel
                                 $this->getDatabase()->execute();
                             } else {
                                 $columns = ['published', 'userid', 'form_id'];
-                                $values = ['1', $this->getDatabase()->quote($user_id), (int) $out['verify_view']];
+                                $values = ['1', $this->getDatabase()->quote($user_id), CastHelper::toInt($out['verify_view'])];
                                 if (in_array('view', $levels)) {
                                     array_unshift($columns, 'verification_date_view');
                                     array_unshift($columns, 'verified_view');
@@ -413,9 +424,9 @@ class VerifyModel extends BaseDatabaseModel
                             }
 
                             $verification_data = ($verification_data ? '&' : '') . '';
-                            if (isset($verify_result[0]['data']) && is_array($verify_result[0]['data']) && count($verify_result[0]['data'])) {
-                                foreach ($verify_result[0]['data'] as $key => $value) {
-                                    $verification_data .= urlencode(str_replace(array("\r", "\n"), '', $key)) . "=" . urlencode(str_replace(array("\r", "\n"), '', $value)) . "&";
+                            if (isset($verify_details['data']) && is_array($verify_details['data'])) {
+                                foreach ($verify_details['data'] as $key => $value) {
+                                    $verification_data .= urlencode(str_replace(array("\r", "\n"), '', (string) $key)) . "=" . urlencode(str_replace(array("\r", "\n"), '', CastHelper::toString($value))) . "&";
                                 }
                                 $verification_data = rtrim($verification_data, '&');
                             }
@@ -423,7 +434,7 @@ class VerifyModel extends BaseDatabaseModel
                             $query = $this->getDatabase()->getQuery(true)
                                 ->update($this->getDatabase()->quoteName('#__contentbuilderng_verifications'))
                                 ->set($this->getDatabase()->quoteName('verification_hash') . " = ''")
-                                ->set($this->getDatabase()->quoteName('is_test') . ' = ' . (isset($verify_result[0]['is_test']) ? (int) isset($verify_result[0]['is_test']) : 0))
+                                ->set($this->getDatabase()->quoteName('is_test') . ' = ' . (isset($verify_details['is_test']) ? 1 : 0))
                                 ->set($this->getDatabase()->quoteName('verification_date') . ' = ' . $this->getDatabase()->quote($___now))
                                 ->where($this->getDatabase()->quoteName('verification_hash') . ' = ' . $this->getDatabase()->quote($verification_id))
                                 ->where($this->getDatabase()->quoteName('verification_hash') . " <> ''")
@@ -435,17 +446,17 @@ class VerifyModel extends BaseDatabaseModel
                             $this->getDatabase()->execute();
 
                             // token check if given
-                            if ($input->get('token', '', 'string')) {
-                                $this->activate($input->get('token', '', 'string'));
+                            if ($input->getString('token', '')) {
+                                $this->activate($input->getString('token', ''));
                             }
 
                             // exit if requested
-                            if (count($verify_result) && isset($verify_result[0]['exit']) && $verify_result[0]['exit']) {
+                            if (!empty($verify_details['exit'])) {
 
                                 @ob_end_clean();
 
-                                if (isset($verify_result[0]['header']) && $verify_result[0]['header']) {
-                                    header($verify_result[0]['header']);
+                                if (!empty($verify_details['header'])) {
+                                    header(CastHelper::toString($verify_details['header']));
                                 }
 
                                 exit;
@@ -458,8 +469,8 @@ class VerifyModel extends BaseDatabaseModel
 
                 $this->app->enqueueMessage($msg, 'warning');
 
-                $returnSite = $this->decodeInternalReturn((string) ($out['return-site'] ?? ''));
-                $returnAdmin = $this->decodeInternalReturn((string) ($out['return-admin'] ?? ''));
+                $returnSite = $this->decodeInternalReturn(CastHelper::toString($out['return-site'] ?? ''));
+                $returnAdmin = $this->decodeInternalReturn(CastHelper::toString($out['return-admin'] ?? ''));
 
                 if (!$out['client']) {
                     $target = $redirect_view ? $redirect_view : ($returnSite ?: 'index.php');
@@ -528,9 +539,9 @@ class VerifyModel extends BaseDatabaseModel
 
         // Compile the notification mail values.
         $data = $user->getProperties();
-        $data['fromname'] = (string) $this->app->get('fromname');
-        $data['mailfrom'] = (string) $this->app->get('mailfrom');
-        $data['sitename'] = (string) $this->app->get('sitename');
+        $data['fromname'] = CastHelper::toString($this->app->get('fromname'));
+        $data['mailfrom'] = CastHelper::toString($this->app->get('mailfrom'));
+        $data['sitename'] = CastHelper::toString($this->app->get('sitename'));
         $data['siteurl'] = Uri::root();
 
         $sendpassword = $params->get('sendpassword', 1);
@@ -619,9 +630,9 @@ class VerifyModel extends BaseDatabaseModel
                 }
             }
 
-            $data['fromname'] = (string) $this->app->get('fromname');
-            $data['mailfrom'] = (string) $this->app->get('mailfrom');
-            $data['sitename'] = (string) $this->app->get('sitename');
+            $data['fromname'] = CastHelper::toString($this->app->get('fromname'));
+            $data['mailfrom'] = CastHelper::toString($this->app->get('mailfrom'));
+            $data['sitename'] = CastHelper::toString($this->app->get('sitename'));
             $user->setParam('activate', 1);
             $emailSubject = Text::sprintf(
                 'COM_USERS_EMAIL_ACTIVATE_WITH_ADMIN_ACTIVATION_SUBJECT',
@@ -678,9 +689,9 @@ class VerifyModel extends BaseDatabaseModel
             // Compile the user activated notification mail values.
             $data = $user->getProperties();
             $user->setParam('activate', 0);
-            $data['fromname'] = (string) $this->app->get('fromname');
-            $data['mailfrom'] = (string) $this->app->get('mailfrom');
-            $data['sitename'] = (string) $this->app->get('sitename');
+            $data['fromname'] = CastHelper::toString($this->app->get('fromname'));
+            $data['mailfrom'] = CastHelper::toString($this->app->get('mailfrom'));
+            $data['sitename'] = CastHelper::toString($this->app->get('sitename'));
             $data['siteurl'] = Uri::root();
             $emailSubject = Text::sprintf(
                 'COM_USERS_EMAIL_ACTIVATED_BY_ADMIN_ACTIVATION_SUBJECT',

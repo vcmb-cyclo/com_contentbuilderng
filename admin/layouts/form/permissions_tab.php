@@ -13,19 +13,29 @@
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
 /** @var array<string, mixed> $displayData */
+/** @var \stdClass|null $item */
 $item = $displayData['item'] ?? null;
+/** @var \Joomla\Session\SessionInterface|null $session */
 $session = $displayData['session'] ?? null;
+/** @var array<int, \stdClass> $gmap */
 $gmap = is_array($displayData['gmap'] ?? null) ? $displayData['gmap'] : [];
+/** @var array<int, \stdClass> $elements */
 $elements = is_array($displayData['elements'] ?? null) ? $displayData['elements'] : [];
+/** @var array<string> $verificationPlugins */
 $verificationPlugins = is_array($displayData['verificationPlugins'] ?? null) ? $displayData['verificationPlugins'] : [];
+/** @var list<array{key: string, label: string, tip: string}> $permissionColumns */
 $permissionColumns = is_array($displayData['permissionColumns'] ?? null) ? $displayData['permissionColumns'] : [];
 $defaultCheckedForNewPermissions = is_array($displayData['defaultCheckedForNewPermissions'] ?? null) ? $displayData['defaultCheckedForNewPermissions'] : [];
+/** @var (callable(mixed...): string)|null $renderCheckbox */
 $renderCheckbox = $displayData['renderCheckbox'] ?? null;
+/** @var (callable(mixed...): string)|null $permHeaderLabel */
 $permHeaderLabel = $displayData['permHeaderLabel'] ?? null;
+/** @var (callable(mixed...): string)|null $permGroupLabel */
 $permGroupLabel = $displayData['permGroupLabel'] ?? null;
 $permOptionLabel = static function (string $for, string $labelKey, ?string $tipKey = null): string {
     $label = Text::_($labelKey);
@@ -72,8 +82,8 @@ $groupHeaderLabel = '<span class="editlinktip hasTip" title="' . htmlspecialchar
     . htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_PERM_GROUP'), ENT_QUOTES, 'UTF-8')
     . '</span>';
 
-echo HTMLHelper::_('uitab.startTabSet', 'perm-pane', ['active' => $activePermTab]);
-echo HTMLHelper::_('uitab.addTab', 'perm-pane', 'permtab1', $frontendTabLabel);
+echo CastHelper::toString(HTMLHelper::_('uitab.startTabSet', 'perm-pane', ['active' => $activePermTab]));
+echo CastHelper::toString(HTMLHelper::_('uitab.addTab', 'perm-pane', 'permtab1', $frontendTabLabel));
 ?>
 <div class="mb-3">
     <section id="cb-form-permissions-frontend" class="cb-perm-users-card">
@@ -131,7 +141,7 @@ echo HTMLHelper::_('uitab.addTab', 'perm-pane', 'permtab1', $frontendTabLabel);
                         $permName = 'jform[own_fe][' . $permKey . ']';
                         $isChecked = !empty($item->config['own_fe'][$permKey]);
                         ?>
-                        <div class="form-check mb-0" data-cb-perm-own-col="<?php echo htmlspecialchars((string) $permKey, ENT_QUOTES, 'UTF-8'); ?>">
+                        <div class="form-check mb-0" data-cb-perm-own-col="<?php echo htmlspecialchars(CastHelper::toString($permKey), ENT_QUOTES, 'UTF-8'); ?>">
                             <?php echo is_callable($renderCheckbox) ? $renderCheckbox($permName, $permId, $isChecked) : ''; ?>
                             <label class="form-check-label" for="<?php echo $permId; ?>">
                                 <?php
@@ -176,7 +186,7 @@ echo HTMLHelper::_('uitab.addTab', 'perm-pane', 'permtab1', $frontendTabLabel);
             <div class="dropdown-menu dropdown-menu-end p-2 cb-perm-columns-menu" aria-labelledby="cb-perm-columns-toggle">
                 <?php foreach ($permissionColumns as $permissionColumn) : ?>
                     <?php
-                    $permKey = (string) ($permissionColumn['key'] ?? '');
+                    $permKey = CastHelper::toString($permissionColumn['key'] ?? '');
                     $isDefaultVisible = !in_array($permKey, $permissionColumnsHiddenByDefault, true);
                     ?>
                     <label class="dropdown-item form-check d-flex align-items-center gap-2 mb-0">
@@ -204,7 +214,7 @@ echo HTMLHelper::_('uitab.addTab', 'perm-pane', 'permtab1', $frontendTabLabel);
                 <?php echo $groupHeaderLabel; ?>
             </th>
             <?php foreach ($permissionColumns as $permissionColumn) : ?>
-                <th data-cb-perm-col="<?php echo htmlspecialchars((string) $permissionColumn['key'], ENT_QUOTES, 'UTF-8'); ?>">
+                <th data-cb-perm-col="<?php echo htmlspecialchars(CastHelper::toString($permissionColumn['key']), ENT_QUOTES, 'UTF-8'); ?>">
                     <?php echo is_callable($permHeaderLabel) ? $permHeaderLabel($permissionColumn['label'], $permissionColumn['tip']) : Text::_($permissionColumn['label']); ?>
                 </th>
             <?php endforeach; ?>
@@ -217,7 +227,7 @@ echo HTMLHelper::_('uitab.addTab', 'perm-pane', 'permtab1', $frontendTabLabel);
             $permKey = $permissionColumn['key'];
             $permId = 'perms_fe_select_' . $permKey;
             ?>
-            <td class="bg-body-tertiary" data-cb-perm-col="<?php echo htmlspecialchars((string) $permKey, ENT_QUOTES, 'UTF-8'); ?>">
+            <td class="bg-body-tertiary" data-cb-perm-col="<?php echo htmlspecialchars(CastHelper::toString($permKey), ENT_QUOTES, 'UTF-8'); ?>">
                 <?php echo is_callable($renderCheckbox) ? $renderCheckbox('', $permId, false, $permKey, ['onclick' => "contentbuilderng_selectAll(this,'fe')"]) : ''; ?>
             </td>
         <?php endforeach; ?>
@@ -275,7 +285,7 @@ echo HTMLHelper::_('uitab.addTab', 'perm-pane', 'permtab1', $frontendTabLabel);
                 $permKey = $permissionColumn['key'];
                 $permName = 'jform[perms_fe][' . $entry->value . '][' . $permKey . ']';
                 $permId = 'perms_fe_' . $entry->value . '_' . $permKey;
-                $isChecked = !$item->id && !empty($defaultCheckedForNewPermissions[$permKey]);
+                $isChecked = empty($item->id) && !empty($defaultCheckedForNewPermissions[$permKey]);
 
                 if (!$isChecked) {
                     $isChecked = !empty($groupPermissions[$permKey]);
@@ -285,7 +295,7 @@ echo HTMLHelper::_('uitab.addTab', 'perm-pane', 'permtab1', $frontendTabLabel);
                 $tdClass = '';
                 $tdTitle = '';
 
-                echo '<td data-cb-perm-col="' . htmlspecialchars((string) $permKey, ENT_QUOTES, 'UTF-8') . '"' . $tdClass . $tdTitle . '>'
+                echo '<td data-cb-perm-col="' . htmlspecialchars(CastHelper::toString($permKey), ENT_QUOTES, 'UTF-8') . '"' . $tdClass . $tdTitle . '>'
                     . (is_callable($renderCheckbox)
                         ? $renderCheckbox($permName, $permId, $isChecked, '1', [
                             'data-cb-perm-matrix' => '1',
@@ -303,8 +313,8 @@ echo HTMLHelper::_('uitab.addTab', 'perm-pane', 'permtab1', $frontendTabLabel);
 </div>
 </div>
 <?php
-echo HTMLHelper::_('uitab.endTab');
-echo HTMLHelper::_('uitab.addTab', 'perm-pane', 'permtab2', $usersTabLabel);
+echo CastHelper::toString(HTMLHelper::_('uitab.endTab'));
+echo CastHelper::toString(HTMLHelper::_('uitab.addTab', 'perm-pane', 'permtab2', $usersTabLabel));
 ?>
 <div class="cb-perm-users-grid">
     <section id="cb-form-permissions-users" class="cb-perm-users-card">
@@ -313,17 +323,17 @@ echo HTMLHelper::_('uitab.addTab', 'perm-pane', 'permtab2', $usersTabLabel);
             <div class="cb-perm-users-field">
                 <?php echo $permOptionLabel('limit_add', 'COM_CONTENTBUILDERNG_PERM_LIMIT_ADD', 'COM_CONTENTBUILDERNG_PERM_LIMIT_ADD_TIP'); ?>
                 <input class="form-control form-control-sm" id="limit_add" name="jform[limit_add]" type="text"
-                    value="<?php echo $item->limit_add; ?>" />
+                    value="<?php echo $item->limit_add ?? ''; ?>" />
             </div>
             <div class="cb-perm-users-field">
                 <?php echo $permOptionLabel('limit_edit', 'COM_CONTENTBUILDERNG_PERM_LIMIT_EDIT', 'COM_CONTENTBUILDERNG_PERM_LIMIT_EDIT_TIP'); ?>
                 <input class="form-control form-control-sm" id="limit_edit" name="jform[limit_edit]" type="text"
-                    value="<?php echo $item->limit_edit; ?>" />
+                    value="<?php echo $item->limit_edit ?? ''; ?>" />
             </div>
             <div class="cb-perm-users-field cb-perm-users-field-wide">
                 <?php echo $permOptionLabel('cb_perm_users_manage', 'COM_CONTENTBUILDERNG_PERM_USERS', 'COM_CONTENTBUILDERNG_PERM_USERS_TIP'); ?>
                 <div>
-                    <a class="btn btn-primary" id="cb_perm_users_manage" href="index.php?option=com_contentbuilderng&amp;view=users&amp;tmpl=component&amp;form_id=<?php echo (int) $item->id; ?>" data-bs-toggle="modal" data-bs-target="#edit-modal">
+                    <a class="btn btn-primary" id="cb_perm_users_manage" href="index.php?option=com_contentbuilderng&amp;view=users&amp;tmpl=component&amp;form_id=<?php echo (int) ($item->id ?? 0); ?>" data-bs-toggle="modal" data-bs-target="#edit-modal">
                         <span class="fa-solid fa-user-gear me-1" aria-hidden="true"></span><?php echo Text::_('COM_CONTENTBUILDERNG_EDIT'); ?>
                     </a>
                 </div>
@@ -455,6 +465,6 @@ echo HTMLHelper::_('uitab.addTab', 'perm-pane', 'permtab2', $usersTabLabel);
     <?php endif; ?>
 </div>
 <?php
-echo HTMLHelper::_('uitab.endTab');
-echo HTMLHelper::_('uitab.endTabSet');
+echo CastHelper::toString(HTMLHelper::_('uitab.endTab'));
+echo CastHelper::toString(HTMLHelper::_('uitab.endTabSet'));
 ?>

@@ -27,7 +27,8 @@ class ConfigImportService
 
     public function __construct(
         private readonly DatabaseInterface $db,
-        private readonly CMSApplicationInterface $app
+        private readonly CMSApplicationInterface $app,
+        private readonly DatatableService $datatableService
     ) {
     }
 
@@ -99,6 +100,13 @@ class ConfigImportService
         }
 
         if (in_array('storages', $selectedSections, true) && $selectedStorageNames !== []) {
+            // Views may use a storage that is left out of the import: keep the
+            // names needed to find it on this site.
+            $payload['storage_references'] = [
+                'storages' => $dataSections['storages'] ?? null,
+                'storage_fields' => $dataSections['storage_fields'] ?? null,
+            ];
+
             $storageRows = is_array($dataSections['storages']['rows'] ?? null) ? $dataSections['storages']['rows'] : [];
             $selectedStorageMap = array_fill_keys($selectedStorageNames, true);
             $selectedStorageIds = [];
@@ -185,7 +193,7 @@ class ConfigImportService
     /**
      * @param array<mixed> $payload
      * @param array<mixed> $selectedSections
-     * @return array<string, list<string>|int|string>
+     * @return array{status: string, tables: int, rows: int, details: list<string>, highlights: list<string>, warnings: list<string>}
      */
     public function applyPayload(array $payload, array $selectedSections, string $importMode): array
     {
@@ -193,6 +201,13 @@ class ConfigImportService
         $tableRowsImported = 0;
         $tablesImported = 0;
         $details = [];
+        $warnings = [];
+        $incompleteStorages = [];
+
+        // Views reference storages by ID, so storages must be resolved first.
+        if (in_array('storages', $selectedSections, true)) {
+            $selectedSections = array_values(array_unique(array_merge(['storages'], $selectedSections)));
+        }
 
         $dataSections = is_array($payload['data'] ?? null) ? $payload['data'] : [];
 
@@ -251,22 +266,23 @@ class ConfigImportService
                 }
 
                 if ($sectionKey === 'forms') {
-                    $summary = $this->importFormsConfiguration($db, $dataSections, $importMode);
-                    $tableRowsImported += (int) ($summary['rows'] ?? 0);
-                    $tablesImported += (int) ($summary['tables'] ?? 0);
-                    foreach ((array) ($summary['details'] ?? []) as $detail) {
-                        $details[] = (string) $detail;
-                    }
+                    $references = is_array($payload['storage_references'] ?? null)
+                        ? $payload['storage_references']
+                        : $dataSections;
+                    $summary = $this->importFormsConfiguration($db, $dataSections, $references, $importMode);
+                    $tableRowsImported += $summary['rows'];
+                    $tablesImported += $summary['tables'];
+                    $details = array_merge($details, $summary['details']);
+                    $warnings = array_merge($warnings, $summary['warnings']);
                     continue;
                 }
 
                 if ($sectionKey === 'storages') {
                     $summary = $this->importStoragesConfiguration($db, $dataSections, $importMode);
-                    $tableRowsImported += (int) ($summary['rows'] ?? 0);
-                    $tablesImported += (int) ($summary['tables'] ?? 0);
-                    foreach ((array) ($summary['details'] ?? []) as $detail) {
-                        $details[] = (string) $detail;
-                    }
+                    $tableRowsImported += $summary['rows'];
+                    $tablesImported += $summary['tables'];
+                    $details = array_merge($details, $summary['details']);
+                    $incompleteStorages = $summary['incomplete'];
                 }
             }
 
@@ -276,15 +292,28 @@ class ConfigImportService
             throw $e;
         }
 
+        // MySQL commits implicitly on CREATE/ALTER TABLE, so missing tables and
+        // columns are only added once the configuration itself is saved.
+        foreach ($incompleteStorages as $storageId => $storageName) {
+            $contentImported = $this->restoreStorageTable($db, $storageId, $storageName, $dataSections, $importMode);
+            if ($contentImported > 0) {
+                $tableRowsImported += $contentImported;
+                $details[] = Text::plural('COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION_DETAIL_TABLE_IMPORTED', $contentImported, 'storage_content (' . $storageName . ')');
+            }
+        }
+
+        $details = array_merge($details, $warnings);
+
         return [
             'status' => 'ok',
             'tables' => $tablesImported,
             'rows' => $tableRowsImported,
             'details' => $details,
             'highlights' => array_values(array_filter(
-                array_map('strval', $details),
+                $details,
                 static fn(string $detail): bool => str_starts_with($detail, '[UPDATED] ')
             )),
+            'warnings' => $warnings,
         ];
     }
 
@@ -330,9 +359,10 @@ class ConfigImportService
 
     /**
      * @param array<mixed> $dataSections
-     * @return array<string, list<string>|float|int>
+     * @param array<mixed> $references Storage sections of the file, before any selection
+     * @return array{tables: int, rows: int, details: list<string>, warnings: list<string>}
      */
-    private function importFormsConfiguration(DatabaseInterface $db, array $dataSections, string $importMode): array
+    private function importFormsConfiguration(DatabaseInterface $db, array $dataSections, array $references, string $importMode): array
     {
         $details = [];
         $tables = 0;
@@ -344,10 +374,19 @@ class ConfigImportService
                 'tables' => 0,
                 'rows' => 0,
                 'details' => [Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION_DETAIL_SECTION_MISSING', 'forms')],
+                'warnings' => [],
             ];
         }
 
         $formRows = is_array($formsPayload['rows'] ?? null) ? $formsPayload['rows'] : [];
+        $sourceStorageNames = $this->indexNames($references['storages'] ?? null);
+        $storageIds = $this->findStorageIds($db, $sourceStorageNames);
+        $referenceMap = new StorageReferenceMap(
+            $storageIds,
+            $this->findStorageFieldIds($db, $references['storage_fields'] ?? null, $storageIds)
+        );
+        $warnings = $this->findUnresolvedStorages($db, $formRows, $sourceStorageNames, $storageIds);
+        $formRows = $referenceMap->remapForms($formRows);
         [$formIdMap, $formsImported, $formHighlights] = $this->importRowsByNaturalKey($db, '#__contentbuilderng_forms', $formRows, ['name'], [], $importMode, true);
         $tables++;
         $rows += $formsImported;
@@ -357,7 +396,7 @@ class ConfigImportService
         }
 
         if ($formIdMap === []) {
-            return ['tables' => $tables, 'rows' => $rows, 'details' => $details];
+            return ['tables' => $tables, 'rows' => $rows, 'details' => $details, 'warnings' => $warnings];
         }
 
         $targetFormIds = array_values(array_unique(array_map('intval', array_values($formIdMap))));
@@ -365,21 +404,26 @@ class ConfigImportService
             $this->deleteRowsByIds($db, '#__contentbuilderng_elements', 'form_id', $targetFormIds);
             $this->deleteRowsByIds($db, '#__contentbuilderng_list_states', 'form_id', $targetFormIds);
             $this->deleteRowsByIds($db, '#__contentbuilderng_resource_access', 'form_id', $targetFormIds);
+        } else {
+            $movedFormIds = array_intersect_key($formIdMap, array_flip($referenceMap->movedFormIds()));
+            $this->repointOrphanElements($db, array_map('intval', array_values($movedFormIds)), $referenceMap->changedFieldIds());
         }
 
         $elementsPayload = $dataSections['elements'] ?? null;
         if (is_array($elementsPayload)) {
             $elementRows = $this->remapRowsForeignKey(
-                is_array($elementsPayload['rows'] ?? null) ? $elementsPayload['rows'] : [],
+                $referenceMap->remapElements(is_array($elementsPayload['rows'] ?? null) ? $elementsPayload['rows'] : []),
                 'form_id',
                 $formIdMap
             );
-            [$elementIdMap, $elementsImported] = $this->importRowsByNaturalKey($db, '#__contentbuilderng_elements', $elementRows, ['form_id', 'reference_id'], [], $importMode, true);
+            [, $elementsImported] = $this->importRowsByNaturalKey($db, '#__contentbuilderng_elements', $elementRows, ['form_id', 'reference_id'], [], $importMode, false);
             $tables++;
             $rows += $elementsImported;
             $details[] = Text::plural('COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION_DETAIL_TABLE_IMPORTED', $elementsImported, '#__contentbuilderng_elements');
+            foreach ($referenceMap->skippedElements() as $formName => $skippedCount) {
+                $warnings[] = Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION_WARNING_FIELDS_SKIPPED', $formName, $skippedCount);
+            }
         } else {
-            $elementIdMap = [];
             $details[] = Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION_DETAIL_SECTION_MISSING', 'elements');
         }
 
@@ -401,11 +445,10 @@ class ConfigImportService
         $resourceAccessPayload = $dataSections['resource_access'] ?? null;
         if (is_array($resourceAccessPayload)) {
             $resourceRows = $this->remapRowsForeignKey(
-                is_array($resourceAccessPayload['rows'] ?? null) ? $resourceAccessPayload['rows'] : [],
+                $referenceMap->remapResourceAccess(is_array($resourceAccessPayload['rows'] ?? null) ? $resourceAccessPayload['rows'] : []),
                 'form_id',
                 $formIdMap
             );
-            $resourceRows = $this->remapRowsForeignKey($resourceRows, 'element_id', $elementIdMap);
             [, $resourceImported] = $this->importRowsByNaturalKey($db, '#__contentbuilderng_resource_access', $resourceRows, ['type', 'element_id', 'resource_id'], ['form_id', 'hits'], $importMode, false);
             $tables++;
             $rows += $resourceImported;
@@ -414,12 +457,12 @@ class ConfigImportService
             $details[] = Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION_DETAIL_SECTION_MISSING', 'resource_access');
         }
 
-        return ['tables' => $tables, 'rows' => $rows, 'details' => $details];
+        return ['tables' => $tables, 'rows' => $rows, 'details' => $details, 'warnings' => $warnings];
     }
 
     /**
      * @param array<mixed> $dataSections
-     * @return array<string, list<string>|float|int>
+     * @return array{tables: int, rows: int, details: list<string>, incomplete: array<int, string>}
      */
     private function importStoragesConfiguration(DatabaseInterface $db, array $dataSections, string $importMode): array
     {
@@ -433,6 +476,7 @@ class ConfigImportService
                 'tables' => 0,
                 'rows' => 0,
                 'details' => [Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION_DETAIL_SECTION_MISSING', 'storages')],
+                'incomplete' => [],
             ];
         }
 
@@ -443,14 +487,10 @@ class ConfigImportService
         $details[] = Text::plural('COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION_DETAIL_TABLE_IMPORTED', $storagesImported, '#__contentbuilderng_storages');
 
         if ($storageIdMap === []) {
-            return ['tables' => $tables, 'rows' => $rows, 'details' => $details];
+            return ['tables' => $tables, 'rows' => $rows, 'details' => $details, 'incomplete' => []];
         }
 
         $targetStorageIds = array_values(array_unique(array_map('intval', array_values($storageIdMap))));
-        if ($importMode === self::MODE_REPLACE && $targetStorageIds !== []) {
-            $this->deleteRowsByIds($db, '#__contentbuilderng_storage_fields', 'storage_id', $targetStorageIds);
-        }
-
         $storageFieldsPayload = $dataSections['storage_fields'] ?? null;
         if (is_array($storageFieldsPayload)) {
             $fieldRows = $this->remapRowsForeignKey(
@@ -458,6 +498,9 @@ class ConfigImportService
                 'storage_id',
                 $storageIdMap
             );
+            if ($importMode === self::MODE_REPLACE) {
+                $this->deleteAbsentStorageFields($db, $targetStorageIds, $fieldRows);
+            }
             [, $fieldsImported] = $this->importRowsByNaturalKey($db, '#__contentbuilderng_storage_fields', $fieldRows, ['storage_id', 'name'], [], $importMode, true);
             $tables++;
             $rows += $fieldsImported;
@@ -466,19 +509,272 @@ class ConfigImportService
             $details[] = Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION_DETAIL_SECTION_MISSING', 'storage_fields');
         }
 
+        $incomplete = $this->findIncompleteStorages($db, $targetStorageIds);
         $storageContentPayload = $dataSections['storage_content'] ?? null;
         if (is_array($storageContentPayload)) {
-            $contentImported = $this->importStorageContent($db, $storageContentPayload, $importMode);
+            $contentImported = $this->importStorageContent($db, $storageContentPayload, $importMode, excludedNames: array_values($incomplete));
             $rows += $contentImported;
             $details[] = Text::plural('COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION_DETAIL_TABLE_IMPORTED', $contentImported, 'storage_content');
         }
 
-        return ['tables' => $tables, 'rows' => $rows, 'details' => $details];
+        return ['tables' => $tables, 'rows' => $rows, 'details' => $details, 'incomplete' => $incomplete];
     }
 
-    /** @param array<mixed> $storageContentPayload */
-    private function importStorageContent(DatabaseInterface $db, array $storageContentPayload, string $importMode): int
+    /**
+     * Creates the missing data table or columns of an imported storage, then
+     * restores its content.
+     *
+     * @param array<mixed> $dataSections
+     */
+    private function restoreStorageTable(DatabaseInterface $db, int $storageId, string $storageName, array $dataSections, string $importMode): int
     {
+        try {
+            $this->datatableService->createForStorage($storageId);
+            $this->datatableService->syncColumnsFromFields($storageId);
+
+            $storageContentPayload = $dataSections['storage_content'] ?? null;
+            if (!is_array($storageContentPayload)) {
+                return 0;
+            }
+
+            $db->transactionStart();
+            try {
+                $imported = $this->importStorageContent($db, $storageContentPayload, $importMode, onlyName: $storageName);
+                $db->transactionCommit();
+            } catch (\Throwable $e) {
+                $db->transactionRollback();
+                throw $e;
+            }
+
+            return $imported;
+        } catch (\Throwable $e) {
+            throw new \RuntimeException(
+                Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION_STORAGE_RESTORE_FAILED', $storageName, $e->getMessage()),
+                0,
+                $e
+            );
+        }
+    }
+
+    /**
+     * Internal storages whose data table, or one of its field columns, is missing.
+     *
+     * @param list<int> $storageIds
+     * @return array<int, string>
+     */
+    private function findIncompleteStorages(DatabaseInterface $db, array $storageIds): array
+    {
+        if ($storageIds === []) {
+            return [];
+        }
+
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['id', 'name']))
+            ->from($db->quoteName('#__contentbuilderng_storages'))
+            ->where($db->quoteName('id') . ' IN (' . implode(',', $storageIds) . ')')
+            ->where($db->quoteName('bytable') . ' = 0');
+        $db->setQuery($query);
+        $storages = $this->indexNames(['rows' => $db->loadAssocList()]);
+
+        $existingTables = array_map('strtolower', (array) $db->getTableList());
+        $exportService = new ConfigExportService($db);
+        $incomplete = [];
+
+        foreach ($storages as $storageId => $storageName) {
+            $tableAlias = $exportService->resolveStorageTableAlias($db, $existingTables, $storageName);
+            if ($tableAlias === null) {
+                $incomplete[$storageId] = $storageName;
+                continue;
+            }
+
+            $columns = array_map('strtolower', array_map('strval', array_keys((array) $db->getTableColumns($tableAlias, false))));
+            $query = $db->getQuery(true)
+                ->select($db->quoteName('name'))
+                ->from($db->quoteName('#__contentbuilderng_storage_fields'))
+                ->where($db->quoteName('storage_id') . ' = ' . $storageId);
+            $db->setQuery($query);
+            $fieldNames = array_map('strtolower', array_map('strval', (array) $db->loadColumn()));
+
+            if (array_diff($fieldNames, $columns) !== []) {
+                $incomplete[$storageId] = $storageName;
+            }
+        }
+
+        return $incomplete;
+    }
+
+    /**
+     * Removes the fields missing from the file. The others keep their ID, which
+     * the views of this site refer to.
+     *
+     * @param list<int> $storageIds
+     * @param list<array<mixed>> $fieldRows
+     */
+    private function deleteAbsentStorageFields(DatabaseInterface $db, array $storageIds, array $fieldRows): void
+    {
+        $keptNames = [];
+        foreach ($fieldRows as $row) {
+            $name = $row['name'] ?? null;
+            if (is_string($name) && $name !== '') {
+                $keptNames[StorageReferenceMap::toId($row['storage_id'] ?? null)][] = (string) $db->quote($name);
+            }
+        }
+
+        foreach ($storageIds as $storageId) {
+            $query = $db->getQuery(true)
+                ->delete($db->quoteName('#__contentbuilderng_storage_fields'))
+                ->where($db->quoteName('storage_id') . ' = ' . $storageId);
+            if (isset($keptNames[$storageId])) {
+                $query->where($db->quoteName('name') . ' NOT IN (' . implode(',', $keptNames[$storageId]) . ')');
+            }
+            $db->setQuery($query);
+            $db->execute();
+        }
+    }
+
+    /** @return array<int, string> Name of each row of a file section, by ID */
+    private function indexNames(mixed $section): array
+    {
+        $rows = is_array($section) && is_array($section['rows'] ?? null) ? $section['rows'] : [];
+        $names = [];
+
+        foreach ($rows as $row) {
+            $id = is_array($row) ? StorageReferenceMap::toId($row['id'] ?? null) : 0;
+            $name = is_array($row) ? ($row['name'] ?? null) : null;
+            if ($id > 0 && is_string($name) && trim($name) !== '') {
+                $names[$id] = trim($name);
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * @param array<int, string> $sourceNames
+     * @return array<int, int> Source storage ID => storage ID on this site
+     */
+    private function findStorageIds(DatabaseInterface $db, array $sourceNames): array
+    {
+        $ids = [];
+        foreach ($sourceNames as $sourceId => $name) {
+            $targetId = $this->findRowIdByColumns($db, '#__contentbuilderng_storages', ['name' => $name]);
+            if ($targetId > 0) {
+                $ids[$sourceId] = $targetId;
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * @param array<int, int> $storageIds
+     * @return array<int, int> Source field ID => field ID on this site
+     */
+    private function findStorageFieldIds(DatabaseInterface $db, mixed $section, array $storageIds): array
+    {
+        $rows = is_array($section) && is_array($section['rows'] ?? null) ? $section['rows'] : [];
+        $names = $this->indexNames($section);
+        $ids = [];
+
+        foreach ($rows as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+
+            $sourceId = StorageReferenceMap::toId($row['id'] ?? null);
+            $storageId = $storageIds[StorageReferenceMap::toId($row['storage_id'] ?? null)] ?? 0;
+            if ($storageId === 0 || !isset($names[$sourceId])) {
+                continue;
+            }
+
+            $targetId = $this->findRowIdByColumns(
+                $db,
+                '#__contentbuilderng_storage_fields',
+                ['storage_id' => $storageId, 'name' => $names[$sourceId]]
+            );
+            if ($targetId > 0) {
+                $ids[$sourceId] = $targetId;
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * @param array<mixed> $formRows
+     * @param array<int, string> $sourceStorageNames
+     * @param array<int, int> $storageIds
+     * @return list<string> One warning per view whose storage is not on this site
+     */
+    private function findUnresolvedStorages(DatabaseInterface $db, array $formRows, array $sourceStorageNames, array $storageIds): array
+    {
+        $warnings = [];
+
+        foreach ($formRows as $row) {
+            if (!is_array($row) || ($row['type'] ?? null) !== 'com_contentbuilderng') {
+                continue;
+            }
+
+            $storageId = StorageReferenceMap::toId($row['reference_id'] ?? null);
+            if ($storageId === 0 || isset($storageIds[$storageId])) {
+                continue;
+            }
+
+            // The file names a storage this site does not have, or gives no name
+            // and the ID is unknown here.
+            if (
+                isset($sourceStorageNames[$storageId])
+                || $this->findRowIdByColumns($db, '#__contentbuilderng_storages', ['id' => $storageId]) === 0
+            ) {
+                $formName = $row['name'] ?? '';
+                $warnings[] = Text::sprintf(
+                    'COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION_WARNING_STORAGE_MISSING',
+                    is_string($formName) ? $formName : '',
+                    $sourceStorageNames[$storageId] ?? '#' . $storageId
+                );
+            }
+        }
+
+        return $warnings;
+    }
+
+    /**
+     * Existing view elements still pointing to a deleted field follow the field
+     * that replaces it, instead of staying next to a second imported copy.
+     *
+     * @param list<int> $formIds
+     * @param array<int, int> $fieldIds
+     */
+    private function repointOrphanElements(DatabaseInterface $db, array $formIds, array $fieldIds): void
+    {
+        foreach ($fieldIds as $oldId => $newId) {
+            if ($this->findRowIdByColumns($db, '#__contentbuilderng_storage_fields', ['id' => $oldId]) > 0) {
+                continue;
+            }
+
+            foreach ($formIds as $formId) {
+                $elementId = $this->findRowIdByColumns($db, '#__contentbuilderng_elements', ['form_id' => $formId, 'reference_id' => $oldId]);
+                if (
+                    $elementId > 0
+                    && $this->findRowIdByColumns($db, '#__contentbuilderng_elements', ['form_id' => $formId, 'reference_id' => $newId]) === 0
+                ) {
+                    $this->updateRowById($db, '#__contentbuilderng_elements', $elementId, ['reference_id' => $newId]);
+                }
+            }
+        }
+    }
+
+    /**
+     * @param array<mixed> $storageContentPayload
+     * @param list<string> $excludedNames
+     */
+    private function importStorageContent(
+        DatabaseInterface $db,
+        array $storageContentPayload,
+        string $importMode,
+        array $excludedNames = [],
+        ?string $onlyName = null
+    ): int {
         $entries = is_array($storageContentPayload['storages'] ?? null) ? $storageContentPayload['storages'] : [];
         $imported = 0;
         $existingTables = array_map('strtolower', (array) $db->getTableList());
@@ -508,6 +804,10 @@ class ConfigImportService
                 continue;
             }
 
+            if (in_array($storageName, $excludedNames, true) || ($onlyName !== null && $storageName !== $onlyName)) {
+                continue;
+            }
+
             $tableAlias = $exportService->resolveStorageTableAlias($db, $existingTables, $storageName);
             if ($tableAlias === null) {
                 continue;
@@ -518,14 +818,14 @@ class ConfigImportService
                 continue;
             }
 
-            $imported += $this->importConfigTableRows($db, $tableAlias, $rows, $importMode);
+            $imported += $this->importConfigTableRows($db, $tableAlias, $rows, $importMode, (int) ($storage['id'] ?? 0));
         }
 
         return $imported;
     }
 
     /** @param array<mixed> $rows */
-    private function importConfigTableRows(DatabaseInterface $db, string $tableAlias, array $rows, string $importMode): int
+    private function importConfigTableRows(DatabaseInterface $db, string $tableAlias, array $rows, string $importMode, int $storageId): int
     {
         $columns = array_keys((array) $db->getTableColumns($tableAlias, false));
         if ($columns === []) {
@@ -546,15 +846,22 @@ class ConfigImportService
                 continue;
             }
 
+            // MySQL column names are case-insensitive, array keys are not.
+            $row = array_change_key_case($row, CASE_LOWER);
             $filtered = [];
             foreach ($columns as $columnName) {
-                if (array_key_exists($columnName, $row)) {
-                    $filtered[$columnName] = $row[$columnName];
+                $key = strtolower((string) $columnName);
+                if (array_key_exists($key, $row)) {
+                    $filtered[$columnName] = $row[$key];
                 }
             }
 
             if ($filtered === []) {
                 continue;
+            }
+
+            if (array_key_exists('storage_id', $filtered)) {
+                $filtered['storage_id'] = $storageId;
             }
 
             try {

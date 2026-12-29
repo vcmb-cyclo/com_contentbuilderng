@@ -9,13 +9,14 @@
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Language\Text;
 
 /** @var array<string,mixed> $displayData */
 $audit = is_array($displayData['audit'] ?? null) ? $displayData['audit'] : [];
 $data = is_array($audit['data'] ?? null) ? $audit['data'] : [];
-$source = trim((string) ($data['source_type'] ?? '')) . ' / ' . (int) ($data['source_reference_id'] ?? 0);
-$sourceTitle = trim((string) ($data['source_title'] ?? ''));
+$source = trim(CastHelper::toString($data['source_type'] ?? '')) . ' / ' . CastHelper::toInt($data['source_reference_id'] ?? 0);
+$sourceTitle = trim(CastHelper::toString($data['source_title'] ?? ''));
 ?>
 <div class="p-3">
     <div class="alert alert-info">
@@ -37,7 +38,7 @@ $sourceTitle = trim((string) ($data['source_title'] ?? ''));
             <tr>
                 <th scope="row"><?php echo Text::_('COM_CONTENTBUILDERNG_AUDIT_INFO_RECORDS'); ?></th>
                 <td>
-                    <?php echo htmlspecialchars((string) ($data['records_total'] ?? 0), ENT_QUOTES, 'UTF-8'); ?>
+                    <?php echo htmlspecialchars(CastHelper::toString($data['records_total'] ?? 0), ENT_QUOTES, 'UTF-8'); ?>
                     <?php if (empty($data['records_count_available'])) : ?>
                         <span class="text-muted">(<?php echo Text::_('COM_CONTENTBUILDERNG_AUDIT_INFO_UNAVAILABLE'); ?>)</span>
                     <?php endif; ?>
@@ -46,9 +47,9 @@ $sourceTitle = trim((string) ($data['source_title'] ?? ''));
             <tr>
                 <th scope="row"><?php echo Text::_('COM_CONTENTBUILDERNG_AUDIT_INFO_ELEMENTS'); ?></th>
                 <td>
-                    <?php echo (int) ($data['elements_total'] ?? 0); ?>
-                    (<?php echo (int) ($data['elements_published'] ?? 0); ?> <?php echo Text::_('COM_CONTENTBUILDERNG_LIST_STATES_PUBLISHED'); ?>,
-                    <?php echo (int) ($data['elements_editable'] ?? 0); ?> <?php echo Text::_('COM_CONTENTBUILDERNG_EDITABLE'); ?>)
+                    <?php echo CastHelper::toInt($data['elements_total'] ?? 0); ?>
+                    (<?php echo CastHelper::toInt($data['elements_published'] ?? 0); ?> <?php echo Text::_('COM_CONTENTBUILDERNG_LIST_STATES_PUBLISHED'); ?>,
+                    <?php echo CastHelper::toInt($data['elements_editable'] ?? 0); ?> <?php echo Text::_('COM_CONTENTBUILDERNG_EDITABLE'); ?>)
                 </td>
             </tr>
         </tbody>

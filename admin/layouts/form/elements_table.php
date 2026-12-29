@@ -13,14 +13,18 @@
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use CB\Component\Contentbuilderng\Administrator\Helper\ContentbuilderngHelper;
 
 /** @var array<string, mixed> $displayData */
+/** @var array<int, \stdClass> $elements */
 $elements = is_array($displayData['elements'] ?? null) ? $displayData['elements'] : [];
+/** @var \Joomla\CMS\Pagination\Pagination|null $pagination */
 $pagination = $displayData['pagination'] ?? null;
 $ordering = (bool) ($displayData['ordering'] ?? false);
+/** @var \stdClass|null $item */
 $item = $displayData['item'] ?? null;
 $sortLink = $displayData['sortLink'] ?? null;
 $textUtilityService = $displayData['textUtilityService'] ?? null;
@@ -194,7 +198,7 @@ if ($debugModeEnabled) {
             <th id="cb-form-view-elements-heading-ordering" width="120" class="cb-order-head" data-cb-col="order">
                 <?php if (!empty($elements)) : ?>
                     <?php echo is_callable($sortLink) ? $sortLink(Text::_('COM_CONTENTBUILDERNG_ORDERBY'), 'ordering') : Text::_('COM_CONTENTBUILDERNG_ORDERBY'); ?>
-                    <?php echo HTMLHelper::_('grid.order', $elements); ?>
+                    <?php echo CastHelper::toString(HTMLHelper::_('grid.order', $elements)); ?>
                 <?php endif; ?>
             </th>
         </tr>
@@ -238,7 +242,7 @@ if ($debugModeEnabled) {
                 </td>
                 <?php if ($debugModeEnabled) : ?>
                     <td class="align-top" data-cb-col="debug-name">
-                        <?php echo htmlspecialchars((string) ($debugElementNames[(int) ($row->reference_id ?? 0)] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
+                        <?php echo htmlspecialchars(CastHelper::toString($debugElementNames[(int) ($row->reference_id ?? 0)] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
                     </td>
                 <?php endif; ?>
                 <td class="align-top" data-cb-col="check">

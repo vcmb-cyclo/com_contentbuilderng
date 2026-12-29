@@ -12,15 +12,17 @@
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Language\Text;
 
+/** @var \stdClass|null $item */
 $item = $displayData['item'] ?? null;
 $storageId = (int) ($displayData['storageId'] ?? 0);
-/** @var array<int,array{name:string,columns:array<int,string>,unique:bool}> $indexes */
 $indexesData = $displayData['indexes'] ?? null;
+/** @var array<int,array{name:string,columns:array<int,string>,unique:bool,primary?:bool}> $indexes */
 $indexes = is_array($indexesData) ? $indexesData : [];
-/** @var array<int,string> $indexableColumns */
 $indexableColumnsData = $displayData['indexableColumns'] ?? null;
+/** @var array<int,string> $indexableColumns */
 $indexableColumns = is_array($indexableColumnsData) ? $indexableColumnsData : [];
 $isBytable = (int) ($item->bytable ?? 0) !== 0;
 ?>
@@ -55,7 +57,7 @@ $isBytable = (int) ($item->bytable ?? 0) !== 0;
                     </tr>
                 <?php else : ?>
                     <?php foreach ($indexes as $index) :
-                        $indexName = (string) ($index['name'] ?? '');
+                        $indexName = CastHelper::toString($index['name'] ?? '');
                         $indexColumns = implode(', ', (array) ($index['columns'] ?? []));
                         $indexUnique = !empty($index['unique']);
                         $indexIsPrimary = !empty($index['primary']);
