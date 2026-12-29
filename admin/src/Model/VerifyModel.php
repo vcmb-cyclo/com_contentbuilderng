@@ -424,12 +424,14 @@ class VerifyModel extends BaseDatabaseModel
                                 $this->getDatabase()->execute();
                             }
 
-                            $verification_data = ($verification_data ? '&' : '') . '';
+                            // The provider's answer is appended to the stored data: always separate
+                            // it with '&', whatever this request found as record data.
+                            $verification_data = '';
                             if (isset($verify_details['data']) && is_array($verify_details['data'])) {
                                 foreach ($verify_details['data'] as $key => $value) {
                                     $verification_data .= urlencode(str_replace(array("\r", "\n"), '', (string) $key)) . "=" . urlencode(str_replace(array("\r", "\n"), '', CastHelper::toString($value))) . "&";
                                 }
-                                $verification_data = rtrim($verification_data, '&');
+                                $verification_data = '&' . rtrim($verification_data, '&');
                             }
 
                             $query = $this->getDatabase()->getQuery(true)

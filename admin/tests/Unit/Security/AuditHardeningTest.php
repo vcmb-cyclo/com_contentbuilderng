@@ -237,4 +237,12 @@ final class AuditHardeningTest extends TestCase
         self::assertStringNotContainsString('media/contentbuilderng/plugins/download', $source);
         self::assertStringNotContainsString('Folder::create(', $source);
     }
+
+    public function testVerificationAnswerIsAlwaysSeparatedFromStoredData(): void
+    {
+        $source = self::source('admin/src/Model/VerifyModel.php');
+
+        self::assertStringNotContainsString("(\$verification_data ? '&' : '') . ''", $source);
+        self::assertStringContainsString("\$verification_data = '&' . rtrim(\$verification_data, '&');", $source);
+    }
 }
