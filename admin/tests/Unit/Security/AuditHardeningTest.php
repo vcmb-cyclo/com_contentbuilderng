@@ -196,7 +196,7 @@ final class AuditHardeningTest extends TestCase
     {
         $source = self::source('plugins/content/contentbuilderng_download/src/Extension/ContentbuilderngDownload.php');
 
-        self::assertStringContainsString('$this->isInsideUploadDirectory($the_value, (int) $item->recElementId, $formUploadDirectory)', $source);
+        self::assertStringContainsString('$this->isInsideUploadDirectory($the_value, (int) $form_id, (int) $item->recElementId, $formUploadDirectory)', $source);
         self::assertStringContainsString('private function isInsideUploadDirectory(', $source);
         self::assertStringContainsString("if (!\$is_list || \$this->app->getInput()->get->getString('contentbuilderng_download_file', '') !== '') {", $source);
         self::assertStringContainsString("\$this->db->quoteName('form.upload_directory')", $source);
@@ -244,5 +244,17 @@ final class AuditHardeningTest extends TestCase
 
         self::assertStringNotContainsString("(\$verification_data ? '&' : '') . ''", $source);
         self::assertStringContainsString("\$verification_data = '&' . rtrim(\$verification_data, '&');", $source);
+    }
+
+    public function testStorageListChecksSortKeysBeforeBuildingTheOrderExpression(): void
+    {
+        $source = self::source('admin/src/types/com_contentbuilderng.php');
+        $check = \strpos($source, "if (\$order && !isset(\$order_types[\$order]) && !in_array(\$order, \$validOrderKeys, true)) {");
+        $cast = \strpos($source, "\$order = \" Cast(`\" . \$order . \"` As Char) \";");
+
+        self::assertNotFalse($check);
+        self::assertNotFalse($cast);
+        self::assertLessThan($cast, $check, 'The sort key must be checked before it becomes an SQL expression.');
+        self::assertStringContainsString("(\$orderIsRatingCount ? 'colRatingCount' : \$order)", $source);
     }
 }

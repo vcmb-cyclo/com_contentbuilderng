@@ -718,6 +718,33 @@ class contentbuilderng_com_contentbuilderng
                 $order = '';
             }
         }
+        // Check the requested keys before they are turned into SQL expressions below.
+        $validOrderKeys = ['colRecord', 'colState', 'colPublished', 'colLanguage', 'colRating', 'colArticleId', 'colAuthor', 'colLastModification'];
+        $isValidInitialOrder = static function ($value) use ($validOrderKeys): bool {
+            return $value === -1
+                || $value === '-1'
+                || $value === 0
+                || $value === '0'
+                || (is_string($value) && preg_match('/^col\d+$/', $value))
+                || in_array($value, $validOrderKeys, true);
+        };
+        if (!$isValidInitialOrder($init_order_by)) {
+            $init_order_by = -1;
+        }
+        if (!$isValidInitialOrder($init_order_by2)) {
+            $init_order_by2 = -1;
+        }
+        if (!$isValidInitialOrder($init_order_by3)) {
+            $init_order_by3 = -1;
+        }
+        // 0 means "no initial order", like -1.
+        $init_order_by = in_array($init_order_by, [0, '0'], true) ? -1 : $init_order_by;
+        $init_order_by2 = in_array($init_order_by2, [0, '0'], true) ? -1 : $init_order_by2;
+        $init_order_by3 = in_array($init_order_by3, [0, '0'], true) ? -1 : $init_order_by3;
+        if ($order && !isset($order_types[$order]) && !in_array($order, $validOrderKeys, true)) {
+            $order = '';
+        }
+        $orderIsRatingCount = $order === 'colRating' && $form !== null && $form->rating_slots == 1;
         if (isset($order_types[$order])) {
             switch ($order_types[$order]) {
                 case 'CHAR':
@@ -858,27 +885,6 @@ class contentbuilderng_com_contentbuilderng
             Group By r.id $search
         ";
 
-        $validOrderKeys = ['colRecord', 'colState', 'colPublished', 'colLanguage', 'colRating', 'colArticleId', 'colAuthor', 'colLastModification'];
-        $isValidInitialOrder = static function ($value) use ($validOrderKeys): bool {
-            return $value === -1
-                || $value === '-1'
-                || $value === 0
-                || $value === '0'
-                || (is_string($value) && preg_match('/^col\d+$/', $value))
-                || in_array($value, $validOrderKeys, true);
-        };
-        if (!$isValidInitialOrder($init_order_by)) {
-            $init_order_by = -1;
-        }
-        if (!$isValidInitialOrder($init_order_by2)) {
-            $init_order_by2 = -1;
-        }
-        if (!$isValidInitialOrder($init_order_by3)) {
-            $init_order_by3 = -1;
-        }
-        if ($order && !isset($order_types[$order]) && !in_array($order, $validOrderKeys, true)) {
-            $order = '';
-        }
         $initialOrder1 = $init_order_by == -1 || $init_order_by == 0 ? 'colRecord' : $init_order_by;
         $initialOrder2 = $init_order_by2 == -1 || $init_order_by2 == 0 ? 'colRecord' : $init_order_by2;
         $initialOrder3 = $init_order_by3 == -1 || $init_order_by3 == 0 ? 'colRecord' : $init_order_by3;
@@ -890,7 +896,7 @@ class contentbuilderng_com_contentbuilderng
         $orderClause = $multiOrderClause !== ""
             ? " Order By " . $multiOrderClause
             : ($order
-                ? " Order By " . ($order == 'colRating' && $form !== null && $form->rating_slots == 1 ? 'colRatingCount' : $order) . " " . $orderDirection
+                ? " Order By " . ($orderIsRatingCount ? 'colRatingCount' : $order) . " " . $orderDirection
                 : " Order By " . $initialOrder1 . " " . $initialOrderDirection1 . ", " . $initialOrder2 . " " . $initialOrderDirection2 . ", " . $initialOrder3 . " " . $initialOrderDirection3);
 
         $db->setQuery("
