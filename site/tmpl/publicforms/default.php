@@ -41,7 +41,7 @@ $th = 'th';
 if ($this->page_heading) {
     ?>
     <h1 class="display-6 mb-4">
-        <?php echo $this->escape($document->getTitle()); ?>
+        <?php echo $this->escape((string) $document->getTitle()); ?>
     </h1>
     <?php
 }
