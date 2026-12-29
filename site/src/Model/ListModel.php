@@ -155,7 +155,7 @@ class ListModel extends BaseListModel
         if ($listFullordering !== '' && $listOrdering === '') {
             $parts = preg_split('/\s+/', $listFullordering);
             $listOrdering = isset($parts[0]) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $parts[0]) : '';
-            $listDirection = isset($parts[1]) ? self::normalizeSortDirection((string) $parts[1]) : $listDirection;
+            $listDirection = isset($parts[1]) ? self::normalizeSortDirection($parts[1]) : $listDirection;
         }
 
         $previousScreenKey = CastHelper::toString($app->getSession()->get($option . 'formsd_screen', ''));
@@ -599,7 +599,7 @@ class ListModel extends BaseListModel
         if ($ordering === '' && isset($list['fullordering'])) {
             $parts = preg_split('/\s+/', trim(CastHelper::toString($list['fullordering'])));
             $ordering = isset($parts[0]) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $parts[0]) : '';
-            $direction = isset($parts[1]) ? self::normalizeSortDirection((string) $parts[1]) : $direction;
+            $direction = isset($parts[1]) ? self::normalizeSortDirection($parts[1]) : $direction;
         }
         if ($ordering === '') {
             $ordering = CastHelper::toString($this->getState('formsd_filter_order'));
@@ -1104,7 +1104,7 @@ class ListModel extends BaseListModel
                     if ($ordering === '' && isset($list['fullordering'])) {
                         $parts = preg_split('/\s+/', trim(CastHelper::toString($list['fullordering'])));
                         $ordering = isset($parts[0]) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $parts[0]) : '';
-                        $direction = isset($parts[1]) ? self::normalizeSortDirection((string) $parts[1]) : $direction;
+                        $direction = isset($parts[1]) ? self::normalizeSortDirection($parts[1]) : $direction;
                     }
                     if ($ordering === '') {
                         $ordering = CastHelper::toString($this->getState('formsd_filter_order'));

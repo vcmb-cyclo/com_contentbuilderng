@@ -51,7 +51,7 @@ class FormResolverService
             $namespace = 'CB\\Component\\Contentbuilderng\\Administrator\\types\\';
             $classCandidates = [$namespace . 'contentbuilderng_' . $type];
             // The type is part of an included file path: letters, digits and underscores only.
-            if ($type !== 'com_contentbuilderng' && preg_match('/^[A-Za-z0-9_]+$/', (string) $type) === 1) {
+            if ($type !== 'com_contentbuilderng' && preg_match('/^[A-Za-z0-9_]+$/', $type) === 1) {
                 $siteCandidate = JPATH_SITE . '/media/contentbuilderng/types/' . $type . '.php';
                 if (file_exists($siteCandidate)) {
                     require_once $siteCandidate;

@@ -54,7 +54,7 @@ final class AuditHardeningTest extends TestCase
         self::assertStringNotContainsString("strtolower(CastHelper::toString(\$list['direction']))", $source);
         self::assertStringNotContainsString('strtolower((string) $parts[1])', $source);
         self::assertStringContainsString("self::normalizeSortDirection(CastHelper::toString(\$list['direction']))", $source);
-        self::assertStringContainsString('self::normalizeSortDirection((string) $parts[1])', $source);
+        self::assertStringContainsString('self::normalizeSortDirection($parts[1])', $source);
     }
 
     public function testListFormEscapesTheSortValuesItPrints(): void
