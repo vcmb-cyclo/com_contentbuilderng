@@ -348,6 +348,15 @@
         });
     }
 
+    // A button with data-cb-confirm asks for confirmation before it submits its form.
+    document.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-cb-confirm]');
+
+        if (button && !window.confirm(button.dataset.cbConfirm)) {
+            event.preventDefault();
+        }
+    });
+
     initializeTooltips();
     initializeEasterEgg();
     initializeTableSorting();
