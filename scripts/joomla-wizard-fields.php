@@ -15,6 +15,7 @@ use CB\Component\Contentbuilderng\Administrator\Model\StorageModel;
 use CB\Component\Contentbuilderng\Administrator\Service\StorageWizardService;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\Database\DatabaseInterface;
 
 $container = Factory::getContainer();
@@ -22,6 +23,7 @@ $container->alias('session.web', 'session.web.administrator')->alias('session', 
     ->alias(Joomla\Session\SessionInterface::class, 'session.web.administrator');
 $app = $container->get(AdministratorApplication::class);
 Factory::$application = $app;
+$app->loadLanguage($container->get(LanguageFactoryInterface::class)->createLanguage('en-GB', false));
 $app->createExtensionNamespaceMap();
 $app->bootComponent('com_contentbuilderng');
 $db = $container->get(DatabaseInterface::class);
