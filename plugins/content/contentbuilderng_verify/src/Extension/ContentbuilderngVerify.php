@@ -39,6 +39,7 @@ final class ContentbuilderngVerify extends CMSPlugin implements SubscriberInterf
 
 
     /** @return array<string, string> */
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return ['onContentPrepare' => 'onContentPrepare'];

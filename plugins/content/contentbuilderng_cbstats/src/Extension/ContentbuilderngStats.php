@@ -71,6 +71,7 @@ final class ContentbuilderngStats extends CMSPlugin implements SubscriberInterfa
     private array $currentDimensions = ['width' => '', 'height' => ''];
 
     /** @return array<string, string> */
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return ['onContentPrepare' => 'onContentPrepare'];

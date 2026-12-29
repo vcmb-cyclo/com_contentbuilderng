@@ -25,6 +25,7 @@ class CbmenuresetField extends FormField
     private const MENU_OPTIONS_STYLE = 'com_contentbuilderng.menu-options.direct.css';
     private const MENU_OPTIONS_SCRIPT = 'com_contentbuilderng.menu-options.direct.js';
 
+    #[\Override]
     protected function getInput()
     {
         $defaults = [];

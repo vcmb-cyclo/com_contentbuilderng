@@ -76,6 +76,7 @@ class HtmlView extends BaseHtmlView
         return $this->getComponent()->getContainer()->get(DatabaseInterface::class);
     }
 
+    #[\Override]
     protected function getLanguage(): Language
     {
         return $this->getApp()->getLanguage();

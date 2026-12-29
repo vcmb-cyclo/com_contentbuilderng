@@ -18,6 +18,7 @@ use Joomla\CMS\MVC\Controller\BaseController;
 class PublicformsController extends BaseController
 {
     /** @param array<mixed> $urlparams */
+    #[\Override]
     public function display($cachable = false, $urlparams = [])
     {
         $this->input->set('tmpl', $this->input->getWord('tmpl', null));

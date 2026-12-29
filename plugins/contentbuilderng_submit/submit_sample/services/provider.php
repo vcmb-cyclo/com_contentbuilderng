@@ -10,6 +10,7 @@ use Joomla\DI\ServiceProviderInterface;
 use CB\Plugin\ContentbuilderngSubmit\SubmitSample\Extension\SubmitSample;
 
 return new class implements ServiceProviderInterface {
+    #[\Override]
     public function register(Container $container): void
     {
         $container->set(

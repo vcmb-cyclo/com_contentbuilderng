@@ -1330,6 +1330,7 @@ class ListModel extends BaseListModel
         return $data->items ?? [];
     }
 
+    #[\Override]
     public function getTotal()
     {
         // soit tu fais calculer $_total dans getData() comme actuellement
@@ -1337,6 +1338,7 @@ class ListModel extends BaseListModel
         return (int) $this->_total;
     }
 
+    #[\Override]
     public function getPagination()
     {
         return parent::getPagination();

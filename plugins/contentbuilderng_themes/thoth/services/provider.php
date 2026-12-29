@@ -10,6 +10,7 @@ use Joomla\DI\ServiceProviderInterface;
 use CB\Plugin\ContentbuilderngThemes\Thoth\Extension\Thoth;
 
 return new class implements ServiceProviderInterface {
+    #[\Override]
     public function register(Container $container): void
     {
         $container->set(

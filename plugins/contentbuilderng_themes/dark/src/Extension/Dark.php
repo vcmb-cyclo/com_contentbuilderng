@@ -40,6 +40,7 @@ final class Dark extends CMSPlugin implements SubscriberInterface
     }
 
     /** @return array<string, string> */
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [

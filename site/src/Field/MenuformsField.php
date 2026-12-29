@@ -15,6 +15,7 @@ final class MenuformsField extends ListField
 {
     protected $type = 'Menuforms';
 
+    #[\Override]
     protected function getOptions(): array
     {
         $options = [
@@ -32,6 +33,7 @@ final class MenuformsField extends ListField
         return array_merge($options, $parentOptions);
     }
 
+    #[\Override]
     protected function getInput(): string
     {
         $document = RuntimeContextHelper::getApplication()->getDocument();

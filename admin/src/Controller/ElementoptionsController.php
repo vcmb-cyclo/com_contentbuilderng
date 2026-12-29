@@ -76,6 +76,7 @@ class ElementoptionsController extends AdminController
     }
 
     /** @param array<mixed> $urlparams */
+    #[\Override]
     public function display($cachable = false, $urlparams = array())
     {
         $this->input->set('tmpl', $this->input->getWord('tmpl', null));

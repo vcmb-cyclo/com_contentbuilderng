@@ -343,6 +343,7 @@ class HtmlView extends BaseHtmlView
         return $str;
     }
 
+    #[\Override]
 	function display($tpl = null)
 	{
         $debugRenderStart = microtime(true);

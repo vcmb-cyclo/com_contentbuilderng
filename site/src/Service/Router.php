@@ -36,6 +36,7 @@ final class Router implements RouterInterface
      * @param array<mixed> $query
      * @return array<mixed>
      */
+    #[\Override]
     public function preprocess($query)
     {
         return $query;
@@ -45,6 +46,7 @@ final class Router implements RouterInterface
      * @param array<mixed> $query
      * @return list<string>
      */
+    #[\Override]
     public function build(&$query)
     {
         $segments = [];
@@ -101,6 +103,7 @@ final class Router implements RouterInterface
      * @param array<mixed> $segments
      * @return array<string, mixed>
      */
+    #[\Override]
     public function parse(&$segments)
     {
         $vars = [];

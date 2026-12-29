@@ -10,6 +10,7 @@ use Joomla\DI\ServiceProviderInterface;
 use CB\Plugin\System\ContentbuilderngSystem\Extension\ContentbuilderngSystem;
 
 return new class implements ServiceProviderInterface {
+    #[\Override]
     public function register(Container $container): void
     {
         $container->set(

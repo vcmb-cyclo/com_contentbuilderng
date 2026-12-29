@@ -184,6 +184,7 @@ class FormController extends BaseFormController
         return $result;
     }
 
+    #[\Override]
     protected function getRedirectToItemAppend($recordId = null, $urlVar = 'id')
     {
         // Preserve Joomla core behavior for "Save & New":
@@ -405,6 +406,7 @@ class FormController extends BaseFormController
     // Elles doivent utiliser ElementoptionsModel
 
     /** @param array<mixed> $validData */
+    #[\Override]
     protected function postSaveHook(BaseDatabaseModel $model, $validData = [])
     {
         $elementsModel = $this->getElementsModelForListActions(true);

@@ -114,6 +114,7 @@ class HtmlView extends BaseHtmlView
         return $this->getComponent()->getContainer()->get(DatabaseInterface::class);
     }
 
+    #[\Override]
     public function getDispatcher()
     {
         return $this->getApp()->getDispatcher();
@@ -308,6 +309,7 @@ class HtmlView extends BaseHtmlView
         }
     }
 
+    #[\Override]
     public function display($tpl = null)
     {
         // Get data from the model

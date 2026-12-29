@@ -143,6 +143,7 @@ final class ContentbuilderngSystem extends CMSPlugin implements SubscriberInterf
     }
 
     /** @return array<string, string> */
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [

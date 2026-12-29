@@ -89,6 +89,7 @@ final class ContentbuilderngDownload extends CMSPlugin implements SubscriberInte
     }
 
     /** @return array<string, string> */
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return ['onContentPrepare' => 'onContentPrepare'];

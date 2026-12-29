@@ -25,11 +25,13 @@ class CategoriesField extends FormField
 {
     protected $type = 'Categories';
 
+    #[\Override]
     protected function getDatabase(): DatabaseInterface
     {
         return RuntimeContextHelper::getDatabase();
     }
 
+    #[\Override]
     protected function getInput()
     {
         $options = [];

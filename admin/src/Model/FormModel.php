@@ -86,6 +86,7 @@ class FormModel extends AdminModel
         return $this->getApp()->getInput();
     }
 
+    #[\Override]
     public function getDispatcher()
     {
         return $this->getApp()->getDispatcher();
@@ -314,6 +315,7 @@ class FormModel extends AdminModel
     }
 
     /** @param array<mixed> $data */
+    #[\Override]
     public function getForm($data = [], $loadData = true)
     {
         // Intelephense may not resolve inherited AdminModel::loadForm() in this workspace.
@@ -351,6 +353,7 @@ class FormModel extends AdminModel
 
 
     /** @return array<mixed> */
+    #[\Override]
     protected function loadFormData()
     {
         /** @var CMSApplication $app */
@@ -942,6 +945,7 @@ class FormModel extends AdminModel
 
 
     // Nettoie les données avant sauvegarde.
+    #[\Override]
     protected function prepareTable($table): void
     {
         parent::prepareTable($table);

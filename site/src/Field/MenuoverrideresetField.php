@@ -12,6 +12,7 @@ final class MenuoverrideresetField extends FormField
 {
     protected $type = 'Menuoverridereset';
 
+    #[\Override]
     protected function getInput(): string
     {
         $names = [];

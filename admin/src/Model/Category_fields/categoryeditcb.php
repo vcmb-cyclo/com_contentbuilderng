@@ -26,6 +26,7 @@ class FormFieldCategoryEditCb extends ListField
      */
     public $type = 'CategoryEditCb';
 
+    #[\Override]
     protected function getDatabase(): DatabaseInterface
     {
         return RuntimeContextHelper::getDatabase();
@@ -40,6 +41,7 @@ class FormFieldCategoryEditCb extends ListField
      * @return  array<mixed>   The field option objects.
      * @since   1.6
      */
+    #[\Override]
     protected function getOptions($startcat = 1)
     {
 

@@ -23,6 +23,7 @@ final class HtmlView extends BaseHtmlView
     /** @var array<string, mixed> */
     protected array $data = [];
 
+    #[\Override]
     public function display($tpl = null): void
     {
         $app = Factory::getApplication();

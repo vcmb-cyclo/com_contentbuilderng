@@ -14,6 +14,7 @@ final class MenucategoryField extends ListField
 {
     public $type = 'Menucategory';
 
+    #[\Override]
     protected function getOptions(): array
     {
         $formId = MenuViewDefaultsHelper::getSelectedFormId($this->form);

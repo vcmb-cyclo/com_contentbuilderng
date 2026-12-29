@@ -82,6 +82,7 @@ final class Paypal extends CMSPlugin implements SubscriberInterface
     }
 
     /** @return array<string, string> */
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [

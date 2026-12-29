@@ -825,6 +825,7 @@ class StorageController extends BaseFormController
         }
     }
 
+    #[\Override]
     protected function getRedirectToItemAppend($recordId = null, $urlVar = 'id')
     {
         // Si le core ne passe pas l'id, on tente de le retrouver

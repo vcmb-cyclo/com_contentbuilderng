@@ -356,6 +356,7 @@ class EditModel extends BaseDatabaseModel
         );
     }
 
+    #[\Override]
     protected function getDatabase(): DatabaseInterface
     {
         return $this->getComponent()->getContainer()->get(DatabaseInterface::class);
