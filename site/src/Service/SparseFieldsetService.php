@@ -13,6 +13,8 @@ namespace CB\Component\Contentbuilderng\Site\Service;
 
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
+
 final class SparseFieldsetService
 {
     /**
@@ -61,7 +63,7 @@ final class SparseFieldsetService
             $normalized = [];
 
             foreach ($fields as $field) {
-                $field = trim((string) $field);
+                $field = trim(CastHelper::toString($field));
                 if ($field !== '') {
                     $normalized[$field] = true;
                 }

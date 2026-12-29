@@ -16,6 +16,7 @@ namespace CB\Component\Contentbuilderng\Site\Service;
 
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Extension\ContentbuilderngComponent;
 use CB\Component\Contentbuilderng\Administrator\Service\PermissionService;
 use CB\Component\Contentbuilderng\Site\Model\ListModel;
@@ -111,7 +112,7 @@ final class EmbeddedListValueService
                         'errors' => [[
                             'code' => 'invalid_value',
                             'parameter' => 'sort',
-                            'value' => (string) ($error['value'] ?? $options['sort']),
+                            'value' => CastHelper::toString($error['value'] ?? $options['sort']),
                             'detail' => 'sort',
                         ]],
                     ];

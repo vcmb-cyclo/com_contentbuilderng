@@ -52,6 +52,10 @@ final class MenucategoryField extends ListField
             $options[] = HTMLHelper::_('select.option', (string) $category->value, $text);
         }
 
-        return array_merge($options, parent::getOptions());
+        /** @var array<object> $parentOptions */
+        $parentOptions = parent::getOptions();
+
+        /** @var array<object> $options */
+        return array_merge($options, $parentOptions);
     }
 }

@@ -13,6 +13,7 @@
 
 namespace CB\Component\Contentbuilderng\Site\Field;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 
 \defined('_JEXEC') or die('Direct Access to this location is not allowed.');
@@ -50,24 +51,24 @@ class FormsField extends FormField
 
     private function getSelectedFormId(): int
     {
-        $selectedFormId = (int) ($this->form?->getValue('form_id', 'params', 0) ?? 0);
+        $selectedFormId = CastHelper::toInt($this->form?->getValue('form_id', 'params', 0) ?? 0);
         if ($selectedFormId <= 0) {
-            $selectedFormId = (int) ($this->form?->getValue('form_id', 'params.settings', 0) ?? 0);
+            $selectedFormId = CastHelper::toInt($this->form?->getValue('form_id', 'params.settings', 0) ?? 0);
         }
 
         if ($selectedFormId <= 0 && method_exists($this->form, 'getData')) {
             $data = $this->form->getData();
 
             if (is_object($data) && method_exists($data, 'get')) {
-                $selectedFormId = (int) $data->get('params.form_id', 0);
+                $selectedFormId = CastHelper::toInt($data->get('params.form_id', 0));
                 if ($selectedFormId <= 0) {
-                    $selectedFormId = (int) $data->get('params.settings.form_id', 0);
+                    $selectedFormId = CastHelper::toInt($data->get('params.settings.form_id', 0));
                 }
             }
         }
 
         if ($selectedFormId <= 0) {
-            $selectedFormId = (int) $this->value;
+            $selectedFormId = CastHelper::toInt($this->value);
         }
 
         return $selectedFormId;

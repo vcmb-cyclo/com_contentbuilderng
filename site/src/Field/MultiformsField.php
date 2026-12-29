@@ -13,6 +13,7 @@
 
 namespace CB\Component\Contentbuilderng\Site\Field;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 
 \defined('_JEXEC') or die('Direct Access to this location is not allowed.');
@@ -47,7 +48,7 @@ class MultiformsField extends FormField
         $db->setQuery($query);
         $status = $db->loadObjectList();
 
-        $selectedValues = array_map('strval', (array) $this->value);
+        $selectedValues = array_map(CastHelper::toString(...), (array) $this->value);
         $inputClass = trim($class . ' cb-menu-multiforms-select');
         $visibleRows = min(15, max(1, count($status)));
         $select = '<select id="' . htmlspecialchars($this->id, ENT_QUOTES, 'UTF-8') . '"'

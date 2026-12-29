@@ -6,6 +6,7 @@ namespace CB\Component\Contentbuilderng\Site\Field;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\ListLimitHelper;
 use CB\Component\Contentbuilderng\Site\Helper\MenuViewDefaultsHelper;
@@ -24,21 +25,21 @@ final class MenulistbuilderField extends FormField
             ListLimitHelper::registerFieldAssets($document);
         }
 
-        $formId = (int) ($this->form?->getValue('form_id', 'params.settings', 0) ?? 0);
+        $formId = CastHelper::toInt($this->form?->getValue('form_id', 'params.settings', 0) ?? 0);
         if ($formId < 1) {
-            $formId = (int) ($this->form?->getValue('form_id', 'params', 0) ?? 0);
+            $formId = CastHelper::toInt($this->form?->getValue('form_id', 'params', 0) ?? 0);
         }
         $viewDefaults = MenuViewDefaultsHelper::get($formId);
         $viewMaximumRecords = max(0, (int) ($viewDefaults['cb_maximum_records'] ?? 0));
 
-        $config = json_decode((string) $this->value, true);
+        $config = json_decode(CastHelper::toString($this->value), true);
         $config = is_array($config) ? $config : [];
         $elements = $this->getElements($formId);
-        if ((string) ($config['columnsMode'] ?? 'default') === 'custom') {
+        if (CastHelper::toString($config['columnsMode'] ?? 'default') === 'custom') {
             $storedOrder = is_array($config['columnOrder'] ?? null)
                 ? $config['columnOrder']
                 : (is_array($config['columns'] ?? null) ? $config['columns'] : []);
-            $columnOrder = array_flip(array_map('strval', $storedOrder));
+            $columnOrder = array_flip(array_map(CastHelper::toString(...), $storedOrder));
             usort($elements, static function (array $left, array $right) use ($columnOrder): int {
                 $leftOrder = $columnOrder[(string) $left['reference_id']] ?? PHP_INT_MAX;
                 $rightOrder = $columnOrder[(string) $right['reference_id']] ?? PHP_INT_MAX;
@@ -95,11 +96,11 @@ final class MenulistbuilderField extends FormField
                 'default' => 'COM_CONTENTBUILDERNG_MENU_NEW_USE_DEFAULT',
                 'custom' => 'COM_CONTENTBUILDERNG_MENU_NEW_CUSTOM',
                 'hidden' => 'COM_CONTENTBUILDERNG_MENU_NEW_HIDDEN',
-            ], (string) ($config['titleMode'] ?? 'default')) . '</select>'
+            ], CastHelper::toString($config['titleMode'] ?? 'default')) . '</select>'
             . $this->inlineHelp('COM_CONTENTBUILDERNG_MENU_NEW_TITLE_MODE_DESC') . '</div></div>'
             . '<div class="cb-menu-horizontal-control" data-cb-show-when="titleMode:custom"><label class="form-label">'
             . Text::_('COM_CONTENTBUILDERNG_MENU_NEW_CUSTOM_TITLE') . '</label><div><div class="input-group align-items-start"><textarea rows="2" class="form-control cb-menu-introduction-textarea" data-cb-key="title" data-cb-reset-value="">'
-            . htmlspecialchars((string) ($config['title'] ?? ''), ENT_QUOTES, 'UTF-8') . '</textarea><span class="input-group-text" data-cb-title-character-count data-cb-line-label-one="'
+            . htmlspecialchars(CastHelper::toString($config['title'] ?? ''), ENT_QUOTES, 'UTF-8') . '</textarea><span class="input-group-text" data-cb-title-character-count data-cb-line-label-one="'
             . htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_MENU_NEW_LINE'), ENT_QUOTES, 'UTF-8') . '" data-cb-line-label-many="'
             . htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_MENU_NEW_LINES'), ENT_QUOTES, 'UTF-8') . '" aria-live="polite" title="'
             . htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_MENU_NEW_CHARACTER_COUNT'), ENT_QUOTES, 'UTF-8') . '">0/255 · 1 '
@@ -126,8 +127,8 @@ final class MenulistbuilderField extends FormField
             . '<div class="cb-menu-custom-sort" data-cb-show-when="sortMode:custom">';
         for ($index = 0; $index < 3; $index++) {
             $row = is_array($sortRows[$index] ?? null) ? $sortRows[$index] : [];
-            $sortField = (string) ($row['field'] ?? '');
-            $sortDirection = $sortField === '' ? 'asc' : (string) ($row['dir'] ?? 'asc');
+            $sortField = CastHelper::toString($row['field'] ?? '');
+            $sortDirection = $sortField === '' ? 'asc' : CastHelper::toString($row['dir'] ?? 'asc');
             $topHtml .= '<div class="d-flex flex-wrap align-items-center gap-2 mb-2 cb-menu-sort-row"><select class="form-select cb-menu-sort-field" data-cb-sort-field="' . $index . '">'
                 . '<option value="">' . Text::_('COM_CONTENTBUILDERNG_NONE') . '</option>'
                 . '<option value="ID"' . ($sortField === 'ID' ? ' selected' : '') . '>ID</option>';
@@ -161,7 +162,7 @@ final class MenulistbuilderField extends FormField
                 'action.rating',
                 Text::_('COM_CONTENTBUILDERNG_MENU_NEW_ACTION_RATING'),
                 $toggleOptions,
-                (string) ($actions['rating'] ?? 'default'),
+                CastHelper::toString($actions['rating'] ?? 'default'),
                 $options,
                 'list_rating',
                 true
@@ -173,7 +174,7 @@ final class MenulistbuilderField extends FormField
                 'action.print',
                 Text::_('COM_CONTENTBUILDERNG_MENU_NEW_ACTION_PRINT'),
                 $toggleOptions,
-                (string) ($actions['print'] ?? 'default'),
+                CastHelper::toString($actions['print'] ?? 'default'),
                 $options,
                 'print_button',
                 true
@@ -196,7 +197,7 @@ final class MenulistbuilderField extends FormField
                 'action.export',
                 Text::_('COM_CONTENTBUILDERNG_MENU_NEW_ACTION_EXPORT'),
                 $toggleOptions,
-                (string) ($actions['export'] ?? 'default'),
+                CastHelper::toString($actions['export'] ?? 'default'),
                 $options,
                 'export_xls',
                 true
@@ -246,7 +247,7 @@ final class MenulistbuilderField extends FormField
                 'security.' . $key,
                 Text::_($label),
                 $securityOptions,
-                (string) ($security[$key] ?? 'inherit'),
+                CastHelper::toString($security[$key] ?? 'inherit'),
                 $options,
                 '',
                 true,
@@ -261,13 +262,13 @@ final class MenulistbuilderField extends FormField
         );
 
         $columnMode = (string) ($config['columnsMode'] ?? 'default');
-        $selectedColumns = array_map('strval', is_array($config['columns'] ?? null) ? $config['columns'] : []);
-        $selectedSearch = array_map('strval', is_array($config['searchFields'] ?? null) ? $config['searchFields'] : []);
-        $selectedLinks = array_map('strval', is_array($config['linkFields'] ?? null) ? $config['linkFields'] : []);
-        $selectedDetails = array_map('strval', is_array($config['detailFields'] ?? null) ? $config['detailFields'] : []);
-        $selectedEdits = array_map('strval', is_array($config['editFields'] ?? null) ? $config['editFields'] : []);
-        $selectedExports = array_map('strval', is_array($config['exportFields'] ?? null) ? $config['exportFields'] : []);
-        $selectedPublished = array_map('strval', is_array($config['publishedFields'] ?? null) ? $config['publishedFields'] : []);
+        $selectedColumns = array_map(CastHelper::toString(...), is_array($config['columns'] ?? null) ? $config['columns'] : []);
+        $selectedSearch = array_map(CastHelper::toString(...), is_array($config['searchFields'] ?? null) ? $config['searchFields'] : []);
+        $selectedLinks = array_map(CastHelper::toString(...), is_array($config['linkFields'] ?? null) ? $config['linkFields'] : []);
+        $selectedDetails = array_map(CastHelper::toString(...), is_array($config['detailFields'] ?? null) ? $config['detailFields'] : []);
+        $selectedEdits = array_map(CastHelper::toString(...), is_array($config['editFields'] ?? null) ? $config['editFields'] : []);
+        $selectedExports = array_map(CastHelper::toString(...), is_array($config['exportFields'] ?? null) ? $config['exportFields'] : []);
+        $selectedPublished = array_map(CastHelper::toString(...), is_array($config['publishedFields'] ?? null) ? $config['publishedFields'] : []);
         $hasSelectedDetails = is_array($config['detailFields'] ?? null);
         $hasSelectedEdits = is_array($config['editFields'] ?? null);
         $hasSelectedExports = is_array($config['exportFields'] ?? null);
@@ -334,7 +335,7 @@ final class MenulistbuilderField extends FormField
                 . $this->capabilityCheckbox('export', $reference, $viewExport, $isPublished && $viewExport && ($columnMode !== 'custom' || !$hasSelectedExports || in_array($reference, $selectedExports, true)), $isPublished && $viewExport && $columnMode === 'custom', 'COM_CONTENTBUILDERNG_MENU_NEW_VIEW_EXPORT')
                 . $this->capabilityCheckbox('published', $reference, $isPublished, $isPublished && ($columnMode !== 'custom' || !$hasSelectedPublished || in_array($reference, $selectedPublished, true)), $isPublished && $columnMode === 'custom', 'COM_CONTENTBUILDERNG_MENU_NEW_VIEW_PUBLISHED')
                 . '<td><input type="text" class="form-control form-control-sm cb-menu-filter-input" data-cb-filter value="'
-                . htmlspecialchars((string) ($filters[$reference] ?? ''), ENT_QUOTES, 'UTF-8') . '" placeholder="'
+                . htmlspecialchars(CastHelper::toString($filters[$reference] ?? ''), ENT_QUOTES, 'UTF-8') . '" placeholder="'
                 . htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_MENU_NEW_FILTER_PLACEHOLDER'), ENT_QUOTES, 'UTF-8') . '"'
                 . (!$isPublished ? ' disabled' : '') . '></td></tr>';
         }
@@ -345,7 +346,7 @@ final class MenulistbuilderField extends FormField
         return $out;
     }
 
-    /** @return list<array<string, mixed>> */
+    /** @return list<array<string, string|int|float|null>> */
     private function getElements(int $formId): array
     {
         if ($formId < 1) {

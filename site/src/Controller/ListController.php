@@ -13,6 +13,7 @@ namespace CB\Component\Contentbuilderng\Site\Controller;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Language\Text;
@@ -77,7 +78,7 @@ class ListController extends BaseController
 
         $items = array_values(
             array_filter(
-                array_map('intval', (array) $this->input->get('cid', [], 'array')),
+                array_map(CastHelper::toInt(...), (array) $this->input->get('cid', [], 'array')),
                 static fn(int $id): bool => $id > 0
             )
         );
@@ -102,7 +103,7 @@ class ListController extends BaseController
 
         $selectedItems = array_values(
             array_filter(
-                array_map('intval', (array) $this->input->get('cid', [], 'array')),
+                array_map(CastHelper::toInt(...), (array) $this->input->get('cid', [], 'array')),
                 static fn(int $id): bool => $id > 0
             )
         );
@@ -211,7 +212,7 @@ class ListController extends BaseController
         $selectedItems = array_values(
             array_unique(
                 array_filter(
-                    array_map(static fn($id): string => trim((string) $id), (array) $this->input->get('cid', [], 'array')),
+                    array_map(static fn($id): string => trim(CastHelper::toString($id)), (array) $this->input->get('cid', [], 'array')),
                     static fn(string $id): bool => $id !== ''
                 )
             )
@@ -292,7 +293,7 @@ class ListController extends BaseController
         $selectedItems = array_values(
             array_unique(
                 array_filter(
-                    array_map(static fn($id): string => trim((string) $id), (array) $this->input->get('cid', [], 'array')),
+                    array_map(static fn($id): string => trim(CastHelper::toString($id)), (array) $this->input->get('cid', [], 'array')),
                     static fn(string $id): bool => $id !== ''
                 )
             )
@@ -399,7 +400,7 @@ class ListController extends BaseController
             // 2) sinon depuis les params du menu actif
             $menu = $app->getMenu()->getActive();
             if ($menu) {
-                $formId = (int) MenuParamHelper::getMenuParam($menu->getParams(), 'form_id', 0);
+                $formId = CastHelper::toInt(MenuParamHelper::getMenuParam($menu->getParams(), 'form_id', 0));
             }
         }
 
@@ -475,12 +476,12 @@ class ListController extends BaseController
 
         $ordering = isset($list['ordering']) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $list['ordering']) : '';
         if ($ordering === '') {
-            $ordering = (string) $app->getUserState($option . '.formsd_filter_order', '');
+            $ordering = CastHelper::toString($app->getUserState($option . '.formsd_filter_order', ''));
         }
 
         $direction = isset($list['direction']) ? strtolower((string) $list['direction']) : '';
         if ($direction === '') {
-            $direction = (string) $app->getUserState($option . '.formsd_filter_order_Dir', '');
+            $direction = CastHelper::toString($app->getUserState($option . '.formsd_filter_order_Dir', ''));
         }
         if ($ordering === '' && isset($list['fullordering'])) {
             $parts = preg_split('/\s+/', trim((string) $list['fullordering']));
@@ -522,7 +523,7 @@ class ListController extends BaseController
             return false;
         }
 
-        $secret = (string) $this->app->get('secret');
+        $secret = CastHelper::toString($this->app->get('secret'));
         if ($secret === '') {
             return false;
         }

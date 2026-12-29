@@ -13,6 +13,7 @@ namespace CB\Component\Contentbuilderng\Site\Controller;
 
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Service\PermissionService;
 use CB\Component\Contentbuilderng\Administrator\Service\ApiPermissionRequirementService;
 use CB\Component\Contentbuilderng\Administrator\Service\ApiFieldPermissionService;
@@ -101,7 +102,7 @@ class ApiController extends BaseController
             $formId = (int) $this->input->getInt('id', 0);
             $recordId = (int) $this->input->getInt('record_id', 0);
             $action = trim((string) $this->input->getCmd('action', ''));
-            $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+            $method = strtoupper(CastHelper::toString($_SERVER['REQUEST_METHOD'] ?? 'GET'));
 
             Logger::debug('API request', [
                 'method' => $method,
@@ -208,8 +209,8 @@ class ApiController extends BaseController
         return $this->getStatsService()->getStatsPayload($formId, [
             'field' => trim((string) $this->input->getString('field', '')),
             'filter' => [
-                'field' => trim((string) ($filter['field'] ?? '')),
-                'value' => trim((string) ($filter['value'] ?? '')),
+                'field' => trim(CastHelper::toString($filter['field'] ?? '')),
+                'value' => trim(CastHelper::toString($filter['value'] ?? '')),
             ],
         ]);
     }
@@ -591,7 +592,7 @@ class ApiController extends BaseController
         $db->setQuery($query);
         $db->execute();
 
-        $clientIp = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        $clientIp = CastHelper::toString($_SERVER['REMOTE_ADDR'] ?? '');
         $query = $db->getQuery(true)
             ->select($db->quoteName('form_id'))
             ->from($db->quoteName('#__contentbuilderng_rating_cache'))
@@ -746,12 +747,12 @@ class ApiController extends BaseController
     private function getListPayload(int $formId): array
     {
         $list = (array) $this->input->get('list', [], 'array');
-        $requestedLimit = isset($list['limit']) ? (int) $list['limit'] : self::API_DEFAULT_PAGE_SIZE;
+        $requestedLimit = isset($list['limit']) ? CastHelper::toInt($list['limit']) : self::API_DEFAULT_PAGE_SIZE;
         $list['limit'] = min(
             self::API_MAX_PAGE_SIZE,
             $requestedLimit > 0 ? $requestedLimit : self::API_DEFAULT_PAGE_SIZE
         );
-        $list['start'] = max(0, isset($list['start']) ? (int) $list['start'] : 0);
+        $list['start'] = max(0, isset($list['start']) ? CastHelper::toInt($list['start']) : 0);
         $this->input->set('list', $list);
         $this->input->get->set('list', $list);
         $this->siteApp->getInput()->set('list', $list);
@@ -805,8 +806,8 @@ class ApiController extends BaseController
             $items[] = $entry;
         }
 
-        $limit = (int) $model->getState('list.limit', 0);
-        $start = (int) $model->getState('list.start', 0);
+        $limit = CastHelper::toInt($model->getState('list.limit', 0));
+        $start = CastHelper::toInt($model->getState('list.start', 0));
         $total = (int) $model->getTotal();
 
         return [
@@ -936,7 +937,7 @@ class ApiController extends BaseController
         $this->input->post->set('record_id', $recordId);
 
         $model = $this->getEditModel();
-        $savedRecordId = (int) $model->store();
+        $savedRecordId = CastHelper::toInt($model->store());
         if ($savedRecordId < 1) {
             throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_ERROR'), 500);
         }
@@ -948,7 +949,7 @@ class ApiController extends BaseController
     private function extractRequestedFields(): array
     {
         $raw = file_get_contents('php://input');
-        $contentType = strtolower(trim((string) ($_SERVER['CONTENT_TYPE'] ?? '')));
+        $contentType = strtolower(trim(CastHelper::toString($_SERVER['CONTENT_TYPE'] ?? '')));
         if (str_starts_with($contentType, 'application/json')) {
             if (!is_string($raw) || trim($raw) === '') {
                 throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_API_FIELDS_REQUIRED'), 400);
@@ -971,7 +972,7 @@ class ApiController extends BaseController
 
     private function assertStateChangingRequestToken(): void
     {
-        $headerToken = trim((string) ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''));
+        $headerToken = trim(CastHelper::toString($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''));
         $formToken = Session::getFormToken();
 
         if ($headerToken !== '' && hash_equals($formToken, $headerToken)) {
@@ -1187,7 +1188,7 @@ class ApiController extends BaseController
             return false;
         }
 
-        $secret = (string) $this->siteApp->get('secret');
+        $secret = CastHelper::toString($this->siteApp->get('secret'));
         if ($secret === '') {
             return false;
         }

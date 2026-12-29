@@ -4,6 +4,7 @@ namespace CB\Component\Contentbuilderng\Site\Helper;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\ListLimitHelper;
 use Joomla\CMS\Form\Form;
@@ -32,33 +33,33 @@ final class MenuViewDefaultsHelper
         'list_state_bulk',
     ];
 
-    /** @var array<mixed>|null */
+    /** @var array<int, array<string, string|int>>|null */
     private static ?array $defaults = null;
 
     public static function getSelectedFormId(?Form $form, mixed $value = null): int
     {
-        $formId = (int) ($form?->getValue('form_id', 'params', 0) ?? 0);
+        $formId = CastHelper::toInt($form?->getValue('form_id', 'params', 0) ?? 0);
 
         if ($formId <= 0) {
-            $formId = (int) ($form?->getValue('form_id', 'params.settings', 0) ?? 0);
+            $formId = CastHelper::toInt($form?->getValue('form_id', 'params.settings', 0) ?? 0);
         }
 
         if ($formId <= 0 && $form !== null) {
             $data = $form->getData();
 
             if (is_object($data) && method_exists($data, 'get')) {
-                $formId = (int) $data->get('params.form_id', 0);
+                $formId = CastHelper::toInt($data->get('params.form_id', 0));
 
                 if ($formId <= 0) {
-                    $formId = (int) $data->get('params.settings.form_id', 0);
+                    $formId = CastHelper::toInt($data->get('params.settings.form_id', 0));
                 }
             }
         }
 
-        return $formId > 0 ? $formId : (int) $value;
+        return $formId > 0 ? $formId : CastHelper::toInt($value);
     }
 
-    /** @return array<mixed> */
+    /** @return array<int, array<string, string|int>> */
     public static function getAll(): array
     {
         if (self::$defaults !== null) {
@@ -126,7 +127,7 @@ final class MenuViewDefaultsHelper
         return self::$defaults;
     }
 
-    /** @return array<mixed> */
+    /** @return array<string, string|int> */
     public static function get(int $formId): array
     {
         return self::getAll()[$formId] ?? [];

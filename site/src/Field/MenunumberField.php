@@ -4,6 +4,7 @@ namespace CB\Component\Contentbuilderng\Site\Field;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\ListLimitHelper;
 use CB\Component\Contentbuilderng\Administrator\Field\ListlimitField;
 use CB\Component\Contentbuilderng\Site\Helper\MenuViewDefaultsHelper;
@@ -21,7 +22,7 @@ final class MenunumberField extends ListlimitField
         $this->element['data-cb-list-limit-inherited'] = (string) $default;
         $this->element['data-cb-menu-inherit-value'] = '';
 
-        if ((string) $this->value === (string) ListLimitHelper::INHERIT) {
+        if (CastHelper::toString($this->value) === (string) ListLimitHelper::INHERIT) {
             $this->value = '';
         }
 

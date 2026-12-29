@@ -42,14 +42,8 @@ parameters:
                 - admin/src/Service
                 - admin/src/View
                 - admin/src/types
-                - site/layouts
-                - site/src/Controller
-                - site/src/Field
-                - site/src/Helper
                 - site/src/Model
-                - site/src/Service
                 - site/src/View
-                - script.php
     # Tolerate baseline entries that no longer match: the analysed Joomla core
     # (local install vs CI docker image) may differ slightly in version.
     reportUnmatchedIgnoredErrors: false
