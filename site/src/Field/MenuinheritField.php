@@ -29,6 +29,10 @@ final class MenuinheritField extends ListField
         );
         $inherit = HTMLHelper::_('select.option', '-1', $label);
 
-        return array_merge([$inherit], parent::getOptions());
+        /** @var array<object> $parentOptions */
+        $parentOptions = parent::getOptions();
+
+        /** @var object $inherit */
+        return array_merge([$inherit], $parentOptions);
     }
 }

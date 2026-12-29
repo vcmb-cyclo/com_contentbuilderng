@@ -14,6 +14,7 @@ namespace CB\Component\Contentbuilderng\Site\Helper;
 
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\ListLimitHelper;
 use Joomla\Database\DatabaseInterface;
 
@@ -24,7 +25,7 @@ final class MenuParamHelper
 
     /**
      * @param int|string|null $default
-     * @param mixed $params
+     * @param \Joomla\Registry\Registry $params
      * @return mixed
      */
     public static function getMenuParam($params, string $key, $default = null)
@@ -67,8 +68,8 @@ final class MenuParamHelper
     {
         $inputLimit = $app->getInput()->get('cb_list_limit', null, 'raw');
 
-        if ($inputLimit !== null && $inputLimit !== '' && (int) $inputLimit >= ListLimitHelper::ALL) {
-            return (int) $inputLimit;
+        if ($inputLimit !== null && $inputLimit !== '' && CastHelper::toInt($inputLimit) >= ListLimitHelper::ALL) {
+            return CastHelper::toInt($inputLimit);
         }
 
         if (!$app->isClient('site')) {
@@ -85,23 +86,23 @@ final class MenuParamHelper
 
         $menuLimit = self::getMenuParam($item->getParams(), 'cb_list_limit', null);
 
-        if ($menuLimit !== null && $menuLimit !== '' && (int) $menuLimit >= ListLimitHelper::ALL) {
-            return (int) $menuLimit;
+        if ($menuLimit !== null && $menuLimit !== '' && CastHelper::toInt($menuLimit) >= ListLimitHelper::ALL) {
+            return CastHelper::toInt($menuLimit);
         }
 
         return self::getFormInitialListLimit($app, $formId);
     }
 
-    /** @param mixed $app */
+    /** @param \Joomla\CMS\Application\CMSApplication $app */
     public static function hasExplicitListLimitRequest($app): bool
     {
         $input = $app->getInput();
-        $getList = $input->get->get('list', [], 'array');
-        $postList = $input->post->get('list', [], 'array');
+        $getList = (array) $input->get->get('list', [], 'array');
+        $postList = (array) $input->post->get('list', [], 'array');
         return array_key_exists('limit', $getList) || array_key_exists('limit', $postList);
     }
 
-    /** @param mixed $app */
+    /** @param \Joomla\CMS\Application\CMSApplication $app */
     private static function getFormInitialListLimit($app, int $formId): int
     {
         if ($formId < 1) {
@@ -138,7 +139,7 @@ final class MenuParamHelper
             return $default;
         }
 
-        $intValue = (int) $value;
+        $intValue = CastHelper::toInt($value);
 
         if ($intValue < 0) {
             return $default;
@@ -169,7 +170,7 @@ final class MenuParamHelper
         return self::resolveToggleValue($value, $default);
     }
 
-    /** @param mixed $params */
+    /** @param \Joomla\Registry\Registry $params */
     public static function getResolvedMenuToggle($params, string $key, int $default = 0): int
     {
         $value = self::getMenuParam($params, $key, null);

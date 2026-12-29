@@ -15,6 +15,7 @@ namespace CB\Component\Contentbuilderng\Site\Service;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Categories\CategoryFactoryInterface;
 use Joomla\CMS\Component\Router\RouterInterface;
@@ -48,9 +49,9 @@ final class Router implements RouterInterface
     {
         $segments = [];
 
-        $controller = (string) ($query['controller'] ?? '');
-        if ($controller === '' && isset($query['view']) && in_array((string) $query['view'], ['export', 'verify'], true)) {
-            $controller = (string) $query['view'];
+        $controller = CastHelper::toString($query['controller'] ?? '');
+        if ($controller === '' && isset($query['view']) && in_array(CastHelper::toString($query['view']), ['export', 'verify'], true)) {
+            $controller = CastHelper::toString($query['view']);
         }
 
         if ($controller !== '') {
@@ -58,15 +59,15 @@ final class Router implements RouterInterface
                 case 'export':
                 case 'verify':
                     $segments[] = $controller;
-                    $segments[] = isset($query['id']) ? (string) $query['id'] : '0';
+                    $segments[] = isset($query['id']) ? CastHelper::toString($query['id']) : '0';
 
                     unset($query['id'], $query['title']);
                     break;
 
                 case 'list':
                     $segments[0] = '';
-                    $segments[1] = isset($query['id']) ? (string) $query['id'] : '0';
-                    $segments[2] = isset($query['title']) ? (string) $query['title'] : 'entry';
+                    $segments[1] = isset($query['id']) ? CastHelper::toString($query['id']) : '0';
+                    $segments[2] = isset($query['title']) ? CastHelper::toString($query['title']) : 'entry';
 
                     unset($query['id']);
                     break;
@@ -74,9 +75,9 @@ final class Router implements RouterInterface
                 case 'edit':
                 case 'details':
                     $segments[0] = $controller;
-                    $segments[1] = isset($query['id']) ? (string) $query['id'] : '0';
-                    $segments[2] = isset($query['record_id']) ? (string) $query['record_id'] : '';
-                    $segments[3] = isset($query['title']) ? (string) $query['title'] : 'entry';
+                    $segments[1] = isset($query['id']) ? CastHelper::toString($query['id']) : '0';
+                    $segments[2] = isset($query['record_id']) ? CastHelper::toString($query['record_id']) : '';
+                    $segments[3] = isset($query['title']) ? CastHelper::toString($query['title']) : 'entry';
 
                     unset($query['id'], $query['record_id']);
                     break;
@@ -108,7 +109,7 @@ final class Router implements RouterInterface
             return $vars;
         }
 
-        $controller = (string) $segments[0];
+        $controller = CastHelper::toString($segments[0]);
 
         if (is_numeric($segments[0])) {
             $segments[0] = 'list';

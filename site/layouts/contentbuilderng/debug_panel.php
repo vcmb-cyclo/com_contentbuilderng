@@ -12,6 +12,7 @@
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 
@@ -19,9 +20,9 @@ $displayData = is_array($displayData ?? null) ? $displayData : [];
 $permissions = is_array($displayData['permissions'] ?? null) ? $displayData['permissions'] : [];
 $cbListActions = is_array($displayData['cbListActions'] ?? null) ? $displayData['cbListActions'] : [];
 $filters = is_array($displayData['filters'] ?? null) ? $displayData['filters'] : [];
-$logs = is_array($displayData['logs'] ?? null) ? $displayData['logs'] : [];
+$logs = array_filter(is_array($displayData['logs'] ?? null) ? $displayData['logs'] : [], 'is_array');
 $warnings = is_array($displayData['warnings'] ?? null) ? $displayData['warnings'] : [];
-$fields = is_array($displayData['fields'] ?? null) ? $displayData['fields'] : [];
+$fields = array_filter(is_array($displayData['fields'] ?? null) ? $displayData['fields'] : [], 'is_array');
 $validationsEnabled = !array_key_exists('validationsEnabled', $displayData) || !empty($displayData['validationsEnabled']);
 $formId = (int) ($displayData['formId'] ?? 0);
 $cbRecordId = (int) ($displayData['cbRecordId'] ?? 0);
@@ -144,7 +145,7 @@ $wa->useStyle('com_contentbuilderng.debug-panel');
         <ul id="<?php echo $debugIdBase; ?>-warnings" class="list-group list-group-flush" aria-labelledby="<?php echo $debugIdBase; ?>-warnings-heading">
             <?php foreach ($warnings as $warningIndex => $warning) : ?>
                 <li id="<?php echo $debugIdBase; ?>-warning-<?php echo (int) $warningIndex + 1; ?>" class="list-group-item bg-warning-subtle border-warning-subtle">
-                    <?php echo htmlspecialchars((string) $warning, ENT_QUOTES, 'UTF-8'); ?>
+                    <?php echo htmlspecialchars(CastHelper::toString($warning), ENT_QUOTES, 'UTF-8'); ?>
                 </li>
             <?php endforeach; ?>
         </ul>
@@ -173,16 +174,16 @@ $wa->useStyle('com_contentbuilderng.debug-panel');
                         <?php
                         $validationNames = array_values(array_unique(array_filter(array_map(
                             'trim',
-                            explode(',', (string) ($field['validations'] ?? ''))
+                            explode(',', CastHelper::toString($field['validations'] ?? ''))
                         ))));
                         $validationDetails = $validationNames;
-                        if (trim((string) ($field['custom_validation_script'] ?? '')) !== '') {
+                        if (trim(CastHelper::toString($field['custom_validation_script'] ?? '')) !== '') {
                             $validationDetails[] = Text::_('COM_CONTENTBUILDERNG_DEBUG_FIELD_CUSTOM_VALIDATION');
                         }
                         $hasValidation = $validationDetails !== [];
                         if ($hasValidation) {
                             $fieldsWithValidation[] = [
-                                'label' => (string) ($field['label'] ?? ''),
+                                'label' => CastHelper::toString($field['label'] ?? ''),
                                 'details' => $validationDetails,
                             ];
                         }
@@ -190,17 +191,17 @@ $wa->useStyle('com_contentbuilderng.debug-panel');
                         <?php $fieldRowId = $debugIdBase . '-field-' . ((int) $i + 1); ?>
                         <tr id="<?php echo $fieldRowId; ?>" class="<?php echo (!$rowEditable || !$rowPublished) ? 'table-warning' : ''; ?>">
                             <td class="text-end text-muted pe-2"><?php echo $i + 1; ?></td>
-                            <td><?php echo htmlspecialchars((string) ($field['label'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td><code><?php echo htmlspecialchars((string) ($field['reference_id'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td>
-                            <td><code><?php echo htmlspecialchars((string) ($field['type'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td>
+                            <td><?php echo htmlspecialchars(CastHelper::toString($field['label'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td><code><?php echo htmlspecialchars(CastHelper::toString($field['reference_id'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td>
+                            <td><code><?php echo htmlspecialchars(CastHelper::toString($field['type'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td>
                             <td class="text-center">
-                                <input id="<?php echo $fieldRowId; ?>-validation" class="form-check-input" type="checkbox" <?php echo $hasValidation ? 'checked' : ''; ?> disabled aria-label="<?php echo htmlspecialchars((string) ($field['label'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" />
+                                <input id="<?php echo $fieldRowId; ?>-validation" class="form-check-input" type="checkbox" <?php echo $hasValidation ? 'checked' : ''; ?> disabled aria-label="<?php echo htmlspecialchars(CastHelper::toString($field['label'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" />
                             </td>
                             <td class="text-center">
-                                <input id="<?php echo $fieldRowId; ?>-editable" class="form-check-input" type="checkbox" <?php echo $rowEditable ? 'checked' : ''; ?> disabled aria-label="<?php echo htmlspecialchars((string) ($field['label'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" />
+                                <input id="<?php echo $fieldRowId; ?>-editable" class="form-check-input" type="checkbox" <?php echo $rowEditable ? 'checked' : ''; ?> disabled aria-label="<?php echo htmlspecialchars(CastHelper::toString($field['label'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" />
                             </td>
                             <td class="text-center">
-                                <input id="<?php echo $fieldRowId; ?>-published" class="form-check-input" type="checkbox" <?php echo $rowPublished ? 'checked' : ''; ?> disabled aria-label="<?php echo htmlspecialchars((string) ($field['label'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" />
+                                <input id="<?php echo $fieldRowId; ?>-published" class="form-check-input" type="checkbox" <?php echo $rowPublished ? 'checked' : ''; ?> disabled aria-label="<?php echo htmlspecialchars(CastHelper::toString($field['label'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" />
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -240,9 +241,9 @@ $wa->useStyle('com_contentbuilderng.debug-panel');
                     <tbody>
                         <?php foreach ($logs as $logIndex => $entry) : ?>
                             <tr id="<?php echo $debugIdBase; ?>-log-<?php echo (int) $logIndex + 1; ?>">
-                                <td><code><?php echo htmlspecialchars((string) ($entry['time'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td>
-                                <td><code><?php echo htmlspecialchars((string) ($entry['level'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td>
-                                <td><code><?php echo htmlspecialchars((string) ($entry['message'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td>
+                                <td><code><?php echo htmlspecialchars(CastHelper::toString($entry['time'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td>
+                                <td><code><?php echo htmlspecialchars(CastHelper::toString($entry['level'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td>
+                                <td><code><?php echo htmlspecialchars(CastHelper::toString($entry['message'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

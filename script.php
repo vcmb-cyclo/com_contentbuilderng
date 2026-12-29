@@ -134,14 +134,14 @@ class com_contentbuilderngInstallerScript
     // Runtime state
     // ---------------------------------------------------------------------
     private bool $criticalFailureDetected = false;
-    /** @var array<mixed> */
+    /** @var list<string> */
     private array $criticalFailureMessages = [];
     private float $installStartedAt = 0.0;
-    /** @var array<mixed> */
+    /** @var list<string> */
     private array $updateHighlights = [];
-    /** @var array<mixed> */
+    /** @var list<string> */
     private array $libraryUpdateHighlights = [];
-    /** @var array<mixed> */
+    /** @var array<string, string> */
     private array $preUpdatePhpLibraries = [];
     private ?string $incomingPackageSourceRoot = null;
     private const UNKNOWN_INSTALLED_VERSION = 'not installed';
@@ -182,7 +182,7 @@ class com_contentbuilderngInstallerScript
         $this->log('[INFO] PHP version: ' . PHP_VERSION . '.', Log::INFO);
 
         $this->logDatabaseRuntimeInfo();
-        $this->log('[INFO] User agent: ' . ($_SERVER['HTTP_USER_AGENT'] ?? 'CLI') . '.', Log::INFO);
+        $this->log('[INFO] User agent: ' . self::text($_SERVER['HTTP_USER_AGENT'] ?? 'CLI') . '.', Log::INFO);
         $this->writeInstallLogEntry('[INFO] ===================================================================', Log::INFO);
     }
 
@@ -191,7 +191,7 @@ class com_contentbuilderngInstallerScript
     // ---------------------------------------------------------------------
     /**
      * @param mixed $parent
-     * @param mixed $type
+     * @param string $type
      */
     public function preflight($type, $parent): bool
     {
@@ -202,7 +202,7 @@ class com_contentbuilderngInstallerScript
                 return false;
             }
 
-            $type = strtolower((string) $type);
+            $type = strtolower($type);
             $incomingVersion = $this->getIncomingPackageVersion($parent);
             $incomingBuildType = $this->getIncomingPackageBuildType($parent);
             $incomingBuildTypeLabel = $this->getBuildTypeLabel($incomingBuildType);
@@ -357,12 +357,12 @@ class com_contentbuilderngInstallerScript
 
     /**
      * @param mixed $parent
-     * @param mixed $type
+     * @param string $type
      */
     public function postflight($type, $parent): void
     {
         $this->resetCriticalFailures();
-        $type = strtolower((string) $type);
+        $type = strtolower($type);
         $context = 'postflight:' . $type;
 
         try {
@@ -702,7 +702,7 @@ class com_contentbuilderngInstallerScript
             );
 
             foreach ($iterator as $item) {
-                $itemPath = $item instanceof \SplFileInfo ? $item->getPathname() : (string) $item;
+                $itemPath = $item instanceof \SplFileInfo ? $item->getPathname() : self::text($item);
 
                 if ($itemPath !== '' && !is_writable($itemPath)) {
                     $blocked[] = $itemPath;
@@ -730,7 +730,7 @@ class com_contentbuilderngInstallerScript
         try {
             $app = Factory::getApplication();
             if (is_object($app) && method_exists($app, 'get')) {
-                $logPath = (string) $app->get('log_path', '');
+                $logPath = self::text($app->get('log_path', ''));
             }
         } catch (\Throwable) {
             $logPath = '';
@@ -812,7 +812,7 @@ class com_contentbuilderngInstallerScript
         }
     }
 
-    private function installerText(string $key, string $fallback, mixed ...$args): string
+    private function installerText(string $key, string $fallback, bool|float|int|string|null ...$args): string
     {
         $translated = Text::sprintf($key, ...$args);
 
@@ -920,7 +920,7 @@ class com_contentbuilderngInstallerScript
         try {
             $app = Factory::getApplication();
             if (is_object($app) && method_exists($app, 'get')) {
-                $logPath = (string) $app->get('log_path', '');
+                $logPath = self::text($app->get('log_path', ''));
             }
         } catch (\Throwable) {
             $logPath = '';
@@ -983,9 +983,18 @@ class com_contentbuilderngInstallerScript
         return Factory::getContainer()->get(DatabaseInterface::class);
     }
 
+    /** The component classes may not be loadable yet during an installation. */
+    private static function text(mixed $value): string
+    {
+        return is_scalar($value) || $value instanceof \Stringable ? (string) $value : '';
+    }
+
     /**
-     * @param mixed $fallback
-     * @return mixed
+     * @template T
+     * @template F
+     * @param callable(): T $fn
+     * @param F $fallback
+     * @return T|F
      */
     private function safe(callable $fn, $fallback = null)
     {
@@ -1116,7 +1125,7 @@ class com_contentbuilderngInstallerScript
         $this->schemaService->ensureStorageFieldSizeColumn();
     }
 
-    /** @return array<mixed> */
+    /** @return list<string> */
     private function buildMenuLinkOptionWhereClauses(DatabaseInterface $db, string $option): array
     {
         return $this->migrationService->buildMenuLinkOptionWhereClauses($option);
@@ -1471,8 +1480,8 @@ class com_contentbuilderngInstallerScript
                     continue;
                 }
 
-                $name = trim((string) ($package['name'] ?? ''));
-                $version = trim((string) ($package['version'] ?? ''));
+                $name = trim(self::text($package['name'] ?? ''));
+                $version = trim(self::text($package['version'] ?? ''));
 
                 if ($name === '' || $version === '') {
                     continue;
@@ -1671,7 +1680,7 @@ class com_contentbuilderngInstallerScript
             return self::UNKNOWN_INSTALLED_VERSION;
         }
 
-        $version = trim((string) ($decoded['version'] ?? ''));
+        $version = trim(self::text($decoded['version'] ?? ''));
 
         return $version !== '' ? $version : self::UNKNOWN_INSTALLED_VERSION;
     }
@@ -1858,7 +1867,7 @@ class com_contentbuilderngInstallerScript
         try {
             $app = Factory::getApplication();
             if (is_object($app) && method_exists($app, 'get')) {
-                $timezoneName = trim((string) $app->get('offset', ''));
+                $timezoneName = trim(self::text($app->get('offset', '')));
             }
         } catch (\Throwable) {
             $timezoneName = '';

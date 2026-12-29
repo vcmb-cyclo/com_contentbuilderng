@@ -13,6 +13,7 @@ namespace CB\Component\Contentbuilderng\Site\Controller;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Application\SiteApplication;
@@ -34,7 +35,7 @@ class ExportController extends BaseController
 
         if ($formId === 0) {
             $item = $this->app->getMenu()->getActive();
-            $formId = $item ? (int) MenuParamHelper::getMenuParam($item->getParams(), 'form_id', 0) : 0;
+            $formId = $item ? CastHelper::toInt(MenuParamHelper::getMenuParam($item->getParams(), 'form_id', 0)) : 0;
         }
 
         if ($formId < 1) {
@@ -83,7 +84,7 @@ class ExportController extends BaseController
             return false;
         }
 
-        $secret = (string) $this->app->get('secret');
+        $secret = CastHelper::toString($this->app->get('secret'));
         if ($secret === '') {
             return false;
         }

@@ -6,6 +6,7 @@ namespace CB\Component\Contentbuilderng\Site\Helper;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Site\Service\EmbeddedListActionFilterService;
 use CB\Component\Contentbuilderng\Site\Service\MenuDataFilterService;
 
@@ -120,21 +121,21 @@ final class MenuListConfigurationHelper
     {
         $query = is_array($item->query ?? null) ? $item->query : [];
 
-        return (string) ($query['view'] ?? '') === 'list'
+        return CastHelper::toString($query['view'] ?? '') === 'list'
             && in_array(
-                (string) ($query['layout'] ?? 'default'),
+                CastHelper::toString($query['layout'] ?? 'default'),
                 ['', 'default', 'listcard', 'listcompact', 'listtiles'],
                 true
             );
     }
 
     /**
-     * @param array<string, mixed> $config
+     * @param array<mixed> $config
      * @return array<string, string|int|null>
      */
     public static function requestParameters(array $config, int $viewMaximumRecords = 0): array
     {
-        $customColumns = (string) ($config['columnsMode'] ?? 'default') === 'custom';
+        $customColumns = CastHelper::toString($config['columnsMode'] ?? 'default') === 'custom';
         $hasColumnSelection = is_array($config['columns'] ?? null);
         $searchFields = self::selectorList($config, 'columnsMode', 'searchFields');
         if ($customColumns && is_array($config['searchFields'] ?? null) && $searchFields === '') {
@@ -200,9 +201,9 @@ final class MenuListConfigurationHelper
             }
         }
 
-        $titleMode = (string) ($config['titleMode'] ?? 'default');
+        $titleMode = CastHelper::toString($config['titleMode'] ?? 'default');
         if ($titleMode === 'custom') {
-            $parameters['cblist_title'] = self::normalizeTitle((string) ($config['title'] ?? ''));
+            $parameters['cblist_title'] = self::normalizeTitle(CastHelper::toString($config['title'] ?? ''));
             $parameters['cblist_title_set'] = 1;
         } elseif ($titleMode === 'hidden') {
             $parameters['cblist_title'] = '';
@@ -214,19 +215,19 @@ final class MenuListConfigurationHelper
             $parameters['cblist_fields'] = $fields;
         }
 
-        if ((string) ($config['sortMode'] ?? 'default') === 'custom') {
+        if (CastHelper::toString($config['sortMode'] ?? 'default') === 'custom') {
             $sortFields = [];
             $sortDirections = [];
             foreach ((array) ($config['sort'] ?? []) as $sort) {
                 if (!is_array($sort)) {
                     continue;
                 }
-                $field = trim((string) ($sort['field'] ?? ''));
+                $field = trim(CastHelper::toString($sort['field'] ?? ''));
                 if ($field === '' || in_array($field, $sortFields, true)) {
                     continue;
                 }
                 $sortFields[] = $field;
-                $sortDirections[] = strtolower((string) ($sort['dir'] ?? 'asc')) === 'desc' ? 'desc' : 'asc';
+                $sortDirections[] = strtolower(CastHelper::toString($sort['dir'] ?? 'asc')) === 'desc' ? 'desc' : 'asc';
                 if (count($sortFields) === 3) {
                     break;
                 }
@@ -270,15 +271,15 @@ final class MenuListConfigurationHelper
         return $parameters;
     }
 
-    /** @param array<string, mixed> $config */
+    /** @param array<mixed> $config */
     private static function selectorList(array $config, string $modeKey, string $valuesKey): string
     {
-        if ((string) ($config[$modeKey] ?? 'default') !== 'custom') {
+        if (CastHelper::toString($config[$modeKey] ?? 'default') !== 'custom') {
             return '';
         }
 
         $values = array_values(array_unique(array_filter(array_map(
-            static fn(mixed $value): string => trim((string) $value),
+            static fn(mixed $value): string => trim(CastHelper::toString($value)),
             is_array($config[$valuesKey] ?? null) ? $config[$valuesKey] : []
         ), static fn(string $value): bool => $value !== '')));
 
@@ -286,7 +287,7 @@ final class MenuListConfigurationHelper
     }
 
     /**
-     * @param array<string, mixed> $config
+     * @param array<mixed> $config
      * @return list<string>|null
      */
     private static function restrictedActions(array $config): ?array
@@ -295,16 +296,16 @@ final class MenuListConfigurationHelper
         $security = is_array($config['security'] ?? null) ? $config['security'] : [];
         $disabled = [];
         foreach (['new', 'detail', 'edit', 'delete', 'publish', 'state'] as $action) {
-            if ((string) ($security[$action] ?? 'inherit') === 'disabled') {
+            if (CastHelper::toString($security[$action] ?? 'inherit') === 'disabled') {
                 $disabled[] = $action;
             }
         }
         foreach (['export', 'print', 'rating'] as $action) {
-            if ((string) ($actions[$action] ?? 'default') === 'no') {
+            if (CastHelper::toString($actions[$action] ?? 'default') === 'no') {
                 $disabled[] = $action;
             }
         }
-        if ((string) ($config['searchShow'] ?? 'default') === 'no') {
+        if (CastHelper::toString($config['searchShow'] ?? 'default') === 'no') {
             $disabled[] = 'search';
         }
         if ($disabled === []) {
@@ -336,10 +337,10 @@ final class MenuListConfigurationHelper
             : (string) substr($title, 0, 150);
     }
 
-    /** @param array<string, mixed> $config */
+    /** @param array<mixed> $config */
     private static function toggleValue(array $config, string $key): string
     {
-        $value = (string) ($config[$key] ?? 'default');
+        $value = CastHelper::toString($config[$key] ?? 'default');
 
         return in_array($value, ['yes', 'no'], true) ? $value : 'default';
     }

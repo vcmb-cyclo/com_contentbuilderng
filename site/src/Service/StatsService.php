@@ -13,6 +13,7 @@ namespace CB\Component\Contentbuilderng\Site\Service;
 
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\FormSourceFactory;
 use CB\Component\Contentbuilderng\Administrator\Service\ApiFieldPermissionService;
 use Joomla\CMS\Date\Date;
@@ -177,7 +178,7 @@ final class StatsService
         ] + ($statsFilter !== null ? ['filter' => $statsFilter['payload']] : []) + ($fieldStats !== null ? ['field' => $fieldStats] : []);
     }
 
-    /** @param array<mixed> $formRow */
+    /** @param array<string, string|int|float|null> $formRow */
     private function joinBreezingFormsRecords(QueryInterface $query, array $formRow): void
     {
         if ((string) ($formRow['type'] ?? '') !== 'com_breezingformsng') {
@@ -193,7 +194,7 @@ final class StatsService
     }
 
     /**
-     * @param array<mixed> $formRow
+     * @param array<string, string|int|float|null> $formRow
      * @param array<mixed> $options
      * @return array{where: string, field_where: string, payload: array{field: string, value: string}}|null
      */
@@ -227,10 +228,10 @@ final class StatsService
     private function getRequestedStatsFilter(array $options): ?array
     {
         $filter = (array) ($options['filter'] ?? []);
-        $field = trim((string) ($filter['field'] ?? ''));
+        $field = trim(CastHelper::toString($filter['field'] ?? ''));
         $values = array_values(array_filter(
             array_map(
-                static fn($value): string => trim((string) $value),
+                static fn($value): string => trim(CastHelper::toString($value)),
                 (array) ($filter['values'] ?? [$filter['value'] ?? ''])
             ),
             static fn(string $value): bool => $value !== ''
@@ -244,9 +245,9 @@ final class StatsService
     }
 
     /**
-     * @param array<mixed> $field
-     * @param array<mixed> $formRow
-     * @param array<mixed> $values
+     * @param array<string, string|int> $field
+     * @param array<string, string|int|float|null> $formRow
+     * @param list<string> $values
      */
     private function getStatsFilterWhere(array $formRow, array $field, array $values, string $recordAlias = ''): string
     {
@@ -260,9 +261,9 @@ final class StatsService
     }
 
     /**
-     * @param array<mixed> $field
-     * @param array<mixed> $formRow
-     * @param array<mixed> $values
+     * @param array<string, string|int> $field
+     * @param array<string, string|int|float|null> $formRow
+     * @param list<string> $values
      */
     private function getContentbuilderngStatsFilterWhere(array $formRow, array $field, array $values, string $recordIdColumn): string
     {
@@ -284,9 +285,9 @@ final class StatsService
     }
 
     /**
-     * @param array<mixed> $field
-     * @param array<mixed> $formRow
-     * @param array<mixed> $values
+     * @param array<string, string|int> $field
+     * @param array<string, string|int|float|null> $formRow
+     * @param list<string> $values
      */
     private function getBreezingFormsStatsFilterRecordQuery(array $formRow, array $field, array $values): string
     {
@@ -305,7 +306,7 @@ final class StatsService
         return (string) $query;
     }
 
-    /** @param array<mixed> $values */
+    /** @param list<string> $values */
     private function buildStatsValueCondition(string $column, array $values): string
     {
         $filterValues = new StatsFilterValueService();
@@ -323,13 +324,13 @@ final class StatsService
     }
 
     /**
-     * @param array<mixed> $formRow
+     * @param array<string, string|int|float|null> $formRow
      * @param array<mixed> $options
-     * @return array<string, array<mixed>|float|int|string|null>|null
+     * @return array{requested: string, reference_id: int, name: string, label: string, total: int|float, distinct: int, sum: float|null, min: float|string|null, max: float|string|null, avg: float|null, values: array<int|string, int>}|null
      */
     private function getStatsFieldPayload(int $formId, array $formRow, array $options, ?string $statsFilterWhere): ?array
     {
-        $requestedField = trim((string) ($options['field'] ?? ''));
+        $requestedField = trim(CastHelper::toString($options['field'] ?? ''));
 
         if ($requestedField === '') {
             return null;
@@ -366,7 +367,7 @@ final class StatsService
      * and latest date as min/max, sum null. Other aggregates are null when
      * their existing type contract cannot be satisfied.
      *
-     * @param array<mixed> $values
+     * @param array<int|string, int|float> $values
      * @return array{sum: float|null, min: float|string|null, max: float|string|null, avg: float|null}
      */
     public static function computeFieldAggregates(array $values): array
@@ -430,7 +431,7 @@ final class StatsService
         return ['sum' => null, 'min' => $dates[0], 'max' => $dates[count($dates) - 1], 'avg' => $average];
     }
 
-    /** @param array<mixed> $payload */
+    /** @param CbStatsPayload $payload */
     public static function resolveCbstatsOutput(array $payload, string $output): int|float|string
     {
         return match ($output) {
@@ -442,13 +443,13 @@ final class StatsService
         };
     }
 
-    /** @param array<mixed> $payload */
+    /** @param CbStatsPayload $payload */
     public static function resolveRemainingOutput(array $payload, int|float $target): int|float
     {
         return max(0, $target - (int) self::resolveCbstatsOutput($payload, 'total'));
     }
 
-    /** @param array<mixed> $payload */
+    /** @param CbStatsPayload $payload */
     public static function resolveProgressOutput(array $payload, int|float $target): float
     {
         $total = (int) self::resolveCbstatsOutput($payload, 'total');
@@ -500,7 +501,7 @@ final class StatsService
         ));
     }
 
-    /** @param array<mixed> $payload */
+    /** @param CbStatsPayload $payload */
     private static function resolveViewName(array $payload): string
     {
         $form = (array) ($payload['form'] ?? []);
@@ -508,7 +509,7 @@ final class StatsService
         return trim((string) ($form['name'] ?? ''));
     }
 
-    /** @param array<mixed> $payload */
+    /** @param CbStatsPayload $payload */
     private static function resolveFieldAggregate(array $payload, string $output): int|float|string
     {
         $value = $payload['field'][$output] ?? null;
@@ -843,7 +844,7 @@ final class StatsService
     }
 
     /**
-     * @param array<mixed> $formRow
+     * @param array<string, string|int|float|null> $formRow
      * @return array<string, int|string>|null
      */
     private function resolveStatsField(int $formId, array $formRow, string $requestedField): ?array
@@ -874,9 +875,9 @@ final class StatsService
             if ($referenceId === '' || !isset($allowedReferences[$referenceId])) {
                 continue;
             }
-            $name = (string) ($names[$referenceId] ?? '');
-            $label = (string) (($row['label'] ?? '') !== '' ? $row['label'] : ($labels[$referenceId] ?? ''));
-            $candidates = [$referenceId, $name, $label, (string) ($labels[$referenceId] ?? '')];
+            $name = CastHelper::toString($names[$referenceId] ?? '');
+            $label = CastHelper::toString(($row['label'] ?? '') !== '' ? $row['label'] : ($labels[$referenceId] ?? ''));
+            $candidates = [$referenceId, $name, $label, CastHelper::toString($labels[$referenceId] ?? '')];
 
             if ($label !== '' && $name !== '') {
                 $candidates[] = $label . ' (' . $name . ')';
@@ -904,9 +905,9 @@ final class StatsService
     }
 
     /**
-     * @param array<mixed> $field
-     * @param array<mixed> $formRow
-     * @return array<mixed>
+     * @param array<string, string|int> $field
+     * @param array<string, string|int|float|null> $formRow
+     * @return array<string, int>
      */
     private function getContentbuilderngStatsFieldValues(array $formRow, array $field, ?string $statsFilterWhere): array
     {
@@ -942,9 +943,9 @@ final class StatsService
     }
 
     /**
-     * @param array<mixed> $field
-     * @param array<mixed> $formRow
-     * @return array<mixed>
+     * @param array<string, string|int> $field
+     * @param array<string, string|int|float|null> $formRow
+     * @return array<string, int>
      */
     private function getBreezingFormsStatsFieldValues(array $formRow, array $field, ?string $statsFilterWhere): array
     {
@@ -978,7 +979,7 @@ final class StatsService
     }
 
     /**
-     * @param array<mixed> $formRow
+     * @param array<string, string|int|float|null> $formRow
      * @return list<string>
      */
     private function getStatsRecordWhere(array $formRow, string $alias = ''): array
@@ -992,7 +993,7 @@ final class StatsService
     }
 
     /**
-     * @param array<mixed> $rows
+     * @param array<array<string, string|int|float|null>> $rows
      * @return array<string, int>
      */
     private function formatStatsFieldRows(array $rows): array

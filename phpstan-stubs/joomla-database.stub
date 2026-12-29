@@ -70,6 +70,9 @@ interface DatabaseInterface
      * @return string|int|float|null
      */
     public function loadResult();
+
+    /** @return list<string|int|float|null>|null */
+    public function loadRow();
 }
 
 abstract class DatabaseDriver implements DatabaseInterface
@@ -143,6 +146,9 @@ abstract class DatabaseDriver implements DatabaseInterface
      * @return string|int|float|null
      */
     public function loadResult();
+
+    /** @return list<string|int|float|null>|null */
+    public function loadRow();
 }
 
 interface QueryInterface

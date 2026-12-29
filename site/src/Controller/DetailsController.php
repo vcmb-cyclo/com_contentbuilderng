@@ -15,6 +15,7 @@ namespace CB\Component\Contentbuilderng\Site\Controller;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Language\Text;
@@ -140,6 +141,7 @@ class DetailsController extends BaseController
                 }
             }
 
+            /** @var list<\stdClass> $rec */
             $rec = $form->getListRecords($ids, '', array(), 0, 1, '', array(), 'desc', 0, false, (int) ($this->siteApp->getIdentity()->id ?? 0), 0, -1, -1, -1, -1, array(), true, null, [], null, false);
 
             if (count($rec) > 0) {
@@ -164,7 +166,7 @@ class DetailsController extends BaseController
                         'direction' => $state['direction'],
                     ]]);
 
-                    $this->siteApp->redirect(Route::_('index.php?option=com_contentbuilderng&task=edit.display&latest=1&backtolist=' . $this->siteApp->getInput()->getInt('backtolist', 0) . '&id=' . $this->siteApp->getInput()->getInt('id', 0) . ($this->siteApp->getInput()->get('tmpl', '', 'string') != '' ? '&tmpl=' . $this->siteApp->getInput()->get('tmpl', '', 'string') : '') . ($this->siteApp->getInput()->get('layout', '', 'string') != '' ? '&layout=' . $this->siteApp->getInput()->get('layout', '', 'string') : '') . '&record_id=' . ($listQuery !== '' ? '' : '') . ($listQuery !== '' ? '&' . $listQuery : ''), false));
+                    $this->siteApp->redirect(Route::_('index.php?option=com_contentbuilderng&task=edit.display&latest=1&backtolist=' . $this->siteApp->getInput()->getInt('backtolist', 0) . '&id=' . $this->siteApp->getInput()->getInt('id', 0) . ($this->siteApp->getInput()->getString('tmpl', '') != '' ? '&tmpl=' . $this->siteApp->getInput()->getString('tmpl', '') : '') . ($this->siteApp->getInput()->getString('layout', '') != '' ? '&layout=' . $this->siteApp->getInput()->getString('layout', '') : '') . '&record_id=' . ($listQuery !== '' ? '' : '') . ($listQuery !== '' ? '&' . $listQuery : ''), false));
                 } else {
                     $this->siteApp->enqueueMessage(Text::_('COM_CONTENTBUILDERNG_ADD_ENTRY_FIRST'));
                     $this->siteApp->redirect(Route::_('index.php'));
@@ -208,7 +210,7 @@ class DetailsController extends BaseController
             // 2) sinon depuis les params du menu actif
             $menu = $this->siteApp->getMenu()->getActive();
             if ($menu) {
-                $form_id = (int) MenuParamHelper::getMenuParam($menu->getParams(), 'form_id', 0);
+                $form_id = CastHelper::toInt(MenuParamHelper::getMenuParam($menu->getParams(), 'form_id', 0));
             }
         }
 
@@ -226,7 +228,7 @@ class DetailsController extends BaseController
         if (!$recordId) {
             $menu = $this->siteApp->getMenu()->getActive();
             if ($menu) {
-                $recordId = (int) MenuParamHelper::getMenuParam($menu->getParams(), 'record_id', 0);
+                $recordId = CastHelper::toInt(MenuParamHelper::getMenuParam($menu->getParams(), 'record_id', 0));
             }
         }
         if ($recordId) {
@@ -275,15 +277,15 @@ class DetailsController extends BaseController
         $configuredLimit = MenuParamHelper::getConfiguredListLimit($app, (int) $app->getInput()->getInt('id', 0));
         $explicitLimitRequest = MenuParamHelper::hasExplicitListLimitRequest($this->siteApp);
 
-        $limit = $explicitLimitRequest && isset($list['limit']) ? (int) $list['limit'] : 0;
+        $limit = $explicitLimitRequest && isset($list['limit']) ? CastHelper::toInt($list['limit']) : 0;
         if ($limit === 0) {
             $limit = $configuredLimit;
         }
         if ($limit === 0) {
-            $limit = (int) $app->getUserState($limitKey, 0);
+            $limit = CastHelper::toInt($app->getUserState($limitKey, 0));
         }
         if ($limit === 0) {
-            $limit = (int) $app->get('list_limit');
+            $limit = CastHelper::toInt($app->get('list_limit'));
         }
         if ($limit < 1) {
             $limit = 20;
@@ -294,13 +296,13 @@ class DetailsController extends BaseController
         } elseif ($configuredLimit > 0) {
             $start = 0;
         } else {
-            $start = (int) $app->getUserState($startKey, 0);
+            $start = CastHelper::toInt($app->getUserState($startKey, 0));
         }
 
-        $ordering = isset($list['ordering']) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $list['ordering']) : (string) $app->getUserState($option . 'formsd_filter_order', '');
-        $direction = isset($list['direction']) ? strtolower((string) $list['direction']) : (string) $app->getUserState($option . 'formsd_filter_order_Dir', '');
+        $ordering = isset($list['ordering']) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', CastHelper::toString($list['ordering'])) : CastHelper::toString($app->getUserState($option . 'formsd_filter_order', ''));
+        $direction = isset($list['direction']) ? strtolower(CastHelper::toString($list['direction'])) : CastHelper::toString($app->getUserState($option . 'formsd_filter_order_Dir', ''));
         if ($ordering === '' && isset($list['fullordering'])) {
-            $parts = preg_split('/\s+/', trim((string) $list['fullordering']));
+            $parts = preg_split('/\s+/', trim(CastHelper::toString($list['fullordering'])));
             $ordering = isset($parts[0]) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $parts[0]) : '';
             $direction = isset($parts[1]) ? strtolower((string) $parts[1]) : $direction;
         }
@@ -322,7 +324,7 @@ class DetailsController extends BaseController
         if ($formId < 1) {
             $menu = $app->getMenu()->getActive();
             if ($menu) {
-                $formId = (int) MenuParamHelper::getMenuParam($menu->getParams(), 'form_id', 0);
+                $formId = CastHelper::toInt(MenuParamHelper::getMenuParam($menu->getParams(), 'form_id', 0));
             }
         }
 
@@ -358,7 +360,7 @@ class DetailsController extends BaseController
             return false;
         }
 
-        $secret = (string) $this->siteApp->get('secret');
+        $secret = CastHelper::toString($this->siteApp->get('secret'));
         if ($secret === '') {
             return false;
         }

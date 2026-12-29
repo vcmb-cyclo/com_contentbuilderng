@@ -16,6 +16,17 @@ namespace CB\Component\Contentbuilderng\Site\Service;
 final class StatsFilterValueService
 {
     /**
+     * A list sent as filter[field] or filter[value] must be refused: ignoring it
+     * would return statistics for all records.
+     *
+     * @param array<mixed> $filter
+     */
+    public function hasScalarParts(array $filter): bool
+    {
+        return is_scalar($filter['field'] ?? '') && is_scalar($filter['value'] ?? '');
+    }
+
+    /**
      * @return list<string>
      */
     public function parseAlternatives(string $value): array

@@ -6,6 +6,7 @@ namespace CB\Component\Contentbuilderng\Site\Service;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Service\RuntimeUtilityService;
 
 final class MenuDataFilterService
@@ -30,7 +31,7 @@ final class MenuDataFilterService
 
             $terms = array_values(array_filter(array_map(
                 static fn(string $term): string => trim(str_replace(["\r", "\n", "\t"], '', $term)),
-                explode('|', (string) $rawValue)
+                explode('|', CastHelper::toString($rawValue))
             ), static fn(string $term): bool => $term !== ''));
 
             if ($terms !== []) {

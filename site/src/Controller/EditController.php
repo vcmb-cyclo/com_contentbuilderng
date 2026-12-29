@@ -16,6 +16,7 @@ namespace CB\Component\Contentbuilderng\Site\Controller;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Response\JsonResponse;
@@ -236,7 +237,7 @@ class EditController extends BaseController
             if (is_object($item)) {
                 $params = $item->getParams();
                 $this->siteApp->getInput()->set('cb_controller', MenuParamHelper::getMenuParam($params, 'cb_controller', null));
-                $this->siteApp->getInput()->set('cb_category_id', (int) MenuParamHelper::getMenuParam($params, 'cb_category_id', 0));
+                $this->siteApp->getInput()->set('cb_category_id', CastHelper::toInt(MenuParamHelper::getMenuParam($params, 'cb_category_id', 0)));
             }
         }
 
@@ -276,7 +277,7 @@ class EditController extends BaseController
         $type = 'message';
         if ($id && !$submission_failed) {
             $msg = Text::_('COM_CONTENTBUILDERNG_SAVED');
-            $return = NavigationLinkHelper::decodeInternalReturn((string) $this->siteApp->getInput()->get('return', '', 'string'));
+            $return = NavigationLinkHelper::decodeInternalReturn((string) $this->siteApp->getInput()->getString('return', ''));
             if ($return !== '') {
                 $this->siteApp->enqueueMessage($msg, 'message');
                 $this->siteApp->redirect($return);
@@ -299,11 +300,11 @@ class EditController extends BaseController
             : '&id=' . $this->siteApp->getInput()->getInt('id', 0);
 
         if ($this->siteApp->getInput()->getString('cb_controller', '') == 'edit') {
-            $link = Route::_('index.php?option=com_contentbuilderng&title=' . $this->siteApp->getInput()->get('title', '', 'string') . ($this->siteApp->getInput()->get('tmpl', '', 'string') != '' ? '&tmpl=' . $this->siteApp->getInput()->get('tmpl', '', 'string') : '') . ($this->siteApp->getInput()->get('layout', '', 'string') != '' ? '&layout=' . $this->siteApp->getInput()->get('layout', '', 'string') : '') . '&task=edit.display&return=' . NavigationLinkHelper::encodeInternalReturn((string) $this->siteApp->getInput()->get('return', '', 'string')) . '&Itemid=' . $this->siteApp->getInput()->getInt('Itemid', 0) . $previewQuery . $embeddedListQuery, false);
+            $link = Route::_('index.php?option=com_contentbuilderng&title=' . $this->siteApp->getInput()->getString('title', '') . ($this->siteApp->getInput()->getString('tmpl', '') != '' ? '&tmpl=' . $this->siteApp->getInput()->getString('tmpl', '') : '') . ($this->siteApp->getInput()->getString('layout', '') != '' ? '&layout=' . $this->siteApp->getInput()->getString('layout', '') : '') . '&task=edit.display&return=' . NavigationLinkHelper::encodeInternalReturn((string) $this->siteApp->getInput()->getString('return', '')) . '&Itemid=' . $this->siteApp->getInput()->getInt('Itemid', 0) . $previewQuery . $embeddedListQuery, false);
         } elseif ($apply) {
-            $link = Route::_('index.php?option=com_contentbuilderng&title=' . $this->siteApp->getInput()->get('title', '', 'string') . ($this->siteApp->getInput()->get('tmpl', '', 'string') != '' ? '&tmpl=' . $this->siteApp->getInput()->get('tmpl', '', 'string') : '') . ($this->siteApp->getInput()->get('layout', '', 'string') != '' ? '&layout=' . $this->siteApp->getInput()->get('layout', '', 'string') : '') . '&task=edit.display&return=' . NavigationLinkHelper::encodeInternalReturn((string) $this->siteApp->getInput()->get('return', '', 'string')) . '&backtolist=' . $this->siteApp->getInput()->getInt('backtolist', 0) . $idParam . '&record_id=' . $id . '&Itemid=' . $this->siteApp->getInput()->getInt('Itemid', 0) . ($listQuery !== '' ? '&' . $listQuery : '') . $previewQuery . $embeddedListQuery, false);
+            $link = Route::_('index.php?option=com_contentbuilderng&title=' . $this->siteApp->getInput()->getString('title', '') . ($this->siteApp->getInput()->getString('tmpl', '') != '' ? '&tmpl=' . $this->siteApp->getInput()->getString('tmpl', '') : '') . ($this->siteApp->getInput()->getString('layout', '') != '' ? '&layout=' . $this->siteApp->getInput()->getString('layout', '') : '') . '&task=edit.display&return=' . NavigationLinkHelper::encodeInternalReturn((string) $this->siteApp->getInput()->getString('return', '')) . '&backtolist=' . $this->siteApp->getInput()->getInt('backtolist', 0) . $idParam . '&record_id=' . CastHelper::toString($id) . '&Itemid=' . $this->siteApp->getInput()->getInt('Itemid', 0) . ($listQuery !== '' ? '&' . $listQuery : '') . $previewQuery . $embeddedListQuery, false);
         } else {
-            $link = Route::_('index.php?option=com_contentbuilderng&title=' . $this->siteApp->getInput()->get('title', '', 'string') . ($this->siteApp->getInput()->get('tmpl', '', 'string') != '' ? '&tmpl=' . $this->siteApp->getInput()->get('tmpl', '', 'string') : '') . ($this->siteApp->getInput()->get('layout', '', 'string') != '' ? '&layout=' . $this->siteApp->getInput()->get('layout', '', 'string') : '') . '&task=list.display' . $idParam . ($listQuery !== '' ? '&' . $listQuery : '') . '&Itemid=' . $this->siteApp->getInput()->getInt('Itemid', 0) . $previewQuery . $embeddedListQuery, false);
+            $link = Route::_('index.php?option=com_contentbuilderng&title=' . $this->siteApp->getInput()->getString('title', '') . ($this->siteApp->getInput()->getString('tmpl', '') != '' ? '&tmpl=' . $this->siteApp->getInput()->getString('tmpl', '') : '') . ($this->siteApp->getInput()->getString('layout', '') != '' ? '&layout=' . $this->siteApp->getInput()->getString('layout', '') : '') . '&task=list.display' . $idParam . ($listQuery !== '' ? '&' . $listQuery : '') . '&Itemid=' . $this->siteApp->getInput()->getInt('Itemid', 0) . $previewQuery . $embeddedListQuery, false);
         }
         $this->setRedirect($link, $msg, $type);
     }
@@ -329,7 +330,7 @@ class EditController extends BaseController
 
         $selectedItems = array_values(
             array_filter(
-                array_map('intval', (array) $this->input->get('cid', [], 'array')),
+                array_map(CastHelper::toInt(...), (array) $this->input->get('cid', [], 'array')),
                 static fn(int $id): bool => $id > 0
             )
         );
@@ -340,8 +341,8 @@ class EditController extends BaseController
             $link = Route::_(
                 'index.php?option=com_contentbuilderng&task=list.display&backtolist=1'
                 . $this->buildIdOrStorageIdQueryParam()
-                . ($this->siteApp->getInput()->get('tmpl', '', 'string') != '' ? '&tmpl=' . $this->siteApp->getInput()->get('tmpl', '', 'string') : '')
-                . ($this->siteApp->getInput()->get('layout', '', 'string') != '' ? '&layout=' . $this->siteApp->getInput()->get('layout', '', 'string') : '')
+                . ($this->siteApp->getInput()->getString('tmpl', '') != '' ? '&tmpl=' . $this->siteApp->getInput()->getString('tmpl', '') : '')
+                . ($this->siteApp->getInput()->getString('layout', '') != '' ? '&layout=' . $this->siteApp->getInput()->getString('layout', '') : '')
                 . '&record_id='
                 . ($listQuery !== '' ? '&' . $listQuery : '')
                 . $previewQuery
@@ -380,8 +381,8 @@ class EditController extends BaseController
         $link = Route::_(
             'index.php?option=com_contentbuilderng&task=list.display&backtolist=1'
             . $this->buildIdOrStorageIdQueryParam()
-            . ($this->siteApp->getInput()->get('tmpl', '', 'string') != '' ? '&tmpl=' . $this->siteApp->getInput()->get('tmpl', '', 'string') : '')
-            . ($this->siteApp->getInput()->get('layout', '', 'string') != '' ? '&layout=' . $this->siteApp->getInput()->get('layout', '', 'string') : '')
+            . ($this->siteApp->getInput()->getString('tmpl', '') != '' ? '&tmpl=' . $this->siteApp->getInput()->getString('tmpl', '') : '')
+            . ($this->siteApp->getInput()->getString('layout', '') != '' ? '&layout=' . $this->siteApp->getInput()->getString('layout', '') : '')
             . '&record_id='
             . ($listQuery !== '' ? '&' . $listQuery : '')
             . $previewQuery
@@ -434,7 +435,7 @@ class EditController extends BaseController
         }
 
         $listQuery = $this->buildListQuery();
-        $link = Route::_('index.php?option=com_contentbuilderng&task=list.display&id=' . $this->siteApp->getInput()->getInt('id', 0) . ($this->siteApp->getInput()->get('tmpl', '', 'string') != '' ? '&tmpl=' . $this->siteApp->getInput()->get('tmpl', '', 'string') : '') . ($this->siteApp->getInput()->get('layout', '', 'string') != '' ? '&layout=' . $this->siteApp->getInput()->get('layout', '', 'string') : '') . ($listQuery !== '' ? '&' . $listQuery : '') . $this->buildEmbeddedListQuery() . '&Itemid=' . $this->siteApp->getInput()->getInt('Itemid', 0), false);
+        $link = Route::_('index.php?option=com_contentbuilderng&task=list.display&id=' . $this->siteApp->getInput()->getInt('id', 0) . ($this->siteApp->getInput()->getString('tmpl', '') != '' ? '&tmpl=' . $this->siteApp->getInput()->getString('tmpl', '') : '') . ($this->siteApp->getInput()->getString('layout', '') != '' ? '&layout=' . $this->siteApp->getInput()->getString('layout', '') : '') . ($listQuery !== '' ? '&' . $listQuery : '') . $this->buildEmbeddedListQuery() . '&Itemid=' . $this->siteApp->getInput()->getInt('Itemid', 0), false);
         $this->setRedirect($link, $msg, 'message');
     }
 
@@ -495,8 +496,8 @@ class EditController extends BaseController
             'index.php?option=com_contentbuilderng&task=list.display&'
             . ($isDirectStorageMode ? 'storage_id=' . $storageId : 'id=' . $this->siteApp->getInput()->getInt('id', 0))
             . ($listQuery !== '' ? '&' . $listQuery : '')
-            . ($this->siteApp->getInput()->get('tmpl', '', 'string') != '' ? '&tmpl=' . $this->siteApp->getInput()->get('tmpl', '', 'string') : '')
-            . ($this->siteApp->getInput()->get('layout', '', 'string') != '' ? '&layout=' . $this->siteApp->getInput()->get('layout', '', 'string') : '')
+            . ($this->siteApp->getInput()->getString('tmpl', '') != '' ? '&tmpl=' . $this->siteApp->getInput()->getString('tmpl', '') : '')
+            . ($this->siteApp->getInput()->getString('layout', '') != '' ? '&layout=' . $this->siteApp->getInput()->getString('layout', '') : '')
             . $previewQuery
             . $this->buildEmbeddedListQuery()
             . '&Itemid=' . $this->siteApp->getInput()->getInt('Itemid', 0),
@@ -524,7 +525,7 @@ class EditController extends BaseController
         $model->change_list_language();
         $msg = Text::_('COM_CONTENTBUILDERNG_LANGUAGE_CHANGED');
         $listQuery = $this->buildListQuery();
-        $link = Route::_('index.php?option=com_contentbuilderng&task=list.display&id=' . $this->siteApp->getInput()->getInt('id', 0) . ($listQuery !== '' ? '&' . $listQuery : '') . ($this->siteApp->getInput()->get('tmpl', '', 'string') != '' ? '&tmpl=' . $this->siteApp->getInput()->get('tmpl', '', 'string') : '') . ($this->siteApp->getInput()->get('layout', '', 'string') != '' ? '&layout=' . $this->siteApp->getInput()->get('layout', '', 'string') : '') . $this->buildEmbeddedListQuery() . '&Itemid=' . $this->siteApp->getInput()->getInt('Itemid', 0), false);
+        $link = Route::_('index.php?option=com_contentbuilderng&task=list.display&id=' . $this->siteApp->getInput()->getInt('id', 0) . ($listQuery !== '' ? '&' . $listQuery : '') . ($this->siteApp->getInput()->getString('tmpl', '') != '' ? '&tmpl=' . $this->siteApp->getInput()->getString('tmpl', '') : '') . ($this->siteApp->getInput()->getString('layout', '') != '' ? '&layout=' . $this->siteApp->getInput()->getString('layout', '') : '') . $this->buildEmbeddedListQuery() . '&Itemid=' . $this->siteApp->getInput()->getInt('Itemid', 0), false);
         $this->setRedirect($link, $msg, 'message');
     }
 
@@ -566,15 +567,15 @@ class EditController extends BaseController
         $configuredLimit = MenuParamHelper::getConfiguredListLimit($this->siteApp, (int) $this->input->getInt('id', 0));
         $explicitLimitRequest = MenuParamHelper::hasExplicitListLimitRequest($this->siteApp);
 
-        $limit = $explicitLimitRequest && isset($list['limit']) ? (int) $list['limit'] : 0;
+        $limit = $explicitLimitRequest && isset($list['limit']) ? CastHelper::toInt($list['limit']) : 0;
         if ($limit === 0) {
             $limit = $configuredLimit;
         }
         if ($limit === 0) {
-            $limit = (int) $this->siteApp->getUserState($limitKey, 0);
+            $limit = CastHelper::toInt($this->siteApp->getUserState($limitKey, 0));
         }
         if ($limit === 0) {
-            $limit = (int) $this->siteApp->get('list_limit');
+            $limit = CastHelper::toInt($this->siteApp->get('list_limit'));
         }
         if ($limit < 1) {
             $limit = 20;
@@ -585,20 +586,20 @@ class EditController extends BaseController
         } elseif ($configuredLimit > 0) {
             $start = 0;
         } else {
-            $start = (int) $this->siteApp->getUserState($startKey, 0);
+            $start = CastHelper::toInt($this->siteApp->getUserState($startKey, 0));
         }
 
-        $ordering = isset($list['ordering']) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $list['ordering']) : '';
+        $ordering = isset($list['ordering']) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', CastHelper::toString($list['ordering'])) : '';
         if ($ordering === '') {
-            $ordering = (string) $this->siteApp->getUserState($option . 'formsd_filter_order', '');
+            $ordering = CastHelper::toString($this->siteApp->getUserState($option . 'formsd_filter_order', ''));
         }
 
-        $direction = isset($list['direction']) ? strtolower((string) $list['direction']) : '';
+        $direction = isset($list['direction']) ? strtolower(CastHelper::toString($list['direction'])) : '';
         if ($direction === '') {
-            $direction = (string) $this->siteApp->getUserState($option . 'formsd_filter_order_Dir', '');
+            $direction = CastHelper::toString($this->siteApp->getUserState($option . 'formsd_filter_order_Dir', ''));
         }
         if ($ordering === '' && isset($list['fullordering'])) {
-            $parts = preg_split('/\s+/', trim((string) $list['fullordering']));
+            $parts = preg_split('/\s+/', trim(CastHelper::toString($list['fullordering'])));
             $ordering = isset($parts[0]) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $parts[0]) : '';
             $direction = isset($parts[1]) ? strtolower((string) $parts[1]) : $direction;
         }
@@ -620,7 +621,7 @@ class EditController extends BaseController
         if ($formId < 1) {
             $menu = $this->siteApp->getMenu()->getActive();
             if ($menu) {
-                $formId = (int) MenuParamHelper::getMenuParam($menu->getParams(), 'form_id', 0);
+                $formId = CastHelper::toInt(MenuParamHelper::getMenuParam($menu->getParams(), 'form_id', 0));
             }
         }
 
@@ -699,7 +700,7 @@ class EditController extends BaseController
             // 2) sinon depuis les params du menu actif
             $menu = $this->siteApp->getMenu()->getActive();
             if ($menu) {
-                $formId = (int) MenuParamHelper::getMenuParam($menu->getParams(), 'form_id', 0);
+                $formId = CastHelper::toInt(MenuParamHelper::getMenuParam($menu->getParams(), 'form_id', 0));
             }
         }
 
@@ -791,7 +792,7 @@ class EditController extends BaseController
             return false;
         }
 
-        $secret = (string) $this->siteApp->get('secret');
+        $secret = CastHelper::toString($this->siteApp->get('secret'));
         if ($secret === '') {
             return false;
         }

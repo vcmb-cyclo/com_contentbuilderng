@@ -127,8 +127,7 @@ fichiers modifiés d'une PR, ce qui empêche la dette de croître sans la résor
    imprécises sont corrigées dans `phpstan-stubs/`, pas par des exceptions.
    **Niveau 9 en cours, zone par zone** : actif partout, sauf pour les erreurs
    « mixed » des chemins listés dans `ignoreErrors` de `phpstan.neon.dist`.
-   Cette liste doit seulement raccourcir. Plugins, `Dto`, `Extension`, `Field`,
-   `Rule` (admin) et `Dispatcher` (site) sont faits.
+   Cette liste doit seulement raccourcir.
 
 4. **Ajouter un garde anti-régression de baseline — pas commencé.** En CI :
    échouer si le nombre de lignes de `phpstan-baseline.neon` augmente.

@@ -36,6 +36,16 @@ final class StatsFilterValueServiceTest extends TestCase
         );
     }
 
+    public function testFilterPartsMustBeScalar(): void
+    {
+        $service = new StatsFilterValueService();
+
+        self::assertTrue($service->hasScalarParts([]));
+        self::assertTrue($service->hasScalarParts(['field' => 'City', 'value' => 'Paris']));
+        self::assertFalse($service->hasScalarParts(['field' => 'City', 'value' => ['Paris']]));
+        self::assertFalse($service->hasScalarParts(['field' => ['City'], 'value' => 'Paris']));
+    }
+
     public function testConvertsStarToSqlWildcard(): void
     {
         $service = new StatsFilterValueService();

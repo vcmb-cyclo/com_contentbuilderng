@@ -14,6 +14,7 @@ namespace CB\Component\Contentbuilderng\Site\Helper;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Uri\Uri;
 
@@ -141,15 +142,15 @@ final class NavigationLinkHelper
         $configuredLimit = MenuParamHelper::getConfiguredListLimit($app, $formId);
         $explicitLimitRequest = MenuParamHelper::hasExplicitListLimitRequest($app);
 
-        $limit = $explicitLimitRequest && isset($list['limit']) ? (int) $list['limit'] : 0;
+        $limit = $explicitLimitRequest && isset($list['limit']) ? CastHelper::toInt($list['limit']) : 0;
         if ($limit === 0) {
             $limit = $configuredLimit;
         }
         if ($limit === 0) {
-            $limit = (int) $app->getUserState($limitKey, 0);
+            $limit = CastHelper::toInt($app->getUserState($limitKey, 0));
         }
         if ($limit === 0) {
-            $limit = (int) $app->get('list_limit');
+            $limit = CastHelper::toInt($app->get('list_limit'));
         }
         if ($limit < 1) {
             $limit = 20;
@@ -160,24 +161,24 @@ final class NavigationLinkHelper
         } elseif ($configuredLimit > 0) {
             $start = 0;
         } else {
-            $start = (int) $app->getUserState($startKey, 0);
+            $start = CastHelper::toInt($app->getUserState($startKey, 0));
         }
 
-        $ordering = isset($list['ordering']) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $list['ordering']) : '';
+        $ordering = isset($list['ordering']) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', CastHelper::toString($list['ordering'])) : '';
         if ($ordering === '') {
-            $ordering = (string) $app->getUserState('com_contentbuilderng.formsd_filter_order', '');
+            $ordering = CastHelper::toString($app->getUserState('com_contentbuilderng.formsd_filter_order', ''));
         }
         if ($ordering === '' && isset($list['fullordering'])) {
-            $parts = preg_split('/\s+/', trim((string) $list['fullordering']));
+            $parts = preg_split('/\s+/', trim(CastHelper::toString($list['fullordering'])));
             $ordering = isset($parts[0]) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $parts[0]) : '';
         }
 
-        $direction = isset($list['direction']) ? strtolower((string) $list['direction']) : '';
+        $direction = isset($list['direction']) ? strtolower(CastHelper::toString($list['direction'])) : '';
         if ($direction === '') {
-            $direction = (string) $app->getUserState('com_contentbuilderng.formsd_filter_order_Dir', '');
+            $direction = CastHelper::toString($app->getUserState('com_contentbuilderng.formsd_filter_order_Dir', ''));
         }
         if ($direction === '' && isset($list['fullordering'])) {
-            $parts = preg_split('/\s+/', trim((string) $list['fullordering']));
+            $parts = preg_split('/\s+/', trim(CastHelper::toString($list['fullordering'])));
             $direction = isset($parts[1]) ? strtolower((string) $parts[1]) : '';
         }
 
