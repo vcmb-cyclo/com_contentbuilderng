@@ -103,12 +103,35 @@ final class AboutDashboardTilesTest extends TestCase
         $titlesets = (string) \file_get_contents($root . '/admin/src/View/Titlesets/HtmlView.php');
         $titleset = (string) \file_get_contents($root . '/admin/src/View/Titleset/HtmlView.php');
 
-        foreach (['COM_CONTENTBUILDERNG_ABOUT_LIBRARIES_TITLE', 'COM_CONTENTBUILDERNG_ABOUT_SHOW_LOG', 'COM_CONTENTBUILDERNG_ABOUT_EXTENSIONS'] as $key) {
+        foreach (['COM_CONTENTBUILDERNG_ABOUT_LIBRARIES_TITLE', 'COM_CONTENTBUILDERNG_ABOUT_SHOW_LOG', 'COM_CONTENTBUILDERNG_ABOUT_TRASH_TITLE', 'COM_CONTENTBUILDERNG_ABOUT_EXTENSIONS'] as $key) {
             self::assertStringContainsString("'" . $key . "'", $about);
         }
 
-        self::assertStringContainsString("['libraries', 'log', 'extensions']", $about);
+        self::assertStringContainsString("['libraries', 'log', 'trash', 'extensions']", $about);
         self::assertStringContainsString("Text::_('COM_CONTENTBUILDERNG_ABOUT') . ' › ' . Text::_('COM_CONTENTBUILDERNG_TITLESETS_TITLE')", $titlesets);
         self::assertStringContainsString("Text::_('COM_CONTENTBUILDERNG_ABOUT') . ' › ' . Text::_(\$isProvided", $titleset);
+    }
+
+    public function testTrashTileListsTrashedGeneratedArticlesForAdministratorsOnly(): void
+    {
+        $tools = $this->read('admin/tmpl/about/tools.php');
+        $view = $this->read('admin/src/View/About/HtmlView.php');
+        $service = $this->read('admin/src/Service/TrashInventoryService.php');
+        $template = $this->read('admin/tmpl/about/trash.php');
+
+        // The tile sits among the administrator tiles and opens the trash layout.
+        self::assertStringContainsString("'id' => 'cb-tools-trash'", $tools);
+        self::assertStringContainsString('view=about&layout=trash', $tools);
+        self::assertStringContainsString('$this->trashedTotal', $tools);
+        // The view loads the inventory for administrators and refuses the layout to others.
+        self::assertStringContainsString("authorise('core.admin', 'com_contentbuilderng')", $view);
+        self::assertStringContainsString('TrashInventoryService', $view);
+        self::assertStringContainsString("throw new \\RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403)", $view);
+        // The inventory joins the generated articles on the trashed state of Joomla, read-only.
+        self::assertStringContainsString('#__contentbuilderng_articles', $service);
+        self::assertStringContainsString('TRASHED = -2', $service);
+        self::assertStringNotContainsString('->delete(', $service);
+        self::assertStringNotContainsString('->update(', $service);
+        self::assertStringContainsString('filter[published]=-2', $template);
     }
 }
