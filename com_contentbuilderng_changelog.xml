@@ -3,6 +3,35 @@
     <changelog>
         <element>com_contentbuilderng</element>
         <type>component</type>
+        <version>6.1.23</version>
+        <security>
+            <item>CVE-2026-158930 — XLSX exports now require list access and export permission for the requested view. Exports cannot use another view’s permissions.</item>
+            <item>CVE-2026-158931 — Direct storage access now requires a signed administrative preview. An active menu item or home page can no longer switch the preview to a different view.</item>
+            <item>CVE-2026-158963 — Visitor-supplied preview flags can no longer override view permissions or ownership and publication restrictions in embedded content.</item>
+            <item>CVE-2026-158964 — API filter lists now return only the current user’s values when a view is restricted to that user’s records.</item>
+            <item>API filter lists also respect the published-only setting for ContentBuilder and BreezingForms records.</item>
+            <item>Opening lists, exports, details or edit forms through help pages now enforces the same view permissions. Ordinary lists no longer expose excluded fields through embedded display options.</item>
+            <item>New storage wizard views initially grant frontend access only to component administrators and Super Users.</item>
+            <item>Thank you to Yuji Takada of MEGA WAVE INC. for responsibly reporting these issues and carefully retesting the fixes with both ContentBuilder and BreezingForms data.</item>
+        </security>
+        <fix>
+            <item>Save and Apply work again for new and existing records in writable storage previews.</item>
+            <item>Record owners can see their images in articles when access is limited to their own records.</item>
+            <item>XLSX downloads use the correct Excel file type and avoid PHP warnings when closing output buffers.</item>
+            <item>CSV imports preserve existing quoting and escaping rules without PHP 8.4 deprecation notices.</item>
+            <item>CBStats help sections no longer overlap when scrolling.</item>
+        </fix>
+        <change>
+            <item>The storage wizard opens the configured view without creating a menu item and explains where to check permissions if access is denied.</item>
+        </change>
+        <note>
+            <item>Replace older wizard menu items that open a storage directly with menu items pointing to the corresponding ContentBuilder NG view.</item>
+            <item>Existing permissions are preserved. Review frontend access on views created by older wizards, especially for guests.</item>
+        </note>
+    </changelog>
+    <changelog>
+        <element>com_contentbuilderng</element>
+        <type>component</type>
         <version>6.1.23-RC6</version>
         <security>
             <item>API filter lists now respect the published-only setting for both ContentBuilder and BreezingForms records, including views limited to a user’s own records.</item>

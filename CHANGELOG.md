@@ -1,5 +1,35 @@
 # Changelog
 
+## 6.1.23 — 2026-12-29
+
+### Security
+
+- CVE-2026-158930 — XLSX exports now require list access and export permission for the requested view. Exports cannot use another view’s permissions.
+- CVE-2026-158931 — Direct storage access now requires a signed administrative preview. An active menu item or home page can no longer switch the preview to a different view.
+- CVE-2026-158963 — Visitor-supplied preview flags can no longer override view permissions or ownership and publication restrictions in embedded content.
+- CVE-2026-158964 — API filter lists now return only the current user’s values when a view is restricted to that user’s records.
+- API filter lists also respect the published-only setting for ContentBuilder and BreezingForms records.
+- Opening lists, exports, details or edit forms through help pages now enforces the same view permissions. Ordinary lists no longer expose excluded fields through embedded display options.
+- New storage wizard views initially grant frontend access only to component administrators and Super Users.
+- Thank you to Yuji Takada of MEGA WAVE INC. for responsibly reporting these issues and carefully retesting the fixes with both ContentBuilder and BreezingForms data.
+
+### Fixed
+
+- Save and Apply work again for new and existing records in writable storage previews.
+- Record owners can see their images in articles when access is limited to their own records.
+- XLSX downloads use the correct Excel file type and avoid PHP warnings when closing output buffers.
+- CSV imports preserve existing quoting and escaping rules without PHP 8.4 deprecation notices.
+- CBStats help sections no longer overlap when scrolling.
+
+### Changed
+
+- The storage wizard opens the configured view without creating a menu item and explains where to check permissions if access is denied.
+
+### Upgrade notes
+
+- Replace older wizard menu items that open a storage directly with menu items pointing to the corresponding ContentBuilder NG view.
+- Existing permissions are preserved. Review frontend access on views created by older wizards, especially for guests.
+
 ## 6.1.23-RC6 — 2026-12-28
 
 ### Security
