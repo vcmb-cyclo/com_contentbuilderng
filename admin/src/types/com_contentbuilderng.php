@@ -14,7 +14,7 @@ namespace CB\Component\Contentbuilderng\Administrator\types;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
-use Joomla\Utilities\ArrayHelper;
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Date\Date;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
@@ -27,10 +27,10 @@ use CB\Component\Contentbuilderng\Administrator\Helper\StorageSystemFieldHelper;
 
 class contentbuilderng_com_contentbuilderng
 {
-    /** @var mixed */
+    /** @var \stdClass|null */
     public $properties = null;
-    /** @var mixed */
-    public $elements = null;
+    /** @var list<array<string, float|int|string|null>> */
+    public $elements = [];
     /** @var mixed */
     public $view_elements = null;
     /** @var int */
@@ -39,7 +39,7 @@ class contentbuilderng_com_contentbuilderng
     private $bytable = false;
     /** @var array<string, bool>|null */
     private ?array $sourceColumns = null;
-    /** @var list<mixed>|null */
+    /** @var list<array<string, float|int|string|null>>|null */
     private ?array $sortableElements = null;
     /** @var bool */
     public $exists = false;
@@ -61,11 +61,11 @@ class contentbuilderng_com_contentbuilderng
     function __construct($id, $published = true)
     {
         $db = RuntimeContextHelper::getDatabase();
-        $this->form_id = intval($id);
+        $this->form_id = CastHelper::toInt($id);
         $query = $db->getQuery(true)
             ->select('*')
             ->from($db->quoteName('#__contentbuilderng_storages'))
-            ->where($db->quoteName('id') . ' = ' . (int) $id)
+            ->where($db->quoteName('id') . ' = ' . CastHelper::toInt($id))
             ->order($db->quoteName('ordering'));
         if ($published) {
             $query->where($db->quoteName('published') . ' = 1');
@@ -74,16 +74,16 @@ class contentbuilderng_com_contentbuilderng
         $this->properties = $db->loadObject();
         if ($this->properties instanceof \stdClass) {
             $this->exists = true;
-            $this->bytable = (int) $this->properties->bytable > 0 ? '' : '#__';
+            $this->bytable = (int) $this->property('bytable') > 0 ? '' : '#__';
 
             $query = $db->getQuery(true)
                 ->select('*')
                 ->from($db->quoteName('#__contentbuilderng_storage_fields'))
-                ->where($db->quoteName('storage_id') . ' = ' . (int) $id)
+                ->where($db->quoteName('storage_id') . ' = ' . CastHelper::toInt($id))
                 ->where('COALESCE(' . $db->quoteName('published') . ', 1) = 1')
                 ->order($db->quoteName('ordering'));
             $db->setQuery($query);
-            $this->elements = $db->loadAssocList();
+            $this->elements = array_values($db->loadAssocList() ?: []);
         }
     }
 
@@ -94,7 +94,7 @@ class contentbuilderng_com_contentbuilderng
             return;
 
         $db = RuntimeContextHelper::getDatabase();
-        $rawTableName = $this->bytable . $this->properties->name;
+        $rawTableName = $this->bytable . $this->property('name');
 
         // Une table externe (ex. Joomla #__user_profiles) peut ne pas avoir
         // de colonne "id" du tout : rien à synchroniser dans ce cas plutôt
@@ -109,7 +109,7 @@ class contentbuilderng_com_contentbuilderng
             ->select($db->quoteName('cr.record_id'))
             ->from($db->quoteName('#__contentbuilderng_records', 'cr'))
             ->where($db->quoteName('cr.type') . ' = ' . $db->quote('com_contentbuilderng'))
-            ->where($db->quoteName('cr.reference_id') . ' = ' . (int) $this->properties->id)
+            ->where($db->quoteName('cr.reference_id') . ' = ' . (int) $this->property('id'))
             ->where($db->quoteName('cr.record_id') . ' = ' . $db->quoteName('r.id'));
         $query = $db->getQuery(true)
             ->select($db->quoteName('r.id'))
@@ -131,7 +131,7 @@ class contentbuilderng_com_contentbuilderng
                 $rows[] = "(" . implode(",", [
                     $db->quote("com_contentbuilderng"),
                     (int) $reference_id,
-                    (int) $this->properties->id,
+                    (int) $this->property('id'),
                 ]) . ")";
             }
 
@@ -155,7 +155,7 @@ class contentbuilderng_com_contentbuilderng
         $query = $db->getQuery(true)
             ->select([$db->quoteName('name'), $db->quoteName('bytable')])
             ->from($db->quoteName('#__contentbuilderng_storages'))
-            ->where($db->quoteName('id') . ' = ' . (int) $form_id);
+            ->where($db->quoteName('id') . ' = ' . CastHelper::toInt($form_id));
         $db->setQuery($query);
         $res = $db->loadAssoc();
         if (is_array($res)) {
@@ -173,9 +173,14 @@ class contentbuilderng_com_contentbuilderng
             // une colonne "id" (forms, contentbuilderng_records...) — MySQL
             // considère alors "id" non qualifié comme ambigu.
             return 'SELECT COUNT(' . $db->quoteName($tableName) . '.' . $db->quoteName('id') . ') FROM ' . $db->quoteName($tableName)
-                . ' WHERE ' . $db->quoteName($tableName) . '.' . $db->quoteName('user_id') . ' = ' . (int) $user_id;
+                . ' WHERE ' . $db->quoteName($tableName) . '.' . $db->quoteName('user_id') . ' = ' . CastHelper::toInt($user_id);
         }
         return '';
+    }
+
+    private function property(string $name): string
+    {
+        return $this->properties instanceof \stdClass ? CastHelper::toString($this->properties->{$name} ?? '') : '';
     }
 
     /**
@@ -195,8 +200,8 @@ class contentbuilderng_com_contentbuilderng
         $fieldQuery = $db->getQuery(true)
             ->select($db->quoteName('name'))
             ->from($db->quoteName('#__contentbuilderng_storage_fields'))
-            ->where($db->quoteName('id') . ' = ' . (int) $element_id)
-            ->where($db->quoteName('storage_id') . ' = ' . (int) $this->properties->id)
+            ->where($db->quoteName('id') . ' = ' . CastHelper::toInt($element_id))
+            ->where($db->quoteName('storage_id') . ' = ' . (int) $this->property('id'))
             ->where('COALESCE(' . $db->quoteName('published') . ', 1) = 1')
             ->order($db->quoteName('ordering'));
         $db->setQuery($fieldQuery);
@@ -206,15 +211,15 @@ class contentbuilderng_com_contentbuilderng
             $whereFieldQuery = $db->getQuery(true)
                 ->select($db->quoteName('name'))
                 ->from($db->quoteName('#__contentbuilderng_storage_fields'))
-                ->where($db->quoteName('id') . ' = ' . (int) $where_field)
-                ->where($db->quoteName('storage_id') . ' = ' . (int) $this->properties->id)
+                ->where($db->quoteName('id') . ' = ' . CastHelper::toInt($where_field))
+                ->where($db->quoteName('storage_id') . ' = ' . (int) $this->property('id'))
                 ->where('COALESCE(' . $db->quoteName('published') . ', 1) = 1')
                 ->order($db->quoteName('ordering'));
             $db->setQuery($whereFieldQuery);
             $whereName = (string) $db->loadResult();
         }
         if ($name) {
-            $tableName = $db->quoteName($this->bytable . $this->properties->name);
+            $tableName = $db->quoteName($this->bytable . $this->property('name'));
             $fieldName = $db->quoteName((string) $name);
             $query = $db->getQuery(true)
                 ->select('DISTINCT ' . $fieldName)
@@ -230,12 +235,12 @@ class contentbuilderng_com_contentbuilderng
                     ->select($db->quoteName('record_id'))
                     ->from($db->quoteName('#__contentbuilderng_records'))
                     ->where($db->quoteName('type') . ' = ' . $db->quote('com_contentbuilderng'))
-                    ->where($db->quoteName('reference_id') . ' = ' . (int) $this->properties->id)
+                    ->where($db->quoteName('reference_id') . ' = ' . (int) $this->property('id'))
                     ->where($db->quoteName('published') . ' = 1');
                 $query->where($db->quoteName('id') . ' IN (' . $published . ')');
             }
             if ($whereName !== '') {
-                $query->where($db->quoteName($whereName) . ' = ' . $db->quote((string) $where));
+                $query->where($db->quoteName($whereName) . ' = ' . $db->quote(CastHelper::toString($where)));
             }
 
             $db->setQuery($query);
@@ -251,7 +256,7 @@ class contentbuilderng_com_contentbuilderng
         $query = $db->getQuery(true)
             ->select('*')
             ->from($db->quoteName('#__contentbuilderng_storage_fields'))
-            ->where($db->quoteName('storage_id') . ' = ' . (int) $this->properties->id)
+            ->where($db->quoteName('storage_id') . ' = ' . (int) $this->property('id'))
             ->where('COALESCE(' . $db->quoteName('published') . ', 1) = 1')
             ->order($db->quoteName('ordering'));
         $db->setQuery($query);
@@ -265,7 +270,7 @@ class contentbuilderng_com_contentbuilderng
         return $elements;
     }
 
-    /** @return array<mixed> */
+    /** @return list<array<string, float|int|string|null>> */
     private function getSortableElements(): array
     {
         if ($this->sortableElements !== null) {
@@ -276,7 +281,7 @@ class contentbuilderng_com_contentbuilderng
         $query = $db->getQuery(true)
             ->select('*')
             ->from($db->quoteName('#__contentbuilderng_storage_fields'))
-            ->where($db->quoteName('storage_id') . ' = ' . (int) $this->properties->id)
+            ->where($db->quoteName('storage_id') . ' = ' . (int) $this->property('id'))
             ->order($db->quoteName('ordering'));
         $db->setQuery($query);
         $rows = $db->loadAssocList() ?: [];
@@ -300,7 +305,7 @@ class contentbuilderng_com_contentbuilderng
     public function getReferenceId()
     {
         if ($this->properties) {
-            return $this->properties->id;
+            return $this->property('id');
         }
         return 0;
     }
@@ -309,7 +314,7 @@ class contentbuilderng_com_contentbuilderng
     public function getTitle()
     {
         if ($this->properties) {
-            return $this->properties->title . ' (' . $this->properties->name . ')';
+            return $this->property('title') . ' (' . $this->property('name') . ')';
         }
         return '';
     }
@@ -326,8 +331,8 @@ class contentbuilderng_com_contentbuilderng
             ->select($db->quoteName(['metakey', 'metadesc', 'author', 'robots', 'rights', 'xreference', 'edited', 'last_update']))
             ->from($db->quoteName('#__contentbuilderng_records'))
             ->where($db->quoteName('type') . ' = ' . $db->quote('com_contentbuilderng'))
-            ->where($db->quoteName('reference_id') . ' = ' . $db->quote($this->properties->id))
-            ->where($db->quoteName('record_id') . ' = ' . $db->quote($record_id));
+            ->where($db->quoteName('reference_id') . ' = ' . $db->quote($this->property('id')))
+            ->where($db->quoteName('record_id') . ' = ' . $db->quote(CastHelper::toString($record_id)));
         $db->setQuery($query);
         $metadata = $db->loadObject();
 
@@ -353,8 +358,8 @@ class contentbuilderng_com_contentbuilderng
         try {
             $recordQuery = $db->getQuery(true)
                 ->select('*')
-                ->from($db->quoteName($this->bytable . $this->properties->name))
-                ->where($db->quoteName('id') . ' = ' . (int) $record_id);
+                ->from($db->quoteName($this->bytable . $this->property('name')))
+                ->where($db->quoteName('id') . ' = ' . CastHelper::toInt($record_id));
             $db->setQuery($recordQuery);
             $obj = $db->loadObject();
         } catch (\Exception $e) {
@@ -401,7 +406,7 @@ class contentbuilderng_com_contentbuilderng
         $own_only = -1,
         $show_all_languages = false
     ) {
-        if ((int) $record_id === 0) {
+        if (CastHelper::toInt($record_id) === 0) {
             $out = [];
             $i = 0;
             foreach ($this->elements as $element) {
@@ -437,18 +442,18 @@ class contentbuilderng_com_contentbuilderng
                 joined_records.rating_count As colRatingCount,
                 joined_records.rating_sum As colRatingSum
             From
-                " . $this->bytable . $this->properties->name . " As r
+                " . $this->bytable . $this->property('name') . " As r
                 Left Join #__contentbuilderng_records As joined_records On ( joined_records.`type` = 'com_contentbuilderng' And joined_records.record_id = r.id And joined_records.reference_id = " . $recordReference . " ) 
                 
             Where
-                r.id = " . $db->quote(intval($record_id)) . " And
+                r.id = " . $db->quote(CastHelper::toInt($record_id)) . " And
                 joined_records.`type` = 'com_contentbuilderng'
                 " . (!$show_all_languages ? " And ( joined_records.sef = " . $db->quote(RuntimeContextHelper::getApplication()->getInput()->getCmd('lang', '')) . " Or joined_records.sef = '' Or joined_records.sef is Null ) " : '') . "
                 " . ($show_all_languages ? " And ( joined_records.id is Null Or joined_records.id Is Not Null ) " : '') . "
-                " . (intval($own_only) > -1 ? ' And r.user_id=' . intval($own_only) . ' ' : '') . "
+                " . (CastHelper::toInt($own_only) > -1 ? ' And r.user_id=' . CastHelper::toInt($own_only) . ' ' : '') . "
                 " . ($published_only ? " And joined_records.published = 1 " : '') . "
             And
-                " . $recordReference . " = " . (int) $this->properties->id . "
+                " . $recordReference . " = " . (int) $this->property('id') . "
         ");
 
         $out = array();
@@ -478,29 +483,29 @@ class contentbuilderng_com_contentbuilderng
     }
 
     /**
-     * @param mixed $act_as_registration
-     * @param mixed $article_category_filter
+     * @param array<mixed> $act_as_registration
+     * @param int $article_category_filter
      * @param mixed $calculateTotal
-     * @param mixed $filter
-     * @param mixed $force_filter
-     * @param mixed $form
-     * @param array<mixed> $ids
-     * @param mixed $init_order_by
-     * @param mixed $init_order_by2
-     * @param mixed $init_order_by3
-     * @param mixed $lang_code
-     * @param mixed $limit
-     * @param mixed $limitstart
-     * @param mixed $order
-     * @param mixed $order_Dir
-     * @param mixed $order_types
-     * @param mixed $own_only
-     * @param mixed $published
+     * @param string $filter
+     * @param array<int|string, array<string>> $force_filter
+     * @param \stdClass|null $form
+     * @param array<float|int|string|null> $ids
+     * @param int|string $init_order_by
+     * @param int|string $init_order_by2
+     * @param int|string $init_order_by3
+     * @param string|null $lang_code
+     * @param int $limit
+     * @param int $limitstart
+     * @param string $order
+     * @param string $order_Dir
+     * @param array<string, float|int|string|null> $order_types
+     * @param int $own_only
+     * @param int $published
      * @param mixed $published_only
-     * @param mixed $record_id
-     * @param mixed $searchable_elements
+     * @param int|string $record_id
+     * @param array<int|string> $searchable_elements
      * @param mixed $show_all_languages
-     * @param mixed $state
+     * @param int $state
      * @return array<\stdClass>
      */
     public function getListRecords(
@@ -533,6 +538,8 @@ class contentbuilderng_com_contentbuilderng
             return array();
         }
 
+        $ids = array_map(CastHelper::toString(...), $ids);
+
         $db = RuntimeContextHelper::getDatabase();
 
         $selectors = '';
@@ -545,12 +552,16 @@ class contentbuilderng_com_contentbuilderng
             if (!in_array($element['id'], $ids)) {
                 $bottom .= "r.`" . $element['name'] . "` As `col" . $element['id'] . "`,";
             }
-            $names[$element['id']] = $element['name'];
+            $names[(string) $element['id']] = $element['name'];
         }
 
         // we want the visible ids on top, so they will be shown as supposed, as the list view will filter out the hidden ones
         foreach ($ids as $id) {
             if (!isset($act_as_registration[$id])) {
+                if (!isset($names[$id])) {
+                    continue;
+                }
+
                 $selectors .= "r.`" . $names[$id] . "` As `col" . $id . "`,";
             } else {
                 switch ($act_as_registration[$id]) {
@@ -592,10 +603,10 @@ class contentbuilderng_com_contentbuilderng
                         $limited_count = count($limited);
                         $limited_count = $limited_count > 10 ? 10 : $limited_count;
                         for ($x = 0; $x < $limited_count; $x++) {
-                            $search .= " Or (Replace(`col" . intval($searchable_element) . "`,' ','') Like  " . $db->quote('%' . str_replace(' ', '', $limited[$x]) . '%') . ") ";
+                            $search .= " Or (Replace(`col" . CastHelper::toInt($searchable_element) . "`,' ','') Like  " . $db->quote('%' . str_replace(' ', '', $limited[$x]) . '%') . ") ";
                         }
                     } else {
-                        $search .= " Or (Replace(`col" . intval($searchable_element) . "`,' ','') Like " . $db->quote('%' . str_replace(' ', '', $filter) . '%') . ") ";
+                        $search .= " Or (Replace(`col" . CastHelper::toInt($searchable_element) . "`,' ','') Like " . $db->quote('%' . str_replace(' ', '', $filter) . '%') . ") ";
                     }
                 }
             }
@@ -620,12 +631,12 @@ class contentbuilderng_com_contentbuilderng
                         case 'number':
                             if (count($ex) == 2) {
                                 if (trim($ex[0])) {
-                                    $search .= '(Convert(Trim(`col' . intval($filter_record_id) . '`),  Decimal) >= ' . $db->quote(trim($ex[0])) . ' And Convert(Trim(`col' . intval($filter_record_id) . '`), Decimal) <= ' . $db->quote(trim($ex[1])) . ')';
+                                    $search .= '(Convert(Trim(`col' . CastHelper::toInt($filter_record_id) . '`),  Decimal) >= ' . $db->quote(trim($ex[0])) . ' And Convert(Trim(`col' . CastHelper::toInt($filter_record_id) . '`), Decimal) <= ' . $db->quote(trim($ex[1])) . ')';
                                 } else {
-                                    $search .= '(Convert(Trim(`col' . intval($filter_record_id) . '`), Decimal) <= ' . $db->quote(trim($ex[1])) . ')';
+                                    $search .= '(Convert(Trim(`col' . CastHelper::toInt($filter_record_id) . '`), Decimal) <= ' . $db->quote(trim($ex[1])) . ')';
                                 }
                             } else if (count($ex) > 0) {
-                                $search .= '(Convert(Trim(`col' . intval($filter_record_id) . '`),  Decimal) >= ' . $db->quote(trim($ex[0])) . ' )';
+                                $search .= '(Convert(Trim(`col' . CastHelper::toInt($filter_record_id) . '`),  Decimal) >= ' . $db->quote(trim($ex[0])) . ' )';
 
                             }
                             break;
@@ -633,22 +644,22 @@ class contentbuilderng_com_contentbuilderng
                             if (count($ex) == 2) {
 
                                 //if(trim($ex[0])){
-                                //    $search .= '(Convert(Trim(`col'.intval($filter_record_id).'`),  Datetime) >= ' . $db->quote(trim($ex[0])) . ' And Convert(Trim(`col'.intval($filter_record_id).'`), Datetime) <= ' . $db->quote(trim($ex[1])) . ')'; 
+                                //    $search .= '(Convert(Trim(`col'.CastHelper::toInt($filter_record_id).'`),  Datetime) >= ' . $db->quote(trim($ex[0])) . ' And Convert(Trim(`col'.CastHelper::toInt($filter_record_id).'`), Datetime) <= ' . $db->quote(trim($ex[1])) . ')'; 
                                 //}else{
-                                //    $search .= '(Convert(Trim(`col'.intval($filter_record_id).'`), Datetime) <= ' . $db->quote(trim($ex[1])) . ')'; 
+                                //    $search .= '(Convert(Trim(`col'.CastHelper::toInt($filter_record_id).'`), Datetime) <= ' . $db->quote(trim($ex[1])) . ')'; 
                                 //}
 
                                 if (trim($ex[0])) {
                                     if ($db->quote(trim($ex[1])) == "''") {
-                                        $search .= '(Convert(Trim(`col' . intval($filter_record_id) . '`), Datetime) >= ' . $db->quote(trim($ex[0])) . ')';
+                                        $search .= '(Convert(Trim(`col' . CastHelper::toInt($filter_record_id) . '`), Datetime) >= ' . $db->quote(trim($ex[0])) . ')';
                                     } else {
-                                        $search .= '(Convert(Trim(`col' . intval($filter_record_id) . '`), Datetime) >= ' . $db->quote(trim($ex[0])) . ' And Convert(Trim(`col' . intval($filter_record_id) . '`), Datetime) <= ' . $db->quote(trim($ex[1])) . ')';
+                                        $search .= '(Convert(Trim(`col' . CastHelper::toInt($filter_record_id) . '`), Datetime) >= ' . $db->quote(trim($ex[0])) . ' And Convert(Trim(`col' . CastHelper::toInt($filter_record_id) . '`), Datetime) <= ' . $db->quote(trim($ex[1])) . ')';
                                     }
                                 } else {
-                                    $search .= '(Convert(Trim(`col' . intval($filter_record_id) . '`), Datetime) <= ' . $db->quote(trim($ex[1])) . ')';
+                                    $search .= '(Convert(Trim(`col' . CastHelper::toInt($filter_record_id) . '`), Datetime) <= ' . $db->quote(trim($ex[1])) . ')';
                                 }
                             } else if (count($ex) > 0) {
-                                $search .= '(Convert(Trim(`col' . intval($filter_record_id) . '`),  Datetime) >= ' . $db->quote(trim($ex[0])) . ' )';
+                                $search .= '(Convert(Trim(`col' . CastHelper::toInt($filter_record_id) . '`),  Datetime) >= ' . $db->quote(trim($ex[0])) . ' )';
 
                             }
                             break;
@@ -660,7 +671,7 @@ class contentbuilderng_com_contentbuilderng
                     $size = count($ex);
                     $i = 0;
                     foreach ($ex as $groupval) {
-                        $search .= ' ( Trim(`col' . intval($filter_record_id) . '`) Like ' . $db->quote('%' . trim($groupval) . '%') . ' ) ';
+                        $search .= ' ( Trim(`col' . CastHelper::toInt($filter_record_id) . '`) Like ' . $db->quote('%' . trim($groupval) . '%') . ' ) ';
                         if ($i + 1 < $size) {
                             $search .= ' Or ';
                         }
@@ -671,7 +682,7 @@ class contentbuilderng_com_contentbuilderng
                     $i = 0;
                     foreach ($terms as $term) {
                         $pattern = str_replace('*', '%', trim($term));
-                        $search .= 'Trim(`col' . intval($filter_record_id) . '`) Like ' . $db->quote($pattern);
+                        $search .= 'Trim(`col' . CastHelper::toInt($filter_record_id) . '`) Like ' . $db->quote($pattern);
                         if ($i + 1 < $cnt) {
                             $search .= ' Or ';
                         }
@@ -692,7 +703,7 @@ class contentbuilderng_com_contentbuilderng
         $multiOrderClause = "";
         $multiOrderKeys = $order === "" ? [] : explode('|', $order);
         if (count($multiOrderKeys) > 1) {
-            $multiOrderDirections = $order_Dir === "" ? [] : explode('|', strtolower((string) $order_Dir));
+            $multiOrderDirections = $order_Dir === "" ? [] : explode('|', strtolower(CastHelper::toString($order_Dir)));
             $multiOrderParts = [];
             foreach ($multiOrderKeys as $index => $multiOrderKey) {
                 if (!isset($order_types[$multiOrderKey]) && !in_array($multiOrderKey, ['colRecord', 'colState', 'colPublished', 'colLanguage', 'colRating', 'colArticleId', 'colAuthor', 'colLastModification'], true)) {
@@ -800,7 +811,7 @@ class contentbuilderng_com_contentbuilderng
         $fromClause = "
             From
                 (
-                    " . $this->bytable . $this->properties->name . " As r,
+                    " . $this->bytable . $this->property('name') . " As r,
                     #__contentbuilderng_records As joined_records
                 )
                 Left Join (
@@ -809,7 +820,7 @@ class contentbuilderng_com_contentbuilderng
                     #__content As content
                 ) On (
                     joined_articles.`type` = 'com_contentbuilderng' And
-                    joined_articles.reference_id = " . $this->properties->id . " And
+                    joined_articles.reference_id = " . $this->property('id') . " And
                     joined_records.reference_id = joined_articles.reference_id And
                     joined_records.record_id = joined_articles.record_id And
                     joined_records.`type` = joined_articles.`type` And
@@ -824,25 +835,25 @@ class contentbuilderng_com_contentbuilderng
                     r.user_id = joined_users.id
                 )' : '') . "
                 Left Join #__contentbuilderng_list_records As list On (
-                    list.form_id = " . (int) $this->properties->id . " And
+                    list.form_id = " . (int) $this->property('id') . " And
                     list.record_id = r.id
                 )
                 Left Join #__contentbuilderng_list_states As list_states On (
                     list_states.id = list.state_id
                 )
             Where
-                " . (intval($published) == 0 ? "(joined_records.published Is Null Or joined_records.published = 0) And" : "") . "
-                " . (intval($published) == 1 ? "joined_records.published = 1 And" : "") . "
-                " . ($record_id ? ' r.id = ' . $db->quote($record_id) . ' And ' : '') . "
-                " . ($article_category_filter > -1 ? ' content.catid = ' . intval($article_category_filter) . ' And ' : '') . "
+                " . (CastHelper::toInt($published) == 0 ? "(joined_records.published Is Null Or joined_records.published = 0) And" : "") . "
+                " . (CastHelper::toInt($published) == 1 ? "joined_records.published = 1 And" : "") . "
+                " . ($record_id ? ' r.id = ' . $db->quote(CastHelper::toString($record_id)) . ' And ' : '') . "
+                " . ($article_category_filter > -1 ? ' content.catid = ' . CastHelper::toInt($article_category_filter) . ' And ' : '') . "
                 joined_records.reference_id = " . $recordReference . " And
                 joined_records.record_id = r.id And
                 joined_records.`type` = 'com_contentbuilderng'
                 " . (!$show_all_languages ? " And ( joined_records.sef = " . $db->quote(RuntimeContextHelper::getApplication()->getInput()->getCmd('lang', '')) . " Or joined_records.sef = '' Or joined_records.sef is Null ) " : '') . "
                 " . ($show_all_languages ? " And ( joined_records.id is Null Or joined_records.id Is Not Null ) " : '') . "
                 " . ($lang_code !== null ? " And joined_records.lang_code = " . $db->quote($lang_code) : '') . "
-                " . (intval($own_only) > -1 ? ' And r.user_id=' . intval($own_only) . ' ' : '') . "
-                " . (intval($state) > 0 ? " And list.state_id = " . intval($state) : "") . "
+                " . (CastHelper::toInt($own_only) > -1 ? ' And r.user_id=' . CastHelper::toInt($own_only) . ' ' : '') . "
+                " . (CastHelper::toInt($state) > 0 ? " And list.state_id = " . CastHelper::toInt($state) : "") . "
                 " . ($published_only ? " And joined_records.published = 1 " : '') . "
             Group By r.id $search
         ";
@@ -893,7 +904,7 @@ class contentbuilderng_com_contentbuilderng
 
         foreach ((array) $return as $record) {
             foreach ((array) $this->elements as $element) {
-                $column = 'col' . (int) ($element['id'] ?? 0);
+                $column = 'col' . CastHelper::toInt($element['id'] ?? 0);
 
                 if ($column !== 'col0' && property_exists($record, $column)) {
                     $record->$column = self::decodeStoredDisplayValue($record->$column);
@@ -915,8 +926,8 @@ class contentbuilderng_com_contentbuilderng
 
     private function getRecordReferenceExpression(): string
     {
-        return (int) ($this->properties->bytable ?? 0) > 0
-            ? (string) (int) $this->properties->id
+        return (int) $this->property('bytable') > 0
+            ? (string) (int) $this->property('id')
             : 'r.storage_id';
     }
 
@@ -940,7 +951,7 @@ class contentbuilderng_com_contentbuilderng
         $elements = array();
         if ($this->elements) {
             foreach ($this->elements as $element) {
-                $elements[$element['id']] = $element['title'] . ' (' . $element['name'] . ')';
+                $elements[(string) $element['id']] = $element['title'] . ' (' . $element['name'] . ')';
             }
         }
         return $elements;
@@ -952,7 +963,7 @@ class contentbuilderng_com_contentbuilderng
         $elements = array();
         if ($this->elements) {
             foreach ($this->elements as $element) {
-                $elements[$element['id']] = $element['name'];
+                $elements[(string) $element['id']] = (string) $element['name'];
             }
         }
         return $elements;
@@ -964,7 +975,7 @@ class contentbuilderng_com_contentbuilderng
         $elements = array();
         if ($this->elements) {
             foreach ($this->elements as $element) {
-                $elements[$element['id']] = $element['title'];
+                $elements[(string) $element['id']] = (string) $element['title'];
             }
         }
         return $elements;
@@ -986,9 +997,7 @@ class contentbuilderng_com_contentbuilderng
                 continue;
             }
 
-            $types[(string) $element['id']] = StorageColumnTypeHelper::editableElementType(
-                $element['sql_type'] ?? null
-            );
+            $types[CastHelper::toString($element['id'])] = StorageColumnTypeHelper::editableElementType(isset($element['sql_type']) ? (string) $element['sql_type'] : null);
         }
 
         return $types;
@@ -1004,9 +1013,9 @@ class contentbuilderng_com_contentbuilderng
         foreach ((array) $this->elements as $element) {
             if (
                 empty($element['is_group'])
-                && StorageColumnTypeHelper::normalize($element['sql_type'] ?? null) === 'varchar'
+                && StorageColumnTypeHelper::normalize(isset($element['sql_type']) ? (string) $element['sql_type'] : null) === 'varchar'
             ) {
-                $sizes[(string) $element['id']] = StorageColumnTypeHelper::normalizeSize(
+                $sizes[CastHelper::toString($element['id'])] = StorageColumnTypeHelper::normalizeSize(
                     'varchar',
                     $element['field_size'] ?? null
                 ) ?? 255;
@@ -1031,9 +1040,9 @@ class contentbuilderng_com_contentbuilderng
         foreach ((array) $this->elements as $element) {
             if (
                 !empty($element['required'])
-                && !StorageSystemFieldHelper::isSystemFieldName((string) ($element['name'] ?? ''))
+                && !StorageSystemFieldHelper::isSystemFieldName(CastHelper::toString($element['name'] ?? ''))
             ) {
-                $ids[] = (string) $element['id'];
+                $ids[] = CastHelper::toString($element['id']);
             }
         }
 
@@ -1050,9 +1059,9 @@ class contentbuilderng_com_contentbuilderng
         foreach ((array) $this->elements as $element) {
             if (
                 empty($element['is_group'])
-                && StorageColumnTypeHelper::normalize($element['sql_type'] ?? null) === 'int'
+                && StorageColumnTypeHelper::normalize(isset($element['sql_type']) ? (string) $element['sql_type'] : null) === 'int'
             ) {
-                $ids[] = (string) $element['id'];
+                $ids[] = CastHelper::toString($element['id']);
             }
         }
 
@@ -1069,9 +1078,9 @@ class contentbuilderng_com_contentbuilderng
         foreach ((array) $this->elements as $element) {
             if (
                 empty($element['is_group'])
-                && StorageColumnTypeHelper::normalize($element['sql_type'] ?? null) === 'decimal'
+                && StorageColumnTypeHelper::normalize(isset($element['sql_type']) ? (string) $element['sql_type'] : null) === 'decimal'
             ) {
-                $ids[] = (string) $element['id'];
+                $ids[] = CastHelper::toString($element['id']);
             }
         }
 
@@ -1088,9 +1097,9 @@ class contentbuilderng_com_contentbuilderng
         foreach ((array) $this->elements as $element) {
             if (
                 empty($element['is_group'])
-                && StorageColumnTypeHelper::normalize($element['sql_type'] ?? null) === 'boolean'
+                && StorageColumnTypeHelper::normalize(isset($element['sql_type']) ? (string) $element['sql_type'] : null) === 'boolean'
             ) {
-                $ids[] = (string) $element['id'];
+                $ids[] = CastHelper::toString($element['id']);
             }
         }
 
@@ -1109,9 +1118,9 @@ class contentbuilderng_com_contentbuilderng
                 continue;
             }
 
-            $sqlType = StorageColumnTypeHelper::normalize($element['sql_type'] ?? null);
+            $sqlType = StorageColumnTypeHelper::normalize(isset($element['sql_type']) ? (string) $element['sql_type'] : null);
             if (in_array($sqlType, ['date', 'datetime'], true)) {
-                $types[(string) $element['id']] = $sqlType;
+                $types[CastHelper::toString($element['id'])] = $sqlType;
             }
         }
 
@@ -1121,7 +1130,7 @@ class contentbuilderng_com_contentbuilderng
     /** @return string|null */
     public function getPageTitle()
     {
-        return $this->properties->title;
+        return $this->property('title');
     }
 
     /** @return array<string> */
@@ -1156,7 +1165,7 @@ class contentbuilderng_com_contentbuilderng
         $query = $db->getQuery(true)
             ->select($db->quoteName('is_group'))
             ->from($db->quoteName('#__contentbuilderng_storage_fields'))
-            ->where($db->quoteName('id') . ' = ' . (int) $element_id);
+            ->where($db->quoteName('id') . ' = ' . CastHelper::toInt($element_id));
         $db->setQuery($query);
         $result = $db->loadResult();
 
@@ -1178,7 +1187,7 @@ class contentbuilderng_com_contentbuilderng
         $query = $db->getQuery(true)
             ->select($db->quoteName('group_definition'))
             ->from($db->quoteName('#__contentbuilderng_storage_fields'))
-            ->where($db->quoteName('id') . ' = ' . (int) $element_id);
+            ->where($db->quoteName('id') . ' = ' . CastHelper::toInt($element_id));
         $db->setQuery($query);
         $result = $db->loadResult();
         if ($result) {
@@ -1210,7 +1219,7 @@ class contentbuilderng_com_contentbuilderng
     /** @param mixed $result */
     public static function execPhp($result): string
     {
-        return PhpTemplateHelper::evaluate((string) $result);
+        return PhpTemplateHelper::evaluate(CastHelper::toString($result));
     }
 
     /**
@@ -1222,15 +1231,15 @@ class contentbuilderng_com_contentbuilderng
      */
     public function saveRecordUserData($record_id, $user_id, $fullname, $username)
     {
-        if (intval($user_id) <= 0) {
+        if (CastHelper::toInt($user_id) <= 0) {
             return;
         }
         $db = RuntimeContextHelper::getDatabase();
         $query = $db->getQuery(true)
-            ->update($db->quoteName($this->bytable . $this->properties->name))
-            ->set($db->quoteName('user_id') . ' = ' . (int) $user_id)
-            ->set($db->quoteName('created_by') . ' = ' . $db->quote($fullname))
-            ->where($db->quoteName('id') . ' = ' . $db->quote($record_id));
+            ->update($db->quoteName($this->bytable . $this->property('name')))
+            ->set($db->quoteName('user_id') . ' = ' . CastHelper::toInt($user_id))
+            ->set($db->quoteName('created_by') . ' = ' . $db->quote(CastHelper::toString($fullname)))
+            ->where($db->quoteName('id') . ' = ' . $db->quote(CastHelper::toString($record_id)));
         $db->setQuery($query);
         $db->execute();
     }
@@ -1243,9 +1252,9 @@ class contentbuilderng_com_contentbuilderng
     {
         $db = RuntimeContextHelper::getDatabase();
         $query = $db->getQuery(true)
-            ->delete($db->quoteName($this->bytable . $this->properties->name))
+            ->delete($db->quoteName($this->bytable . $this->property('name')))
             ->where($db->quoteName('user_id') . ' = 0')
-            ->where($db->quoteName('id') . ' = ' . $db->quote($record_id));
+            ->where($db->quoteName('id') . ' = ' . $db->quote(CastHelper::toString($record_id)));
         $db->setQuery($query);
         $db->execute();
     }
@@ -1257,7 +1266,7 @@ class contentbuilderng_com_contentbuilderng
      */
     public function saveRecord($record_id, array $cleaned_values)
     {
-        $record_id = intval($record_id);
+        $record_id = CastHelper::toInt($record_id);
         $db = RuntimeContextHelper::getDatabase();
         $insert_id = 0;
         $identity = RuntimeContextHelper::getApplication()->getIdentity();
@@ -1268,9 +1277,9 @@ class contentbuilderng_com_contentbuilderng
         $sqlTypeById = array();
 
         foreach ($this->elements as $element) {
-            if (isset($cleaned_values[$element['id']])) {
-                $names[$element['id']] = array('name' => $element['name'], 'value' => '');
-                $sqlTypeById[$element['id']] = StorageColumnTypeHelper::normalize($element['sql_type'] ?? null);
+            if (isset($cleaned_values[(string) $element['id']])) {
+                $names[(string) $element['id']] = array('name' => $element['name'], 'value' => '');
+                $sqlTypeById[(string) $element['id']] = StorageColumnTypeHelper::normalize(isset($element['sql_type']) ? (string) $element['sql_type'] : null);
             }
         }
 
@@ -1311,10 +1320,10 @@ class contentbuilderng_com_contentbuilderng
             if (!$isGroup) {
 
                 if (is_array($value)) {
-                    $value = implode(', ', $value);
+                    $value = implode(', ', array_map(CastHelper::toString(...), $value));
                 }
 
-                $outVal = $value;
+                $outVal = CastHelper::toString($value);
 
             } else {
 
@@ -1348,13 +1357,13 @@ class contentbuilderng_com_contentbuilderng
                 }
 
                 if (!is_array($value)) {
-                    $ex = explode($options->seperator, $value);
+                    $ex = explode($options->seperator, CastHelper::toString($value));
                     $value = array();
                     foreach ($ex as $content) {
                         $value[] = trim($content);
                     }
                 }
-                $value = array_values(array_filter(array_map(static fn($v) => trim((string) $v), (array) $value), static fn($v) => $v !== '' && $v !== 'cbGroupMark'));
+                $value = array_values(array_filter(array_map(static fn($v) => trim(CastHelper::toString($v)), (array) $value), static fn($v) => $v !== '' && $v !== 'cbGroupMark'));
 
                 $groupdef = $this->getGroupDefinition($id);
 
@@ -1380,7 +1389,7 @@ class contentbuilderng_com_contentbuilderng
 
         if (!$record_id) {
 
-            $tableName = (string) ($this->bytable . $this->properties->name);
+            $tableName = (string) ($this->bytable . $this->property('name'));
             $userIdValue = (string) $user_id;
             $userFullNameValue = (string) $user_full_name;
             $nowValue = (string) $now;
@@ -1396,7 +1405,7 @@ class contentbuilderng_com_contentbuilderng
             $bindValues = [];
             $i = 0;
             foreach ($names as $id => $keys) {
-                $columns[] = (string) ($keys['name'] ?? '');
+                $columns[] = CastHelper::toString($keys['name'] ?? '');
                 $placeholders[] = ':fieldValue' . $i;
                 $fieldValue = (string) $keys['value'];
                 $isEmptyTypedValue = $fieldValue === ''
@@ -1410,11 +1419,11 @@ class contentbuilderng_com_contentbuilderng
                 ->values(implode(', ', $placeholders));
             $db->setQuery($query);
             $db->execute();
-            $record_id = $db->insertid();
+            $record_id = CastHelper::toInt($db->insertid());
 
         } else {
 
-            $tableName = (string) ($this->bytable . $this->properties->name);
+            $tableName = (string) ($this->bytable . $this->property('name'));
             $userIdValue = (string) $user_id;
             $userFullNameValue = (string) $user_full_name;
             $nowValue = (string) $now;
@@ -1438,7 +1447,7 @@ class contentbuilderng_com_contentbuilderng
                 $isEmptyTypedValue = $fieldValue === ''
                     && in_array($sqlTypeById[$id] ?? '', ['date', 'datetime', 'int', 'decimal', 'boolean'], true);
                 $bindValues[$i] = $isEmptyTypedValue ? null : $fieldValue;
-                $query->set($db->quoteName((string) ($keys['name'] ?? '')) . ' = :fieldValue' . $i);
+                $query->set($db->quoteName(CastHelper::toString($keys['name'] ?? '')) . ' = :fieldValue' . $i);
                 $query->bind(':fieldValue' . $i, $bindValues[$i], $isEmptyTypedValue ? ParameterType::NULL : ParameterType::STRING);
                 $i++;
             }
@@ -1460,11 +1469,11 @@ class contentbuilderng_com_contentbuilderng
     function delete($items, $form_id, ?int $restrictToUserId = null)
     {
         $db = RuntimeContextHelper::getDatabase();
-        ArrayHelper::toInteger($items);
-        if (!$this->properties instanceof \stdClass || trim((string) ($this->properties->name ?? '')) === '') {
+        $items = is_array($items) ? array_values(array_map(CastHelper::toInt(...), $items)) : [];
+        if (!$this->properties instanceof \stdClass || trim($this->property('name')) === '') {
             throw new \RuntimeException('Storage source is not available for delete action.');
         }
-        $tableName = trim((string) ($this->bytable . $this->properties->name));
+        $tableName = trim((string) ($this->bytable . $this->property('name')));
         if ($tableName === '') {
             throw new \RuntimeException('Storage table name is empty for delete action.');
         }
@@ -1486,7 +1495,7 @@ class contentbuilderng_com_contentbuilderng
                 ->where($db->quoteName('id') . ' IN (' . implode(',', $items) . ')')
                 ->where($db->quoteName('user_id') . ' = ' . (int) $restrictToUserId);
             $db->setQuery($ownedQuery);
-            $items = array_map('intval', (array) $db->loadColumn());
+            $items = array_map(CastHelper::toInt(...), (array) $db->loadColumn());
         }
 
         if (count($items)) {
@@ -1494,7 +1503,7 @@ class contentbuilderng_com_contentbuilderng
                 ->select($db->quoteName('reference_id'))
                 ->from($db->quoteName('#__contentbuilderng_elements'))
                 ->where($db->quoteName('type') . ' = ' . $db->quote('upload'))
-                ->where($db->quoteName('form_id') . ' = ' . (int) $form_id);
+                ->where($db->quoteName('form_id') . ' = ' . CastHelper::toInt($form_id));
             $db->setQuery($refsQuery);
             $refs = $db->loadColumn();
 
@@ -1554,16 +1563,16 @@ class contentbuilderng_com_contentbuilderng
      */
     function isOwner($user_id, $record_id)
     {
-        if ((int) $user_id <= 0 || !$this->hasSourceColumn('user_id')) {
+        if (CastHelper::toInt($user_id) <= 0 || !$this->hasSourceColumn('user_id')) {
             return false;
         }
 
         $db = RuntimeContextHelper::getDatabase();
         $query = $db->getQuery(true)
             ->select($db->quoteName('id'))
-            ->from($db->quoteName($this->bytable . $this->properties->name))
-            ->where($db->quoteName('id') . ' = ' . (int) $record_id)
-            ->where($db->quoteName('user_id') . ' = ' . (int) $user_id);
+            ->from($db->quoteName($this->bytable . $this->property('name')))
+            ->where($db->quoteName('id') . ' = ' . CastHelper::toInt($record_id))
+            ->where($db->quoteName('user_id') . ' = ' . CastHelper::toInt($user_id));
         $db->setQuery($query);
         return $db->loadResult() !== null ? true : false;
     }
@@ -1575,7 +1584,7 @@ class contentbuilderng_com_contentbuilderng
             return $this->sourceColumns;
         }
 
-        $tableName = trim((string) ($this->bytable . ($this->properties->name ?? '')));
+        $tableName = trim((string) ($this->bytable . $this->property('name')));
         if ($tableName === '') {
             $this->sourceColumns = [];
             return $this->sourceColumns;

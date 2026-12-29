@@ -142,7 +142,7 @@ class DetailsController extends BaseController
             }
 
             /** @var list<\stdClass> $rec */
-            $rec = $form->getListRecords($ids, '', array(), 0, 1, '', array(), 'desc', 0, false, (int) ($this->siteApp->getIdentity()->id ?? 0), 0, -1, -1, -1, -1, array(), true, null, [], null, false);
+            $rec = $form->getListRecords($ids, '', array(), 0, 1, '', array(), 'desc', 0, false, (int) ($this->siteApp->getIdentity()->id ?? 0), 0, -1, -1, -1, -1, array(), true, null, [], null, -1);
 
             if (count($rec) > 0) {
                 $rec = $rec[0];

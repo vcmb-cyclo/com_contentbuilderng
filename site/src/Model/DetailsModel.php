@@ -479,7 +479,7 @@ class DetailsModel extends ListModel
                             null,
                             [],
                             null,
-                            false
+                            -1
                         );
 
                         if (count($rec) > 0) {
@@ -855,7 +855,7 @@ class DetailsModel extends ListModel
             null,
             [],
             null,
-            false
+            -1
         );
 
         return is_array($matches) && count($matches) > 0;

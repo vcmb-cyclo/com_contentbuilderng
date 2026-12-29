@@ -30,14 +30,6 @@ parameters:
     # deployed Joomla install, not in the repository layout.
     ignoreErrors:
         - '#^Path in (require|include)(_once)?\(\) ".*" is not a file or it does not exist\.$#'
-        # Level 9 is rolled out zone by zone: every error it adds is about "mixed".
-        # Remove a path from this list once its zone is clean, never add one.
-        -
-            message: '#\bmixed\b#'
-            paths:
-                - admin/src/Service/ConfigImportService.php
-                - admin/src/Service/DatatableService.php
-                - admin/src/types
     # Tolerate baseline entries that no longer match: the analysed Joomla core
     # (local install vs CI docker image) may differ slightly in version.
     reportUnmatchedIgnoredErrors: false
