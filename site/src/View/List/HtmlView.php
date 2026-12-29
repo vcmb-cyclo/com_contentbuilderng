@@ -16,6 +16,7 @@ namespace CB\Component\Contentbuilderng\Site\View\List;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\PackedDataHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use Joomla\CMS\Application\SiteApplication;
@@ -184,6 +185,7 @@ class HtmlView extends BaseHtmlView
         $this->embedded_list_errors = [];
 
         // Get data from the model
+        /** @var \stdClass $subject */
         $subject = $this->get('Data');
         $embeddedTitle = EmbeddedListFieldFilterService::isEmbeddedRequest($app->getInput()->getCmd('cblist_embed', ''))
             ? trim((string) $app->getInput()->getString('cblist_title', ''))
@@ -201,8 +203,8 @@ class HtmlView extends BaseHtmlView
                 continue;
             }
 
-            $parameter = (string) ($validationError['parameter'] ?? '');
-            $value = (string) ($validationError['value'] ?? '');
+            $parameter = CastHelper::toString($validationError['parameter'] ?? '');
+            $value = CastHelper::toString($validationError['value'] ?? '');
             if ($parameter === 'sort') {
                 $this->embedded_list_errors[] = Text::sprintf(
                     'COM_CONTENTBUILDERNG_CBLIST_UNKNOWN_SORT_FIELD',
@@ -216,8 +218,8 @@ class HtmlView extends BaseHtmlView
         $this->preview_list_access_configured = !empty($subject->direct_storage_mode);
         if (!$this->preview_list_access_configured) {
             $config = PackedDataHelper::decodePackedData((string) ($subject->config ?? ''), [], true);
-            $permissionsFe = is_array($config) ? (array) ($config['permissions_fe'] ?? []) : [];
-            $guestGroupId = (int) $app->get('guest_usergroup', 9);
+            $permissionsFe = is_array($config) ? array_filter((array) ($config['permissions_fe'] ?? []), 'is_array') : [];
+            $guestGroupId = CastHelper::toInt($app->get('guest_usergroup', 9));
             $this->preview_list_access_configured = !empty($permissionsFe[1]['listaccess'])
                 || ($guestGroupId > 0 && !empty($permissionsFe[$guestGroupId]['listaccess']));
         }
@@ -262,24 +264,25 @@ class HtmlView extends BaseHtmlView
         $pagination = $model->getPagination();
         $total = $this->get('Total');
 
-        $state = $this->get('state');
-        $lists['order_Dir'] = $state?->get('formsd_filter_order_Dir');
-        $lists['order'] = $state?->get('formsd_filter_order');
-        $lists['filter'] = $state?->get('formsd_filter');
-        $lists['filter_state'] = $state?->get('formsd_filter_state');
-        $lists['filter_publish'] = $state?->get('formsd_filter_publish');
-        $lists['filter_language'] = $state?->get('formsd_filter_language');
+        /** @var \Joomla\CMS\MVC\Model\State $state */
+        $state = $model->getState();
+        $lists['order_Dir'] = $state->get('formsd_filter_order_Dir');
+        $lists['order'] = $state->get('formsd_filter_order');
+        $lists['filter'] = $state->get('formsd_filter');
+        $lists['filter_state'] = $state->get('formsd_filter_state');
+        $lists['filter_publish'] = $state->get('formsd_filter_publish');
+        $lists['filter_language'] = $state->get('formsd_filter_language');
         $lists['liststart'] = (int) $pagination->limitstart;
 
         $dispatcher = $app->getDispatcher();
         $eventResult = $dispatcher->dispatch('onListViewCss', new \Joomla\CMS\Event\GenericEvent('onListViewCss', ['theme' => $themePlugin]));
-        $results = $eventResult->getArgument('result') ?: [];
+        $results = array_map(CastHelper::toString(...), (array) $eventResult->getArgument('result'));
 
         $theme_css = implode('', $results);
         $this->theme_css = $theme_css;
 
         $eventResult = $dispatcher->dispatch('onListViewJavascript', new \Joomla\CMS\Event\GenericEvent('onListViewJavascript', ['theme' => $themePlugin]));
-        $results = $eventResult->getArgument('result') ?: [];
+        $results = array_map(CastHelper::toString(...), (array) $eventResult->getArgument('result'));
 
         $theme_js = implode('', $results);
         $this->theme_js = $theme_js;
@@ -374,9 +377,11 @@ class HtmlView extends BaseHtmlView
             return;
         }
 
+        /** @var array<int|string> $visibleColumns */
         $visibleColumns = is_array($subject->visible_cols ?? null) ? $subject->visible_cols : [];
         $labels = is_array($subject->labels ?? null) ? $subject->labels : [];
         $form = $subject->form ?? null;
+        /** @var array<int|string, string> $names */
         $names = is_object($form) && method_exists($form, 'getElementNames')
             ? (array) $form->getElementNames()
             : [];
@@ -414,13 +419,13 @@ class HtmlView extends BaseHtmlView
         $subject->labels = [];
         foreach ($filteredColumns as $referenceId) {
             if (isset($allowedReferences[(string) $referenceId])) {
-                $subject->labels[$referenceId] = (string) ($labels[$referenceId] ?? $referenceId);
+                $subject->labels[$referenceId] = CastHelper::toString($labels[$referenceId] ?? $referenceId);
             }
         }
         $subject->linkable_elements = array_values(
             array_filter(
                 is_array($subject->linkable_elements ?? null) ? $subject->linkable_elements : [],
-                static fn(int|string $referenceId): bool => isset($allowedReferences[(string) $referenceId])
+                static fn(mixed $referenceId): bool => isset($allowedReferences[CastHelper::toString($referenceId)])
             )
         );
     }

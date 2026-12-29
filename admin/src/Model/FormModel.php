@@ -860,7 +860,7 @@ class FormModel extends AdminModel
                 } else {
                     $data->type_name = '';
                 }
-                $data->title = trim($data->form->getPageTitle());
+                $data->title = trim((string) $data->form->getPageTitle());
 
                 // En charge de la sauvegarde de la partie Element
                 if (is_object($data->form)) {

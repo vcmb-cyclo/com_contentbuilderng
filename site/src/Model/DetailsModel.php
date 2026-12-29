@@ -16,6 +16,7 @@ namespace CB\Component\Contentbuilderng\Site\Model;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Language\Text;
@@ -37,7 +38,7 @@ use CB\Component\Contentbuilderng\Site\Helper\PublishedRecordVisibilityHelper;
 use CB\Component\Contentbuilderng\Site\Service\MenuDataFilterService;
 class DetailsModel extends ListModel
 {
-    /** @var mixed */
+    /** @var int */
     protected $_id;
     /** @var mixed */
     protected $_data;
@@ -56,7 +57,7 @@ class DetailsModel extends ListModel
     private readonly TemplateRenderService $templateRenderService;
     private readonly RuntimeUtilityService $runtimeUtilityService;
     private readonly ListSupportService $listSupportService;
-    /** @var mixed */
+    /** @var int|string */
     private $_record_id = 0;
 
     /** @var bool */
@@ -80,7 +81,7 @@ class DetailsModel extends ListModel
     /** @var mixed */
     private $_latest = false;
 
-    /** @var mixed */
+    /** @var string */
     private $_page_title = '';
 
     private SiteApplication $app;
@@ -138,7 +139,7 @@ class DetailsModel extends ListModel
                     );
                 }
                 if ($item->getParams()->get('page_title', null) !== null) {
-                    $this->_page_title = $item->getParams()->get('page_title', null);
+                    $this->_page_title = CastHelper::toString($item->getParams()->get('page_title', null));
                 }
             }
         }
@@ -487,7 +488,7 @@ class DetailsModel extends ListModel
 
                             $data->record_id = $rec->colRecord;
                             $app->getInput()->set('record_id', $data->record_id);
-                            $this->_record_id = $data->record_id;
+                            $this->_record_id = $rec->colRecord;
                         } else {
                             $app->getInput()->set('cbIsNew', 1);
                             (PermissionService::createFromRuntimeContext())->setPermissions($app->getInput()->getInt('id', 0), 0, $this->frontend ? '_fe' : '');
@@ -609,9 +610,9 @@ class DetailsModel extends ListModel
                                             $val2 = $ex2[1];
                                         }
                                         if (strtolower(trim($ex[1])) == 'date') {
-                                            $val = HTMLHelper::_('date', $ex2[0], Text::_('DATE_FORMAT_LC5'));
+                                            $val = CastHelper::toString(HTMLHelper::_('date', $ex2[0], Text::_('DATE_FORMAT_LC5')));
                                             if (isset($ex2[1])) {
-                                                $val2 = HTMLHelper::_('date', $ex2[1], Text::_('DATE_FORMAT_LC5'));
+                                                $val2 = CastHelper::toString(HTMLHelper::_('date', $ex2[1], Text::_('DATE_FORMAT_LC5')));
                                             }
                                         }
                                         if (count($ex2) == 2) {
@@ -621,7 +622,7 @@ class DetailsModel extends ListModel
                                         }
                                         if ($out) {
                                             $this->recordFilters[$order_key] = $ex;
-                                            $ordered_extra_title .= ' &raquo; ' . htmlspecialchars($data->labels[$order_key], ENT_QUOTES, 'UTF-8') . ': ' . htmlspecialchars($out, ENT_QUOTES, 'UTF-8');
+                                            $ordered_extra_title .= ' &raquo; ' . htmlspecialchars(CastHelper::toString($data->labels[$order_key]), ENT_QUOTES, 'UTF-8') . ': ' . htmlspecialchars($out, ENT_QUOTES, 'UTF-8');
                                         }
                                     }
                                 } elseif ($is_match) {
@@ -641,11 +642,11 @@ class DetailsModel extends ListModel
                                         }
                                         if ($out) {
                                             $this->recordFilters[$order_key] = $ex;
-                                            $ordered_extra_title .= ' &raquo; ' . htmlspecialchars($data->labels[$order_key], ENT_QUOTES, 'UTF-8') . ': ' . htmlspecialchars($out, ENT_QUOTES, 'UTF-8');
+                                            $ordered_extra_title .= ' &raquo; ' . htmlspecialchars(CastHelper::toString($data->labels[$order_key]), ENT_QUOTES, 'UTF-8') . ': ' . htmlspecialchars($out, ENT_QUOTES, 'UTF-8');
                                         }
                                     }
                                 } else {
-                                    $ordered_extra_title .= ' &raquo; ' . htmlspecialchars($data->labels[$order_key], ENT_QUOTES, 'UTF-8') . ': ' . htmlspecialchars(implode(', ', $this->recordFilters[$order_key]), ENT_QUOTES, 'UTF-8');
+                                    $ordered_extra_title .= ' &raquo; ' . htmlspecialchars(CastHelper::toString($data->labels[$order_key]), ENT_QUOTES, 'UTF-8') . ': ' . htmlspecialchars(implode(', ', $this->recordFilters[$order_key]), ENT_QUOTES, 'UTF-8');
                                 }
                             }
                         }
@@ -743,15 +744,15 @@ class DetailsModel extends ListModel
         $configuredLimit = MenuParamHelper::getConfiguredListLimit($app, (int) $app->getInput()->getInt('id', 0));
         $explicitLimitRequest = MenuParamHelper::hasExplicitListLimitRequest($app);
 
-        $limit = $explicitLimitRequest && isset($list['limit']) ? (int) $list['limit'] : 0;
+        $limit = $explicitLimitRequest && isset($list['limit']) ? CastHelper::toInt($list['limit']) : 0;
         if ($limit === 0) {
             $limit = $configuredLimit;
         }
         if ($limit === 0) {
-            $limit = (int) $app->getUserState($limitKey, 0);
+            $limit = CastHelper::toInt($app->getUserState($limitKey, 0));
         }
         if ($limit === 0) {
-            $limit = (int) $app->get('list_limit');
+            $limit = CastHelper::toInt($app->get('list_limit'));
         }
         if ($limit < 1) {
             $limit = 20;
@@ -762,13 +763,13 @@ class DetailsModel extends ListModel
         } elseif ($configuredLimit > 0) {
             $start = 0;
         } else {
-            $start = (int) $app->getUserState($startKey, 0);
+            $start = CastHelper::toInt($app->getUserState($startKey, 0));
         }
 
-        $ordering = isset($list['ordering']) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $list['ordering']) : (string) $app->getUserState($option . 'formsd_filter_order', '');
-        $direction = isset($list['direction']) ? strtolower((string) $list['direction']) : (string) $app->getUserState($option . 'formsd_filter_order_Dir', '');
+        $ordering = isset($list['ordering']) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', CastHelper::toString($list['ordering'])) : CastHelper::toString($app->getUserState($option . 'formsd_filter_order', ''));
+        $direction = isset($list['direction']) ? strtolower(CastHelper::toString($list['direction'])) : CastHelper::toString($app->getUserState($option . 'formsd_filter_order_Dir', ''));
         if ($ordering === '' && isset($list['fullordering'])) {
-            $parts = preg_split('/\s+/', trim((string) $list['fullordering']));
+            $parts = preg_split('/\s+/', trim(CastHelper::toString($list['fullordering'])));
             $ordering = isset($parts[0]) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $parts[0]) : '';
             $direction = isset($parts[1]) ? strtolower((string) $parts[1]) : $direction;
         }
@@ -797,7 +798,7 @@ class DetailsModel extends ListModel
         if ($formId < 1 && $app->isClient('site')) {
             $menu = $app->getMenu()->getActive();
             if ($menu) {
-                $formId = (int) MenuParamHelper::getMenuParam($menu->getParams(), 'form_id', 0);
+                $formId = CastHelper::toInt(MenuParamHelper::getMenuParam($menu->getParams(), 'form_id', 0));
             }
         }
 

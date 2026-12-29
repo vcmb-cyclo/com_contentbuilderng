@@ -863,7 +863,7 @@ class TemplateRenderService
      * @param bool $quietSkip
      * @param array<mixed> $record
      * @param mixed $recordId
-     * @return mixed
+     * @return string
      */
     public function getTemplate($contentbuilderngFormId, $recordId, array $record, array $elementsAllowed, $quietSkip = false)
     {
@@ -1089,7 +1089,7 @@ class TemplateRenderService
      * @param bool $isAdmin
      * @param array<mixed> $record
      * @param mixed $recordId
-     * @return mixed
+     * @return string
      */
     public function getEmailTemplate($contentbuilderngFormId, $recordId, array $record, array $elementsAllowed, $isAdmin)
     {

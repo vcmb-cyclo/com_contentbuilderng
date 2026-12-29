@@ -16,6 +16,7 @@ namespace CB\Component\Contentbuilderng\Site\Model;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Application\CMSApplicationInterface;
@@ -82,10 +83,10 @@ class ListModel extends BaseListModel
     /** @var mixed */
     private $_page_class = '';
 
-    /** @var mixed */
+    /** @var string */
     private $_page_title = '';
 
-    /** @var mixed */
+    /** @var string */
     private $_page_heading = '';
 
     private AdministratorApplication|SiteApplication $app;
@@ -134,7 +135,7 @@ class ListModel extends BaseListModel
             $item = $menu->getActive();
 
             if ($item) {
-                $id = (int) MenuParamHelper::getMenuParam($item->getParams(), 'form_id', 0);
+                $id = CastHelper::toInt(MenuParamHelper::getMenuParam($item->getParams(), 'form_id', 0));
             }
         }
 
@@ -146,9 +147,9 @@ class ListModel extends BaseListModel
         }
 
         $list = (array) $app->getInput()->get('list', [], 'array');
-        $listOrdering = isset($list['ordering']) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $list['ordering']) : '';
-        $listDirection = isset($list['direction']) ? strtolower((string) $list['direction']) : '';
-        $listFullordering = isset($list['fullordering']) ? trim((string) $list['fullordering']) : '';
+        $listOrdering = isset($list['ordering']) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', CastHelper::toString($list['ordering'])) : '';
+        $listDirection = isset($list['direction']) ? strtolower(CastHelper::toString($list['direction'])) : '';
+        $listFullordering = isset($list['fullordering']) ? trim(CastHelper::toString($list['fullordering'])) : '';
 
         // Joomla native fullordering takes precedence when present.
         if ($listFullordering !== '' && $listOrdering === '') {
@@ -157,7 +158,7 @@ class ListModel extends BaseListModel
             $listDirection = isset($parts[1]) ? strtolower((string) $parts[1]) : $listDirection;
         }
 
-        $previousScreenKey = (string) $app->getSession()->get($option . 'formsd_screen', '');
+        $previousScreenKey = CastHelper::toString($app->getSession()->get($option . 'formsd_screen', ''));
         $currentScreenKey = $this->getCurrentListScreenKey();
         $screenSwitched = $previousScreenKey !== '' && $previousScreenKey !== $currentScreenKey;
         $filterLanguageStateKey = $this->getScopedListStateKey('filter_language');
@@ -170,8 +171,8 @@ class ListModel extends BaseListModel
         }
 
         if (!$screenSwitched) {
-            $filter_order     = (string) $app->getUserState($option . 'formsd_filter_order', '');
-            $filter_order_Dir = (string) $app->getUserState($option . 'formsd_filter_order_Dir', '');
+            $filter_order     = CastHelper::toString($app->getUserState($option . 'formsd_filter_order', ''));
+            $filter_order_Dir = CastHelper::toString($app->getUserState($option . 'formsd_filter_order_Dir', ''));
             $filter           = $app->getUserStateFromRequest($option . 'formsd_filter', 'filter', '', 'string');
             $filter_state     = $app->getUserStateFromRequest($option . 'formsd_filter_state', 'list_state_filter', 0, 'int');
             $filter_publish   = $app->getUserStateFromRequest($option . 'formsd_filter_publish', 'list_publish_filter', -1, 'int');
@@ -179,7 +180,7 @@ class ListModel extends BaseListModel
         } else {
             $filter_order     = $listOrdering;
             $filter_order_Dir = $listDirection;
-            $filter           = $app->getInput()->get('filter', '', 'string');
+            $filter           = $app->getInput()->getString('filter', '');
             $filter_state     = $app->getInput()->getInt('list_state_filter', 0);
             $filter_publish   = $app->getInput()->getInt('list_publish_filter', -1);
             $filter_language  = $app->getInput()->getCmd('list_language_filter', '');
@@ -188,7 +189,7 @@ class ListModel extends BaseListModel
         // Keep language filter state per FE screen (form/layout/menu item).
         // This avoids leaking language selection between different list screens.
         if ($app->getInput()->get('list_language_filter', null) === null) {
-            $filter_language = (string) $app->getUserState($filterLanguageStateKey, (string) $filter_language);
+            $filter_language = CastHelper::toString($app->getUserState($filterLanguageStateKey, CastHelper::toString($filter_language)));
         }
 
         // Joomla 6 native list state takes precedence when present.
@@ -203,11 +204,11 @@ class ListModel extends BaseListModel
 
         // Keep list state keys aligned when switching views/forms.
         // Without this, a previous form filter can be restored on pagination.
-        $app->setUserState($option . 'formsd_filter', (string) $filter);
-        $app->setUserState($option . 'formsd_filter_state', (int) $filter_state);
-        $app->setUserState($option . 'formsd_filter_publish', (int) $filter_publish);
-        $app->setUserState($option . 'formsd_filter_language', (string) $filter_language);
-        $app->setUserState($filterLanguageStateKey, (string) $filter_language);
+        $app->setUserState($option . 'formsd_filter', CastHelper::toString($filter));
+        $app->setUserState($option . 'formsd_filter_state', CastHelper::toInt($filter_state));
+        $app->setUserState($option . 'formsd_filter_publish', CastHelper::toInt($filter_publish));
+        $app->setUserState($option . 'formsd_filter_language', CastHelper::toString($filter_language));
+        $app->setUserState($filterLanguageStateKey, CastHelper::toString($filter_language));
         $app->setUserState($option . 'formsd_filter_order', (string) $filter_order);
         $app->setUserState($option . 'formsd_filter_order_Dir', (string) $filter_order_Dir);
 
@@ -238,10 +239,10 @@ class ListModel extends BaseListModel
                     $this->_show_page_heading ? 1 : 0
                 );
                 if ($item->getParams()->get('page_title', null) !== null) {
-                    $this->_page_title = $item->getParams()->get('page_title', null);
+                    $this->_page_title = CastHelper::toString($item->getParams()->get('page_title', null));
                 }
                 if ($item->getParams()->get('page_heading', null) !== null) {
-                    $this->_page_heading = $item->getParams()->get('page_heading', null);
+                    $this->_page_heading = CastHelper::toString($item->getParams()->get('page_heading', null));
                 }
                 if ($item->getParams()->get('pageclass_sfx', null) !== null) {
                     $this->_page_class = $item->getParams()->get('pageclass_sfx', null);
@@ -366,7 +367,7 @@ class ListModel extends BaseListModel
         }
 
         $this->_total = min((int) $this->_total, $limit);
-        $remaining = max(0, $limit - (int) $this->getState('list.start'));
+        $remaining = max(0, $limit - CastHelper::toInt($this->getState('list.start')));
 
         return array_slice($items, 0, $remaining);
     }
@@ -388,7 +389,7 @@ class ListModel extends BaseListModel
         if ($formId < 1 && $app->isClient('site')) {
             $menu = $app->getMenu()->getActive();
             if ($menu) {
-                $formId = (int) MenuParamHelper::getMenuParam($menu->getParams(), 'form_id', 0);
+                $formId = CastHelper::toInt(MenuParamHelper::getMenuParam($menu->getParams(), 'form_id', 0));
             }
         }
 
@@ -582,21 +583,21 @@ class ListModel extends BaseListModel
         ];
 
         $list = (array) $app->getInput()->get('list', [], 'array');
-        $ordering = isset($list['ordering']) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $list['ordering']) : '';
-        $direction = isset($list['direction']) ? strtolower((string) $list['direction']) : '';
+        $ordering = isset($list['ordering']) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', CastHelper::toString($list['ordering'])) : '';
+        $direction = isset($list['direction']) ? strtolower(CastHelper::toString($list['direction'])) : '';
         if ($ordering === '' && isset($list['fullordering'])) {
-            $parts = preg_split('/\s+/', trim((string) $list['fullordering']));
+            $parts = preg_split('/\s+/', trim(CastHelper::toString($list['fullordering'])));
             $ordering = isset($parts[0]) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $parts[0]) : '';
             $direction = isset($parts[1]) ? strtolower((string) $parts[1]) : $direction;
         }
         if ($ordering === '') {
-            $ordering = (string) $this->getState('formsd_filter_order');
+            $ordering = CastHelper::toString($this->getState('formsd_filter_order'));
         } else {
             $app->setUserState($option . 'formsd_filter_order', $ordering);
         }
         if ($direction === '') {
             $direction = $this->getState('formsd_filter_order_Dir')
-                ? (string) $this->getState('formsd_filter_order_Dir')
+                ? CastHelper::toString($this->getState('formsd_filter_order_Dir'))
                 : 'asc';
         } else {
             $app->setUserState($option . 'formsd_filter_order_Dir', $direction);
@@ -825,21 +826,26 @@ class ListModel extends BaseListModel
                         // renew on request
                         if ($app->getInput()->getBool('contentbuilderng_filter_signal', false)) {
 
-                            if ($app->getInput()->get('cbListFilterKeywords', '', 'string')) {
-                                $this->setState('formsd_filter', $app->getInput()->get('cbListFilterKeywords', '', 'string'));
+                            if ($app->getInput()->getString('cbListFilterKeywords', '')) {
+                                $this->setState('formsd_filter', $app->getInput()->getString('cbListFilterKeywords', ''));
                             }
 
                             if ($app->getInput()->get('cbListFilterArticleCategories', -1, 'string') > -1) {
                                 $this->setState('article_category_filter', $app->getInput()->getInt('cbListFilterArticleCategories', -1));
                             }
 
-                            $filters = $app->getInput()->post->get('cb_filter', [], 'array');
+                            $filters = (array) $app->getInput()->post->get('cb_filter', [], 'array');
+
+                            if (array_filter($filters, is_scalar(...)) !== $filters) {
+                                throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_API_ERROR_INVALID_REQUEST'), 400);
+                            }
+
                             $filters_from = $app->getInput()->post->get('cbListFilterCalendarFrom', [], 'array');
                             $filters_to = $app->getInput()->post->get('cbListFilterCalendarTo', [], 'array');
 
                             $app->getSession()->set('com_contentbuilderng.filter_signal.' . $this->_id, true);
                             $app->getSession()->set('com_contentbuilderng.filter.' . $this->_id, $filters);
-                            $app->getSession()->set('com_contentbuilderng.filter_keywords.' . $this->_id, $app->getInput()->get('cbListFilterKeywords', '', 'string'));
+                            $app->getSession()->set('com_contentbuilderng.filter_keywords.' . $this->_id, $app->getInput()->getString('cbListFilterKeywords', ''));
                             $app->getSession()->set('com_contentbuilderng.filter_article_categories.' . $this->_id, $app->getInput()->getInt('cbListFilterArticleCategories', -1));
                             $app->getSession()->set('com_contentbuilderng.calendar_filter_from.' . $this->_id, $filters_from);
                             $app->getSession()->set('com_contentbuilderng.calendar_filter_to.' . $this->_id, $filters_to);
@@ -847,7 +853,7 @@ class ListModel extends BaseListModel
                             // else pick from session
                         } else if ($app->getSession()->get('com_contentbuilderng.filter_signal.' . $this->_id, false)) {
 
-                            $filters = $app->getSession()->get('com_contentbuilderng.filter.' . $this->_id, array());
+                            $filters = (array) $app->getSession()->get('com_contentbuilderng.filter.' . $this->_id, array());
                             $filters_from = $app->getSession()->get('com_contentbuilderng.calendar_filter_from.' . $this->_id, array());
                             $filters_to = $app->getSession()->get('com_contentbuilderng.calendar_filter_to.' . $this->_id, array());
                             $filter_keywords = $app->getSession()->get('com_contentbuilderng.filter_keywords.' . $this->_id, '');
@@ -865,7 +871,8 @@ class ListModel extends BaseListModel
                         $new_filters = array();
                         $i = 1;
                         foreach ($filters as $filter_key => $filter) {
-                            if ($filter != '') {
+                            $filter = CastHelper::toString($filter);
+                            if ($filter !== '') {
                                 $orders[$filter_key] = $i;
                                 $new_filters[$filter_key] = explode('|', $filter);
                             }
@@ -898,9 +905,9 @@ class ListModel extends BaseListModel
                                         $val2 = $ex2[1];
                                     }
                                     if (strtolower(trim($ex[1])) == 'date') {
-                                        $val = HTMLHelper::_('date', $ex2[0], Text::_('DATE_FORMAT_LC5'));
+                                        $val = CastHelper::toString(HTMLHelper::_('date', $ex2[0], Text::_('DATE_FORMAT_LC5')));
                                         if (isset($ex2[1])) {
-                                            $val2 = HTMLHelper::_('date', $ex2[1], Text::_('DATE_FORMAT_LC5'));
+                                            $val2 = CastHelper::toString(HTMLHelper::_('date', $ex2[1], Text::_('DATE_FORMAT_LC5')));
                                         }
                                     }
                                     if (count($ex2) == 2) {
@@ -910,7 +917,7 @@ class ListModel extends BaseListModel
                                     }
                                     if ($out) {
                                         $this->recordFilters[$order_key] = $ex;
-                                        $ordered_extra_title .= ' &raquo; ' . htmlspecialchars($data->labels[$order_key], ENT_QUOTES, 'UTF-8') . ': ' . htmlspecialchars($out, ENT_QUOTES, 'UTF-8');
+                                        $ordered_extra_title .= ' &raquo; ' . htmlspecialchars(CastHelper::toString($data->labels[$order_key]), ENT_QUOTES, 'UTF-8') . ': ' . htmlspecialchars($out, ENT_QUOTES, 'UTF-8');
                                     }
                                 }
                             } else if ($is_match) {
@@ -930,11 +937,11 @@ class ListModel extends BaseListModel
                                     }
                                     if ($out) {
                                         $this->recordFilters[$order_key] = $ex;
-                                        $ordered_extra_title .= ' &raquo; ' . htmlspecialchars($data->labels[$order_key], ENT_QUOTES, 'UTF-8') . ': ' . htmlspecialchars($out, ENT_QUOTES, 'UTF-8');
+                                        $ordered_extra_title .= ' &raquo; ' . htmlspecialchars(CastHelper::toString($data->labels[$order_key]), ENT_QUOTES, 'UTF-8') . ': ' . htmlspecialchars($out, ENT_QUOTES, 'UTF-8');
                                     }
                                 }
                             } else {
-                                $ordered_extra_title .= ' &raquo; ' . htmlspecialchars($data->labels[$order_key], ENT_QUOTES, 'UTF-8') . ': ' . htmlspecialchars(implode(', ', $this->recordFilters[$order_key]), ENT_QUOTES, 'UTF-8');
+                                $ordered_extra_title .= ' &raquo; ' . htmlspecialchars(CastHelper::toString($data->labels[$order_key]), ENT_QUOTES, 'UTF-8') . ': ' . htmlspecialchars(implode(', ', $this->recordFilters[$order_key]), ENT_QUOTES, 'UTF-8');
                             }
                         }
                     }
@@ -1081,21 +1088,21 @@ class ListModel extends BaseListModel
 
                     // Derive ordering directly from the request to stay Joomla 6-native.
                     $list = (array) $app->getInput()->get('list', [], 'array');
-                    $ordering = isset($list['ordering']) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $list['ordering']) : '';
-                    $direction = isset($list['direction']) ? strtolower((string) $list['direction']) : '';
+                    $ordering = isset($list['ordering']) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', CastHelper::toString($list['ordering'])) : '';
+                    $direction = isset($list['direction']) ? strtolower(CastHelper::toString($list['direction'])) : '';
                     if ($ordering === '' && isset($list['fullordering'])) {
-                        $parts = preg_split('/\s+/', trim((string) $list['fullordering']));
+                        $parts = preg_split('/\s+/', trim(CastHelper::toString($list['fullordering'])));
                         $ordering = isset($parts[0]) ? preg_replace('/[^A-Za-z0-9_\\.]/', '', (string) $parts[0]) : '';
                         $direction = isset($parts[1]) ? strtolower((string) $parts[1]) : $direction;
                     }
                     if ($ordering === '') {
-                        $ordering = (string) $this->getState('formsd_filter_order');
+                        $ordering = CastHelper::toString($this->getState('formsd_filter_order'));
                     } else {
                         $app->setUserState($option . 'formsd_filter_order', $ordering);
                     }
                     if ($direction === '') {
                         $direction = $this->getState('formsd_filter_order_Dir')
-                            ? (string) $this->getState('formsd_filter_order_Dir')
+                            ? CastHelper::toString($this->getState('formsd_filter_order_Dir'))
                             : $data->initial_order_dir;
                     } else {
                         $app->setUserState($option . 'formsd_filter_order_Dir', $direction);
@@ -1127,10 +1134,10 @@ class ListModel extends BaseListModel
                     // visitor having chosen a column to sort on.
                     $requestedOrdering = is_array($list['ordering'] ?? null)
                         ? ''
-                        : trim((string) ($list['ordering'] ?? ''));
+                        : trim(CastHelper::toString($list['ordering'] ?? ''));
                     $requestedFullordering = is_array($list['fullordering'] ?? null)
                         ? ''
-                        : trim((string) ($list['fullordering'] ?? ''));
+                        : trim(CastHelper::toString($list['fullordering'] ?? ''));
                     if ($isEmbeddedList && $embeddedSort !== '' && $requestedOrdering === '' && $requestedFullordering === '') {
                         try {
                             $elementNames = is_object($data->form) && method_exists($data->form, 'getElementNames')
@@ -1234,7 +1241,9 @@ class ListModel extends BaseListModel
                     }
                     $data->items = $this->templateRenderService->applyItemWrappers($this->_id, $data->items, $data);
                     $this->_total = $data->form->getListRecordsTotal($ids, $this->getState('formsd_filter'), $searchable_elements);
-                    $data->items = $this->applyEmbeddedResultLimit((array) $data->items);
+                    /** @var array<int, object> $limitedItems */
+                    $limitedItems = (array) $data->items;
+                    $data->items = $this->applyEmbeddedResultLimit($limitedItems);
                     $data->visible_cols = $ids;
 
                     $data->states = array();
@@ -1276,7 +1285,7 @@ class ListModel extends BaseListModel
                     $data->intro_text = $introtext . ($fulltext ? '<br/><br/>' . $fulltext : '');
 
                     // Plugin call
-                    $limitstart = (int) $this->getState('list.start');
+                    $limitstart = CastHelper::toInt($this->getState('list.start'));
                     $start      = $app->getInput()->getInt('start', 0);
                     $table = new \Joomla\CMS\Table\Content($this->getDatabase());
                     $registry = new Registry;

@@ -170,6 +170,23 @@ interface QueryInterface
      * @return ($name is array ? array<string> : string)
      */
     public function quoteName($name, $as = null);
+
+    /**
+     * The value is taken by reference, but only read.
+     *
+     * @template T
+     *
+     * @param array<int|string>|string|int $key
+     * @param T $value
+     * @param array<string>|string $dataType
+     * @param int $length
+     * @param array<mixed> $driverOptions
+     *
+     * @param-out T $value
+     *
+     * @return $this
+     */
+    public function bind($key, &$value, $dataType = ParameterType::STRING, $length = 0, $driverOptions = []);
 }
 
 abstract class DatabaseQuery implements QueryInterface

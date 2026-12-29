@@ -38,15 +38,9 @@ class RuntimeUtilityService
 
         $identity = $this->app->getIdentity();
         $now = (new Date());
-        $identityId = is_object($identity) && method_exists($identity, 'get')
-            ? (int) $identity->get('id', 0)
-            : (int) ($identity->id ?? 0);
-        $identityUsername = is_object($identity) && method_exists($identity, 'get')
-            ? (string) $identity->get('username', 'anonymous')
-            : (string) ($identity->username ?? 'anonymous');
-        $identityName = is_object($identity) && method_exists($identity, 'get')
-            ? (string) $identity->get('name', 'Anonymous')
-            : (string) ($identity->name ?? 'Anonymous');
+        $identityId = (int) ($identity->id ?? 0);
+        $identityUsername = (string) ($identity->username ?? 'anonymous');
+        $identityName = (string) ($identity->name ?? 'Anonymous');
 
         return strtr($value, [
             '{userid}' => (string) $identityId,

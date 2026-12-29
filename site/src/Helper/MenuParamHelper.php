@@ -152,7 +152,7 @@ final class MenuParamHelper
      * @param \Joomla\CMS\Application\AdministratorApplication|\Joomla\CMS\Application\SiteApplication $app
      * @param mixed $value
      */
-    public static function resolvePageHeadingToggle($app, $value, ?int $globalValue = null, int $default = 1): int
+    public static function resolvePageHeadingToggle($app, $value, mixed $globalValue = null, int $default = 1): int
     {
         if ($value === null) {
             return $default;

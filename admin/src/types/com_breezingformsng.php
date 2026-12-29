@@ -735,7 +735,7 @@ class contentbuilderng_com_breezingformsng
         return $this->sortableElements;
     }
 
-    /** @return mixed */
+    /** @return int|string */
     public function getReferenceId()
     {
         if ($this->properties) {
@@ -1049,7 +1049,7 @@ class contentbuilderng_com_breezingformsng
      * @param mixed $searchable_elements
      * @param mixed $show_all_languages
      * @param mixed $state
-     * @return mixed
+     * @return array<\stdClass>
      */
     public function getListRecords(
         array $ids,
@@ -1530,7 +1530,7 @@ class contentbuilderng_com_breezingformsng
      * @param mixed $filter
      * @param array<mixed> $ids
      * @param mixed $searchable_elements
-     * @return mixed
+     * @return int
      */
     public function getListRecordsTotal(array $ids, $filter = '', $searchable_elements = array())
     {
@@ -1561,7 +1561,7 @@ class contentbuilderng_com_breezingformsng
         return $elements;
     }
 
-    /** @return array<mixed> */
+    /** @return array<int|string, string> */
     public function getElementNames()
     {
         $elements = array();
@@ -1587,7 +1587,7 @@ class contentbuilderng_com_breezingformsng
         return $elements;
     }
 
-    /** @return array<mixed> */
+    /** @return array<int|string, string> */
     public function getElementLabels()
     {
         $elements = array();
@@ -1649,7 +1649,7 @@ class contentbuilderng_com_breezingformsng
         return true;
     }
 
-    /** @return mixed */
+    /** @return string|null */
     public function getPageTitle()
     {
         return $this->properties->title;
@@ -1840,7 +1840,7 @@ class contentbuilderng_com_breezingformsng
     /**
      * @param array<mixed> $cleaned_values
      * @param mixed $record_id
-     * @return mixed
+     * @return int|string
      */
     public function saveRecord($record_id, array $cleaned_values)
     {

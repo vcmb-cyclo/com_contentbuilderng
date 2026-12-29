@@ -17,6 +17,7 @@ namespace CB\Component\Contentbuilderng\Site\View\Details;
 \defined('_JEXEC') or die('Restricted access');
 
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use CB\Component\Contentbuilderng\Administrator\Extension\ContentbuilderngComponent;
 use Joomla\CMS\Application\SiteApplication;
@@ -241,7 +242,7 @@ class HtmlView extends BaseHtmlView
     }
 
     /**
-     * @return array<mixed>
+     * @return array<string, int>
      * @param \stdClass $subject
      */
     private function resolveSiblingRecordIds(object $subject): array
@@ -348,6 +349,7 @@ class HtmlView extends BaseHtmlView
         $app = $this->getApp();
 		// Get data from the model
 		$this->frontend = $app->isClient('site');
+        /** @var \stdClass $subject */
         $subject = $this->get('Data');
 
 		if (!$this->frontend) {
@@ -442,7 +444,7 @@ class HtmlView extends BaseHtmlView
 			]
 		);
 		$dispatcher->dispatch('onContentAfterTitle', $eventObj);
-		$results = $eventObj->getArgument('result') ?: [];
+		$results = array_map(CastHelper::toString(...), (array) $eventObj->getArgument('result'));
 		$event->afterDisplayTitle = trim(implode("\n", $results));
 
 		// Before display
@@ -456,7 +458,7 @@ class HtmlView extends BaseHtmlView
 			]
 		);
 		$dispatcher->dispatch('onContentBeforeDisplay', $eventObj);
-		$results = $eventObj->getArgument('result') ?: [];
+		$results = array_map(CastHelper::toString(...), (array) $eventObj->getArgument('result'));
 		$event->beforeDisplayContent = trim(implode("\n", $results));
 
 		// After display
@@ -470,7 +472,7 @@ class HtmlView extends BaseHtmlView
 			]
 		);
 		$dispatcher->dispatch('onContentAfterDisplay', $eventObj);
-		$results = $eventObj->getArgument('result') ?: [];
+		$results = array_map(CastHelper::toString(...), (array) $eventObj->getArgument('result'));
 		$event->afterDisplayContent = trim(implode("\n", $results));
 
 		// if the slug has been used, we would like to stay in COM_CONTENTBUILDERNG, so we re-arrange the resulting url a little
@@ -540,7 +542,7 @@ class HtmlView extends BaseHtmlView
 
 		$eventObj = new \Joomla\CMS\Event\GenericEvent('onContentTemplateCss', ['theme' => $themePlugin]);
 		$dispatcher->dispatch('onContentTemplateCss', $eventObj);
-		$results = $eventObj->getArgument('result') ?: [];
+		$results = array_map(CastHelper::toString(...), (array) $eventObj->getArgument('result'));
 		$this->theme_css = trim(implode('', $results));
         if ($this->theme_css === '' && $fallbackTheme) {
             $this->useFallbackDetailsThemeCss();
@@ -549,7 +551,7 @@ class HtmlView extends BaseHtmlView
 
 		$eventObj = new \Joomla\CMS\Event\GenericEvent('onContentTemplateJavascript', ['theme' => $themePlugin]);
 		$dispatcher->dispatch('onContentTemplateJavascript', $eventObj);
-		$results = $eventObj->getArgument('result') ?: [];
+		$results = array_map(CastHelper::toString(...), (array) $eventObj->getArgument('result'));
 		$this->theme_js = implode('', $results);
 
 		$this->toc = $table->toc;
