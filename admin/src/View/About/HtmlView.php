@@ -136,11 +136,24 @@ class HtmlView extends BaseHtmlView
 
         $layout = $this->getLayout();
 
+        // Breadcrumb: the sub-screens reached from the tiles name themselves after "About".
+        $subScreenTitles = [
+            'libraries' => 'COM_CONTENTBUILDERNG_ABOUT_LIBRARIES_TITLE',
+            'log' => 'COM_CONTENTBUILDERNG_ABOUT_SHOW_LOG',
+            'extensions' => 'COM_CONTENTBUILDERNG_ABOUT_EXTENSIONS',
+        ];
+        $breadcrumb = Text::_('COM_CONTENTBUILDERNG') . ' › ' . Text::_('COM_CONTENTBUILDERNG_ABOUT');
+
+        if (isset($subScreenTitles[$layout])) {
+            $breadcrumb .= ' › ' . Text::_($subScreenTitles[$layout]);
+        } else {
+            $breadcrumb .= ' <span class="fa-solid fa-circle-info ms-2" aria-hidden="true"></span>';
+        }
+
         ToolbarHelper::title(
             $layout === 'packedpayload'
                 ? Text::_('COM_CONTENTBUILDERNG_DB_REPAIR_WORKFLOW_PACKED_DATA_RAW_TITLE')
-                : Text::_('COM_CONTENTBUILDERNG') . ' › ' . Text::_('COM_CONTENTBUILDERNG_ABOUT')
-                    . ' <span class="fa-solid fa-circle-info ms-2" aria-hidden="true"></span>',
+                : $breadcrumb,
             'logo_left'
         );
 
@@ -153,7 +166,7 @@ class HtmlView extends BaseHtmlView
 
         // The maintenance actions are the tiles of the page, like the dashboard of BreezingForms NG:
         // the toolbar only brings back to the page from its sub-screens.
-        if (in_array($layout, ['libraries', 'log'], true)) {
+        if (in_array($layout, ['libraries', 'log', 'extensions'], true)) {
             $toolbar->linkButton('about_back')
                 ->url(Route::_('index.php?option=com_contentbuilderng&view=about', false))
                 ->text('JTOOLBAR_BACK')

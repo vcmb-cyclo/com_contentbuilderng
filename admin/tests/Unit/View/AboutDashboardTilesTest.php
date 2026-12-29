@@ -95,4 +95,20 @@ final class AboutDashboardTilesTest extends TestCase
             }
         }
     }
+
+    public function testSubScreensReachedFromAboutAreNamedInTheBreadcrumb(): void
+    {
+        $root = \dirname(__DIR__, 4);
+        $about = (string) \file_get_contents($root . '/admin/src/View/About/HtmlView.php');
+        $titlesets = (string) \file_get_contents($root . '/admin/src/View/Titlesets/HtmlView.php');
+        $titleset = (string) \file_get_contents($root . '/admin/src/View/Titleset/HtmlView.php');
+
+        foreach (['COM_CONTENTBUILDERNG_ABOUT_LIBRARIES_TITLE', 'COM_CONTENTBUILDERNG_ABOUT_SHOW_LOG', 'COM_CONTENTBUILDERNG_ABOUT_EXTENSIONS'] as $key) {
+            self::assertStringContainsString("'" . $key . "'", $about);
+        }
+
+        self::assertStringContainsString("['libraries', 'log', 'extensions']", $about);
+        self::assertStringContainsString("Text::_('COM_CONTENTBUILDERNG_ABOUT') . ' › ' . Text::_('COM_CONTENTBUILDERNG_TITLESETS_TITLE')", $titlesets);
+        self::assertStringContainsString("Text::_('COM_CONTENTBUILDERNG_ABOUT') . ' › ' . Text::_(\$isProvided", $titleset);
+    }
 }
