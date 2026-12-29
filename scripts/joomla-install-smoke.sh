@@ -283,4 +283,7 @@ docker exec "${web_container}" php -r '
 docker cp scripts/joomla-export-security.php "${web_container}:/tmp/cbng-export-security.php" >/dev/null
 docker exec --user www-data "${web_container}" php /tmp/cbng-export-security.php
 
+docker cp scripts/joomla-trash-actions.php "${web_container}:/tmp/cbng-trash-actions.php" >/dev/null
+docker exec --user www-data "${web_container}" php /tmp/cbng-trash-actions.php
+
 echo "Joomla installation, update, migration, database maintenance, API and export security smoke tests passed."

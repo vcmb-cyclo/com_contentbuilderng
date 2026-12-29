@@ -209,7 +209,6 @@ class HtmlView extends BaseHtmlView
         if ($layout === 'log') {
             $logReport = $app->getUserState('com_contentbuilderng.about.log', []);
             $this->logReport = is_array($logReport) ? $logReport : [];
-            $app->setUserState('com_contentbuilderng.about.log', []);
         } else {
             $auditReport = $app->getUserState('com_contentbuilderng.about.audit', []);
             $this->auditReport = is_array($auditReport) ? $auditReport : [];

@@ -13,6 +13,8 @@
 
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Router\Route;
 
 /*
  * About / Log: the tail of the latest log, loaded by the Show log tile (task about.showLog).
@@ -35,6 +37,10 @@ $logDisplayContent = implode(PHP_EOL, array_reverse($logLines));
 <div class="card mt-3" id="cb-about-log">
     <div class="card-body">
         <h2 class="h5 card-title mb-3"><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_LOG_TITLE'); ?></h2>
+        <form action="<?php echo Route::_('index.php?option=com_contentbuilderng&task=about.showLog'); ?>" method="post" class="mb-3">
+            <?php echo HTMLHelper::_('form.token'); ?>
+            <button type="submit" class="btn btn-sm btn-outline-secondary"><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_SHOW_LOG'); ?></button>
+        </form>
 
         <?php if ($logReport === []) : ?>
             <div class="alert alert-info mb-0">
