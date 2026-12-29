@@ -16,6 +16,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 use Joomla\CMS\Application\AdministratorApplication;
 use CB\Component\Contentbuilderng\Administrator\Model\StorageModel;
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Date\Date;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
@@ -106,6 +107,22 @@ class StorageWizardService
         $state['current_step'] = in_array($step, self::STEPS, true) ? $step : self::STEP_STORAGE;
 
         return $state;
+    }
+
+    /**
+     * @param array<mixed> $state
+     * @return array<mixed>
+     */
+    public function returnToStorage(array $state): array
+    {
+        $state['pending_storage_input'] = [
+            'source' => self::SOURCE_RESUME,
+            'existing_storage_id' => CastHelper::toInt($state['storage_id'] ?? 0),
+        ];
+        $state['storage_id'] = 0;
+        $state['form_id'] = 0;
+
+        return $this->advanceTo($state, self::STEP_STORAGE);
     }
 
     public function stepIndex(string $step): int
