@@ -256,6 +256,7 @@ if (!empty($this->debug_mode)) {
     $wa->useStyle('com_contentbuilderng.debug-panel');
 }
 $wa->useScript('com_contentbuilderng.contentbuilderng');
+Text::script('COM_CONTENTBUILDERNG_CONFIRM_DELETE_MESSAGE');
 PreviewColorModeHelper::registerAssets($wa, $previewColorMode);
 ?>
 
@@ -315,7 +316,7 @@ if ($themeJs !== '') {
 </form>
 <script>
     function contentbuilderng_delete() {
-        var confirmed = confirm('<?php echo Text::_('COM_CONTENTBUILDERNG_CONFIRM_DELETE_MESSAGE'); ?>');
+        var confirmed = confirm(Joomla.Text._('COM_CONTENTBUILDERNG_CONFIRM_DELETE_MESSAGE'));
         if (confirmed) {
             document.getElementById('contentbuilderng-delete-form').submit();
         }
