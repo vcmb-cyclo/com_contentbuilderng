@@ -35,8 +35,7 @@ class contentbuilderng_com_contentbuilderng
     public $view_elements = null;
     /** @var int */
     private $total = 0;
-    /** @var bool|string */
-    private $bytable = false;
+    private string $bytable = '';
     /** @var array<string, bool>|null */
     private ?array $sourceColumns = null;
     /** @var list<array<string, float|int|string|null>>|null */
@@ -374,10 +373,10 @@ class contentbuilderng_com_contentbuilderng
         if ($obj) {
             $data->created_id = (int) ($obj->user_id ?? 0);
             $data->created = (string) ($obj->created ?? '');
-            $data->created_by = strpos((string) $this->bytable, '#__') !== 0 ? '' : (string) ($obj->created_by ?? '');
+            $data->created_by = strpos($this->bytable, '#__') !== 0 ? '' : (string) ($obj->created_by ?? '');
             $data->modified_id = (int) ($obj->modified_user_id ?? 0);
             $data->modified = (string) ($obj->modified ?? '');
-            $data->modified_by = strpos((string) $this->bytable, '#__') !== 0 ? '' : (string) ($obj->modified_by ?? '');
+            $data->modified_by = strpos($this->bytable, '#__') !== 0 ? '' : (string) ($obj->modified_by ?? '');
         }
 
         // Fallback: if the storage table does not track modified fields,
@@ -431,7 +430,7 @@ class contentbuilderng_com_contentbuilderng
         $elSize = count($this->elements);
         $selectors = '';
         foreach ($this->elements as $element) {
-            $selectors .= "r." . $db->quoteName((string) $element['name']) . " As `col" . $element['id'] . "Value`" . ($i + 1 < $elSize ? ',' : '');
+            $selectors .= "r." . $db->quoteName((string) $element['name']) . " As `col" . (string) $element['id'] . "Value`" . ($i + 1 < $elSize ? ',' : '');
             $i++;
         }
 
@@ -577,10 +576,10 @@ class contentbuilderng_com_contentbuilderng
             // filtering the ids above, we have them already, but we need all the other fields,
             // so we can search for their values from the fontend
             if (!in_array($element['id'], $ids)) {
-                $bottom .= "r." . $db->quoteName((string) $element['name']) . " As `col" . $element['id'] . "`,";
+                $bottom .= "r." . $db->quoteName((string) $element['name']) . " As `col" . (string) $element['id'] . "`,";
             }
             $names[(string) $element['id']] = $element['name'];
-            $sortableColumns[] = 'col' . $element['id'];
+            $sortableColumns[] = 'col' . (string) $element['id'];
         }
 
         // we want the visible ids on top, so they will be shown as supposed, as the list view will filter out the hidden ones

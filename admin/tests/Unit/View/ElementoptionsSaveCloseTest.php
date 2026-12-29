@@ -23,7 +23,7 @@ final class ElementoptionsSaveCloseTest extends TestCase
         self::assertMatchesRegularExpression('/public function apply\(\)\s*\{\s*\$this->storeAndRedirect\(false\);/', $controller);
         self::assertMatchesRegularExpression('/public function save\(\)\s*\{\s*\$this->storeAndRedirect\(true\);/', $controller);
         self::assertMatchesRegularExpression('/function storeAndRedirect\(bool \$closeWindow\): void\s*\{\s*\$this->checkToken\(\);/', $controller);
-        self::assertStringContainsString("\$closeWindow && \$id ? '&close=1' : ''", $controller);
+        self::assertStringContainsString("\$closeWindow && \$saved ? '&close=1' : ''", $controller);
         self::assertStringContainsString('use ComponentAccessTrait;', $controller);
     }
 
