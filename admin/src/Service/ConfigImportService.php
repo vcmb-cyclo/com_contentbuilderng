@@ -427,6 +427,7 @@ class ConfigImportService
         );
         $warnings = $this->findUnresolvedStorages($db, $formRows, $sourceStorageNames, $storageIds);
         $formRows = $referenceMap->remapForms($formRows);
+        $formRows = (new FormCategoryService($db))->remapImportedForms($formRows);
         [$formIdMap, $formsImported, $formHighlights] = $this->importRowsByNaturalKey($db, '#__contentbuilderng_forms', $formRows, ['name'], [], $importMode, true);
         $tables++;
         $rows += $formsImported;

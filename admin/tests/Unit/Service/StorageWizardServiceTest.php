@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 require_once \dirname(__DIR__, 3) . '/src/Service/StorageWizardService.php';
+require_once \dirname(__DIR__, 3) . '/src/Helper/CastHelper.php';
 
 final class StorageWizardServiceTest extends TestCase
 {
@@ -20,6 +21,22 @@ final class StorageWizardServiceTest extends TestCase
     {
         $this->app = new AdministratorApplication();
         $this->service = new StorageWizardService($this->app);
+    }
+
+    public function testReturnToStoragePreservesTheResumeSelection(): void
+    {
+        $state = $this->service->returnToStorage([
+            'started' => true,
+            'current_step' => StorageWizardService::STEP_FIELDS,
+            'storage_id' => 15,
+            'form_id' => 9,
+        ]);
+
+        self::assertSame(StorageWizardService::STEP_STORAGE, $state['current_step']);
+        self::assertSame(['source' => StorageWizardService::SOURCE_RESUME, 'existing_storage_id' => 15], $state['pending_storage_input']);
+        self::assertSame(0, $state['storage_id']);
+        self::assertSame(0, $state['form_id']);
+        self::assertTrue($state['started']);
     }
 
     public function testCreatesInitialState(): void

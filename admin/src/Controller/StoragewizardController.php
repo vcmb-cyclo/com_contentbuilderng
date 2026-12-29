@@ -106,8 +106,7 @@ final class StoragewizardController extends BaseController
         $message = '';
 
         if ($currentIndex === 1) {
-            $state['storage_id'] = 0;
-            $state['form_id'] = 0;
+            $state = $wizardService->returnToStorage($state);
             $message = Text::_('COM_CONTENTBUILDERNG_WIZARD_BACK_STORAGE_NOTE');
         }
 
@@ -158,7 +157,7 @@ final class StoragewizardController extends BaseController
         $this->checkToken();
         $this->requireManagePermission();
 
-        $source = trim($this->input->post->getCmd('storage_source', ''));
+        $source = trim((string) $this->input->post->getCmd('storage_source', ''));
 
         if (!in_array($source, StorageWizardService::SOURCES, true)) {
             $this->redirectToWizard(Text::_('COM_CONTENTBUILDERNG_WIZARD_CREATION_MODE_REQUIRED'), 'error');
@@ -167,7 +166,7 @@ final class StoragewizardController extends BaseController
         }
 
         if ($source === StorageWizardService::SOURCE_RESUME) {
-            $this->resumeStorage($this->input->post->getInt('existing_storage_id', 0));
+            $this->resumeStorage((int) $this->input->post->getInt('existing_storage_id', 0));
 
             return;
         }
@@ -191,7 +190,7 @@ final class StoragewizardController extends BaseController
             $title = trim((string) $this->input->post->getString('title', ''));
             $name = trim((string) $this->input->post->getString('name', ''));
 
-            if (trim($this->input->post->getCmd('fields_mode', '')) === StorageWizardService::FIELDS_FILE) {
+            if (trim((string) $this->input->post->getCmd('fields_mode', '')) === StorageWizardService::FIELDS_FILE) {
                 $fieldsMode = StorageWizardService::FIELDS_FILE;
             }
         }

@@ -282,7 +282,7 @@ final class SchemaService
         try {
             $cols = $db->getTableColumns('#__contentbuilderng_forms', false);
 
-            if (array_key_exists('catid', $cols)) {
+            if (!is_array($cols) || array_key_exists('catid', $cols)) {
                 return;
             }
 

@@ -16,6 +16,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 use Joomla\CMS\Application\AdministratorApplication;
 use CB\Component\Contentbuilderng\Administrator\Model\StorageModel;
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Date\Date;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
@@ -44,19 +45,19 @@ class StorageWizardService
     ];
 
     /** Source choices offered on the single "storage" screen. */
-    public const string SOURCE_NEW = 'new';
-    public const string SOURCE_EXISTING_TABLE = 'existing_table';
-    public const string SOURCE_RESUME = 'resume';
+    public const SOURCE_NEW = 'new';
+    public const SOURCE_EXISTING_TABLE = 'existing_table';
+    public const SOURCE_RESUME = 'resume';
 
-    public const array SOURCES = [
+    public const SOURCES = [
         self::SOURCE_NEW,
         self::SOURCE_EXISTING_TABLE,
         self::SOURCE_RESUME,
     ];
 
     /** How the columns of a new internal table are created. */
-    public const string FIELDS_MANUAL = 'manual';
-    public const string FIELDS_FILE = 'file';
+    public const FIELDS_MANUAL = 'manual';
+    public const FIELDS_FILE = 'file';
 
     public function __construct(private readonly AdministratorApplication $app)
     {
@@ -106,6 +107,22 @@ class StorageWizardService
         $state['current_step'] = in_array($step, self::STEPS, true) ? $step : self::STEP_STORAGE;
 
         return $state;
+    }
+
+    /**
+     * @param array<mixed> $state
+     * @return array<mixed>
+     */
+    public function returnToStorage(array $state): array
+    {
+        $state['pending_storage_input'] = [
+            'source' => self::SOURCE_RESUME,
+            'existing_storage_id' => CastHelper::toInt($state['storage_id'] ?? 0),
+        ];
+        $state['storage_id'] = 0;
+        $state['form_id'] = 0;
+
+        return $this->advanceTo($state, self::STEP_STORAGE);
     }
 
     public function stepIndex(string $step): int

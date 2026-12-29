@@ -130,7 +130,6 @@ final class AboutRepairWorkflowPresentationTest extends TestCase
             'debug_mode' => 34,
             'stale_language_files' => 35,
             'stale_installer_temp' => 36,
-            'cb_table_stats' => 37,
             'cb_ng_tables_missing' => 40,
             'errors' => 44,
         ];

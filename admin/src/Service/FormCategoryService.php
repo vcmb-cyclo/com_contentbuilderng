@@ -16,9 +16,11 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Filter\OutputFilter;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Table\Category;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 
 /**
  * Files the views (#__contentbuilderng_forms) in Joomla categories. No view is
@@ -67,6 +69,92 @@ final class FormCategoryService
         return $found[0] ?? 0;
     }
 
+    /** @return list<array{alias: string, title: string}> */
+    public function exportPath(int $catid): array
+    {
+        $path = [];
+        $seen = [];
+
+        while ($catid > 1) {
+            if (isset($seen[$catid])) {
+                throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_INVALID_DATA'));
+            }
+
+            $seen[$catid] = true;
+            $query = $this->db->createQuery()
+                ->select($this->db->quoteName(['parent_id', 'alias', 'title']))
+                ->from($this->db->quoteName('#__categories'))
+                ->where($this->db->quoteName('id') . ' = ' . $catid)
+                ->where($this->db->quoteName('extension') . ' = ' . $this->db->quote(self::EXTENSION));
+            $row = $this->db->setQuery($query)->loadAssoc();
+
+            if (!is_array($row)) {
+                return [];
+            }
+
+            array_unshift($path, ['alias' => (string) $row['alias'], 'title' => (string) $row['title']]);
+            $catid = (int) $row['parent_id'];
+        }
+
+        return $path;
+    }
+
+    /**
+     * Resolve portable category paths, or the tags carried by older exports.
+     * Source-site numeric category IDs must never be copied to the target.
+     *
+     * @param array<mixed> $rows
+     * @return list<array<mixed>>
+     */
+    public function remapImportedForms(array $rows): array
+    {
+        $mapped = [];
+
+        foreach ($rows as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+
+            $parentId = 1;
+            $path = $row['_category_path'] ?? [];
+
+            if (!is_array($path)) {
+                throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_INVALID_DATA'));
+            }
+
+            foreach ($path as $part) {
+                if (
+                    !is_array($part) || !is_string($part['alias'] ?? null) || !is_string($part['title'] ?? null)
+                    || trim($part['alias']) === '' || trim($part['title']) === ''
+                ) {
+                    throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_INVALID_DATA'));
+                }
+
+                $parentId = $this->findOrCreate($part['alias'], $part['title'], $parentId);
+            }
+
+            $row['catid'] = $parentId > 1
+                ? $parentId
+                : $this->categoryForTag(trim(CastHelper::toString($row['tag'] ?? '')), Text::_('JGLOBAL_UNCATEGORISED'));
+            unset($row['_category_path']);
+            $mapped[] = $row;
+        }
+
+        return $mapped;
+    }
+
+    private function categoryForTag(string $tag, string $uncategorisedTitle): int
+    {
+        if (\in_array(strtolower($tag), self::UNCATEGORISED_TAGS, true)) {
+            return $this->findOrCreate('uncategorised', $uncategorisedTitle);
+        }
+
+        // Distinct legacy tags can have the same slug (e.g. "Team A" / "Team-A").
+        $alias = substr(OutputFilter::stringURLSafe($tag), 0, 180) . '-' . substr(hash('sha256', $tag), 0, 16);
+
+        return $this->findOrCreate($alias, $tag);
+    }
+
     /**
      * Files the views that have no category yet under a category named after
      * their former tag. Views without a meaningful tag go to "Uncategorised".
@@ -82,13 +170,7 @@ final class FormCategoryService
 
         foreach ($db->setQuery($query)->loadColumn() ?: [] as $tag) {
             $tag = trim((string) $tag);
-            $category = $default;
-
-            if (!\in_array(strtolower($tag), self::UNCATEGORISED_TAGS, true)) {
-                // The alias comes from the tag: renaming the category does not duplicate it.
-                $alias = OutputFilter::stringURLSafe($tag) ?: 'tag-' . hash('xxh128', $tag);
-                $category = $this->findOrCreate($alias, $tag);
-            }
+            $category = $this->categoryForTag($tag, $uncategorisedTitle);
 
             $update = $db->createQuery()
                 ->update($db->quoteName(self::TABLE))
@@ -122,12 +204,12 @@ final class FormCategoryService
             ->set($db->quoteName('catid') . ' = ' . $default)
             // 0 is left to the filing by tag.
             ->where($db->quoteName('catid') . ' > 0')
-            ->where($db->quoteName('catid') . ' NOT IN (' . (string) $categories . ')');
+            ->where($db->quoteName('catid') . ' NOT IN (' . $categories . ')');
         $db->setQuery($query)->execute();
     }
 
     /** The id of the category with this alias, created at the root when missing. */
-    private function findOrCreate(string $alias, string $title): int
+    private function findOrCreate(string $alias, string $title, int $parentId = 1): int
     {
         $db = $this->db;
         $extension = self::EXTENSION;
@@ -136,8 +218,10 @@ final class FormCategoryService
             ->from($db->quoteName('#__categories'))
             ->where($db->quoteName('extension') . ' = :extension')
             ->where($db->quoteName('alias') . ' = :alias')
+            ->where($db->quoteName('parent_id') . ' = :parentId')
             ->bind(':extension', $extension)
-            ->bind(':alias', $alias);
+            ->bind(':alias', $alias)
+            ->bind(':parentId', $parentId, ParameterType::INTEGER);
         $id = (int) $db->setQuery($query)->loadResult();
 
         if ($id > 0) {
@@ -145,7 +229,7 @@ final class FormCategoryService
         }
 
         $category = new Category($db);
-        $category->setLocation(1, 'last-child');
+        $category->setLocation($parentId, 'last-child');
         $data = [
             'extension' => $extension,
             'title' => $title,

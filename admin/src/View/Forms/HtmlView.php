@@ -32,7 +32,7 @@ class HtmlView extends BaseHtmlView
     /** @var mixed */
     public $ordering;
     /** @var array<int, object> */
-    public $categories = [];
+    public $categories;
     /** @var mixed */
     public $state;
     /** @var mixed */

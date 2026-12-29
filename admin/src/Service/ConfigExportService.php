@@ -114,6 +114,18 @@ class ConfigExportService
             $db->setQuery($query);
             $rows = (array) $db->loadAssocList();
 
+            if ($sectionKey === 'forms') {
+                $categories = new FormCategoryService($db);
+
+                foreach ($rows as &$row) {
+                    if (is_array($row)) {
+                        $row['_category_path'] = $categories->exportPath(CastHelper::toInt($row['catid'] ?? 0));
+                    }
+                }
+
+                unset($row);
+            }
+
             $exportSections[$sectionKey] = [
                 'type' => 'table',
                 'table' => $tableAlias,
