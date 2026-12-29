@@ -115,6 +115,18 @@ class EditModel extends BaseDatabaseModel
         return array_intersect($segments, $executables) !== [];
     }
 
+    /**
+     * Input filter for a field set to "allow raw HTML".
+     *
+     * Raw markup is stored then printed unescaped, so on a form open to
+     * guests it would be a stored XSS: a visitor who is not signed in gets the
+     * safe HTML filter instead.
+     */
+    private function allowRawInputFilter(): string
+    {
+        return (bool) ($this->app->getIdentity()->guest ?? true) ? 'html' : 'raw';
+    }
+
     private function getComponent(): ContentbuilderngComponent
     {
         $component = RuntimeContextHelper::getApplication()->bootComponent('com_contentbuilderng');
@@ -1143,7 +1155,7 @@ var contentbuilderng = new function(){
                                 $groupValue = $this->sanitizeGroupSubmissionValues($groupValue);
                                 $value = array_values(array_filter($groupValue, static fn($v) => $v !== null && $v !== '' && $v !== 'cbGroupMark'));
                             } elseif (isset($the_fields[$id]['options']->allow_raw) && $the_fields[$id]['options']->allow_raw) {
-                                $value = $this->app->getInput()->post->get('cb_' . $id, null, 'raw');
+                                $value = $this->app->getInput()->post->get('cb_' . $id, null, $this->allowRawInputFilter());
                             } else if (isset($the_fields[$id]['options']->allow_html) && $the_fields[$id]['options']->allow_html) {
                                 $value = $this->app->getInput()->post->get('cb_' . $id, null, 'html');
                             } else {
@@ -1456,7 +1468,7 @@ var contentbuilderng = new function(){
                                         $groupValue = $this->sanitizeGroupSubmissionValues($groupValue);
                                         $value = array_values(array_filter($groupValue, static fn($v) => $v !== null && $v !== '' && $v !== 'cbGroupMark'));
                                     } elseif (isset($the_fields[$id]['options']->allow_raw) && $the_fields[$id]['options']->allow_raw) {
-                                        $value = $this->app->getInput()->post->get('cb_' . $id, '', 'raw');
+                                        $value = $this->app->getInput()->post->get('cb_' . $id, '', $this->allowRawInputFilter());
                                     } else if (isset($the_fields[$id]['options']->allow_html) && $the_fields[$id]['options']->allow_html) {
                                         $value = $this->app->getInput()->post->get('cb_' . $id, '', 'html');
                                     } else {

@@ -163,4 +163,32 @@ final class AuditHardeningTest extends TestCase
         self::assertStringContainsString("\$html ? htmlspecialchars(\$displayValue, ENT_QUOTES, 'UTF-8') : strip_tags(\$displayValue)", $source);
         self::assertStringNotContainsString('nl2br(strip_tags($displayValue))', $source);
     }
+
+    public function testCaptchaImageEndpointLoadsTheShippedSecurimageWrapper(): void
+    {
+        $root = \dirname(__DIR__, 4);
+        $endpoint = self::source('media/images/securimage/securimage_show.php');
+
+        self::assertFileDoesNotExist($root . '/media/images/securimage_show.php');
+        self::assertStringNotContainsString('/components/com_contentbuilderng/images/securimage', $endpoint);
+        self::assertStringContainsString("/media/com_contentbuilderng/images/securimage/securimage.php", $endpoint);
+        self::assertFileExists($root . '/media/images/securimage/securimage.php');
+    }
+
+    public function testComposerPruneScriptRemovesTheLibraryWebEntryPointsAndRunsOnlyFromTheCli(): void
+    {
+        $script = self::source('admin/scripts/prune-securimage-audio.php');
+
+        self::assertStringContainsString("PHP_SAPI !== 'cli'", $script);
+        self::assertStringContainsString("'securimage_show.php', 'securimage_play.php'", $script);
+    }
+
+    public function testRawHtmlFieldsUseTheSafeFilterForGuests(): void
+    {
+        $source = self::source('site/src/Model/EditModel.php');
+
+        self::assertStringContainsString("(bool) (\$this->app->getIdentity()->guest ?? true) ? 'html' : 'raw'", $source);
+        self::assertStringNotContainsString("->allow_raw) {\n                                \$value = \$this->app->getInput()->post->get('cb_' . \$id, null, 'raw');", $source);
+        self::assertSame(2, \substr_count($source, '$this->allowRawInputFilter()'));
+    }
 }

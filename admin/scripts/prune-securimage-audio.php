@@ -10,6 +10,20 @@
  * WARNING: This operation is destructive and cannot be undone.
  */
 
+// Composer script only: never run from the web server.
+if (PHP_SAPI !== 'cli') {
+    exit;
+}
+
+// The component uses the Securimage class and its own image endpoint. The
+// library's web entry points would otherwise stay reachable from the browser.
+foreach (['securimage_show.php', 'securimage_play.php'] as $webEntryPoint) {
+    $webEntryPointPath = dirname(__DIR__) . '/vendor/bgli100/securimage/' . $webEntryPoint;
+    if (is_file($webEntryPointPath) && !unlink($webEntryPointPath)) {
+        error_log('Failed to delete file: ' . $webEntryPointPath);
+    }
+}
+
 $audioPath = dirname(__DIR__) . '/vendor/bgli100/securimage/audio';
 if (!is_dir($audioPath)) {
     exit;
