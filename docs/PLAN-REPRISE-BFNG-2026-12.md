@@ -86,7 +86,7 @@ sur le modèle de BFNG, avant correction.
 | Outils d'audit (bibliothèques, extensions, base de données) | CBNG a déjà `About audit` : comparer avant de dupliquer |
 | Accès par formulaire : liens directs / menu autorisé / hérité | à évaluer avec l'ACL actuelle |
 | MCP (édition de formulaires par assistant) | hors périmètre actuel |
-| Uploader intégré remplaçant Plupload | à évaluer si CBNG utilise encore Plupload (*à vérifier*) |
+| Uploader intégré remplaçant Plupload | sans objet : CBNG n'embarque ni Plupload ni autre composant tiers (`etude-plupload-televersement.md`) |
 
 ## Lot 5 — Publication
 
