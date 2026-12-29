@@ -14,6 +14,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\Audit\BfFieldSyncAuditHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\Audit\BfContentRecordOrphanAuditHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\Audit\ElementReferenceAuditHelper;
@@ -94,20 +95,20 @@ class RepairWorkflowService
                 $step['completed_at'] = $now;
                 $step['result'] = (array) ($prechecks[$stepId]['result'] ?? [
                     'level' => 'message',
-                    'summary' => (string) ($prechecks[$stepId]['description'] ?? ''),
+                    'summary' => CastHelper::toString($prechecks[$stepId]['description'] ?? ''),
                     'lines' => [],
                 ]);
                 $steps[] = $step;
                 continue;
             }
 
-            if ((int) ($prechecks[$stepId]['count'] ?? 0) === 0 && empty($prechecks[$stepId]['has_errors'])) {
+            if (CastHelper::toInt($prechecks[$stepId]['count'] ?? 0) === 0 && empty($prechecks[$stepId]['has_errors'])) {
                 $step['status'] = 'not_required';
                 $step['decision'] = 'not_required';
                 $step['completed_at'] = $now;
                 $step['result'] = [
                     'level' => 'message',
-                    'summary' => (string) ($prechecks[$stepId]['skip_summary'] ?? Text::_('COM_CONTENTBUILDERNG_DB_REPAIR_WORKFLOW_NOT_REQUIRED_SUMMARY')),
+                    'summary' => CastHelper::toString($prechecks[$stepId]['skip_summary'] ?? Text::_('COM_CONTENTBUILDERNG_DB_REPAIR_WORKFLOW_NOT_REQUIRED_SUMMARY')),
                     'lines' => [],
                 ];
             }
@@ -202,10 +203,10 @@ class RepairWorkflowService
     /** @param array<mixed> $result */
     public function logStepResult(string $stepId, string $action, array $result): void
     {
-        $level = strtolower((string) ($result['level'] ?? 'info'));
-        $summary = trim((string) ($result['summary'] ?? ''));
+        $level = strtolower(CastHelper::toString($result['level'] ?? 'info'));
+        $summary = trim(CastHelper::toString($result['summary'] ?? ''));
         $lines = array_values(array_filter(
-            array_map('trim', array_map('strval', (array) ($result['lines'] ?? []))),
+            array_map('trim', array_map(CastHelper::toString(...), (array) ($result['lines'] ?? []))),
             static fn(string $line): bool => $line !== ''
         ));
 
@@ -319,7 +320,7 @@ class RepairWorkflowService
         });
 
         $this->logStructuredSection('Database audit historical tables', $historicalTables, static function (string|array $historicalTable, int $index): ?string {
-            $table = trim(is_array($historicalTable) ? implode(', ', array_map('strval', $historicalTable)) : (string) $historicalTable);
+            $table = trim(is_array($historicalTable) ? implode(', ', array_map(CastHelper::toString(...), $historicalTable)) : (string) $historicalTable);
             return $table === '' ? null : sprintf('%d. %s', $index + 1, $table);
         });
 
@@ -532,7 +533,7 @@ class RepairWorkflowService
                 }
                 $menuId = (int) ($menuViewIssue['menu_id'] ?? 0);
                 $menuTitle = trim((string) ($menuViewIssue['title'] ?? ''));
-                $menuIssueText = implode(' | ', array_filter(array_map('strval', (array) ($menuViewIssue['issues'] ?? []))));
+                $menuIssueText = implode(' | ', array_filter(array_map(CastHelper::toString(...), (array) ($menuViewIssue['issues'] ?? []))));
                 $menuViewLines[] = 'Menu #' . $menuId . ($menuTitle !== '' ? ' (' . $menuTitle . ')' : '') . ': ' . $menuIssueText;
             }
 
@@ -564,7 +565,7 @@ class RepairWorkflowService
                 }
                 $formId = (int) ($frontendPermissionIssue['form_id'] ?? 0);
                 $formName = trim((string) ($frontendPermissionIssue['form_name'] ?? ''));
-                $issueText = implode(' | ', array_filter(array_map('strval', (array) ($frontendPermissionIssue['issues'] ?? []))));
+                $issueText = implode(' | ', array_filter(array_map(CastHelper::toString(...), (array) ($frontendPermissionIssue['issues'] ?? []))));
                 $frontendPermissionLines[] = 'View #' . $formId . ($formName !== '' ? ' (' . $formName . ')' : '') . ': ' . $issueText;
             }
 
@@ -682,7 +683,7 @@ class RepairWorkflowService
                 }
                 $recordIds = array_column((array) ($orphanForm['records'] ?? []), 'record_id');
                 $bfContentRecordOrphanPreviewLines[] = 'BF form #' . (int) ($orphanForm['form_id'] ?? 0)
-                    . ': record ids [' . implode(', ', array_map('intval', $recordIds)) . ']';
+                    . ': record ids [' . implode(', ', array_map(CastHelper::toInt(...), $recordIds)) . ']';
             }
             $prechecks['bf_content_record_orphans'] = [
                 'count' => count($bfContentRecordOrphans),
@@ -781,24 +782,24 @@ class RepairWorkflowService
      */
     private function buildDuplicateIndexStepResult(array $summary): array
     {
-        $scanned = (int) ($summary['scanned'] ?? 0);
-        $issues = (int) ($summary['issues'] ?? 0);
-        $repaired = (int) ($summary['repaired'] ?? 0);
-        $unchanged = (int) ($summary['unchanged'] ?? 0);
-        $errors = (int) ($summary['errors'] ?? 0);
-        $dropped = (int) ($summary['dropped'] ?? 0);
+        $scanned = CastHelper::toInt($summary['scanned'] ?? 0);
+        $issues = CastHelper::toInt($summary['issues'] ?? 0);
+        $repaired = CastHelper::toInt($summary['repaired'] ?? 0);
+        $unchanged = CastHelper::toInt($summary['unchanged'] ?? 0);
+        $errors = CastHelper::toInt($summary['errors'] ?? 0);
+        $dropped = CastHelper::toInt($summary['dropped'] ?? 0);
         $lines = [];
 
         foreach ((array) ($summary['groups'] ?? []) as $group) {
             if (!is_array($group)) {
                 continue;
             }
-            $table = trim((string) ($group['table'] ?? ''));
-            $keep = trim((string) ($group['keep'] ?? ''));
-            $drop = implode(', ', (array) ($group['drop'] ?? []));
-            $removed = implode(', ', (array) ($group['removed'] ?? []));
-            $status = (string) ($group['status'] ?? '');
-            $error = trim((string) ($group['error'] ?? ''));
+            $table = trim(CastHelper::toString($group['table'] ?? ''));
+            $keep = trim(CastHelper::toString($group['keep'] ?? ''));
+            $drop = implode(', ', array_map(CastHelper::toString(...), (array) ($group['drop'] ?? [])));
+            $removed = implode(', ', array_map(CastHelper::toString(...), (array) ($group['removed'] ?? [])));
+            $status = CastHelper::toString($group['status'] ?? '');
+            $error = trim(CastHelper::toString($group['error'] ?? ''));
             $line = $table . ' [' . $status . '] keep=' . $keep . ' drop=[' . $drop . ']';
             if ($removed !== '') {
                 $line .= ' removed=[' . $removed . ']';
@@ -810,7 +811,7 @@ class RepairWorkflowService
         }
 
         foreach ((array) ($summary['warnings'] ?? []) as $warning) {
-            $warning = trim((string) $warning);
+            $warning = trim(CastHelper::toString($warning));
             if ($warning !== '') {
                 $lines[] = 'Warning: ' . $warning;
             }
@@ -829,19 +830,19 @@ class RepairWorkflowService
      */
     private function buildHistoricalTablesStepResult(array $summary): array
     {
-        $scanned = (int) ($summary['scanned'] ?? 0);
-        $issues = (int) ($summary['issues'] ?? 0);
-        $repaired = (int) ($summary['repaired'] ?? 0);
-        $unchanged = (int) ($summary['unchanged'] ?? 0);
-        $errors = (int) ($summary['errors'] ?? 0);
+        $scanned = CastHelper::toInt($summary['scanned'] ?? 0);
+        $issues = CastHelper::toInt($summary['issues'] ?? 0);
+        $repaired = CastHelper::toInt($summary['repaired'] ?? 0);
+        $unchanged = CastHelper::toInt($summary['unchanged'] ?? 0);
+        $errors = CastHelper::toInt($summary['errors'] ?? 0);
         $lines = [];
 
         foreach ((array) ($summary['renames'] ?? []) as $rename) {
             if (!is_array($rename)) {
                 continue;
             }
-            $line = trim((string) ($rename['from'] ?? '')) . ' -> ' . trim((string) ($rename['to'] ?? '')) . ' [' . trim((string) ($rename['status'] ?? '')) . ']';
-            $error = trim((string) ($rename['error'] ?? ''));
+            $line = trim(CastHelper::toString($rename['from'] ?? '')) . ' -> ' . trim(CastHelper::toString($rename['to'] ?? '')) . ' [' . trim(CastHelper::toString($rename['status'] ?? '')) . ']';
+            $error = trim(CastHelper::toString($rename['error'] ?? ''));
             if ($error !== '') {
                 $line .= ' ' . $error;
             }
@@ -849,7 +850,7 @@ class RepairWorkflowService
         }
 
         foreach ((array) ($summary['warnings'] ?? []) as $warning) {
-            $warning = trim((string) $warning);
+            $warning = trim(CastHelper::toString($warning));
             if ($warning !== '') {
                 $lines[] = 'Warning: ' . $warning;
             }
@@ -869,16 +870,16 @@ class RepairWorkflowService
     private function buildTableEncodingStepResult(array $summary): array
     {
         $supported = (bool) ($summary['supported'] ?? false);
-        $target = (string) ($summary['target_collation'] ?? 'utf8mb4_0900_ai_ci');
+        $target = CastHelper::toString($summary['target_collation'] ?? 'utf8mb4_0900_ai_ci');
         $nativeTarget = 'utf8mb4_0900_ai_ci';
-        $scanned = (int) ($summary['scanned'] ?? 0);
-        $issues = (int) ($summary['issues'] ?? 0);
-        $tableIssues = (int) ($summary['table_issues'] ?? 0);
-        $columnIssues = (int) ($summary['column_issues'] ?? 0);
-        $mixedCollationGroups = (int) ($summary['mixed_collation_groups'] ?? 0);
-        $converted = (int) ($summary['converted'] ?? 0);
-        $unchanged = (int) ($summary['unchanged'] ?? 0);
-        $errors = (int) ($summary['errors'] ?? 0);
+        $scanned = CastHelper::toInt($summary['scanned'] ?? 0);
+        $issues = CastHelper::toInt($summary['issues'] ?? 0);
+        $tableIssues = CastHelper::toInt($summary['table_issues'] ?? 0);
+        $columnIssues = CastHelper::toInt($summary['column_issues'] ?? 0);
+        $mixedCollationGroups = CastHelper::toInt($summary['mixed_collation_groups'] ?? 0);
+        $converted = CastHelper::toInt($summary['converted'] ?? 0);
+        $unchanged = CastHelper::toInt($summary['unchanged'] ?? 0);
+        $errors = CastHelper::toInt($summary['errors'] ?? 0);
         $lines = [];
 
         if (!$supported) {
@@ -898,24 +899,24 @@ class RepairWorkflowService
             if (!is_array($table)) {
                 continue;
             }
-            $from = trim((string) ($table['from'] ?? ''));
+            $from = trim(CastHelper::toString($table['from'] ?? ''));
             if ($from === '') {
                 $from = Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE');
             }
-            $status = (string) ($table['status'] ?? '');
+            $status = CastHelper::toString($table['status'] ?? '');
             $statusLabel = $status !== '' ? $status : 'unknown';
 
             if ($status === 'converted') {
-                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_COLLATION_REPAIR_TABLE_CONVERTED_DETAIL', (string) ($table['table'] ?? ''), $from, (string) ($table['to'] ?? $target), (int) ($table['table_issues'] ?? 0), (int) ($table['column_issues'] ?? 0));
+                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_COLLATION_REPAIR_TABLE_CONVERTED_DETAIL', CastHelper::toString($table['table'] ?? ''), $from, CastHelper::toString($table['to'] ?? $target), CastHelper::toInt($table['table_issues'] ?? 0), CastHelper::toInt($table['column_issues'] ?? 0));
             } elseif ($status === 'error') {
-                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_COLLATION_REPAIR_TABLE_ERROR_DETAIL', (string) ($table['table'] ?? ''), $from, (string) ($table['to'] ?? $target), (int) ($table['table_issues'] ?? 0), (int) ($table['column_issues'] ?? 0), (string) ($table['error'] ?? ''));
+                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_COLLATION_REPAIR_TABLE_ERROR_DETAIL', CastHelper::toString($table['table'] ?? ''), $from, CastHelper::toString($table['to'] ?? $target), CastHelper::toInt($table['table_issues'] ?? 0), CastHelper::toInt($table['column_issues'] ?? 0), CastHelper::toString($table['error'] ?? ''));
             } else {
-                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_COLLATION_REPAIR_TABLE_STATUS_DETAIL', (string) ($table['table'] ?? ''), $from, (string) ($table['to'] ?? $target), $statusLabel, (int) ($table['table_issues'] ?? 0), (int) ($table['column_issues'] ?? 0));
+                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_COLLATION_REPAIR_TABLE_STATUS_DETAIL', CastHelper::toString($table['table'] ?? ''), $from, CastHelper::toString($table['to'] ?? $target), $statusLabel, CastHelper::toInt($table['table_issues'] ?? 0), CastHelper::toInt($table['column_issues'] ?? 0));
             }
         }
 
         foreach ((array) ($summary['warnings'] ?? []) as $warning) {
-            $warning = trim((string) $warning);
+            $warning = trim(CastHelper::toString($warning));
             if ($warning !== '') {
                 $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_COLLATION_REPAIR_WARNING', $warning);
             }
@@ -940,36 +941,36 @@ class RepairWorkflowService
             if (!is_array($table)) {
                 continue;
             }
-            $tableName = (string) ($table['table'] ?? '');
-            $tableColumn = (string) ($table['column'] ?? '');
-            $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_PACKED_MIGRATION_TABLE_SUMMARY', $tableName, $tableColumn, (int) ($table['scanned'] ?? 0), (int) ($table['candidates'] ?? 0), (int) ($table['migrated'] ?? 0), (int) ($table['unchanged'] ?? 0), (int) ($table['errors'] ?? 0));
+            $tableName = CastHelper::toString($table['table'] ?? '');
+            $tableColumn = CastHelper::toString($table['column'] ?? '');
+            $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_PACKED_MIGRATION_TABLE_SUMMARY', $tableName, $tableColumn, CastHelper::toInt($table['scanned'] ?? 0), CastHelper::toInt($table['candidates'] ?? 0), CastHelper::toInt($table['migrated'] ?? 0), CastHelper::toInt($table['unchanged'] ?? 0), CastHelper::toInt($table['errors'] ?? 0));
 
             foreach ((array) ($table['rows'] ?? []) as $row) {
                 if (!is_array($row)) {
                     continue;
                 }
-                $rowStatus = (string) ($row['status'] ?? '');
+                $rowStatus = CastHelper::toString($row['status'] ?? '');
                 $rowStatusLabelKey = match ($rowStatus) {
                     'migrated' => 'COM_CONTENTBUILDERNG_DB_REPAIR_WORKFLOW_PACKED_DATA_ROW_STATUS_MIGRATED',
                     'unchanged' => 'COM_CONTENTBUILDERNG_DB_REPAIR_WORKFLOW_PACKED_DATA_ROW_STATUS_UNCHANGED',
                     'error' => 'COM_CONTENTBUILDERNG_DB_REPAIR_WORKFLOW_PACKED_DATA_ROW_STATUS_ERROR',
                     default => 'COM_CONTENTBUILDERNG_DB_REPAIR_WORKFLOW_PACKED_DATA_ROW_STATUS_UNCHANGED',
                 };
-                $payloadType = (string) ($row['payload_type'] ?? '');
+                $payloadType = CastHelper::toString($row['payload_type'] ?? '');
                 $payloadTypeLabelKey = match ($payloadType) {
                     'json' => 'COM_CONTENTBUILDERNG_DB_REPAIR_WORKFLOW_PACKED_DATA_FORMAT_JSON',
                     'legacy_php' => 'COM_CONTENTBUILDERNG_DB_REPAIR_WORKFLOW_PACKED_DATA_FORMAT_LEGACY_PHP',
                     default => 'COM_CONTENTBUILDERNG_DB_REPAIR_WORKFLOW_PACKED_DATA_FORMAT_INVALID',
                 };
-                $rowError = trim((string) ($row['error'] ?? ''));
+                $rowError = trim(CastHelper::toString($row['error'] ?? ''));
                 $rowErrorSuffix = $rowError !== '' ? '; error=' . $rowError : '';
-                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_PACKED_MIGRATION_ROW_DETAIL', $tableName, $tableColumn, (int) ($row['record_id'] ?? 0), (string) ($row['record_label'] ?? ''), (string) ($row['form_label'] ?? ''), Text::_($payloadTypeLabelKey), Text::_($rowStatusLabelKey), $rowErrorSuffix);
+                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_PACKED_MIGRATION_ROW_DETAIL', $tableName, $tableColumn, CastHelper::toInt($row['record_id'] ?? 0), CastHelper::toString($row['record_label'] ?? ''), CastHelper::toString($row['form_label'] ?? ''), Text::_($payloadTypeLabelKey), Text::_($rowStatusLabelKey), $rowErrorSuffix);
             }
         }
 
         return [
-            'level' => (int) ($summary['errors'] ?? 0) > 0 ? 'warning' : 'message',
-            'summary' => Text::sprintf('COM_CONTENTBUILDERNG_DB_REPAIR_WORKFLOW_PACKED_DATA_SUMMARY', (int) ($summary['scanned'] ?? 0), (int) ($summary['candidates'] ?? 0), (int) ($summary['migrated'] ?? 0), (int) ($summary['unchanged'] ?? 0), (int) ($summary['errors'] ?? 0)),
+            'level' => CastHelper::toInt($summary['errors'] ?? 0) > 0 ? 'warning' : 'message',
+            'summary' => Text::sprintf('COM_CONTENTBUILDERNG_DB_REPAIR_WORKFLOW_PACKED_DATA_SUMMARY', CastHelper::toInt($summary['scanned'] ?? 0), CastHelper::toInt($summary['candidates'] ?? 0), CastHelper::toInt($summary['migrated'] ?? 0), CastHelper::toInt($summary['unchanged'] ?? 0), CastHelper::toInt($summary['errors'] ?? 0)),
             'lines' => $lines,
         ];
     }
@@ -986,31 +987,31 @@ class RepairWorkflowService
             if (!is_array($table)) {
                 continue;
             }
-            $status = (string) ($table['status'] ?? '');
-            $missing = (array) ($table['missing'] ?? []);
-            $added = (array) ($table['added'] ?? []);
+            $status = CastHelper::toString($table['status'] ?? '');
+            $missing = array_map(CastHelper::toString(...), (array) ($table['missing'] ?? []));
+            $added = array_map(CastHelper::toString(...), (array) ($table['added'] ?? []));
             $missingLabel = $missing !== [] ? implode(', ', $missing) : Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE');
             $addedLabel = $added !== [] ? implode(', ', $added) : Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE');
 
             if ($status === 'repaired') {
-                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_AUDIT_COLUMNS_REPAIR_TABLE_REPAIRED', (string) ($table['table'] ?? ''), $missingLabel, $addedLabel);
+                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_AUDIT_COLUMNS_REPAIR_TABLE_REPAIRED', CastHelper::toString($table['table'] ?? ''), $missingLabel, $addedLabel);
             } elseif ($status === 'partial') {
-                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_AUDIT_COLUMNS_REPAIR_TABLE_PARTIAL', (string) ($table['table'] ?? ''), $missingLabel, $addedLabel, (string) ($table['error'] ?? ''));
+                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_AUDIT_COLUMNS_REPAIR_TABLE_PARTIAL', CastHelper::toString($table['table'] ?? ''), $missingLabel, $addedLabel, CastHelper::toString($table['error'] ?? ''));
             } elseif ($status === 'error') {
-                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_AUDIT_COLUMNS_REPAIR_TABLE_ERROR', (string) ($table['table'] ?? ''), $missingLabel, (string) ($table['error'] ?? ''));
+                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_AUDIT_COLUMNS_REPAIR_TABLE_ERROR', CastHelper::toString($table['table'] ?? ''), $missingLabel, CastHelper::toString($table['error'] ?? ''));
             }
         }
 
         foreach ((array) ($summary['warnings'] ?? []) as $warning) {
-            $warning = trim((string) $warning);
+            $warning = trim(CastHelper::toString($warning));
             if ($warning !== '') {
                 $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_AUDIT_COLUMNS_REPAIR_WARNING', $warning);
             }
         }
 
         return [
-            'level' => (int) ($summary['errors'] ?? 0) > 0 ? 'warning' : 'message',
-            'summary' => Text::sprintf('COM_CONTENTBUILDERNG_AUDIT_COLUMNS_REPAIR_SUMMARY', (int) ($summary['scanned'] ?? 0), (int) ($summary['issues'] ?? 0), (int) ($summary['repaired'] ?? 0), (int) ($summary['unchanged'] ?? 0), (int) ($summary['errors'] ?? 0)),
+            'level' => CastHelper::toInt($summary['errors'] ?? 0) > 0 ? 'warning' : 'message',
+            'summary' => Text::sprintf('COM_CONTENTBUILDERNG_AUDIT_COLUMNS_REPAIR_SUMMARY', CastHelper::toInt($summary['scanned'] ?? 0), CastHelper::toInt($summary['issues'] ?? 0), CastHelper::toInt($summary['repaired'] ?? 0), CastHelper::toInt($summary['unchanged'] ?? 0), CastHelper::toInt($summary['errors'] ?? 0)),
             'lines' => $lines,
         ];
     }
@@ -1027,31 +1028,31 @@ class RepairWorkflowService
             if (!is_array($table)) {
                 continue;
             }
-            $status = (string) ($table['status'] ?? '');
-            $missing = (array) ($table['missing'] ?? []);
-            $added = (array) ($table['added'] ?? []);
+            $status = CastHelper::toString($table['status'] ?? '');
+            $missing = array_map(CastHelper::toString(...), (array) ($table['missing'] ?? []));
+            $added = array_map(CastHelper::toString(...), (array) ($table['added'] ?? []));
             $missingLabel = $missing !== [] ? implode(', ', $missing) : Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE');
             $addedLabel = $added !== [] ? implode(', ', $added) : Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE');
 
             if ($status === 'repaired') {
-                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_FORM_AUDIT_COLUMNS_REPAIR_TABLE_REPAIRED', (string) ($table['table'] ?? ''), $missingLabel, $addedLabel);
+                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_FORM_AUDIT_COLUMNS_REPAIR_TABLE_REPAIRED', CastHelper::toString($table['table'] ?? ''), $missingLabel, $addedLabel);
             } elseif ($status === 'partial') {
-                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_FORM_AUDIT_COLUMNS_REPAIR_TABLE_PARTIAL', (string) ($table['table'] ?? ''), $missingLabel, $addedLabel, (string) ($table['error'] ?? ''));
+                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_FORM_AUDIT_COLUMNS_REPAIR_TABLE_PARTIAL', CastHelper::toString($table['table'] ?? ''), $missingLabel, $addedLabel, CastHelper::toString($table['error'] ?? ''));
             } elseif ($status === 'error') {
-                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_FORM_AUDIT_COLUMNS_REPAIR_TABLE_ERROR', (string) ($table['table'] ?? ''), $missingLabel, (string) ($table['error'] ?? ''));
+                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_FORM_AUDIT_COLUMNS_REPAIR_TABLE_ERROR', CastHelper::toString($table['table'] ?? ''), $missingLabel, CastHelper::toString($table['error'] ?? ''));
             }
         }
 
         foreach ((array) ($summary['warnings'] ?? []) as $warning) {
-            $warning = trim((string) $warning);
+            $warning = trim(CastHelper::toString($warning));
             if ($warning !== '') {
                 $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_FORM_AUDIT_COLUMNS_REPAIR_WARNING', $warning);
             }
         }
 
         return [
-            'level' => (int) ($summary['errors'] ?? 0) > 0 ? 'warning' : 'message',
-            'summary' => Text::sprintf('COM_CONTENTBUILDERNG_FORM_AUDIT_COLUMNS_REPAIR_SUMMARY', (int) ($summary['scanned'] ?? 0), (int) ($summary['issues'] ?? 0), (int) ($summary['repaired'] ?? 0), (int) ($summary['unchanged'] ?? 0), (int) ($summary['errors'] ?? 0)),
+            'level' => CastHelper::toInt($summary['errors'] ?? 0) > 0 ? 'warning' : 'message',
+            'summary' => Text::sprintf('COM_CONTENTBUILDERNG_FORM_AUDIT_COLUMNS_REPAIR_SUMMARY', CastHelper::toInt($summary['scanned'] ?? 0), CastHelper::toInt($summary['issues'] ?? 0), CastHelper::toInt($summary['repaired'] ?? 0), CastHelper::toInt($summary['unchanged'] ?? 0), CastHelper::toInt($summary['errors'] ?? 0)),
             'lines' => $lines,
         ];
     }
@@ -1068,32 +1069,32 @@ class RepairWorkflowService
             if (!is_array($group)) {
                 continue;
             }
-            $canonicalFolder = trim((string) ($group['canonical_folder'] ?? ''));
-            $canonicalElement = trim((string) ($group['canonical_element'] ?? ''));
+            $canonicalFolder = trim(CastHelper::toString($group['canonical_folder'] ?? ''));
+            $canonicalElement = trim(CastHelper::toString($group['canonical_element'] ?? ''));
             $canonicalLabel = $canonicalFolder !== '' || $canonicalElement !== ''
                 ? $canonicalFolder . '/' . $canonicalElement
                 : Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE');
-            $removedIds = array_values(array_map(static fn($id): int => (int) $id, (array) ($group['removed_ids'] ?? [])));
+            $removedIds = array_values(array_map(static fn($id): int => CastHelper::toInt($id), (array) ($group['removed_ids'] ?? [])));
             $removedLabel = $removedIds !== [] ? implode(', ', $removedIds) : Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE');
-            $status = (string) ($group['status'] ?? '');
+            $status = CastHelper::toString($group['status'] ?? '');
 
             if ($status === 'repaired') {
-                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_PLUGIN_DUPLICATES_REPAIR_GROUP_REPAIRED', $canonicalLabel, (int) ($group['keep_id'] ?? 0), $removedLabel);
+                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_PLUGIN_DUPLICATES_REPAIR_GROUP_REPAIRED', $canonicalLabel, CastHelper::toInt($group['keep_id'] ?? 0), $removedLabel);
             } elseif ($status === 'error') {
-                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_PLUGIN_DUPLICATES_REPAIR_GROUP_ERROR', $canonicalLabel, (int) ($group['keep_id'] ?? 0), $removedLabel, (string) ($group['error'] ?? ''));
+                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_PLUGIN_DUPLICATES_REPAIR_GROUP_ERROR', $canonicalLabel, CastHelper::toInt($group['keep_id'] ?? 0), $removedLabel, CastHelper::toString($group['error'] ?? ''));
             }
         }
 
         foreach ((array) ($summary['warnings'] ?? []) as $warning) {
-            $warning = trim((string) $warning);
+            $warning = trim(CastHelper::toString($warning));
             if ($warning !== '') {
                 $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_PLUGIN_DUPLICATES_REPAIR_WARNING', $warning);
             }
         }
 
         return [
-            'level' => (int) ($summary['errors'] ?? 0) > 0 ? 'warning' : 'message',
-            'summary' => Text::sprintf('COM_CONTENTBUILDERNG_PLUGIN_DUPLICATES_REPAIR_SUMMARY', (int) ($summary['scanned'] ?? 0), (int) ($summary['issues'] ?? 0), (int) ($summary['repaired'] ?? 0), (int) ($summary['unchanged'] ?? 0), (int) ($summary['rows_removed'] ?? 0), (int) ($summary['errors'] ?? 0)),
+            'level' => CastHelper::toInt($summary['errors'] ?? 0) > 0 ? 'warning' : 'message',
+            'summary' => Text::sprintf('COM_CONTENTBUILDERNG_PLUGIN_DUPLICATES_REPAIR_SUMMARY', CastHelper::toInt($summary['scanned'] ?? 0), CastHelper::toInt($summary['issues'] ?? 0), CastHelper::toInt($summary['repaired'] ?? 0), CastHelper::toInt($summary['unchanged'] ?? 0), CastHelper::toInt($summary['rows_removed'] ?? 0), CastHelper::toInt($summary['errors'] ?? 0)),
             'lines' => $lines,
         ];
     }
@@ -1110,29 +1111,29 @@ class RepairWorkflowService
             if (!is_array($entry)) {
                 continue;
             }
-            $oldTitle = trim((string) ($entry['old_title'] ?? ''));
-            $newTitle = trim((string) ($entry['new_title'] ?? ''));
+            $oldTitle = trim(CastHelper::toString($entry['old_title'] ?? ''));
+            $newTitle = trim(CastHelper::toString($entry['new_title'] ?? ''));
             $oldTitle = $oldTitle !== '' ? $oldTitle : Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE');
             $newTitle = $newTitle !== '' ? $newTitle : Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE');
-            $status = (string) ($entry['status'] ?? '');
+            $status = CastHelper::toString($entry['status'] ?? '');
 
             if ($status === 'repaired') {
-                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_HISTORICAL_MENU_REPAIR_ENTRY_REPAIRED', (int) ($entry['menu_id'] ?? 0), $oldTitle, $newTitle);
+                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_HISTORICAL_MENU_REPAIR_ENTRY_REPAIRED', CastHelper::toInt($entry['menu_id'] ?? 0), $oldTitle, $newTitle);
             } elseif ($status === 'error') {
-                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_HISTORICAL_MENU_REPAIR_ENTRY_ERROR', (int) ($entry['menu_id'] ?? 0), $oldTitle, $newTitle, (string) ($entry['error'] ?? ''));
+                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_HISTORICAL_MENU_REPAIR_ENTRY_ERROR', CastHelper::toInt($entry['menu_id'] ?? 0), $oldTitle, $newTitle, CastHelper::toString($entry['error'] ?? ''));
             }
         }
 
         foreach ((array) ($summary['warnings'] ?? []) as $warning) {
-            $warning = trim((string) $warning);
+            $warning = trim(CastHelper::toString($warning));
             if ($warning !== '') {
                 $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_HISTORICAL_MENU_REPAIR_WARNING', $warning);
             }
         }
 
         return [
-            'level' => (int) ($summary['errors'] ?? 0) > 0 ? 'warning' : 'message',
-            'summary' => Text::sprintf('COM_CONTENTBUILDERNG_HISTORICAL_MENU_REPAIR_SUMMARY', (int) ($summary['scanned'] ?? 0), (int) ($summary['issues'] ?? 0), (int) ($summary['repaired'] ?? 0), (int) ($summary['unchanged'] ?? 0), (int) ($summary['errors'] ?? 0)),
+            'level' => CastHelper::toInt($summary['errors'] ?? 0) > 0 ? 'warning' : 'message',
+            'summary' => Text::sprintf('COM_CONTENTBUILDERNG_HISTORICAL_MENU_REPAIR_SUMMARY', CastHelper::toInt($summary['scanned'] ?? 0), CastHelper::toInt($summary['issues'] ?? 0), CastHelper::toInt($summary['repaired'] ?? 0), CastHelper::toInt($summary['unchanged'] ?? 0), CastHelper::toInt($summary['errors'] ?? 0)),
             'lines' => $lines,
         ];
     }
@@ -1143,11 +1144,11 @@ class RepairWorkflowService
      */
     private function buildBfFieldSyncStepResult(array $repairSummary): array
     {
-        $scanned        = (int) ($repairSummary['scanned'] ?? 0);
-        $withChanges    = (int) ($repairSummary['forms_with_changes'] ?? 0);
-        $added          = (int) ($repairSummary['fields_added'] ?? 0);
-        $deleted        = (int) ($repairSummary['orphans_deleted'] ?? 0);
-        $errors         = (int) ($repairSummary['errors'] ?? 0);
+        $scanned        = CastHelper::toInt($repairSummary['scanned'] ?? 0);
+        $withChanges    = CastHelper::toInt($repairSummary['forms_with_changes'] ?? 0);
+        $added          = CastHelper::toInt($repairSummary['fields_added'] ?? 0);
+        $deleted        = CastHelper::toInt($repairSummary['orphans_deleted'] ?? 0);
+        $errors         = CastHelper::toInt($repairSummary['errors'] ?? 0);
         $forms          = (array) ($repairSummary['forms'] ?? []);
         $warnings       = (array) ($repairSummary['warnings'] ?? []);
 
@@ -1157,13 +1158,13 @@ class RepairWorkflowService
             if (!is_array($form)) {
                 continue;
             }
-            $formId   = (int) ($form['form_id'] ?? 0);
-            $formName = trim((string) ($form['form_name'] ?? ''));
-            $status   = trim((string) ($form['status'] ?? ''));
-            $addedCount = (int) ($form['fields_added'] ?? 0);
-            $removedCount = (int) ($form['orphans_deleted'] ?? 0);
-            $addedLabels = array_values(array_filter(array_map('strval', (array) ($form['added'] ?? []))));
-            $removedLabels = array_values(array_filter(array_map('strval', (array) ($form['removed'] ?? []))));
+            $formId   = CastHelper::toInt($form['form_id'] ?? 0);
+            $formName = trim(CastHelper::toString($form['form_name'] ?? ''));
+            $status   = trim(CastHelper::toString($form['status'] ?? ''));
+            $addedCount = CastHelper::toInt($form['fields_added'] ?? 0);
+            $removedCount = CastHelper::toInt($form['orphans_deleted'] ?? 0);
+            $addedLabels = array_values(array_filter(array_map(CastHelper::toString(...), (array) ($form['added'] ?? []))));
+            $removedLabels = array_values(array_filter(array_map(CastHelper::toString(...), (array) ($form['removed'] ?? []))));
             $line     = 'View #' . $formId . ($formName !== '' ? ' "' . $formName . '"' : '');
             if ($status === 'repaired') {
                 $line .= ' — ' . $addedCount . ' missing source field' . ($addedCount !== 1 ? 's' : '') . ' added';
@@ -1176,13 +1177,13 @@ class RepairWorkflowService
                 }
                 $line .= '.';
             } else {
-                $line .= ' — error: ' . trim((string) ($form['error'] ?? 'unknown'));
+                $line .= ' — error: ' . trim(CastHelper::toString($form['error'] ?? 'unknown'));
             }
             $lines[]  = $line;
         }
 
         foreach ($warnings as $warning) {
-            $warning = trim((string) $warning);
+            $warning = trim(CastHelper::toString($warning));
             if ($warning !== '') {
                 $lines[] = 'Warning: ' . $warning;
             }
@@ -1219,11 +1220,11 @@ class RepairWorkflowService
                 continue;
             }
 
-            $line = 'View #' . (int) ($form['form_id'] ?? 0)
-                . ($form['form_name'] !== '' ? ' "' . $form['form_name'] . '"' : '')
-                . ' [' . (string) ($form['status'] ?? '') . ']'
-                . ' orphans_deleted=' . (int) ($form['orphans_deleted'] ?? 0);
-            $error = trim((string) ($form['error'] ?? ''));
+            $line = 'View #' . CastHelper::toInt($form['form_id'] ?? 0)
+                . ($form['form_name'] !== '' ? ' "' . CastHelper::toString($form['form_name']) . '"' : '')
+                . ' [' . CastHelper::toString($form['status'] ?? '') . ']'
+                . ' orphans_deleted=' . CastHelper::toInt($form['orphans_deleted'] ?? 0);
+            $error = trim(CastHelper::toString($form['error'] ?? ''));
             if ($error !== '') {
                 $line .= ', error=' . $error;
             }
@@ -1231,17 +1232,17 @@ class RepairWorkflowService
         }
 
         foreach ((array) ($summary['warnings'] ?? []) as $warning) {
-            $warning = trim((string) $warning);
+            $warning = trim(CastHelper::toString($warning));
             if ($warning !== '') {
                 $lines[] = 'Warning: ' . $warning;
             }
         }
 
-        $scanned        = (int) ($summary['scanned'] ?? 0);
-        $formsRepaired  = (int) ($summary['forms_with_orphans'] ?? 0);
-        $deleted        = (int) ($summary['orphans_deleted'] ?? 0);
-        $unchanged      = (int) ($summary['unchanged'] ?? 0);
-        $errors         = (int) ($summary['errors'] ?? 0);
+        $scanned        = CastHelper::toInt($summary['scanned'] ?? 0);
+        $formsRepaired  = CastHelper::toInt($summary['forms_with_orphans'] ?? 0);
+        $deleted        = CastHelper::toInt($summary['orphans_deleted'] ?? 0);
+        $unchanged      = CastHelper::toInt($summary['unchanged'] ?? 0);
+        $errors         = CastHelper::toInt($summary['errors'] ?? 0);
 
         if ($scanned > 0 && $formsRepaired === 0 && $errors === 0) {
             return [
@@ -1278,35 +1279,35 @@ class RepairWorkflowService
                 continue;
             }
 
-            $type = trim((string) ($item['type'] ?? ''));
-            $referenceLabel = $type . '/' . (int) ($item['reference_id'] ?? 0) . '/' . (int) ($item['record_id'] ?? 0);
-            $removedIds = array_values(array_map(static fn($id): int => (int) $id, (array) ($item['removed_ids'] ?? [])));
+            $type = trim(CastHelper::toString($item['type'] ?? ''));
+            $referenceLabel = $type . '/' . CastHelper::toInt($item['reference_id'] ?? 0) . '/' . CastHelper::toInt($item['record_id'] ?? 0);
+            $removedIds = array_values(array_map(static fn($id): int => CastHelper::toInt($id), (array) ($item['removed_ids'] ?? [])));
             $removedLabel = $removedIds !== [] ? implode(', ', $removedIds) : Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE');
-            $status = (string) ($item['status'] ?? '');
+            $status = CastHelper::toString($item['status'] ?? '');
 
             if ($status === 'repaired') {
-                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_CONTENT_RECORD_DUPLICATES_REPAIR_ITEM_REPAIRED', $referenceLabel, (int) ($item['keep_id'] ?? 0), $removedLabel);
+                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_CONTENT_RECORD_DUPLICATES_REPAIR_ITEM_REPAIRED', $referenceLabel, CastHelper::toInt($item['keep_id'] ?? 0), $removedLabel);
             } elseif ($status === 'error') {
-                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_CONTENT_RECORD_DUPLICATES_REPAIR_ITEM_ERROR', $referenceLabel, (int) ($item['keep_id'] ?? 0), $removedLabel, (string) ($item['error'] ?? ''));
+                $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_CONTENT_RECORD_DUPLICATES_REPAIR_ITEM_ERROR', $referenceLabel, CastHelper::toInt($item['keep_id'] ?? 0), $removedLabel, CastHelper::toString($item['error'] ?? ''));
             }
         }
 
         foreach ((array) ($summary['warnings'] ?? []) as $warning) {
-            $warning = trim((string) $warning);
+            $warning = trim(CastHelper::toString($warning));
             if ($warning !== '') {
                 $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_CONTENT_RECORD_DUPLICATES_REPAIR_WARNING', $warning);
             }
         }
 
         return [
-            'level' => (int) ($summary['errors'] ?? 0) > 0 ? 'warning' : 'message',
+            'level' => CastHelper::toInt($summary['errors'] ?? 0) > 0 ? 'warning' : 'message',
             'summary' => Text::sprintf(
                 'COM_CONTENTBUILDERNG_CONTENT_RECORD_DUPLICATES_REPAIR_SUMMARY',
-                (int) ($summary['scanned'] ?? 0),
-                (int) ($summary['groups'] ?? 0),
-                (int) ($summary['rows_removed'] ?? 0),
-                (int) ($summary['unchanged'] ?? 0),
-                (int) ($summary['errors'] ?? 0)
+                CastHelper::toInt($summary['scanned'] ?? 0),
+                CastHelper::toInt($summary['groups'] ?? 0),
+                CastHelper::toInt($summary['rows_removed'] ?? 0),
+                CastHelper::toInt($summary['unchanged'] ?? 0),
+                CastHelper::toInt($summary['errors'] ?? 0)
             ),
             'lines' => $lines,
         ];
@@ -1327,29 +1328,29 @@ class RepairWorkflowService
 
             $lines[] = Text::sprintf(
                 'COM_CONTENTBUILDERNG_BF_CONTENT_RECORD_ORPHANS_REPAIR_ITEM',
-                (int) ($item['form_id'] ?? 0),
-                (int) ($item['candidates'] ?? 0),
-                (int) ($item['rows_removed'] ?? 0),
-                (int) ($item['unchanged'] ?? 0),
-                trim((string) ($item['error'] ?? ''))
+                CastHelper::toInt($item['form_id'] ?? 0),
+                CastHelper::toInt($item['candidates'] ?? 0),
+                CastHelper::toInt($item['rows_removed'] ?? 0),
+                CastHelper::toInt($item['unchanged'] ?? 0),
+                trim(CastHelper::toString($item['error'] ?? ''))
             );
         }
 
         foreach ((array) ($summary['warnings'] ?? []) as $warning) {
-            if (trim((string) $warning) !== '') {
+            if (trim(CastHelper::toString($warning)) !== '') {
                 $lines[] = Text::sprintf('COM_CONTENTBUILDERNG_BF_CONTENT_RECORD_ORPHANS_REPAIR_WARNING', $warning);
             }
         }
 
         return [
-            'level' => (int) ($summary['errors'] ?? 0) > 0 ? 'warning' : 'message',
+            'level' => CastHelper::toInt($summary['errors'] ?? 0) > 0 ? 'warning' : 'message',
             'summary' => Text::sprintf(
                 'COM_CONTENTBUILDERNG_BF_CONTENT_RECORD_ORPHANS_REPAIR_SUMMARY',
-                (int) ($summary['scanned'] ?? 0),
-                (int) ($summary['forms'] ?? 0),
-                (int) ($summary['rows_removed'] ?? 0),
-                (int) ($summary['unchanged'] ?? 0),
-                (int) ($summary['errors'] ?? 0)
+                CastHelper::toInt($summary['scanned'] ?? 0),
+                CastHelper::toInt($summary['forms'] ?? 0),
+                CastHelper::toInt($summary['rows_removed'] ?? 0),
+                CastHelper::toInt($summary['unchanged'] ?? 0),
+                CastHelper::toInt($summary['errors'] ?? 0)
             ),
             'lines' => $lines,
         ];
@@ -1368,16 +1369,16 @@ class RepairWorkflowService
                 continue;
             }
 
-            $line = 'View #' . (int) ($form['form_id'] ?? 0)
-                . ' "' . trim((string) ($form['form_name'] ?? '')) . '"'
-                . ' [' . (string) ($form['status'] ?? '') . ']'
-                . ' category ' . (int) ($form['from_category_id'] ?? 0)
-                . ' -> ' . (int) ($form['to_category_id'] ?? 0)
+            $line = 'View #' . CastHelper::toInt($form['form_id'] ?? 0)
+                . ' "' . trim(CastHelper::toString($form['form_name'] ?? '')) . '"'
+                . ' [' . CastHelper::toString($form['status'] ?? '') . ']'
+                . ' category ' . CastHelper::toInt($form['from_category_id'] ?? 0)
+                . ' -> ' . CastHelper::toInt($form['to_category_id'] ?? 0)
                 . ', form_updated=' . (!empty($form['form_updated']) ? 'yes' : 'no')
-                . ', articles_updated=' . (int) ($form['articles_updated'] ?? 0)
-                . ', assets_updated=' . (int) ($form['assets_updated'] ?? 0)
-                . ', workflows_updated=' . (int) ($form['workflows_updated'] ?? 0);
-            $error = trim((string) ($form['error'] ?? ''));
+                . ', articles_updated=' . CastHelper::toInt($form['articles_updated'] ?? 0)
+                . ', assets_updated=' . CastHelper::toInt($form['assets_updated'] ?? 0)
+                . ', workflows_updated=' . CastHelper::toInt($form['workflows_updated'] ?? 0);
+            $error = trim(CastHelper::toString($form['error'] ?? ''));
             if ($error !== '') {
                 $line .= ', error=' . $error;
             }
@@ -1385,25 +1386,25 @@ class RepairWorkflowService
         }
 
         foreach ((array) ($summary['warnings'] ?? []) as $warning) {
-            $warning = trim((string) $warning);
+            $warning = trim(CastHelper::toString($warning));
             if ($warning !== '') {
                 $lines[] = 'Warning: ' . $warning;
             }
         }
 
         return [
-            'level' => (int) ($summary['errors'] ?? 0) > 0 ? 'warning' : 'message',
+            'level' => CastHelper::toInt($summary['errors'] ?? 0) > 0 ? 'warning' : 'message',
             'summary' => Text::sprintf(
                 'COM_CONTENTBUILDERNG_GENERATED_ARTICLE_CATEGORIES_REPAIR_SUMMARY',
-                (int) ($summary['scanned'] ?? 0),
-                (int) ($summary['issues'] ?? 0),
-                (int) ($summary['repaired'] ?? 0),
-                (int) ($summary['unchanged'] ?? 0),
-                (int) ($summary['forms_updated'] ?? 0),
-                (int) ($summary['articles_updated'] ?? 0),
-                (int) ($summary['assets_updated'] ?? 0),
-                (int) ($summary['workflows_updated'] ?? 0),
-                (int) ($summary['errors'] ?? 0)
+                CastHelper::toInt($summary['scanned'] ?? 0),
+                CastHelper::toInt($summary['issues'] ?? 0),
+                CastHelper::toInt($summary['repaired'] ?? 0),
+                CastHelper::toInt($summary['unchanged'] ?? 0),
+                CastHelper::toInt($summary['forms_updated'] ?? 0),
+                CastHelper::toInt($summary['articles_updated'] ?? 0),
+                CastHelper::toInt($summary['assets_updated'] ?? 0),
+                CastHelper::toInt($summary['workflows_updated'] ?? 0),
+                CastHelper::toInt($summary['errors'] ?? 0)
             ),
             'lines' => $lines,
         ];
@@ -1418,19 +1419,19 @@ class RepairWorkflowService
         $lines = [];
 
         foreach ((array) ($summary['removed'] ?? []) as $path) {
-            $lines[] = 'Removed: ' . $path;
+            $lines[] = 'Removed: ' . CastHelper::toString($path);
         }
 
         foreach ((array) ($summary['warnings'] ?? []) as $warning) {
-            $warning = trim((string) $warning);
+            $warning = trim(CastHelper::toString($warning));
             if ($warning !== '') {
                 $lines[] = 'Warning: ' . $warning;
             }
         }
 
-        $scanned  = (int) ($summary['scanned'] ?? 0);
-        $repaired = (int) ($summary['repaired'] ?? 0);
-        $errors   = (int) ($summary['errors'] ?? 0);
+        $scanned  = CastHelper::toInt($summary['scanned'] ?? 0);
+        $repaired = CastHelper::toInt($summary['repaired'] ?? 0);
+        $errors   = CastHelper::toInt($summary['errors'] ?? 0);
 
         return [
             'level'   => $errors > 0 ? 'warning' : 'message',
@@ -1450,19 +1451,19 @@ class RepairWorkflowService
         $lines = [];
 
         foreach ((array) ($summary['removed'] ?? []) as $path) {
-            $lines[] = 'Removed: ' . $path;
+            $lines[] = 'Removed: ' . CastHelper::toString($path);
         }
 
         foreach ((array) ($summary['warnings'] ?? []) as $warning) {
-            $warning = trim((string) $warning);
+            $warning = trim(CastHelper::toString($warning));
             if ($warning !== '') {
                 $lines[] = 'Warning: ' . $warning;
             }
         }
 
-        $scanned  = (int) ($summary['scanned'] ?? 0);
-        $repaired = (int) ($summary['repaired'] ?? 0);
-        $errors   = (int) ($summary['errors'] ?? 0);
+        $scanned  = CastHelper::toInt($summary['scanned'] ?? 0);
+        $repaired = CastHelper::toInt($summary['repaired'] ?? 0);
+        $errors   = CastHelper::toInt($summary['errors'] ?? 0);
 
         return [
             'level'   => $errors > 0 ? 'warning' : 'message',
@@ -1523,7 +1524,7 @@ class RepairWorkflowService
 
     private function localNow(): string
     {
-        $offset = (string) $this->app->get('offset', 'UTC');
+        $offset = CastHelper::toString($this->app->get('offset', 'UTC'));
 
         try {
             $timezone = new \DateTimeZone($offset !== '' ? $offset : 'UTC');

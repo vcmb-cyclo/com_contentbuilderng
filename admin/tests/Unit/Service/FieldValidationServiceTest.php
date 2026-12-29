@@ -56,6 +56,17 @@ final class FieldValidationServiceTest extends TestCase
         ], $results);
     }
 
+    public function testEqualComparesNestedValues(): void
+    {
+        $field = ['name' => 'choice', 'label' => 'Choice', 'validations' => 'equal'];
+        $fields = ['choice_repeat' => ['name' => 'choice_repeat', 'label' => 'Repeat', 'value' => '']];
+
+        self::assertSame(
+            ['COM_CONTENTBUILDERNG_VALIDATION_NOT_EQUAL: Choice / Repeat'],
+            $this->service->validate($field, $fields, 0, null, [['a']])
+        );
+    }
+
     public function testNotEmptyUsesTheConfiguredMessage(): void
     {
         $field = [

@@ -2038,7 +2038,7 @@ var contentbuilderng = new function(){
 
                     $config = array();
                     if ($article) {
-                        $config = $this->app->getInput()->post->get('Form', [], 'array');
+                        $config = (array) $this->app->getInput()->post->get('Form', [], 'array');
                     }
 
                     $permissionService = PermissionService::createFromRuntimeContext();

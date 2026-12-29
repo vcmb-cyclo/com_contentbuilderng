@@ -4,6 +4,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Installer\Installer;
 use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
@@ -26,7 +27,7 @@ final class PluginInstallerService
     {
         $candidates = [];
         $push = static function (array &$list, mixed $path): void {
-            $path = trim((string) $path);
+            $path = trim(CastHelper::toString($path));
 
             if ($path === '') {
                 return;
@@ -102,7 +103,7 @@ final class PluginInstallerService
                 if (!empty($row['manifest_cache'])) {
                     $cache = json_decode((string) $row['manifest_cache'], true);
                     if (is_array($cache)) {
-                        $installedVersion = $cache['version'] ?? null;
+                        $installedVersion = isset($cache['version']) ? CastHelper::toString($cache['version']) : null;
                     }
                 }
 
@@ -629,12 +630,8 @@ final class PluginInstallerService
             $best = [-1, -1, -1, -1];
 
             foreach ($groupRows as $row) {
-                $id = (int) ($row['extension_id'] ?? 0);
-                if ($id <= 0) {
-                    continue;
-                }
-
-                $isCanonical = ((string) ($row['folder'] ?? '') === $canonicalFolder && (string) ($row['element'] ?? '') === $canonicalElement) ? 1 : 0;
+                $id = $row['extension_id'];
+                $isCanonical = ($row['folder'] === $canonicalFolder && $row['element'] === $canonicalElement) ? 1 : 0;
                 $enabled = (int) ($row['enabled'] ?? 0);
                 $hasManifest = trim((string) ($row['manifest_cache'] ?? '')) !== '' ? 1 : 0;
                 $score = [$isCanonical, $enabled, $hasManifest, $id];
@@ -645,14 +642,10 @@ final class PluginInstallerService
                 }
             }
 
-            if ($keepId <= 0) {
-                continue;
-            }
-
             $removeIds = [];
             foreach ($groupRows as $row) {
-                $id = (int) ($row['extension_id'] ?? 0);
-                if ($id > 0 && $id !== $keepId) {
+                $id = $row['extension_id'];
+                if ($id !== $keepId) {
                     $removeIds[] = $id;
                 }
             }
@@ -953,7 +946,7 @@ final class PluginInstallerService
         return count($ids);
     }
 
-    /** @return array<mixed> */
+    /** @return array<array<string, float|int|string|null>> */
     private function getLegacyContentbuilderPlugins(): array
     {
         $db = $this->db();
@@ -990,18 +983,18 @@ final class PluginInstallerService
         $alreadyDisabled = 0;
 
         foreach ($rows as $row) {
-            $folder = strtolower((string) ($row['folder'] ?? ''));
-            $element = strtolower((string) ($row['element'] ?? ''));
+            $folder = strtolower(CastHelper::toString($row['folder'] ?? ''));
+            $element = strtolower(CastHelper::toString($row['element'] ?? ''));
 
             if ($excludeSystemPlugin && $folder === 'system' && $element === 'contentbuilder_system') {
                 continue;
             }
 
-            $id = (int) ($row['extension_id'] ?? 0);
+            $id = CastHelper::toInt($row['extension_id'] ?? 0);
             if ($id > 0) {
                 $ids[] = $id;
             }
-            if ((int) ($row['enabled'] ?? 0) === 0) {
+            if (CastHelper::toInt($row['enabled'] ?? 0) === 0) {
                 $alreadyDisabled++;
             }
         }
@@ -1105,9 +1098,19 @@ final class PluginInstallerService
         ($this->logger)($message, $priority);
     }
 
+    /**
+     * @template T
+     * @template F = null
+     * @param callable(): T $callback
+     * @param F $fallback
+     * @return T|F
+     */
     private function safe(callable $callback, mixed $fallback = null): mixed
     {
-        return ($this->safeRunner)($callback, $fallback);
+        /** @var T|F $result */
+        $result = ($this->safeRunner)($callback, $fallback);
+
+        return $result;
     }
 
     private function purgeCaches(string $context): void

@@ -13,6 +13,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Filesystem\File;
@@ -777,17 +778,17 @@ final class InstallerService
                 $params = new Registry((string) ($row['params'] ?? ''));
                 $changed = false;
 
-                if ((string) $params->get('menu-quicktask') !== $target['quicktask']) {
+                if (CastHelper::toString($params->get('menu-quicktask')) !== $target['quicktask']) {
                     $params->set('menu-quicktask', $target['quicktask']);
                     $changed = true;
                 }
 
-                if ((string) $params->get('menu-quicktask-title') !== $target['quicktask_title']) {
+                if (CastHelper::toString($params->get('menu-quicktask-title')) !== $target['quicktask_title']) {
                     $params->set('menu-quicktask-title', $target['quicktask_title']);
                     $changed = true;
                 }
 
-                if ((string) $params->get('menu-quicktask-icon') !== 'plus') {
+                if (CastHelper::toString($params->get('menu-quicktask-icon')) !== 'plus') {
                     $params->set('menu-quicktask-icon', 'plus');
                     $changed = true;
                 }
@@ -934,9 +935,19 @@ final class InstallerService
         ($this->logger)($message, $priority);
     }
 
+    /**
+     * @template T
+     * @template F = null
+     * @param callable(): T $callback
+     * @param F $fallback
+     * @return T|F
+     */
     private function safe(callable $callback, mixed $fallback = null): mixed
     {
-        return ($this->safeRunner)($callback, $fallback);
+        /** @var T|F $result */
+        $result = ($this->safeRunner)($callback, $fallback);
+
+        return $result;
     }
 
     private function purgeCaches(string $context): void

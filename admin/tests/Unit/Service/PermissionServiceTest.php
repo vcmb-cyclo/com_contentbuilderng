@@ -162,6 +162,19 @@ final class PermissionServiceTest extends TestCase
         self::assertTrue($this->service->authorizeFe('delete'));
     }
 
+    public function testNestedRequestedRecordIdIsRefused(): void
+    {
+        $this->app->getInput()->set('id', 7);
+        $this->storePermissions(7, '_fe', [
+            'published' => true,
+            1 => ['delete' => true],
+        ], [41, 42]);
+
+        $this->app->getInput()->set('cid', [[42]]);
+
+        self::assertFalse($this->service->authorizeFe('delete'));
+    }
+
     /**
      * A set stored without context (e.g. written by older code, or never
      * armed at all) must be refused rather than trusted.

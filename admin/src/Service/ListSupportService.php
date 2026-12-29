@@ -4,6 +4,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use Joomla\Database\DatabaseInterface;
 
@@ -84,7 +85,7 @@ class ListSupportService
                 ])
                 ->from($db->quoteName('#__contentbuilderng_records', 'records'))
                 ->where($db->quoteName('type') . ' = ' . $db->quote($type))
-                ->where($db->quoteName('reference_id') . ' = ' . $db->quote($referenceId))
+                ->where($db->quoteName('reference_id') . ' = ' . $db->quote(CastHelper::toString($referenceId)))
                 ->where($db->quoteName('records.record_id') . ' IN (' . implode(',', array_map([$db, 'quote'], $recordIds)) . ')');
             $db->setQuery($query);
 
@@ -112,8 +113,8 @@ class ListSupportService
             ->select($this->db->quoteName('id'))
             ->from($this->db->quoteName('#__contentbuilderng_records'))
             ->where($this->db->quoteName('type') . ' = ' . $this->db->quote($type))
-            ->where($this->db->quoteName('reference_id') . ' = ' . $this->db->quote($referenceId))
-            ->where($this->db->quoteName('record_id') . ' = ' . $this->db->quote($recordId));
+            ->where($this->db->quoteName('reference_id') . ' = ' . $this->db->quote(CastHelper::toString($referenceId)))
+            ->where($this->db->quoteName('record_id') . ' = ' . $this->db->quote(CastHelper::toString($recordId)));
 
         $this->db->setQuery($query);
 
@@ -347,7 +348,7 @@ class ListSupportService
             ])
             ->from($db->quoteName('#__contentbuilderng_records', 'records'))
             ->where($db->quoteName('type') . ' = ' . $db->quote($type))
-            ->where($db->quoteName('reference_id') . ' = ' . $db->quote($referenceId))
+            ->where($db->quoteName('reference_id') . ' = ' . $db->quote(CastHelper::toString($referenceId)))
             ->where($db->quoteName('records.record_id') . ' IN (' . implode(',', array_map([$db, 'quote'], $recordIds)) . ')');
         $db->setQuery($query);
 
@@ -383,7 +384,7 @@ class ListSupportService
                 $db->quoteName('records.record_id'),
             ])
             ->from($db->quoteName('#__contentbuilderng_records', 'records'))
-            ->where($db->quoteName('reference_id') . ' = ' . $db->quote($referenceId))
+            ->where($db->quoteName('reference_id') . ' = ' . $db->quote(CastHelper::toString($referenceId)))
             ->where($db->quoteName('records.record_id') . ' IN (' . implode(',', array_map([$db, 'quote'], $recordIds)) . ')');
         $db->setQuery($query);
 

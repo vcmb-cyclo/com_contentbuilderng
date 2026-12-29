@@ -6,6 +6,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Site\Service\CbStatsTitleSetService;
 use CB\Component\Contentbuilderng\Site\Service\CbStatsConfigService;
 
@@ -130,7 +131,7 @@ final class CbStatsTitleSetManagerService
     {
         $errors = [];
         $type = in_array(($data['type'] ?? ''), ['titles', 'groups', 'config'], true) ? (string) $data['type'] : 'titles';
-        $filename = $this->normalizeFilename((string) ($data['filename'] ?? ''));
+        $filename = $this->normalizeFilename(CastHelper::toString($data['filename'] ?? ''));
         if (!CbStatsTitleSetService::isValidFilename($filename)) {
             $errors[] = 'filename';
         }
@@ -138,7 +139,7 @@ final class CbStatsTitleSetManagerService
         $submittedRows = array_values(array_filter(
             (array) ($data['titles'] ?? []),
             static fn(mixed $row): bool => is_array($row)
-                && (trim((string) ($row['value'] ?? '')) !== '' || trim((string) ($row['label'] ?? '')) !== '')
+                && (trim(CastHelper::toString($row['value'] ?? '')) !== '' || trim(CastHelper::toString($row['label'] ?? '')) !== '')
         ));
         if ($type !== 'config' && ($titles === [] || count($titles) !== count($submittedRows))) {
             $errors[] = 'titles';
@@ -146,7 +147,7 @@ final class CbStatsTitleSetManagerService
 
         $submittedConfig = array_filter(
             (array) ($data['config'] ?? []),
-            static fn(mixed $value): bool => trim((string) $value) !== ''
+            static fn(mixed $value): bool => trim(CastHelper::toString($value)) !== ''
         );
         $config = $type === 'config' ? $this->normalizeConfig($submittedConfig) : [];
         if ($type === 'config') {
@@ -167,8 +168,8 @@ final class CbStatsTitleSetManagerService
     /** @param array<mixed> $data */
     public function save(array $data): string
     {
-        if (trim((string) ($data['name'] ?? '')) === '') {
-            $normalizedFilename = $this->normalizeFilename((string) ($data['filename'] ?? 'titleset.ini'));
+        if (trim(CastHelper::toString($data['name'] ?? '')) === '') {
+            $normalizedFilename = $this->normalizeFilename(CastHelper::toString($data['filename'] ?? 'titleset.ini'));
             $data['name'] = preg_replace('/\.ini\z/i', '', basename($normalizedFilename)) ?: 'titleset';
         }
 
@@ -188,7 +189,7 @@ final class CbStatsTitleSetManagerService
             file_put_contents($index, '');
         }
 
-        $filename = $this->normalizeFilename((string) $data['filename']);
+        $filename = $this->normalizeFilename(CastHelper::toString($data['filename']));
         $target = $directory . '/' . $filename;
         $temporary = $target . '.tmp-' . bin2hex(random_bytes(6));
         $contents = $this->serialize($data, $validation['titles'], $validation['type'], $validation['config']);
@@ -216,8 +217,8 @@ final class CbStatsTitleSetManagerService
     public function saveCopy(array $data): string
     {
         $data['filename'] = $this->suggestCopyFilename(
-            (string) ($data['filename'] ?? 'titleset.ini'),
-            (string) ($data['type'] ?? 'titles')
+            CastHelper::toString($data['filename'] ?? 'titleset.ini'),
+            CastHelper::toString($data['type'] ?? 'titles')
         );
 
         return $this->save($data);
@@ -368,8 +369,8 @@ final class CbStatsTitleSetManagerService
                 continue;
             }
 
-            $value = trim((string) ($row['value'] ?? ''));
-            $label = trim((string) ($row['label'] ?? ''));
+            $value = trim(CastHelper::toString($row['value'] ?? ''));
+            $label = trim(CastHelper::toString($row['label'] ?? ''));
             $validValue = CbStatsTitleSetService::isValidMappingKey($value);
             if ($validValue && $type === 'groups') {
                 try {
@@ -400,7 +401,7 @@ final class CbStatsTitleSetManagerService
         $allowed = ['title', 'category', 'value', 'total', 'background', 'card', 'w', 'width', 'height', 'hide', 'sort', 'dir', 'limit'];
         $config = [];
         foreach ($allowed as $key) {
-            $value = trim((string) ($values[$key] ?? ''));
+            $value = trim(CastHelper::toString($values[$key] ?? ''));
             if ($value !== '' && $this->isValidConfigValue($key, $value)) {
                 $config[$key] = $value;
             }
@@ -474,7 +475,7 @@ final class CbStatsTitleSetManagerService
     private function serialize(array $data, array $titles, string $type, array $config = []): string
     {
         $lines = [];
-        foreach (preg_split('/\R/', trim((string) ($data['comments'] ?? ''))) ?: [] as $comment) {
+        foreach (preg_split('/\R/', trim(CastHelper::toString($data['comments'] ?? ''))) ?: [] as $comment) {
             if (trim($comment) !== '') {
                 $lines[] = '; ' . trim($comment);
             }
@@ -500,7 +501,7 @@ final class CbStatsTitleSetManagerService
         } else {
             $lines[] = '';
             $lines[] = '[metadata]';
-            $lines[] = 'name=' . $this->quoteIni((string) ($data['name'] ?? ''));
+            $lines[] = 'name=' . $this->quoteIni(CastHelper::toString($data['name'] ?? ''));
             $lines[] = '';
             $lines[] = '[' . $type . ']';
             foreach ($titles as $value => $label) {

@@ -4,6 +4,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\ContentbuilderngHelper;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Cache\CacheControllerFactoryInterface;
@@ -60,12 +61,12 @@ class ArticleService
     }
 
     /**
-     * @param mixed $config
+     * @param array<mixed> $config
      * @param array<mixed> $elementsAllowed
      * @param mixed $full
      * @param mixed $limitedOptions
      * @param mixed $menuCatId
-     * @param mixed $metadata
+     * @param \stdClass|null $metadata
      * @param array<mixed> $record
      * @param mixed $titleField
      * @return mixed
@@ -76,14 +77,11 @@ class ArticleService
         $input = $app->getInput();
         $skipDetailsTemplateOnSave = $app->isClient('site') && $input->getCmd('task', '') === 'edit.save';
 
-        $tz = new \DateTimeZone($app->get('offset'));
+        $tz = new \DateTimeZone(CastHelper::toString($app->get('offset')));
 
         foreach (['publish_up', 'created', 'publish_down'] as $dateKey) {
-            if (isset($config[$dateKey]) && $config[$dateKey]) {
-                $config[$dateKey] = (new Date($config[$dateKey], $tz))->format('Y-m-d H:i:s');
-            } else {
-                $config[$dateKey] = null;
-            }
+            $dateValue = CastHelper::toString($config[$dateKey] ?? '');
+            $config[$dateKey] = $dateValue ? (new Date($dateValue, $tz))->format('Y-m-d H:i:s') : null;
         }
 
         $tpl = '';
@@ -109,8 +107,8 @@ class ArticleService
             return 0;
         }
 
-        if ($menuCatId !== null && (int) $menuCatId > -2) {
-            $form['default_category'] = $menuCatId;
+        if ($menuCatId !== null && CastHelper::toInt($menuCatId) > -2) {
+            $form['default_category'] = CastHelper::toInt($menuCatId);
         }
 
         $user = null;
@@ -142,6 +140,7 @@ class ArticleService
 
         $label = '';
 
+        /** @var \stdClass $rec */
         foreach ($record as $rec) {
             if ($rec->recElementId == $titleField) {
                 if ($form['act_as_registration'] && $user !== null) {
@@ -162,7 +161,9 @@ class ArticleService
         if (!$label && !count($record)) {
             $label = 'Unnamed';
         } elseif (!$label && count($record)) {
-            $label = ContentbuilderngHelper::cbinternal($record[0]->recValue);
+            /** @var \stdClass $firstItem */
+            $firstItem = $record[0];
+            $label = ContentbuilderngHelper::cbinternal($firstItem->recValue);
         }
 
         $introtext = '';
@@ -254,28 +255,27 @@ class ArticleService
         $language = $form['default_lang_code_ignore'] ? $ignoreLangCode : $form['default_lang_code'];
         $access = $form['default_access'];
         $ordering = 0;
-        $categoryId = (int) $form['default_category'];
+        $categoryId = CastHelper::toInt($form['default_category']);
 
         if ($full) {
-            $alias = $config['alias'] ?? $alias;
-            $form['default_category'] = $config['catid'] ?? $form['default_category'];
-            $categoryId = (int) $form['default_category'];
-            $access = $config['access'] ?? $access;
-            $featured = $config['featured'] ?? 0;
-            $language = $config['language'] ?? $language;
+            $alias = isset($config['alias']) ? CastHelper::toString($config['alias']) : $alias;
+            $categoryId = CastHelper::toInt($config['catid'] ?? $form['default_category']);
+            $access = isset($config['access']) ? CastHelper::toString($config['access']) : $access;
+            $featured = CastHelper::toString($config['featured'] ?? 0);
+            $language = isset($config['language']) ? CastHelper::toString($config['language']) : $language;
 
             if ($form['article_record_impact_language'] && isset($config['language'])) {
                 $query = $db->getQuery(true)
                     ->select($db->quoteName('sef'))
                     ->from($db->quoteName('#__languages'))
                     ->where($db->quoteName('published') . ' = 1')
-                    ->where($db->quoteName('lang_code') . ' = ' . $db->quote($config['language']));
+                    ->where($db->quoteName('lang_code') . ' = ' . $db->quote($language));
                 $db->setQuery($query);
                 $sef = $db->loadResult() ?? '';
                 $query = $db->getQuery(true)
                     ->update($db->quoteName('#__contentbuilderng_records'))
                     ->set($db->quoteName('sef') . ' = ' . $db->quote($sef))
-                    ->set($db->quoteName('lang_code') . ' = ' . $db->quote($config['language']))
+                    ->set($db->quoteName('lang_code') . ' = ' . $db->quote($language))
                     ->where($db->quoteName('type') . ' = ' . $db->quote($form['type']))
                     ->where($db->quoteName('reference_id') . ' = ' . $db->quote($form['reference_id']))
                     ->where($db->quoteName('record_id') . ' = ' . $db->quote($recordId));
@@ -327,8 +327,8 @@ class ArticleService
             }
 
             $publishDown = $config['publish_down'] ?? $publishDown;
-            $metakey = $config['metakey'] ?? '';
-            $metadesc = $config['metadesc'] ?? '';
+            $metakey = CastHelper::toString($config['metakey'] ?? '');
+            $metadesc = CastHelper::toString($config['metadesc'] ?? '');
             $robots = '';
             $author = '';
             $rights = '';
@@ -338,7 +338,7 @@ class ArticleService
                 $createdArticle = $config['created'] ?? null;
 
                 if ($app->isClient('administrator')) {
-                    $createdBy = $config['created_by'] ?? 0;
+                    $createdBy = CastHelper::toInt($config['created_by'] ?? 0);
                 }
 
                 if (isset($config['attribs']) && is_array($config['attribs'])) {
@@ -348,10 +348,10 @@ class ArticleService
                 }
 
                 if (isset($config['metadata']) && is_array($config['metadata'])) {
-                    $robots = $config['metadata']['robots'] ?? '';
-                    $author = $config['metadata']['author'] ?? '';
-                    $rights = $config['metadata']['rights'] ?? '';
-                    $xreference = $config['metadata']['xreference'] ?? '';
+                    $robots = CastHelper::toString($config['metadata']['robots'] ?? '');
+                    $author = CastHelper::toString($config['metadata']['author'] ?? '');
+                    $rights = CastHelper::toString($config['metadata']['rights'] ?? '');
+                    $xreference = CastHelper::toString($config['metadata']['xreference'] ?? '');
 
                     $registry = new Registry();
                     $registry->loadArray($config['metadata']);
@@ -359,7 +359,7 @@ class ArticleService
                 }
             }
 
-            $createdByAlias = $config['created_by_alias'] ?? '';
+            $createdByAlias = CastHelper::toString($config['created_by_alias'] ?? '');
 
             $query = $db->getQuery(true)
                 ->update($db->quoteName('#__contentbuilderng_records'))
@@ -405,8 +405,8 @@ class ArticleService
             return 0;
         }
 
-        $createdBy = $createdBy ?: $metadata->created_id;
-        $created = $createdArticle ?: ($metadata->created ?: (new Date())->toSql());
+        $createdBy = $createdBy ?: CastHelper::toInt($metadata->created_id ?? 0);
+        $created = $createdArticle ?: (CastHelper::toString($metadata->created ?? '') ?: (new Date())->toSql());
 
         if ($created && strlen(trim($created)) <= 10) {
             $created .= ' 00:00:00';
@@ -490,17 +490,17 @@ class ArticleService
                     $db->quote($form['type']),
                     $db->quote($form['reference_id']),
                     $db->quote($___datenow),
-                    (int) $article,
+                    CastHelper::toInt($article),
                     $db->quote($recordId),
                     (int) $contentbuilderngFormId,
                 ]));
             $db->setQuery($query);
             $db->execute();
-            $cbMarker = '<div style=\'display:none;\'><!--(cbArticleId:' . (int) $article . ')--></div>';
+            $cbMarker = '<div style=\'display:none;\'><!--(cbArticleId:' . CastHelper::toInt($article) . ')--></div>';
             $query = $db->getQuery(true)
                 ->update($db->quoteName('#__content'))
                 ->set($db->quoteName('introtext') . ' = CONCAT(' . $db->quote($cbMarker) . ', ' . $db->quoteName('introtext') . ')')
-                ->where($db->quoteName('id') . ' = ' . (int) $article);
+                ->where($db->quoteName('id') . ' = ' . CastHelper::toInt($article));
             $db->setQuery($query);
             $db->execute();
 
@@ -517,7 +517,7 @@ class ArticleService
                     'Insert Into ' . $db->quoteName('#__assets')
                     . ' (' . $db->quoteName('rules') . ',' . $db->quoteName('name') . ',' . $db->quoteName('title') . ',' . $db->quoteName('parent_id') . ',' . $db->quoteName('level') . ',' . $db->quoteName('lft') . ',' . $db->quoteName('rgt') . ')'
                     . ' Values (' . $db->quote('{}')
-                    . ',' . $db->quote('com_content.article.' . (int) $article)
+                    . ',' . $db->quote('com_content.article.' . CastHelper::toInt($article))
                     . ',' . $db->quote($label)
                     . ',' . (int) $parentId
                     . ',3'
@@ -541,8 +541,8 @@ class ArticleService
                 $db->execute();
                 $query = $db->getQuery(true)
                     ->update($db->quoteName('#__content'))
-                    ->set($db->quoteName('asset_id') . ' = ' . (int)$assetId)
-                    ->where($db->quoteName('id') . ' = ' . (int)$article);
+                    ->set($db->quoteName('asset_id') . ' = ' . CastHelper::toInt($assetId))
+                    ->where($db->quoteName('id') . ' = ' . CastHelper::toInt($article));
                 $db->setQuery($query);
                 $db->execute();
                 $stageId = $this->loadDefaultWorkflowStageId($db);
@@ -551,7 +551,7 @@ class ArticleService
                     $query = $db->getQuery(true)
                         ->insert($db->quoteName('#__workflow_associations'))
                         ->columns([$db->quoteName('item_id'), $db->quoteName('stage_id'), $db->quoteName('extension')])
-                        ->values((int) $article . ', ' . $stageId . ', ' . $db->quote('com_content.article'));
+                        ->values(CastHelper::toInt($article) . ', ' . $stageId . ', ' . $db->quote('com_content.article'));
                     $db->setQuery($query);
                     $db->execute();
                 }
@@ -560,7 +560,7 @@ class ArticleService
             $___datenow = (new Date())->toSql();
             $modified = $___datenow;
             $currentUserId = $this->getCurrentUserId();
-            $metadataModifiedBy = isset($metadata->modified_id) ? (int) $metadata->modified_id : 0;
+            $metadataModifiedBy = CastHelper::toInt($metadata->modified_id ?? 0);
             $modifiedBy = $currentUserId > 0 ? $currentUserId : $metadataModifiedBy;
 
             if ($full) {
@@ -637,7 +637,7 @@ class ArticleService
                     $db->execute();
                     $query = $db->getQuery(true)
                         ->update($db->quoteName('#__content'))
-                        ->set($db->quoteName('asset_id') . ' = ' . (int) $assetId)
+                        ->set($db->quoteName('asset_id') . ' = ' . CastHelper::toInt($assetId))
                         ->where($db->quoteName('id') . ' = ' . (int) $article);
                     $db->setQuery($query);
                     $db->execute();
@@ -713,8 +713,7 @@ class ArticleService
             'onAfterArticleCreation',
             new \Joomla\CMS\Event\GenericEvent('onAfterArticleCreation', [$contentbuilderngFormId, $recordId, $article])
         );
-        $results = $eventResult->getArgument('result') ?: [];
-        $msg = implode('', $results);
+        $msg = implode('', array_map(CastHelper::toString(...), (array) $eventResult->getArgument('result')));
 
         if ($msg) {
             $app->enqueueMessage($msg);
