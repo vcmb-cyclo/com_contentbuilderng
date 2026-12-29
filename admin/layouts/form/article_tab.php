@@ -12,13 +12,16 @@
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
 /** @var \stdClass|null $item */
 /** @var array<string, mixed> $displayData */
 $item = $displayData['item'] ?? null;
+/** @var array<int, \stdClass> $allElements */
 $allElements = is_array($displayData['allElements'] ?? null) ? $displayData['allElements'] : [];
+/** @var (callable(mixed...): string)|null $renderCheckbox */
 $renderCheckbox = $displayData['renderCheckbox'] ?? null;
 $isBreezingFormsType = !empty($displayData['isBreezingFormsType']);
 
@@ -156,7 +159,7 @@ $articleDefaults = [
                             <?php echo Text::_('COM_CONTENTBUILDERNG_DEFAULT_ACCESS'); ?>
                         </span>
                     </label>
-                    <?php echo HTMLHelper::_('access.level', 'jform[default_access]', $item->default_access ?? null, '', [], 'default_access'); ?>
+                    <?php echo CastHelper::toString(HTMLHelper::_('access.level', 'jform[default_access]', $item->default_access ?? null, '', [], 'default_access')); ?>
                 </div>
                 <div class="col-12 col-md-6" id="cb-form-details-default-featured-field-group">
                     <?php

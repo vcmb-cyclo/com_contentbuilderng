@@ -13,13 +13,19 @@
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Language\Text;
 
 /** @var array<string, mixed> $displayData */
+/** @var \stdClass|null $item */
 $item = $displayData['item'] ?? null;
+/** @var (callable(mixed...): string)|null $renderCheckbox */
 $renderCheckbox = $displayData['renderCheckbox'] ?? null;
+/** @var array<string> $listStatesActionPlugins */
 $listStatesActionPlugins = is_array($displayData['listStatesActionPlugins'] ?? null) ? $displayData['listStatesActionPlugins'] : [];
-$listStates = is_array($item->list_states ?? null) ? $item->list_states : [];
+$rawListStates = $item->list_states ?? null;
+/** @var array<array{id: int|string, title?: string, color?: string, action: string, published: mixed}> $listStates */
+$listStates = is_array($rawListStates) ? $rawListStates : [];
 ?>
 <h3 id="cb-form-list-states" class="mb-3"><?php echo Text::_('COM_CONTENTBUILDERNG_LIST_STATES'); ?></h3>
 <p class="text-muted mb-3">
@@ -46,7 +52,7 @@ $listStates = is_array($item->list_states ?? null) ? $item->list_states : [];
     <?php
     foreach ($listStates as $stateIndex => $state) {
         $k = 0;
-        $stateRawColor = (string) ($state['color'] ?? '');
+        $stateRawColor = CastHelper::toString($state['color'] ?? '');
         $previewHex = strtoupper(ltrim(trim($stateRawColor), '#'));
         if (preg_match('/^[0-9A-F]{3}$/', $previewHex)) {
             $previewHex = $previewHex[0] . $previewHex[0]
@@ -61,8 +67,8 @@ $listStates = is_array($item->list_states ?? null) ? $item->list_states : [];
             $textColor = ((($red * 299) + ($green * 587) + ($blue * 114)) / 1000) >= 160 ? '#000000' : '#FFFFFF';
             $stateColorStyle = 'background-color:#' . $previewHex . ';color:' . $textColor . ';';
         }
-        $stateColorInputId = 'list_state_color_' . (int) $state['id'];
-        $stateColorPickerId = 'list_state_color_picker_' . (int) $state['id'];
+        $stateColorInputId = 'list_state_color_' . CastHelper::toInt($state['id']);
+        $stateColorPickerId = 'list_state_color_picker_' . CastHelper::toInt($state['id']);
         $stateNativePickerValue = preg_match('/^[0-9A-F]{6}$/', $previewHex) ? '#' . $previewHex : '#FFFFFF';
         ?>
         <tr class="<?php echo 'row' . $k; ?>" data-cb-list-state-row="<?php echo (int) $stateIndex + 1; ?>">

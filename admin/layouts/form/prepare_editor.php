@@ -13,27 +13,30 @@
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Editor\Editor;
 use Joomla\CMS\Language\Text;
 
 /** @var array<string, mixed> $displayData */
+/** @var array<array<string, mixed>> $snippetOptions */
 $snippetOptions = is_array($displayData['snippetOptions'] ?? null) ? $displayData['snippetOptions'] : [];
+/** @var array<array<string, mixed>> $effectOptions */
 $effectOptions = is_array($displayData['effectOptions'] ?? null) ? $displayData['effectOptions'] : [];
-$selectId = (string) ($displayData['selectId'] ?? '');
-$slotName = (string) ($displayData['slotName'] ?? '');
-$slotValueId = (string) ($displayData['slotValueId'] ?? '');
-$slotLabelId = (string) ($displayData['slotLabelId'] ?? '');
-$effectSelectId = (string) ($displayData['effectSelectId'] ?? '');
-$addButtonId = (string) ($displayData['addButtonId'] ?? '');
-$addButtonOnclick = (string) ($displayData['addButtonOnclick'] ?? '');
-$hintId = (string) ($displayData['hintId'] ?? '');
-$fieldName = (string) ($displayData['fieldName'] ?? '');
-$editorId = (string) ($displayData['editorId'] ?? '');
-$value = (string) ($displayData['value'] ?? '');
-$emptyValue = (string) ($displayData['emptyValue'] ?? '');
-$addButtonTextKey = (string) ($displayData['addButtonTextKey'] ?? 'COM_CONTENTBUILDERNG_DETAILS_PREPARE_SNIPPET_ADD');
+$selectId = CastHelper::toString($displayData['selectId'] ?? '');
+$slotName = CastHelper::toString($displayData['slotName'] ?? '');
+$slotValueId = CastHelper::toString($displayData['slotValueId'] ?? '');
+$slotLabelId = CastHelper::toString($displayData['slotLabelId'] ?? '');
+$effectSelectId = CastHelper::toString($displayData['effectSelectId'] ?? '');
+$addButtonId = CastHelper::toString($displayData['addButtonId'] ?? '');
+$addButtonOnclick = CastHelper::toString($displayData['addButtonOnclick'] ?? '');
+$hintId = CastHelper::toString($displayData['hintId'] ?? '');
+$fieldName = CastHelper::toString($displayData['fieldName'] ?? '');
+$editorId = CastHelper::toString($displayData['editorId'] ?? '');
+$value = CastHelper::toString($displayData['value'] ?? '');
+$emptyValue = CastHelper::toString($displayData['emptyValue'] ?? '');
+$addButtonTextKey = CastHelper::toString($displayData['addButtonTextKey'] ?? 'COM_CONTENTBUILDERNG_DETAILS_PREPARE_SNIPPET_ADD');
 $showExamplesModal = !empty($displayData['showExamplesModal']);
-$examplesText = (string) ($displayData['examplesText'] ?? '');
+$examplesText = CastHelper::toString($displayData['examplesText'] ?? '');
 
 if (trim($value) === '' && $emptyValue !== '') {
     $value = $emptyValue;
@@ -47,8 +50,8 @@ if (trim($value) === '' && $emptyValue !== '') {
         <?php if (!empty($snippetOptions)) : ?>
             <option value=""><?php echo Text::_('COM_CONTENTBUILDERNG_EDITABLE_PREPARE_SNIPPET_PLACEHOLDER'); ?></option>
             <?php foreach ($snippetOptions as $snippetOption) : ?>
-                <option value="<?php echo htmlspecialchars((string) ($snippetOption['item_path'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
-                    <?php echo htmlspecialchars((string) ($snippetOption['text'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
+                <option value="<?php echo htmlspecialchars(CastHelper::toString($snippetOption['item_path'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
+                    <?php echo htmlspecialchars(CastHelper::toString($snippetOption['text'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
                 </option>
             <?php endforeach; ?>
         <?php else : ?>
@@ -70,8 +73,8 @@ if (trim($value) === '' && $emptyValue !== '') {
     </label>
     <select class="form-select form-select-sm cb-effect-select" id="<?php echo $effectSelectId; ?>" <?php echo empty($snippetOptions) ? 'disabled="disabled"' : ''; ?>>
         <?php foreach ($effectOptions as $effectOption) : ?>
-            <option value="<?php echo htmlspecialchars((string) ($effectOption['value'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
-                <?php echo htmlspecialchars((string) ($effectOption['text'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
+            <option value="<?php echo htmlspecialchars(CastHelper::toString($effectOption['value'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
+                <?php echo htmlspecialchars(CastHelper::toString($effectOption['text'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
             </option>
         <?php endforeach; ?>
     </select>

@@ -16,6 +16,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Language\Text;
@@ -23,7 +24,6 @@ use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\QueryInterface;
 use Joomla\Database\ParameterType;
-use Joomla\Utilities\ArrayHelper;
 use CB\Component\Contentbuilderng\Administrator\Extension\ContentbuilderngComponent;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use CB\Component\Contentbuilderng\Administrator\Table\StorageFieldsTable;
@@ -92,7 +92,7 @@ class StoragefieldsModel extends ListModel
         $query = $db->getQuery(true)
             ->select($db->quoteName('name'))
             ->from($db->quoteName('#__contentbuilderng_storage_fields'))
-            ->where($db->quoteName('storage_id') . ' = ' . (int) $this->getState('storage.id', $this->storageId));
+            ->where($db->quoteName('storage_id') . ' = ' . CastHelper::toInt($this->getState('storage.id', $this->storageId)));
 
         $db->setQuery($query);
 
@@ -112,8 +112,8 @@ class StoragefieldsModel extends ListModel
         if (!$storageId) {
             $storageId = $app->getInput()->getInt('id', 0);
             if (!$storageId) {
-                $jform = $app->getInput()->post->get('jform', [], 'array');
-                $storageId = (int) ($jform['id'] ?? 0);
+                $jform = (array) $app->getInput()->post->get('jform', [], 'array');
+                $storageId = CastHelper::toInt($jform['id'] ?? 0);
             }
         }
 
@@ -136,9 +136,9 @@ class StoragefieldsModel extends ListModel
         if (array_key_exists('limit', $listInput)) {
             $effectiveLimit = (int) $listInput['limit'];
         } elseif ($app->getInput()->get('limit', null, 'raw') !== null) {
-            $effectiveLimit = (int) $app->getInput()->getInt('limit', (int) $app->get('list_limit'));
+            $effectiveLimit = CastHelper::toInt($app->getInput()->getInt('limit', CastHelper::toInt($app->get('list_limit'))));
         } else {
-            $effectiveLimit = (int) $app->getUserState($context . '.list.limit', (int) $app->get('list_limit'));
+            $effectiveLimit = CastHelper::toInt($app->getUserState($context . '.list.limit', CastHelper::toInt($app->get('list_limit'))));
         }
         $effectiveLimit = max(0, $effectiveLimit);
 
@@ -150,7 +150,7 @@ class StoragefieldsModel extends ListModel
         } elseif ($app->getInput()->get('start', null, 'raw') !== null) {
             $requestedStart = (int) $app->getInput()->getInt('start', 0);
         } else {
-            $requestedStart = (int) $app->getUserState($context . '.list.start', 0);
+            $requestedStart = CastHelper::toInt($app->getUserState($context . '.list.start', 0));
         }
 
         $effectiveStart = ($effectiveLimit !== 0) ? (int) (floor($requestedStart / $effectiveLimit) * $effectiveLimit) : 0;
@@ -190,20 +190,20 @@ class StoragefieldsModel extends ListModel
             'published'
         ]))
             ->from($db->quoteName('#__contentbuilderng_storage_fields'))
-            ->where($db->quoteName('storage_id') . ' = ' . (int) $this->getState('storage.id', 0));
+            ->where($db->quoteName('storage_id') . ' = ' . CastHelper::toInt($this->getState('storage.id', 0)));
 
         $published = $this->getState('filter.published');
         if (is_numeric($published)) {
             $query->where($db->quoteName('published') . ' = ' . (int) $published);
         }
 
-        $orderCol  = (string) $this->getState('list.ordering', '');
-        $orderDirn = strtolower((string) $this->getState('list.direction', ''));
+        $orderCol  = CastHelper::toString($this->getState('list.ordering', ''));
+        $orderDirn = strtolower(CastHelper::toString($this->getState('list.direction', '')));
 
         $input = $this->getApp()->getInput();
         $list = (array) $input->get('list', [], 'array');
-        $requestedOrder = isset($list['ordering']) ? preg_replace('/[^a-zA-Z0-9_\\.]/', '', (string) $list['ordering']) : '';
-        $requestedDir = strtolower((string) ($list['direction'] ?? ''));
+        $requestedOrder = isset($list['ordering']) ? preg_replace('/[^a-zA-Z0-9_\\.]/', '', CastHelper::toString($list['ordering'])) : '';
+        $requestedDir = strtolower(CastHelper::toString($list['direction'] ?? ''));
 
         if ($requestedOrder !== '') {
             $orderCol = $requestedOrder;
@@ -236,14 +236,13 @@ class StoragefieldsModel extends ListModel
 
     public function move(int $direction): bool
     {
-        $storageId = (int) $this->getState('storage.id', 0);
+        $storageId = CastHelper::toInt($this->getState('storage.id', 0));
         if (!$storageId) {
             return false;
         }
 
-        $cid = $this->getApp()->getInput()->post->get('cid', [], 'array');
-        ArrayHelper::toInteger($cid);
-        $pk = (int) ($cid[0] ?? 0);
+        $cid = array_map(CastHelper::toInt(...), (array) $this->getApp()->getInput()->post->get('cid', [], 'array'));
+        $pk = CastHelper::toInt($cid[0] ?? 0);
 
         if (!$pk) {
             return false;
@@ -263,7 +262,7 @@ class StoragefieldsModel extends ListModel
      */
     public function saveorder(?array $pks = null, ?array $order = null): bool
     {
-        $storageId = (int) $this->getState('storage.id', 0);
+        $storageId = CastHelper::toInt($this->getState('storage.id', 0));
         if (!$storageId) {
             return false;
         }
@@ -279,10 +278,10 @@ class StoragefieldsModel extends ListModel
 
         try {
             foreach ($pks as $i => $pk) {
-                if (!$table->load((int) $pk)) {
+                if (!$table->load(CastHelper::toInt($pk))) {
                     return false;
                 }
-                $table->ordering = (int) ($order[$i] ?? 0);
+                $table->ordering = CastHelper::toInt($order[$i] ?? 0);
                 if (!$table->store()) {
                     return false;
                 }
@@ -305,8 +304,7 @@ class StoragefieldsModel extends ListModel
             throw new \RuntimeException(Text::_('JLIB_DATABASE_ERROR_NO_ROWS_SELECTED'));
         }
 
-        ArrayHelper::toInteger($pks);
-        $pks = array_filter($pks);
+        $pks = array_values(array_filter(array_map(CastHelper::toInt(...), $pks)));
 
         $db = $this->getDatabase();
         $query = $db->getQuery(true)
@@ -342,14 +340,13 @@ class StoragefieldsModel extends ListModel
             throw new \RuntimeException(Text::_('JLIB_DATABASE_ERROR_NO_ROWS_SELECTED'));
         }
 
-        ArrayHelper::toInteger($pks);
-        $pks = array_values(array_filter($pks));
+        $pks = array_values(array_filter(array_map(CastHelper::toInt(...), $pks)));
 
         if (empty($pks)) {
             throw new \RuntimeException(Text::_('JLIB_DATABASE_ERROR_NO_ROWS_SELECTED'));
         }
 
-        $storageId = (int) $this->getState('storage.id', 0);
+        $storageId = CastHelper::toInt($this->getState('storage.id', 0));
 
         if (!$storageId) {
             throw new \RuntimeException(Text::_('JLIB_DATABASE_ERROR_NO_ROWS_SELECTED'));

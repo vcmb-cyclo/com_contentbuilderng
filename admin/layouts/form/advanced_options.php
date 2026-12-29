@@ -13,15 +13,20 @@
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Language\Text;
 use CB\Component\Contentbuilderng\Administrator\Field\ListlimitField as ListLimitFieldControl;
 use CB\Component\Contentbuilderng\Administrator\Helper\ListLimitHelper;
 use Joomla\CMS\Form\Form;
 
 /** @var array<string, mixed> $displayData */
+/** @var \stdClass|null $item */
 $item = $displayData['item'] ?? null;
+/** @var array<int, \stdClass> $elements */
 $elements = is_array($displayData['elements'] ?? null) ? $displayData['elements'] : [];
+/** @var array<array<string, mixed>> $referencingMenuItems */
 $referencingMenuItems = is_array($displayData['referencingMenuItems'] ?? null) ? $displayData['referencingMenuItems'] : [];
+/** @var (callable(mixed...): string)|null $renderCheckbox */
 $renderCheckbox = $displayData['renderCheckbox'] ?? null;
 
 if (!is_callable($renderCheckbox)) {
@@ -627,14 +632,14 @@ $advancedDefaults = [
             <div class="d-flex flex-column gap-2">
                 <?php foreach ($referencingMenuItems as $referencingMenuItem) : ?>
                     <?php
-                    $menuLabel = trim((string) ($referencingMenuItem['title'] ?? ''));
-                    $menuType = trim((string) ($referencingMenuItem['menutype'] ?? ''));
+                    $menuLabel = trim(CastHelper::toString($referencingMenuItem['title'] ?? ''));
+                    $menuType = trim(CastHelper::toString($referencingMenuItem['menutype'] ?? ''));
                     if ($menuType !== '') {
                         $menuLabel .= ' [' . $menuType . ']';
                     }
                     ?>
                     <div>
-                        <a href="<?php echo htmlspecialchars((string) ($referencingMenuItem['edit_link'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
+                        <a href="<?php echo htmlspecialchars(CastHelper::toString($referencingMenuItem['edit_link'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
                             <?php echo htmlspecialchars($menuLabel, ENT_QUOTES, 'UTF-8'); ?>
                         </a>
                     </div>

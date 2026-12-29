@@ -21,6 +21,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\DatabaseInterface;
@@ -215,7 +216,7 @@ class StoragedataModel extends ListModel
             '',
             'string'
         );
-        $this->setState('data.search', trim((string) $search));
+        $this->setState('data.search', trim(CastHelper::toString($search)));
 
         $orderCol = (string) $input->getCmd('data_ordering', '');
         if ($orderCol === '' || !in_array($orderCol, $this->columns, true)) {
@@ -231,8 +232,8 @@ class StoragedataModel extends ListModel
 
         $limit = $input->get('data_limit', null, 'raw');
         $limit = $limit === null
-            ? (int) $app->getUserState($this->context . '.list.limit', (int) $app->get('list_limit', 20))
-            : max(0, (int) $limit);
+            ? CastHelper::toInt($app->getUserState($this->context . '.list.limit', CastHelper::toInt($app->get('list_limit', 20))))
+            : max(0, CastHelper::toInt($limit));
         $app->setUserState($this->context . '.list.limit', $limit);
 
         $start = (int) $input->getInt('data_start', 0);
@@ -259,7 +260,7 @@ class StoragedataModel extends ListModel
         $query->select(array_map([$db, 'quoteName'], $this->columns))
             ->from($db->quoteName($this->tableName));
 
-        $search = (string) $this->getState('data.search', '');
+        $search = CastHelper::toString($this->getState('data.search', ''));
 
         if ($search !== '') {
             $escaped = '%' . $db->escape($search, true) . '%';
@@ -272,8 +273,8 @@ class StoragedataModel extends ListModel
             $query->where('(' . implode(' OR ', $ors) . ')');
         }
 
-        $orderCol = (string) $this->getState('list.ordering', '');
-        $orderDirn = strtolower((string) $this->getState('list.direction', 'asc')) === 'desc' ? 'DESC' : 'ASC';
+        $orderCol = CastHelper::toString($this->getState('list.ordering', ''));
+        $orderDirn = strtolower(CastHelper::toString($this->getState('list.direction', 'asc'))) === 'desc' ? 'DESC' : 'ASC';
 
         if (in_array($orderCol, $this->columns, true)) {
             $query->order($db->quoteName($orderCol) . ' ' . $orderDirn);

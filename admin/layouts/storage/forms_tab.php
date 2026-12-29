@@ -15,8 +15,8 @@
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 
-/** @var array<int,object{id:int,name:string,title:string}> $usingForms */
 $usingFormsData = $displayData['usingForms'] ?? null;
+/** @var array<int,object{id:int,name:string,title:string}> $usingForms */
 $usingForms = is_array($usingFormsData) ? $usingFormsData : [];
 ?>
 <div class="m-3">
