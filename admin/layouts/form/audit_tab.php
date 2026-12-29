@@ -9,6 +9,7 @@
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Service\FormAuditService;
 use Joomla\CMS\Language\Text;
 
@@ -19,7 +20,7 @@ $allChecks = array_values(array_filter(
     (array) ($audit['checks'] ?? []),
     static fn($check): bool => is_array($check)
 ));
-$formId = (int) (($audit['form']['id'] ?? 0));
+$formId = CastHelper::toInt(((array) ($audit['form'] ?? []))['id'] ?? 0);
 $published = !empty($auditData['published']);
 $debugMode = !empty($auditData['debug_mode']);
 
@@ -164,14 +165,14 @@ $renderCheck = static function (array $check) use ($statusBadges, $checkRepairs,
         <h2 class="h5"><?php echo Text::_('COM_CONTENTBUILDERNG_AUDIT_INFO_HEADING'); ?></h2>
         <table class="table table-sm">
             <tbody>
-                <?php foreach ($audit['info'] as $label => $value) : ?>
+                <?php foreach ((array) $audit['info'] as $label => $value) : ?>
                     <tr>
-                        <th scope="row" class="w-25"><?php echo htmlspecialchars((string) $label, ENT_QUOTES, 'UTF-8'); ?></th>
+                        <th scope="row" class="w-25"><?php echo htmlspecialchars(CastHelper::toString($label), ENT_QUOTES, 'UTF-8'); ?></th>
                         <td>
-                            <?php echo htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); ?>
-                            <?php if ((string) $label === Text::_('COM_CONTENTBUILDERNG_AUDIT_INFO_PUBLISHED')) : ?>
+                            <?php echo htmlspecialchars(CastHelper::toString($value), ENT_QUOTES, 'UTF-8'); ?>
+                            <?php if (CastHelper::toString($label) === Text::_('COM_CONTENTBUILDERNG_AUDIT_INFO_PUBLISHED')) : ?>
                                 <?php echo $publishedIcon; ?>
-                            <?php elseif ((string) $label === Text::_('COM_CONTENTBUILDERNG_AUDIT_INFO_DEBUG')) : ?>
+                            <?php elseif (CastHelper::toString($label) === Text::_('COM_CONTENTBUILDERNG_AUDIT_INFO_DEBUG')) : ?>
                                 <?php echo $debugIcon; ?>
                             <?php endif; ?>
                         </td>

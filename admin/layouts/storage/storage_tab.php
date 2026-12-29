@@ -13,6 +13,7 @@
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use CB\Component\Contentbuilderng\Administrator\Helper\ContentbuilderngHelper;
@@ -20,20 +21,22 @@ use CB\Component\Contentbuilderng\Administrator\Helper\StorageColumnTypeHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\StorageSystemFieldHelper;
 
 /** @var array<string, mixed> $displayData */
+/** @var \stdClass|null $item */
 $item = $displayData['item'] ?? null;
-$storageId = (int) ($displayData['storageId'] ?? 0);
-$addFieldTooltip = (string) ($displayData['addFieldTooltip'] ?? '');
+$storageId = CastHelper::toInt($displayData['storageId'] ?? 0);
+$addFieldTooltip = CastHelper::toString($displayData['addFieldTooltip'] ?? '');
 $sortLink = $displayData['sortLink'] ?? null;
 $fields = is_iterable($displayData['fields'] ?? null) ? $displayData['fields'] : [];
-$fieldsCount = (int) ($displayData['fieldsCount'] ?? 0);
+$fieldsCount = CastHelper::toInt($displayData['fieldsCount'] ?? 0);
 $recordsCount = $displayData['recordsCount'] ?? null;
+/** @var \Joomla\CMS\Pagination\Pagination|null $pagination */
 $pagination = $displayData['pagination'] ?? null;
 $ordering = !empty($displayData['ordering']);
 $storageSqlTypeOptions = StorageColumnTypeHelper::options();
 // Le type SQL ne peut être modifié qu'avant toute donnée (ALTER TABLE sûr
 // tant que la table est vide) ; jamais pour un champ système (son type
 // physique est fixe, cf. StorageSystemFieldHelper).
-$canEditSqlType = !$item->bytable && $recordsCount !== null && (int) $recordsCount === 0;
+$canEditSqlType = empty($item->bytable) && $recordsCount !== null && CastHelper::toInt($recordsCount) === 0;
 
 $storageFieldColumns = [
     'id' => Text::_('COM_CONTENTBUILDERNG_ID'),
@@ -47,7 +50,7 @@ $storageFieldColumns = [
     'publish' => Text::_('COM_CONTENTBUILDERNG_LIST_STATES_PUBLISHED'),
 ];
 ?>
-<?php if (!$item->bytable && $item->id) : ?>
+<?php if (empty($item->bytable) && !empty($item->id)) : ?>
     <script type="application/json" id="cb-storage-field-sql-types"><?php echo json_encode($storageSqlTypeOptions, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP); ?></script>
     <script type="application/json" id="cb-storage-field-sql-size-limits"><?php echo json_encode([
         'varchar' => StorageColumnTypeHelper::maxSize('varchar'),
@@ -77,7 +80,7 @@ $storageFieldColumns = [
                     </span>
                 </label>
             <?php endif; ?>
-            <?php if (!$item->bytable && !$item->id) : ?>
+            <?php if (empty($item->bytable) && empty($item->id)) : ?>
                 <div class="alert alert-info py-1 px-2 mb-0 d-inline-block">
                     <?php echo Text::_('COM_CONTENTBUILDERNG_STORAGE_SAVE_FIRST_ADD_FIELDS'); ?>
                 </div>
@@ -148,7 +151,7 @@ $storageFieldColumns = [
                             <?php echo is_callable($sortLink) ? $sortLink(Text::_('COM_CONTENTBUILDERNG_LIST_STATES_PUBLISHED'), 'published') : Text::_('COM_CONTENTBUILDERNG_LIST_STATES_PUBLISHED'); ?>
                         </th>
                         <th width="90" class="text-center" data-cb-storage-col="actions">
-                            <?php if (!$item->bytable && $item->id) : ?>
+                            <?php if (empty($item->bytable) && !empty($item->id)) : ?>
                                 <div class="btn-group btn-group-sm" role="group">
                                     <button type="button"
                                         id="cb-storage-field-add-button"
@@ -386,7 +389,7 @@ $storageFieldColumns = [
                     <?php if ($recordsCount !== null) : ?>
                         <tr>
                             <td colspan="7" class="text-muted small">
-                                <?php echo Text::sprintf('COM_CONTENTBUILDERNG_STORAGE_RECORDS_COUNT_FOOTER', (int) $recordsCount); ?>
+                                <?php echo Text::sprintf('COM_CONTENTBUILDERNG_STORAGE_RECORDS_COUNT_FOOTER', CastHelper::toInt($recordsCount)); ?>
                             </td>
                         </tr>
                     <?php endif; ?>

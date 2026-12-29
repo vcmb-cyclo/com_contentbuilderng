@@ -18,10 +18,10 @@ namespace CB\Component\Contentbuilderng\Administrator\Model;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\Database\QueryInterface;
-use Joomla\Utilities\ArrayHelper;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use CB\Component\Contentbuilderng\Administrator\Extension\ContentbuilderngComponent;
@@ -103,7 +103,7 @@ class UsersModel extends ListModel
         $db    = $this->getDatabase();
         $query = $db->getQuery(true);
 
-        $formId = (int) $this->getState('filter.form_id', 0);
+        $formId = CastHelper::toInt($this->getState('filter.form_id', 0));
 
         $query
             ->select([
@@ -124,7 +124,7 @@ class UsersModel extends ListModel
             );
 
         // filter.search (name/username/email/id)
-        $search = trim((string) $this->getState('filter.search'));
+        $search = trim(CastHelper::toString($this->getState('filter.search')));
         if ($search !== '') {
             $like = '%' . $db->escape($search, true) . '%';
 
@@ -143,7 +143,7 @@ class UsersModel extends ListModel
 
         // filter.state : exemple (à adapter à ton UI)
         // On conserve ici le mapping historique : P=published, U=unpublished sur a.published
-        $state = (string) $this->getState('filter.state');
+        $state = CastHelper::toString($this->getState('filter.state'));
         if ($state === 'P') {
             $query->where('COALESCE(a.published, 1) = 1');
         } elseif ($state === 'U') {
@@ -151,8 +151,8 @@ class UsersModel extends ListModel
         }
 
         // ORDER BY standard ListModel
-        $ordering  = (string) $this->getState('list.ordering', 'u.id');
-        $direction = strtoupper((string) $this->getState('list.direction', 'ASC'));
+        $ordering  = CastHelper::toString($this->getState('list.ordering', 'u.id'));
+        $direction = strtoupper(CastHelper::toString($this->getState('list.direction', 'ASC')));
         if (!in_array($direction, ['ASC', 'DESC'], true)) {
             $direction = 'ASC';
         }
@@ -179,9 +179,7 @@ class UsersModel extends ListModel
         $db   = $this->getDatabase();
         $formId = (int) $app->getInput()->getInt('form_id', 0);
 
-        $cids = (array) $app->getInput()->get('cid', [], 'array');
-        ArrayHelper::toInteger($cids);
-        $cids = array_values(array_filter($cids));
+        $cids = array_values(array_filter(array_map(CastHelper::toInt(...), (array) $app->getInput()->get('cid', [], 'array'))));
 
         if (!$formId || !$cids) {
             return;
@@ -193,14 +191,14 @@ class UsersModel extends ListModel
                 ->select($db->quoteName('id'))
                 ->from($db->quoteName('#__contentbuilderng_users'))
                 ->where($db->quoteName('form_id') . ' = ' . (int) $formId)
-                ->where($db->quoteName('userid') . ' = ' . (int) $uid);
+                ->where($db->quoteName('userid') . ' = ' . CastHelper::toInt($uid));
             $db->setQuery($query);
 
             if (!$db->loadResult()) {
                 $insert = $db->getQuery(true)
                     ->insert($db->quoteName('#__contentbuilderng_users'))
                     ->columns([$db->quoteName('form_id'), $db->quoteName('userid'), $db->quoteName('published')])
-                    ->values((int) $formId . ', ' . (int) $uid . ', 1');
+                    ->values(CastHelper::toInt($formId) . ', ' . CastHelper::toInt($uid) . ', 1');
                 $db->setQuery($insert);
                 $db->execute();
             }
@@ -222,9 +220,7 @@ class UsersModel extends ListModel
         $db   = $this->getDatabase();
         $formId = (int) $app->getInput()->getInt('form_id', 0);
 
-        $cids = (array) $app->getInput()->get('cid', [], 'array');
-        ArrayHelper::toInteger($cids);
-        $cids = array_values(array_filter($cids));
+        $cids = array_values(array_filter(array_map(CastHelper::toInt(...), (array) $app->getInput()->get('cid', [], 'array'))));
 
         if (!$formId || !$cids) {
             return;
@@ -235,14 +231,14 @@ class UsersModel extends ListModel
                 ->select($db->quoteName('id'))
                 ->from($db->quoteName('#__contentbuilderng_users'))
                 ->where($db->quoteName('form_id') . ' = ' . (int) $formId)
-                ->where($db->quoteName('userid') . ' = ' . (int) $uid);
+                ->where($db->quoteName('userid') . ' = ' . CastHelper::toInt($uid));
             $db->setQuery($query);
 
             if (!$db->loadResult()) {
                 $insert = $db->getQuery(true)
                     ->insert($db->quoteName('#__contentbuilderng_users'))
                     ->columns([$db->quoteName('form_id'), $db->quoteName('userid'), $db->quoteName('published')])
-                    ->values((int) $formId . ', ' . (int) $uid . ', 1');
+                    ->values(CastHelper::toInt($formId) . ', ' . CastHelper::toInt($uid) . ', 1');
                 $db->setQuery($insert);
                 $db->execute();
             }

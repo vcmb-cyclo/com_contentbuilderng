@@ -13,17 +13,21 @@
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 
 /** @var array<string, mixed> $displayData */
+/** @var \stdClass|null $item */
 $item = $displayData['item'] ?? null;
+/** @var \Joomla\CMS\Form\Form|null $form */
 $form = $displayData['form'] ?? null;
+/** @var (callable(mixed...): string)|null $renderCheckbox */
 $renderCheckbox = $displayData['renderCheckbox'] ?? null;
 $canEditByType = !empty($displayData['canEditByType']);
 $isBreezingFormsType = !empty($displayData['isBreezingFormsType']);
-$breezingFormsProvidedMessage = (string) ($displayData['breezingFormsProvidedMessage'] ?? '');
-$breezingFormsEditableToken = (string) ($displayData['breezingFormsEditableToken'] ?? '');
+$breezingFormsProvidedMessage = CastHelper::toString($displayData['breezingFormsProvidedMessage'] ?? '');
+$breezingFormsEditableToken = CastHelper::toString($displayData['breezingFormsEditableToken'] ?? '');
 $editablePrepareSnippetOptions = is_array($displayData['editablePrepareSnippetOptions'] ?? null) ? $displayData['editablePrepareSnippetOptions'] : [];
 $prepareEffectOptions = is_array($displayData['prepareEffectOptions'] ?? null) ? $displayData['prepareEffectOptions'] : [];
 $templateAuditChecks = (array) ($displayData['templateAuditChecks'] ?? []);
@@ -49,7 +53,7 @@ $templateAuditReferences = (array) ($displayData['templateAuditReferences'] ?? [
             <div class="d-flex flex-wrap align-items-center gap-3">
                 <div>
                     <input type="hidden" name="jform[cb_show_top_bar]" id="cb-form-edit-show-top-bar-hidden" value="0" />
-                    <?php echo $renderCheckbox('jform[cb_show_top_bar]', 'cb_show_top_bar', (bool) ($item->cb_show_top_bar ?? true)); ?>
+                    <?php echo is_callable($renderCheckbox) ? $renderCheckbox('jform[cb_show_top_bar]', 'cb_show_top_bar', (bool) ($item->cb_show_top_bar ?? true)) : ''; ?>
                     <label class="form-check-label" for="cb_show_top_bar">
                         <span class="editlinktip hasTip" title="<?php echo Text::_('COM_CONTENTBUILDERNG_EDIT_TOP_BAR_DESC'); ?>">
                             <?php echo Text::_('COM_CONTENTBUILDERNG_EDIT_TOP_BAR'); ?>
@@ -58,7 +62,7 @@ $templateAuditReferences = (array) ($displayData['templateAuditReferences'] ?? [
                 </div>
                 <div>
                     <input type="hidden" name="jform[cb_show_bottom_bar]" id="cb-form-edit-show-bottom-bar-hidden" value="0" />
-                    <?php echo $renderCheckbox('jform[cb_show_bottom_bar]', 'cb_show_bottom_bar', (bool) ($item->cb_show_bottom_bar ?? false)); ?>
+                    <?php echo is_callable($renderCheckbox) ? $renderCheckbox('jform[cb_show_bottom_bar]', 'cb_show_bottom_bar', (bool) ($item->cb_show_bottom_bar ?? false)) : ''; ?>
                     <label class="form-check-label" for="cb_show_bottom_bar">
                         <span class="editlinktip hasTip" title="<?php echo Text::_('COM_CONTENTBUILDERNG_EDIT_BOTTOM_BAR_DESC'); ?>">
                             <?php echo Text::_('COM_CONTENTBUILDERNG_EDIT_BOTTOM_BAR'); ?>

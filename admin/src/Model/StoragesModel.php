@@ -22,11 +22,11 @@ namespace CB\Component\Contentbuilderng\Administrator\Model;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\QueryInterface;
-use Joomla\Utilities\ArrayHelper;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use CB\Component\Contentbuilderng\Administrator\Extension\ContentbuilderngComponent;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
@@ -95,7 +95,7 @@ class StoragesModel extends ListModel
             $this->setState('list.limit', $limit);
             $app->setUserState($this->context . '.list.limit', $limit);
         } elseif ($app->getInput()->get('limit', null, 'raw') !== null) {
-            $limit = (int) $app->getInput()->get('limit', 0, 'int');
+            $limit = CastHelper::toInt($app->getInput()->get('limit', 0, 'int'));
             $this->setState('list.limit', $limit);
             $app->setUserState($this->context . '.list.limit', $limit);
         }
@@ -104,12 +104,12 @@ class StoragesModel extends ListModel
         $filterState = $app->getUserStateFromRequest($this->context . '.filter.state', 'filter_state', '', 'cmd');
         $this->setState('filter.state', $filterState);
 
-        $search = trim((string) $app->getUserStateFromRequest(
+        $search = trim(CastHelper::toString($app->getUserStateFromRequest(
             $this->context . '.filter.search',
             'filter_search',
             '',
             'string'
-        ));
+        )));
         $this->setState('filter.search', $search);
     }
 
@@ -126,7 +126,7 @@ class StoragesModel extends ListModel
             ->from($db->quoteName('#__contentbuilderng_storages') . ' AS ' . $db->quoteName('a'));
 
         // Published filter.
-        $filterState = strtoupper(trim((string) $this->getState('filter.state')));
+        $filterState = strtoupper(trim(CastHelper::toString($this->getState('filter.state'))));
         $isPublishedFilter = in_array($filterState, ['P', '1', 'PUBLISHED'], true);
         $isUnpublishedFilter = in_array($filterState, ['U', '0', 'UNPUBLISHED'], true);
 
@@ -136,7 +136,7 @@ class StoragesModel extends ListModel
         }
 
         // Text search (supports "id:123").
-        $search = trim((string) $this->getState('filter.search'));
+        $search = trim(CastHelper::toString($this->getState('filter.search')));
 
         if ($search !== '') {
             if (stripos($search, 'id:') === 0) {
@@ -158,8 +158,8 @@ class StoragesModel extends ListModel
         }
 
         // Ordering (equivalent à ton buildOrderBy())
-        $ordering  = (string) $this->getState('list.ordering', 'a.ordering');
-        $direction = strtoupper((string) $this->getState('list.direction', 'ASC'));
+        $ordering  = CastHelper::toString($this->getState('list.ordering', 'a.ordering'));
+        $direction = strtoupper(CastHelper::toString($this->getState('list.direction', 'ASC')));
 
         // Petite sécurité sur la direction
         if (!in_array($direction, ['ASC', 'DESC'], true)) {
@@ -237,10 +237,7 @@ class StoragesModel extends ListModel
      */
     public function delete($pks = null): bool
     {
-        $pks = (array) $pks;
-        ArrayHelper::toInteger($pks);
-
-        $pks = array_values(array_filter($pks));
+        $pks = array_values(array_filter(array_map(CastHelper::toInt(...), (array) $pks)));
         if (!$pks) {
             return false;
         }
@@ -267,15 +264,13 @@ class StoragesModel extends ListModel
     public function saveOrder()
     {
         $input = $this->getApp()->getInput();
-        $items = $input->post->get('cid', [], 'array');
-        ArrayHelper::toInteger($items);
+        $items = array_map(CastHelper::toInt(...), (array) $input->post->get('cid', [], 'array'));
 
         $total = count($items);
         $row = $this->getTable('Storage');
         $groupings = array();
 
-        $order = $input->post->get('order', [], 'array');
-        ArrayHelper::toInteger($order);
+        $order = array_map(CastHelper::toInt(...), (array) $input->post->get('order', [], 'array'));
 
         // update ordering values
         for ($i = 0; $i < $total; $i++) {

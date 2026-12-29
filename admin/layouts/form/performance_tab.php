@@ -9,6 +9,7 @@
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Service\FormAuditService;
 use Joomla\CMS\Language\Text;
 
@@ -17,7 +18,7 @@ $audit = is_array($displayData['audit'] ?? null) ? $displayData['audit'] : [];
 $performance = is_array($audit['performance'] ?? null) ? $audit['performance'] : [];
 $checks = array_values(array_filter(
     (array) ($audit['checks'] ?? []),
-    static fn($check): bool => is_array($check) && (string) ($check['code'] ?? '') === 'performance'
+    static fn($check): bool => is_array($check) && CastHelper::toString($check['code'] ?? '') === 'performance'
 ));
 ?>
 <div class="p-3">
@@ -36,7 +37,7 @@ $checks = array_values(array_filter(
                 <?php foreach ($performance as $label => $value) : ?>
                     <tr>
                         <th scope="row" class="w-50"><?php echo htmlspecialchars((string) $label, ENT_QUOTES, 'UTF-8'); ?></th>
-                        <td><?php echo htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); ?></td>
+                        <td><?php echo htmlspecialchars(CastHelper::toString($value), ENT_QUOTES, 'UTF-8'); ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -52,14 +53,14 @@ $checks = array_values(array_filter(
             </li>
         <?php else : ?>
             <?php foreach ($checks as $check) : ?>
-                <?php $status = (string) ($check['status'] ?? FormAuditService::STATUS_WARNING); ?>
+                <?php $status = CastHelper::toString($check['status'] ?? FormAuditService::STATUS_WARNING); ?>
                 <?php $badgeClass = $status === FormAuditService::STATUS_ERROR ? 'bg-danger' : 'text-bg-warning'; ?>
                 <?php $badgeKey = $status === FormAuditService::STATUS_ERROR ? 'COM_CONTENTBUILDERNG_AUDIT_STATUS_ERROR' : 'COM_CONTENTBUILDERNG_AUDIT_STATUS_WARNING'; ?>
-                <?php $checkReference = trim((string) ($check['reference'] ?? '')); ?>
+                <?php $checkReference = trim(CastHelper::toString($check['reference'] ?? '')); ?>
                 <li class="list-group-item d-flex align-items-start gap-2">
                     <span class="badge <?php echo $badgeClass; ?>"><?php echo Text::_($badgeKey); ?></span>
                     <div>
-                        <span><?php echo htmlspecialchars((string) ($check['message'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></span>
+                        <span><?php echo htmlspecialchars(CastHelper::toString($check['message'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></span>
                         <?php if ($checkReference !== '') : ?>
                             <small class="d-block text-muted"><?php echo htmlspecialchars(Text::sprintf('COM_CONTENTBUILDERNG_AUDIT_REFERENCE', $checkReference), ENT_QUOTES, 'UTF-8'); ?></small>
                         <?php endif; ?>

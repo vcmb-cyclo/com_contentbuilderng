@@ -35,8 +35,6 @@ parameters:
         -
             message: '#\bmixed\b#'
             paths:
-                - admin/layouts
-                - admin/src/Model
                 - admin/src/Service
                 - admin/src/types
     # Tolerate baseline entries that no longer match: the analysed Joomla core

@@ -12,6 +12,7 @@
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
@@ -21,7 +22,7 @@ use Joomla\CMS\Router\Route;
 $item = $displayData['item'] ?? null;
 $themePlugins = is_array($displayData['themePlugins'] ?? null) ? $displayData['themePlugins'] : [];
 $formatTypeDisplay = $displayData['formatTypeDisplay'] ?? null;
-$elementsTableHtml = (string) ($displayData['elementsTableHtml'] ?? '');
+$elementsTableHtml = CastHelper::toString($displayData['elementsTableHtml'] ?? '');
 $allBfSystemFields = is_array($displayData['allBfSystemFields'] ?? null) ? $displayData['allBfSystemFields'] : [];
 $isBreezingFormsType = (bool) ($displayData['isBreezingFormsType'] ?? false);
 
@@ -55,8 +56,8 @@ if (!is_object($item) || !is_callable($formatTypeDisplay)) {
                 </label>
                 <select class="form-select-sm w-auto" name="jform[theme_plugin]" id="theme_plugin">
                     <?php foreach ($themePlugins as $themePlugin) : ?>
-                        <option value="<?php echo htmlspecialchars((string) $themePlugin, ENT_QUOTES, 'UTF-8'); ?>" <?php echo $themePlugin == $item->theme_plugin ? ' selected="selected"' : ''; ?>>
-                            <?php echo htmlspecialchars((string) $themePlugin, ENT_QUOTES, 'UTF-8'); ?>
+                        <option value="<?php echo htmlspecialchars(CastHelper::toString($themePlugin), ENT_QUOTES, 'UTF-8'); ?>" <?php echo $themePlugin == $item->theme_plugin ? ' selected="selected"' : ''; ?>>
+                            <?php echo htmlspecialchars(CastHelper::toString($themePlugin), ENT_QUOTES, 'UTF-8'); ?>
                         </option>
                     <?php endforeach; ?>
                 </select>

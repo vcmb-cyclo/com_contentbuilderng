@@ -2,6 +2,7 @@
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Language\Text;
 
 $auditChecks = array_values((array) ($displayData['auditChecks'] ?? []));
@@ -9,8 +10,8 @@ $references = array_values((array) ($displayData['references'] ?? []));
 $errors = array_values(array_filter(
     $auditChecks,
     static fn($check): bool => is_array($check)
-        && (string) ($check['status'] ?? '') === 'error'
-        && in_array((string) ($check['reference'] ?? ''), $references, true)
+        && CastHelper::toString($check['status'] ?? '') === 'error'
+        && in_array(CastHelper::toString($check['reference'] ?? ''), $references, true)
 ));
 ?>
 <?php if ($errors !== []) : ?>
@@ -21,9 +22,9 @@ $errors = array_values(array_filter(
         </div>
         <ul class="mb-0 ps-3">
             <?php foreach ($errors as $error) : ?>
-                <?php $reference = trim((string) ($error['reference'] ?? '')); ?>
+                <?php $reference = trim(CastHelper::toString($error['reference'] ?? '')); ?>
                 <li>
-                    <?php echo htmlspecialchars((string) ($error['message'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
+                    <?php echo htmlspecialchars(CastHelper::toString($error['message'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
                     <?php if ($reference !== '') : ?>
                         <small class="d-block text-muted" title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_AUDIT_REFERENCE_TIP'), ENT_QUOTES, 'UTF-8'); ?>">
                             <?php echo htmlspecialchars(Text::sprintf('COM_CONTENTBUILDERNG_AUDIT_REFERENCE', $reference), ENT_QUOTES, 'UTF-8'); ?>

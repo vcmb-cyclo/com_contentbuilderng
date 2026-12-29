@@ -6,6 +6,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Service\CbStatsTitleSetManagerService;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Application\AdministratorApplication;
@@ -26,7 +27,7 @@ final class TitlesetModel extends BaseDatabaseModel
         return $form;
     }
 
-    /** @return array<string, mixed> */
+    /** @return array<mixed> */
     public function getData(): array
     {
         if ($this->dataCache !== null) {
@@ -70,7 +71,7 @@ final class TitlesetModel extends BaseDatabaseModel
         if ($source === 'custom' && $app->getInput()->getBool('copy', false)) {
             $data['filename'] = (new CbStatsTitleSetManagerService(JPATH_SITE))->suggestCopyFilename(
                 $filename,
-                (string) ($data['type'] ?? 'titles')
+                CastHelper::toString($data['type'] ?? 'titles')
             );
         }
 

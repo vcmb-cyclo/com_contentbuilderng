@@ -17,8 +17,11 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 
 /** @var array<string, mixed> $displayData */
+/** @var \stdClass|null $item */
 $item = $displayData['item'] ?? null;
+/** @var \Joomla\CMS\Form\Form|null $form */
 $form = $displayData['form'] ?? null;
+/** @var (callable(mixed...): string)|null $renderCheckbox */
 $renderCheckbox = $displayData['renderCheckbox'] ?? null;
 $editablePrepareSnippetOptions = is_array($displayData['editablePrepareSnippetOptions'] ?? null) ? $displayData['editablePrepareSnippetOptions'] : [];
 $prepareEffectOptions = is_array($displayData['prepareEffectOptions'] ?? null) ? $displayData['prepareEffectOptions'] : [];
@@ -65,7 +68,7 @@ TXT;
             <div class="d-flex flex-wrap align-items-center gap-3">
                 <div>
                     <input type="hidden" name="jform[cb_show_details_top_bar]" id="cb-form-details-show-top-bar-hidden" value="0" />
-                    <?php echo $renderCheckbox('jform[cb_show_details_top_bar]', 'cb_show_details_top_bar', (bool) ($item->cb_show_details_top_bar ?? true)); ?>
+                    <?php echo is_callable($renderCheckbox) ? $renderCheckbox('jform[cb_show_details_top_bar]', 'cb_show_details_top_bar', (bool) ($item->cb_show_details_top_bar ?? true)) : ''; ?>
                     <label class="form-check-label" for="cb_show_details_top_bar">
                         <span class="editlinktip hasTip" title="<?php echo Text::_('COM_CONTENTBUILDERNG_DETAIL_TOP_BAR_DESC'); ?>">
                             <?php echo Text::_('COM_CONTENTBUILDERNG_DETAIL_TOP_BAR'); ?>
@@ -74,7 +77,7 @@ TXT;
                 </div>
                 <div>
                     <input type="hidden" name="jform[cb_show_details_bottom_bar]" id="cb-form-details-show-bottom-bar-hidden" value="0" />
-                    <?php echo $renderCheckbox('jform[cb_show_details_bottom_bar]', 'cb_show_details_bottom_bar', (bool) ($item->cb_show_details_bottom_bar ?? false)); ?>
+                    <?php echo is_callable($renderCheckbox) ? $renderCheckbox('jform[cb_show_details_bottom_bar]', 'cb_show_details_bottom_bar', (bool) ($item->cb_show_details_bottom_bar ?? false)) : ''; ?>
                     <label class="form-check-label" for="cb_show_details_bottom_bar">
                         <span class="editlinktip hasTip" title="<?php echo Text::_('COM_CONTENTBUILDERNG_DETAIL_BOTTOM_BAR_DESC'); ?>">
                             <?php echo Text::_('COM_CONTENTBUILDERNG_DETAIL_BOTTOM_BAR'); ?>
