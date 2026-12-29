@@ -524,11 +524,12 @@ class ElementoptionsModel extends BaseDatabaseModel
                     }
                 }
 
+                // An existing .htaccess is never removed or overwritten: it may be the
+                // protection written by the repair step or by the administrator.
                 if ($protect && is_dir($upload_directory)) {
-                    File::write($pathService->makeSafeFolder($upload_directory) . '/.htaccess', $def = 'deny from all');
-                } elseif (!$protect && is_dir($upload_directory)) {
-                    if (file_exists($pathService->makeSafeFolder($upload_directory) . '/.htaccess')) {
-                        File::delete($pathService->makeSafeFolder($upload_directory) . '/.htaccess');
+                    $htaccess = $pathService->makeSafeFolder($upload_directory) . '/.htaccess';
+                    if (!file_exists($htaccess)) {
+                        File::write($htaccess, PathService::HTACCESS_DENY_ALL);
                     }
                 }
 

@@ -297,7 +297,7 @@
            label="COM_CONTENTBUILDERNG_FIELD_UPLOAD_DIRECTORY"
            filter="string" maxlength="1024" />
 
-    <field name="protect_upload_directory" type="checkbox" default="0" filter="intval"
+    <field name="protect_upload_directory" type="checkbox" default="1" filter="intval"
            label="COM_CONTENTBUILDERNG_FIELD_PROTECT_UPLOAD_DIRECTORY">
       <option value="1">JYES</option>
     </field>

@@ -551,6 +551,10 @@ class contentbuilderng_com_contentbuilderng
         // we want the visible ids on top, so they will be shown as supposed, as the list view will filter out the hidden ones
         foreach ($ids as $id) {
             if (!isset($act_as_registration[$id])) {
+                if (!isset($names[$id])) {
+                    continue;
+                }
+
                 $selectors .= "r.`" . $names[$id] . "` As `col" . $id . "`,";
             } else {
                 switch ($act_as_registration[$id]) {

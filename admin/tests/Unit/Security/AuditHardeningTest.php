@@ -65,4 +65,30 @@ final class AuditHardeningTest extends TestCase
         self::assertStringNotContainsString("value=\"<?php echo \$this->lists['order_Dir']; ?>\"", $template);
         self::assertStringContainsString("htmlspecialchars((string) \$this->lists['order_Dir'], ENT_QUOTES, 'UTF-8')", $template);
     }
+
+    public function testUploadFolderProtectionNeverDeletesAnExistingHtaccess(): void
+    {
+        foreach (['admin/src/Model/FormModel.php', 'admin/src/Model/ElementoptionsModel.php'] as $file) {
+            $source = self::source($file);
+
+            self::assertDoesNotMatchRegularExpression('/File::delete\([^;]*\.htaccess/', $source, $file);
+            self::assertStringNotContainsString("'deny from all'", $source, $file);
+            self::assertStringContainsString('PathService::HTACCESS_DENY_ALL', $source, $file);
+        }
+    }
+
+    public function testUploadFolderGuardDeniesAccessOnApache24AndApache22(): void
+    {
+        $source = self::source('admin/src/Service/PathService.php');
+
+        self::assertStringContainsString('Require all denied', $source);
+        self::assertStringContainsString('Deny from all', $source);
+    }
+
+    public function testUploadFolderProtectionIsEnabledByDefaultInTheViewForm(): void
+    {
+        $form = self::source('admin/forms/form.xml');
+
+        self::assertMatchesRegularExpression('/name="protect_upload_directory" type="checkbox" default="1"/', $form);
+    }
 }

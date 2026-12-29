@@ -1169,7 +1169,7 @@ class FormModel extends AdminModel
             } else {
                 File::write($resolved . '/index.html', '');
                 if ($protect) {
-                    File::write($resolved . '/.htaccess', 'deny from all');
+                    File::write($resolved . '/.htaccess', PathService::HTACCESS_DENY_ALL);
                 }
             }
         }
@@ -1183,13 +1183,8 @@ class FormModel extends AdminModel
                     File::write($safe . '/index.html', '');
                 }
                 if (!file_exists($safe . '/.htaccess')) {
-                    File::write($safe . '/.htaccess', 'deny from all');
+                    File::write($safe . '/.htaccess', PathService::HTACCESS_DENY_ALL);
                 }
-            }
-        } else {
-            $safe = $pathService->makeSafeFolder($resolved);
-            if (file_exists($safe . '/.htaccess')) {
-                File::delete($safe . '/.htaccess');
             }
         }
 
