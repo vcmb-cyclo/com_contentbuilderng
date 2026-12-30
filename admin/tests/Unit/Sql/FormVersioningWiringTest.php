@@ -50,6 +50,17 @@ final class FormVersioningWiringTest extends TestCase
         self::assertMatchesRegularExpression('/name="save_history"\s+type="radio"\s+default="1"/', $config);
     }
 
+    public function testVersionComparisonUsesTheLabelsOfTheViewForm(): void
+    {
+        $root = \dirname(__DIR__, 4);
+        $script = (string) file_get_contents($root . '/script.php');
+        $form = (string) file_get_contents($root . '/admin/forms/form.xml');
+
+        self::assertStringContainsString("'formFile' => 'administrator/components/com_contentbuilderng/forms/form.xml'", $script);
+        self::assertStringContainsString('name="cb_elements"', $form);
+        self::assertStringContainsString('name="cb_list_states"', $form);
+    }
+
     public function testOnlyTheRecordStoresAVersionOfTheView(): void
     {
         $model = (string) file_get_contents(\dirname(__DIR__, 3) . '/src/Model/FormModel.php');
