@@ -72,7 +72,7 @@ jobs:
         run: |
           manifest_version="$(grep -oPm1 '(?<=<version>)[^<]+' contentbuilderng.xml)"
           update_version="$(grep -oPm1 '(?<=<version>)[^<]+' com_contentbuilderng_update.xml)"
-          [[ "$manifest_version" =~ ^[0-9]+(\.[0-9]+){2,3}$ ]] || exit 1
+          [[ "$manifest_version" =~ ^[0-9]+(\.[0-9]+){2,3}(-RC[1-9][0-9]*)?$ ]] || exit 1
           grep -Fq '<tag>stable</tag>' com_contentbuilderng_update.xml
           if grep -Eiq '(-rc[0-9]+|<tag>rc</tag>)' com_contentbuilderng_update.xml; then exit 1; fi
           if ! php -r 'exit(version_compare($argv[1], $argv[2], "<=") ? 0 : 1);' \
@@ -305,7 +305,12 @@ jobs:
       - name: Build production package
         id: package
         run: |
-          grep -Eq '<version>[0-9]+(\.[0-9]+){2,3}</version>' contentbuilderng.xml
+          grep -Eq '<version>[0-9]+(\.[0-9]+){2,3}(-RC[1-9][0-9]*)?</version>' contentbuilderng.xml
+          if grep -Eq '<version>[0-9]+(\.[0-9]+){2,3}</version>' contentbuilderng.xml; then
+            echo "stable=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "stable=false" >> "$GITHUB_OUTPUT"
+          fi
           archive="$(scripts/build-package.sh)"
           echo "archive=$archive" >> "$GITHUB_OUTPUT"
 
@@ -316,6 +321,7 @@ jobs:
         run: scripts/joomla-install-smoke.sh "${{ steps.package.outputs.archive }}"
 
       - name: Upload installation package
+        if: steps.package.outputs.stable == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: installation-package

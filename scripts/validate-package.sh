@@ -82,9 +82,6 @@ latest_schema_version="$(
         '
 )"
 
-if [[ -z "${manifest_version}" || "${latest_schema_version}" != "${manifest_version}" ]]; then
-    echo "Database schema version does not match the component manifest: ${latest_schema_version:-missing} != ${manifest_version:-missing}" >&2
-    exit 1
-fi
+php "$(dirname "${BASH_SOURCE[0]}")/check-schema-version.php" "${manifest_version}" "${latest_schema_version}"
 
 echo "Package validation passed: ${archive}"
