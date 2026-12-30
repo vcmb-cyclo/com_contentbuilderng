@@ -78,8 +78,10 @@ final class VersionConsistencyTest extends TestCase
                 $this->readValue($this->root . '/com_contentbuilderng_update.xml', '/updates/update/changelogurl')
             );
         }
+        // During RC development, public release notes describe the published stable update.
+        $isReleaseCandidate = preg_match('/-RC[1-9][0-9]*$/D', $installVersion) === 1;
         self::assertSame(
-            $installVersion,
+            $isReleaseCandidate ? $updateVersion : $installVersion,
             $this->readValue($this->root . '/com_contentbuilderng_changelog.xml', '/changelogs/changelog[1]/version')
         );
     }
