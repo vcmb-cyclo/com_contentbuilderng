@@ -109,7 +109,7 @@ final class AboutDashboardTilesTest extends TestCase
             self::assertStringContainsString("'" . $key . "'", $about);
         }
 
-        self::assertStringContainsString("['libraries', 'log', 'trash', 'extensions', 'statistics', 'mcp']", $about);
+        self::assertStringContainsString("['libraries', 'audit', 'log', 'trash', 'extensions', 'statistics', 'mcp']", $about);
         self::assertStringContainsString("Text::_('COM_CONTENTBUILDERNG_ABOUT') . ' › ' . Text::_('COM_CONTENTBUILDERNG_TITLESETS_TITLE')", $titlesets);
         self::assertStringContainsString("Text::_('COM_CONTENTBUILDERNG_ABOUT') . ' › ' . Text::_(\$isProvided", $titleset);
     }

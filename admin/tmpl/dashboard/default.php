@@ -409,6 +409,7 @@ $renderNumberedAuditTitle = static function (string $sectionId, string $label, b
 };
 
 ?>
+<?php if ($this->getLayout() !== 'audit') : ?>
 <div class="cb-about-restore" data-cb-about-restore hidden>
     <button type="button" class="btn btn-sm cb-about-show" data-cb-about-show
         aria-label="<?php echo htmlspecialchars(Text::_('JSHOW'), ENT_QUOTES, 'UTF-8'); ?>"
@@ -503,6 +504,7 @@ $renderNumberedAuditTitle = static function (string $sectionId, string $label, b
 </div>
 
 <?php require __DIR__ . '/tools.php'; ?>
+<?php endif; ?>
 
 <form
     action="<?php echo Route::_('index.php?option=com_contentbuilderng&view=dashboard'); ?>"
@@ -511,7 +513,9 @@ $renderNumberedAuditTitle = static function (string $sectionId, string $label, b
     name="adminForm"
     id="adminForm"
 >
+<?php if ($this->getLayout() === 'audit') : ?>
 <?php require __DIR__ . '/audit_report.php'; ?>
+<?php endif; ?>
     <input type="hidden" name="option" value="com_contentbuilderng">
     <input type="hidden" name="repair_step" id="repair_step" value="">
     <input type="hidden" name="repair_action" id="repair_action" value="">
