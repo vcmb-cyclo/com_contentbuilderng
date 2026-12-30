@@ -16,6 +16,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Service;
 \defined('_JEXEC') or die;
 
 use CB\Component\Contentbuilderng\Administrator\Model\FormModel;
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Table\ContentHistory;
@@ -218,7 +219,7 @@ final class FormVersioning
                 continue;
             }
 
-            $query->set($db->quoteName($column) . ' = ' . ($value === null ? 'NULL' : $db->quote((string) $value)));
+            $query->set($db->quoteName($column) . ' = ' . ($value === null ? 'NULL' : $db->quote(CastHelper::toString($value))));
             $set++;
         }
 

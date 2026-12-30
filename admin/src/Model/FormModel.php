@@ -1978,7 +1978,7 @@ class FormModel extends AdminModel implements VersionableModelInterface
                 $db->insertObject('#__contentbuilderng_list_states', $element);
             }
             (new FormVersioning($db, $this))->record(
-                (int) $insertId,
+                CastHelper::toInt($insertId),
                 Text::sprintf('COM_CONTENTBUILDERNG_FORM_VERSION_NOTE_COPY', (string) $origName)
             );
             // XDA-Gil fix 'Copy of Form' in Component Menu in Backen CB View
