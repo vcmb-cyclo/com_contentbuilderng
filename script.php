@@ -162,6 +162,7 @@ class com_contentbuilderngInstallerScript
     private array $preUpdatePhpLibraries = [];
     private ?string $incomingPackageSourceRoot = null;
     private const UNKNOWN_INSTALLED_VERSION = 'not installed';
+    private const FORM_CONTENT_TYPE_ALIAS = 'com_contentbuilderng.form';
     private InstallerService $installerService;
     private MigrationService $migrationService;
     private PluginInstallerService $pluginInstallerService;
@@ -359,6 +360,13 @@ class com_contentbuilderngInstallerScript
                 $this->log('[WARNING] Failed to remove component menu entries: ' . $e->getMessage(), Log::WARNING);
             }
 
+            try {
+                $this->unregisterFormContentType($db);
+                $this->log('[OK] View content type and its versions removed.');
+            } catch (\Throwable $e) {
+                $this->log('[WARNING] Failed to remove the view content type: ' . $e->getMessage(), Log::WARNING);
+            }
+
             // IMPORTANT: keep uninstall conservative (no destructive operations)
             // Your legacy plugins logic is not relevant here; uninstall removes only current component-related extras.
 
@@ -408,6 +416,7 @@ class com_contentbuilderngInstallerScript
                 $this->ensureFormsDisplayColumns();
                 $this->ensureFormsCategoryColumn();
                 $this->fileFormsInCategories();
+                $this->registerFormContentType();
                 $this->ensureFormsFilterExactMatchDefault();
                 $this->ensureElementsLinkableDefault();
                 $this->ensureElementsDetailIncludeColumn();
@@ -1164,6 +1173,104 @@ class com_contentbuilderngInstallerScript
             $categories->fileByTag($title);
             $categories->refileOrphans($title);
         });
+    }
+
+    /**
+     * Declares the views to the Joomla content history, which keeps their
+     * versions (Versions button of the view editor) and needs this type to
+     * compare and preview them. Replayable: the row is updated when present.
+     */
+    private function registerFormContentType(): void
+    {
+        $this->safe(function (): void {
+            $db = $this->db();
+            $alias = self::FORM_CONTENT_TYPE_ALIAS;
+            $values = [
+                'type_title' => 'ContentBuilder NG View',
+                'rules' => '',
+                'router' => '',
+                'table' => json_encode([
+                    'special' => [
+                        'dbtable' => '#__contentbuilderng_forms',
+                        'key' => 'id',
+                        'type' => 'FormTable',
+                        'prefix' => 'CB\\Component\\Contentbuilderng\\Administrator\\Table\\',
+                        'config' => 'array()',
+                    ],
+                    'common' => [
+                        'dbtable' => '#__ucm_content',
+                        'key' => 'ucm_id',
+                        'type' => 'Corecontent',
+                        'prefix' => 'Joomla\\CMS\\Table\\',
+                        'config' => 'array()',
+                    ],
+                ]),
+                'field_mappings' => json_encode([
+                    'common' => [
+                        'core_content_item_id' => 'id',
+                        'core_title' => 'title',
+                        'core_state' => 'published',
+                        'core_alias' => 'name',
+                        'core_created_time' => 'created',
+                        'core_modified_time' => 'modified',
+                    ],
+                    'special' => [],
+                ]),
+                // As FormModel: what each save rewrites is not a change of the view.
+                'content_history_options' => json_encode([
+                    'formFile' => '',
+                    'hideFields' => ['checked_out', 'checked_out_time', 'version', 'last_update'],
+                    'ignoreChanges' => ['modified_by', 'modified', 'checked_out', 'checked_out_time', 'version', 'ordering', 'last_update'],
+                    'convertToInt' => [],
+                    'displayLookup' => [],
+                ]),
+            ];
+
+            $typeId = (int) $db->setQuery(
+                $db->createQuery()
+                    ->select($db->quoteName('type_id'))
+                    ->from($db->quoteName('#__content_types'))
+                    ->where($db->quoteName('type_alias') . ' = ' . $db->quote($alias))
+            )->loadResult();
+
+            if ($typeId > 0) {
+                $query = $db->createQuery()
+                    ->update($db->quoteName('#__content_types'))
+                    ->where($db->quoteName('type_id') . ' = ' . $typeId);
+
+                foreach ($values as $column => $value) {
+                    $query->set($db->quoteName($column) . ' = ' . $db->quote((string) $value));
+                }
+            } else {
+                $query = $db->createQuery()
+                    ->insert($db->quoteName('#__content_types'))
+                    ->columns($db->quoteName(['type_alias', ...array_keys($values)]))
+                    ->values(implode(',', array_map(
+                        static fn ($value): string => $db->quote((string) $value),
+                        [$alias, ...array_values($values)]
+                    )));
+            }
+
+            $db->setQuery($query)->execute();
+            $this->log('[OK] View content type registered for the version history.');
+        });
+    }
+
+    /** Removes the content type of the views and the versions kept under it. */
+    private function unregisterFormContentType(DatabaseInterface $db): void
+    {
+        $alias = self::FORM_CONTENT_TYPE_ALIAS;
+
+        $db->setQuery(
+            $db->createQuery()
+                ->delete($db->quoteName('#__history'))
+                ->where($db->quoteName('item_id') . ' LIKE ' . $db->quote($alias . '.%'))
+        )->execute();
+        $db->setQuery(
+            $db->createQuery()
+                ->delete($db->quoteName('#__content_types'))
+                ->where($db->quoteName('type_alias') . ' = ' . $db->quote($alias))
+        )->execute();
     }
 
     private function ensureFormsFilterExactMatchDefault(): void

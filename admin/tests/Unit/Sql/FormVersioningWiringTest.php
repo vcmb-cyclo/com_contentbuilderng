@@ -28,6 +28,25 @@ final class FormVersioningWiringTest extends TestCase
         self::assertStringContainsString('ADD COLUMN `version` INT UNSIGNED NOT NULL DEFAULT 0', $update);
     }
 
+    public function testInstallerRegistersTheViewContentTypeForTheHistory(): void
+    {
+        $script = (string) file_get_contents(\dirname(__DIR__, 4) . '/script.php');
+
+        self::assertStringContainsString("FORM_CONTENT_TYPE_ALIAS = 'com_contentbuilderng.form'", $script);
+        self::assertStringContainsString('$this->registerFormContentType();', $script);
+        self::assertStringContainsString('$this->unregisterFormContentType($db);', $script);
+        self::assertStringContainsString("'dbtable' => '#__contentbuilderng_forms'", $script);
+    }
+
+    public function testOnlyTheRecordStoresAVersionOfTheView(): void
+    {
+        $model = (string) file_get_contents(\dirname(__DIR__, 3) . '/src/Model/FormModel.php');
+        $service = (string) file_get_contents(\dirname(__DIR__, 3) . '/src/Service/FormVersioning.php');
+
+        self::assertMatchesRegularExpression('/public function saveHistory\(array \$data, string \$context\)\s*\{\s*return true;/', $model);
+        self::assertStringContainsString('$this->forms->storeVersion([], self::TYPE_ALIAS)', $service);
+    }
+
     public function testHistoryOptionsAreInTheConfiguration(): void
     {
         $config = (string) file_get_contents(\dirname(__DIR__, 3) . '/config.xml');

@@ -98,7 +98,7 @@ final class FormVersioning
 
                 // Saved without its note: given a note, Joomla rewrites the note and
                 // the date of a version already holding the same content.
-                if (!$this->forms->saveHistory([], self::TYPE_ALIAS)) {
+                if (!$this->forms->storeVersion([], self::TYPE_ALIAS)) {
                     throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_FORM_VERSION_NOT_STORED'));
                 }
 
