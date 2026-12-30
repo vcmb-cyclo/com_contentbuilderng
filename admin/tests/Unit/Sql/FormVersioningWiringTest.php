@@ -22,7 +22,7 @@ final class FormVersioningWiringTest extends TestCase
     {
         $admin = \dirname(__DIR__, 3);
         $install = (string) file_get_contents($admin . '/sql/install.sql');
-        $update = (string) file_get_contents($admin . '/sql/updates/mysql/6.1.25.sql');
+        $update = (string) file_get_contents($admin . '/sql/updates/mysql/6.1.24.sql');
 
         self::assertMatchesRegularExpression('/CREATE TABLE IF NOT EXISTS `#__contentbuilderng_forms`.*?`version`\s+int unsigned NOT NULL DEFAULT \'0\'/s', $install);
         self::assertStringContainsString('ADD COLUMN `version` INT UNSIGNED NOT NULL DEFAULT 0', $update);

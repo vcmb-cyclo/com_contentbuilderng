@@ -1,6 +1,6 @@
 # Changelog
 
-## 6.1.25 — Unreleased
+## 6.1.24 — Unreleased
 
 ### Security
 
