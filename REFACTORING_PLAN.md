@@ -8,18 +8,11 @@
 > `node_modules`), 1 524 méthodes, 689 tests unitaires, PHPStan niveau 2 avec
 > baseline de 1 639 lignes, 2 377 erreurs PSR-12.
 >
-> **État au 2026-08-01** : chantier A, étapes 1-2 faites (PSR-12 en gate
-> global, 0 erreur sur les 218 fichiers couverts par `phpcs.xml.dist`) ;
-> étapes 3-4 restent entières (PHPStan est toujours au niveau 2, aucun garde
-> anti-régression de baseline). Chantier B fait entièrement, deux XSS
-> stockées publiques trouvées et corrigées au passage (non citées par
-> l'audit du 2026-07-31). Chantier C : N+1 et group_concat faits (étapes
-> 3-5) ; la mise en cache de `ListModel::getData()` (étapes 1-2) est
-> reportée — décision explicite après lecture complète de la méthode,
-> voir le chantier C pour le détail des risques identifiés. Chantier D :
-> caractérisation structurelle (pas comportementale) des deux points de
-> vigilance ajoutée ; la décomposition elle-même n'a pas commencé. Voir
-> chaque chantier ci-dessous pour le détail.
+> **État au 2026-12-30** (mesuré sur `main`, après la PR #233) : chantiers A
+> (sauf le garde de baseline) et B faits — PHPStan au **niveau 9** avec 3
+> erreurs en baseline. C : N+1 faits, cache reporté. D : non commencé, et
+> `store()` a grossi (1 532 lignes). E, F, G : non commencés. I et J :
+> partiellement avancés. 1 405 tests unitaires.
 
 ---
 
@@ -27,7 +20,7 @@
 
 | # | Chantier | Charge | Risque | Dépend de |
 |---|---|---:|---|---|
-| A | Outillage qualité (PHPCS, PHPStan 2→6) — **PHPCS fait, PHPStan à faire** | 11 – 16 j restants | Faible | — |
+| A | Outillage qualité (PHPCS, PHPStan 2→9) — **fait, sauf garde de baseline** | ~0,5 j restant | Faible | — |
 | B | Échappement des sorties front — ✅ fait | — | Faible | A |
 | C | Cache et requêtes N+1 — **N+1 faits, cache reporté** | 4 – 7 j restants | Moyen | A |
 | D | Décomposition d'`EditModel::store()` — **caractérisation structurelle faite, comportementale et découpage à faire** | 25 – 30 j restants | **Élevé** | A, F |
@@ -36,7 +29,7 @@
 | G | Refonte du modèle de permission | 10 – 15 j | Moyen | F |
 | H | Moteur de gabarits sans `eval()` | 12 – 18 j | **Élevé** | D, F |
 
-**Total : 90 – 126 jours-homme.**
+**Total restant : environ 70 – 95 jours-homme** (chantiers A à G et I ; J se fait avec D et E ; hors H).
 
 Le chantier H est conservé au plan pour mémoire : la direction a décidé de
 **maintenir `eval()`** dans les gabarits. Il n'est pas planifié, mais reste
@@ -63,7 +56,7 @@ vérifié, D et E sont des refontes à l'aveugle.
 
 ## A. Outillage qualité
 
-**Constat.** PHPStan tourne au niveau 2 (sur 10) avec 1 639 lignes de baseline.
+**Constat initial (2026-07-31).** PHPStan tournait au niveau 2 (sur 10) avec 1 639 lignes de baseline.
 PHPCS vient d'être introduit et mesure 2 377 erreurs / 2 425 avertissements sur
 218 fichiers, dont 2 262 auto-corrigeables. Le job CI ne contrôle que les
 fichiers modifiés d'une PR, ce qui empêche la dette de croître sans la résorber.
@@ -120,20 +113,18 @@ fichiers modifiés d'une PR, ce qui empêche la dette de croître sans la résor
    `code-style` est désormais une dépendance du job `package`, ce qu'il
    n'était pas avant faute de pouvoir tourner de façon inconditionnelle.
 
-3. ✅ **Fait (2026-12-29). PHPStan au niveau 8**, passé directement depuis le
-   niveau 2. La baseline est ramenée de 237 erreurs à 11 : constructeur de
-   `Router` imposé par Joomla, gardes d'application défensives des vues et
-   valeurs modifiables par le code `eval` des gabarits. Les signatures Joomla
+3. ✅ **Fait (2026-12-29). PHPStan au niveau 9**, sur tous les chemins, sans
+   exception « mixed ». La baseline ne contient plus que 3 erreurs, toutes sur
+   le constructeur de `Router` imposé par Joomla. Les signatures Joomla
    imprécises sont corrigées dans `phpstan-stubs/`, pas par des exceptions.
-   **Niveau 9 en cours, zone par zone** : actif partout, sauf pour les erreurs
-   « mixed » des chemins listés dans `ignoreErrors` de `phpstan.neon.dist`.
-   Cette liste doit seulement raccourcir.
 
 4. **Ajouter un garde anti-régression de baseline — pas commencé.** En CI :
-   échouer si le nombre de lignes de `phpstan-baseline.neon` augmente.
+   échouer si le nombre de lignes de `phpstan-baseline.neon` augmente. (Un
+   garde de même type existe déjà pour la couverture de tests.)
 
-**Livrable.** PSR-12 vérifié en gate global ✅ (2026-08-01), PHPStan niveau 8
+**Livrable.** PSR-12 vérifié en gate global ✅ (2026-08-01), PHPStan niveau 9
 ✅ (2026-12-29), baseline strictement décroissante ❌ (étape 4 seule restante).
+Les exclusions de `phpcs.xml.dist` listées à l'étape 1 sont toujours là.
 
 ---
 
@@ -224,6 +215,9 @@ classes CSS calculées) ; une quinzaine est alimentée par des données de base.
 stockées publiques non citées par l'audit initial), régression bloquée par
 un test vérifié à l'échec comme au succès.
 
+**Suivi (2026-12-30).** Le garde par comptage est à 761 occurrences sur 43
+fichiers (722 sur 40 à l'origine), avec les nouveaux écrans.
+
 694 tests (693 + 1), PHPStan clean, gate PSR-12 intact (0 erreur, les
 répertoires `tmpl` ne sont pas dans son périmètre — inchangé depuis le
 chantier A).
@@ -238,7 +232,7 @@ requête à l'intérieur de boucles.
 ### Étapes
 
 1. ❌ **Reporté, décision explicite (2026-08-01).** « Cacher le rendu de
-   liste frontend » (`ListModel::getData()`, 501 lignes, chemin le plus
+   liste frontend » (`ListModel::getData()`, 501 lignes alors, 636 au 2026-12-30, chemin le plus
    chaud) s'est avéré nettement plus risqué que l'esquisse du plan ne le
    laissait supposer une fois la méthode lue en entier :
    - **Effet de bord en écriture dans un chemin de lecture.** La fonction
@@ -313,7 +307,7 @@ risquée sans tests dédiés.
 
 ## D. Décomposition d'`EditModel::store()`
 
-**Constat.** 1 327 lignes à ce jour (1 305 au 2026-07-31). Assure à elle seule :
+**Constat.** 1 532 lignes au 2026-12-30 (1 305 au 2026-07-31). Assure à elle seule :
 validation CSRF, résolution du formulaire, traitement des téléversements,
 validation de champs, appels de plugins, insertion en base, génération
 d'articles, notifications e-mail, gestion d'état de liste. **Aucun test ne
@@ -406,8 +400,7 @@ d'enregistrement, et toute régression est silencieuse et coûteuse.
 
 ### Points de vigilance
 
-- `customValidate()` / `customAction()` (`EditModel.php:783,790` — les
-  lignes 742,749 citées par l'audit du 2026-07-31 ont dérivé) contiennent
+- `customValidate()` / `customAction()` (`EditModel.php:806,822`) contiennent
   des `eval()` dont le code injecté accède aux variables locales de la
   méthode appelante. Toute extraction change la portée visible : à traiter
   en dernier, ou à figer explicitement le contrat des variables exposées.
@@ -426,20 +419,21 @@ chemin de soumission.
 
 ## E. Décomposition des autres god-methods
 
-**Constat.** 108 méthodes dépassent 100 lignes ; 301 dépassent 50.
+**Constat (2026-12-30).** 108 méthodes dépassent 100 lignes (108 au départ) ;
+341 dépassent 50 (301) ; 55 dépassent 150. Hors gabarits et tests.
 
 ### Cibles, par ordre de valeur
 
 | Méthode | Lignes | Note |
 |---|---:|---|
-| `ContentbuilderngImageScale::onContentPrepare()` | 738 | Plugin ; installe aussi un `set_error_handler()` global à supprimer (cf. §I) |
-| `ArticleService::createArticle()` | 662 | Déjà un service ; découper en `ArticleBuilder` + `CategoryResolver` |
-| `FormModel::save()` | 661 | Ajouter les transactions au passage (cf. §J) |
-| `ListModel::getData()` | 501 | Préalable au cache (§C) |
-| `types/*::getListRecords()` | 461 / 373 | Disparaît largement avec §F |
-| `TemplateRenderService::getEditableTemplate()` | 436 | Contient `eval()` — prudence |
-| `StorageController::save()` | 397 | Contrôleur : la logique doit descendre en service |
-| `VerifyModel::__construct()` | 367 | Un constructeur ne doit pas faire ça |
+| `ContentbuilderngImageScale::onContentPrepare()` | 751 | Plugin ; installe aussi un `set_error_handler()` global à supprimer (cf. §I) |
+| `ArticleService::createArticle()` | 650 | Déjà un service ; découper en `ArticleBuilder` + `CategoryResolver` |
+| `FormModel::save()` | 676 | Ajouter les transactions au passage (cf. §J) |
+| `ListModel::getData()` | 636 | Préalable au cache (§C) |
+| `types/*::getListRecords()` | 474 / 343 | Disparaît largement avec §F |
+| `TemplateRenderService::getEditableTemplate()` | 540 | Contient `eval()` — prudence |
+| `StorageController::save()` | 393 | Contrôleur : la logique doit descendre en service |
+| `VerifyModel::__construct()` | 378 | Un constructeur ne doit pas faire ça |
 
 **Règle d'arrêt.** Viser < 60 lignes par méthode, sans en faire un dogme :
 mieux vaut 5 méthodes de 80 lignes cohérentes que 20 de 20 lignes artificielles.
@@ -448,7 +442,7 @@ mieux vaut 5 méthodes de 80 lignes cohérentes que 20 de 20 lignes artificielle
 
 ## F. `FormSourceInterface`
 
-**Constat.** `admin/src/types/*.php` (3 149 lignes) utilise un namespace en
+**Constat.** `admin/src/types/*.php` (3 739 lignes au 2026-12-30) utilise un namespace en
 minuscules hors convention, est chargé par `require_once` dynamique construit
 depuis une valeur en base, et instancié par `call_user_func`.
 
@@ -502,6 +496,9 @@ aucune inclusion dynamique pilotée par la base.
 formulaire + marqueur de contexte vérifié + filtre propriétaire en SQL). Le
 **design** reste fragile : l'autorisation dépend d'un état de session, et la
 correction repose sur une discipline d'appel — armer avant de vérifier.
+
+**État au 2026-12-30.** Non commencé : `PermissionService` stocke toujours les
+droits en session.
 
 ### Cible — service sans état
 
@@ -575,26 +572,27 @@ surface RCE et rendrait les gabarits analysables statiquement. 12 – 18 j.
 
 | Sujet | Localisation | Charge |
 |---|---|---:|
-| `set_error_handler()` vide global — supprime toutes les notices du site | `ContentbuilderngImageScale.php:30-31` | 0,5 j |
-| Sortir la génération du classeur du gabarit (violation MVC) | `site/tmpl/export/default.php` (293 l.) | 2 j |
-| Événements `GenericEvent` par chaîne → classes typées | 19 occurrences | 2 j |
+| ✅ `set_error_handler()` vide global — retiré | `ContentbuilderngImageScale.php` | fait |
+| Sortir la génération du classeur du gabarit (violation MVC) | `site/tmpl/export/default.php` (372 l.) | 2 j |
+| Événements `GenericEvent` par chaîne → classes typées | 26 occurrences | 2 j |
 | Tâches Scheduler (purge notations, vérifications, journaux) | — | 3 j |
-| Service Locator `PermissionService::createFromRuntimeContext()` → conteneur | `ApiController` et 4 autres | 1 j |
-| Requête d'état sans filtre `form_id` (peut lire l'état d'un autre formulaire) | `site/tmpl/export/default.php:149-154` | 0,5 j |
+| Service Locator `PermissionService::createFromRuntimeContext()` → conteneur | 17 appels, dont `ApiController` | 1 j |
+| ✅ Requête d'état filtrée par `form_id` | `site/tmpl/export/default.php` | fait |
 
 ---
 
 ## J. Transactions
 
-**Constat.** Deux usages dans tout le composant. Ne sont pas transactionnels
-alors qu'ils le devraient :
+**Constat (2026-12-30).** Des transactions existent désormais (import de
+configuration, historique des versions, MCP, API, audit). Les quatre opérations
+visées ne sont toujours pas transactionnelles :
 
 | Opération | Localisation |
 |---|---|
-| Sauvegarde d'un stockage (`RENAME` + `ALTER` + métadonnées) | `StorageModel.php:634-903` |
-| Sauvegarde d'un formulaire (formulaire + éléments + options + assets) | `FormModel.php:944` |
-| Copie de formulaire | `FormController.php:899-1034` |
-| Synchronisation de colonnes | `DatatableService.php:447-620` |
+| Sauvegarde d'un stockage (`RENAME` + `ALTER` + métadonnées) | `StorageModel` |
+| Sauvegarde d'un formulaire (formulaire + éléments + options + assets) | `FormModel::save()` |
+| Copie de formulaire | `FormController` |
+| Synchronisation de colonnes | `DatatableService` |
 
 À traiter **pendant** les chantiers D et E, pas après : ces méthodes seront
 déjà ouvertes.
@@ -608,7 +606,7 @@ déjà ouvertes.
 
 | Jalon | Contenu | Charge cumulée |
 |---|---|---:|
-| **M1 — Filet** | A complet, PHPStan 6, PSR-12 en gate global | 15 j |
+| **M1 — Filet** | ✅ sauf garde de baseline : PHPStan 9, PSR-12 en gate global | 15 j |
 | **M2 — Surface** | B + I | 25 j |
 | **M3 — Fondations** | F + G | 52 j |
 | **M4 — Cœur** | D + J | 85 j |
@@ -636,6 +634,9 @@ wc -l phpstan-baseline.neon
 cd admin && vendor/bin/phpunit --coverage-text
 ```
 
-**Critère de sortie global :** aucune méthode > 150 lignes, PHPStan niveau 8
+Relevé au 2026-12-30 : 108 méthodes > 100 lignes, 0 erreur PSR-12 (293
+fichiers), baseline PHPStan de 19 lignes, 1 405 tests.
+
+**Critère de sortie global :** aucune méthode > 150 lignes, PHPStan niveau 9
 sans baseline, PSR-12 sans exclusion, couverture du chemin de soumission
 d'enregistrement.
