@@ -45,19 +45,19 @@ class StorageWizardService
     ];
 
     /** Source choices offered on the single "storage" screen. */
-    public const SOURCE_NEW = 'new';
-    public const SOURCE_EXISTING_TABLE = 'existing_table';
-    public const SOURCE_RESUME = 'resume';
+    public const string SOURCE_NEW = 'new';
+    public const string SOURCE_EXISTING_TABLE = 'existing_table';
+    public const string SOURCE_RESUME = 'resume';
 
-    public const SOURCES = [
+    public const array SOURCES = [
         self::SOURCE_NEW,
         self::SOURCE_EXISTING_TABLE,
         self::SOURCE_RESUME,
     ];
 
     /** How the columns of a new internal table are created. */
-    public const FIELDS_MANUAL = 'manual';
-    public const FIELDS_FILE = 'file';
+    public const string FIELDS_MANUAL = 'manual';
+    public const string FIELDS_FILE = 'file';
 
     public function __construct(private readonly AdministratorApplication $app)
     {

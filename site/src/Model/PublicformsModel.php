@@ -124,7 +124,7 @@ class PublicformsModel extends ListModel
         $filter_state = $app->getUserStateFromRequest($option . 'forms_filter_state', 'filter_state', '', 'word');
         $this->setState('forms_filter_state', $filter_state);
 
-        $filter_category = $app->getUserStateFromRequest($option . 'forms_filter_category', 'filter_category', 0, 'int');
+        $filter_category = $app->getUserStateFromRequest($option . 'forms_filter_category', 'filter_category', '0', 'int');
         $this->setState('forms_filter_category', max(0, CastHelper::toInt($filter_category)));
 
         $this->frontend = $app->isClient('site');
