@@ -477,7 +477,7 @@ class FormSupportService
                         $db->quote($referenceId),
                         $db->quote((string) ($editableTypes[(string) $referenceId] ?? 'text')),
                         $db->quote(PackedDataHelper::encodePackedData($options)),
-                        1,
+                        method_exists($form, 'isAuditElementReference') && $form->isAuditElementReference((string) $referenceId) ? 0 : 1,
                         0,
                         (int) ($ordering ?: 0),
                     ]));

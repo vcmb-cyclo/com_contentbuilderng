@@ -184,8 +184,7 @@ class HtmlView extends BaseHtmlView
         );
 
         ToolbarHelper::title(
-            Text::_('COM_CONTENTBUILDERNG') . ' › ' . Text::_('COM_CONTENTBUILDERNG_WIZARD_TITLE')
-            . ' <span class="fa-solid fa-wand-magic-sparkles ms-2" aria-hidden="true"></span>',
+            Text::_('COM_CONTENTBUILDERNG') . ' › ' . Text::_('COM_CONTENTBUILDERNG_WIZARD_TITLE'),
             'logo_left'
         );
 

@@ -921,6 +921,20 @@ class contentbuilderng_com_contentbuilderng
         return $elements;
     }
 
+    /**
+     * Audit trail columns (created on/by, modified on/by): a new view does not list them until asked.
+     */
+    public function isAuditElementReference(string $referenceId): bool
+    {
+        foreach ((array) $this->elements as $element) {
+            if (CastHelper::toString($element['id'] ?? '') === $referenceId) {
+                return in_array(CastHelper::toString($element['name'] ?? ''), ['created', 'created_by', 'modified', 'modified_by'], true);
+            }
+        }
+
+        return false;
+    }
+
     /** @return array<int|string, string> */
     public function getElementLabels()
     {

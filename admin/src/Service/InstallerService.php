@@ -743,20 +743,35 @@ final class InstallerService
                 'quicktask' => 'index.php?option=com_contentbuilderng&task=form.add',
                 'quicktask_title' => 'COM_CONTENTBUILDERNG_MENUS_NEW_VIEW',
             ],
+            [
+                'label' => 'Categories',
+                'links' => [
+                    'index.php?option=com_categories&view=categories&extension=com_contentbuilderng',
+                ],
+                'quicktask' => 'index.php?option=com_categories&task=category.add&extension=com_contentbuilderng',
+                'quicktask_title' => 'COM_CONTENTBUILDERNG_MENUS_NEW_CATEGORY',
+                'native_component' => true,
+            ],
         ];
 
         foreach ($targets as $target) {
             $quotedLinks = array_map(fn(string $link): string => $db->quote($link), $target['links']);
 
-            $rows = $this->safe(function () use ($db, $componentId, $quotedLinks) {
+            // The Categories entry belongs to com_categories, not to this component.
+            $ownsEntry = empty($target['native_component']);
+
+            $rows = $this->safe(function () use ($db, $componentId, $quotedLinks, $ownsEntry) {
                 $query = $db->getQuery(true)
                     ->select($db->quoteName(['id', 'params']))
                     ->from($db->quoteName('#__menu'))
                     ->where($db->quoteName('client_id') . ' = 1')
                     ->where($db->quoteName('type') . ' = ' . $db->quote('component'))
-                    ->where($db->quoteName('component_id') . ' = ' . (int) $componentId)
                     ->where($db->quoteName('parent_id') . ' > 1')
                     ->where($db->quoteName('link') . ' IN (' . implode(',', $quotedLinks) . ')');
+
+                if ($ownsEntry) {
+                    $query->where($db->quoteName('component_id') . ' = ' . (int) $componentId);
+                }
                 $db->setQuery($query);
 
                 return $db->loadAssocList() ?: [];

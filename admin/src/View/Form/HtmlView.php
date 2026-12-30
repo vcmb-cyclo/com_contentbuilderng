@@ -215,9 +215,8 @@ class HtmlView extends BaseHtmlView
         $isFromWizard = $input->getBool('wizard', false);
         $breadcrumbMiddle = $isFromWizard
             ? '<a href="' . htmlspecialchars(Route::_('index.php?option=com_contentbuilderng&view=storagewizard'), ENT_QUOTES, 'UTF-8') . '">'
-                . Text::_('COM_CONTENTBUILDERNG_WIZARD_TITLE')
-                . ' <span class="fa-solid fa-wand-magic-sparkles mx-2" aria-hidden="true"></span></a>'
-            : Text::_('COM_CONTENTBUILDERNG_ABOUT_CONFIG_SECTION_FORMS') . ' <span class="fa-solid fa-file-lines mx-2" aria-hidden="true"></span>';
+                . Text::_('COM_CONTENTBUILDERNG_WIZARD_TITLE') . '</a>'
+            : Text::_('COM_CONTENTBUILDERNG_ABOUT_CONFIG_SECTION_FORMS');
 
         ToolbarHelper::title(
             Text::_('COM_CONTENTBUILDERNG') . ' › ' . $breadcrumbMiddle . ' › ' . $formLabel
@@ -430,8 +429,6 @@ class HtmlView extends BaseHtmlView
                 ]);
         }
 
-        ToolbarHelper::cancel('form.cancel', 'JTOOLBAR_CLOSE');
-
         if ($formId > 0) {
             $previewUntil = time() + 600;
             $previewActorId = (int) ($identity->id ?? 0);
@@ -466,6 +463,8 @@ class HtmlView extends BaseHtmlView
                     'data-cb-open-preview' => 'true',
                 ]);
         }
+
+        ToolbarHelper::cancel('form.cancel', 'JTOOLBAR_CLOSE');
 
         ToolbarHelper::help(
             'COM_CONTENTBUILDERNG_HELP_VIEWS_TITLE',

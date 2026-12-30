@@ -102,6 +102,15 @@ class FormsModel extends ListModel
         }
 
         // ✅ tes filtres custom, mais stockés dans l’état
+        // Les nombres du gestionnaire de catégories Joomla ouvrent cette liste avec filter[category_id] et filter[published].
+        $categoriesLink = $app->getInput()->get('filter', [], 'array');
+        if (is_array($categoriesLink) && isset($categoriesLink['category_id']) && $app->getInput()->get('filter_category', null) === null) {
+            $app->getInput()->set('filter_category', (string) (int) $categoriesLink['category_id']);
+
+            $linkedState = ['1' => 'P', '0' => 'U'][(string) ($categoriesLink['published'] ?? '')] ?? '';
+            $app->setUserState($this->context . '.filter.state', $linkedState);
+        }
+
         $filterState = $app->getUserStateFromRequest($this->context . '.filter.state', 'filter_state', '', 'cmd');
         $this->setState('filter.state', $filterState);
 

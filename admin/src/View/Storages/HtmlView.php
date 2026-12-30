@@ -181,8 +181,7 @@ class HtmlView extends BaseHtmlView
     protected function addToolbar()
     {
         ToolbarHelper::title(
-            Text::_('COM_CONTENTBUILDERNG') . ' › ' . Text::_('COM_CONTENTBUILDERNG_STORAGES')
-            . ' <span class="fa-solid fa-database ms-2" aria-hidden="true"></span>',
+            Text::_('COM_CONTENTBUILDERNG') . ' › ' . Text::_('COM_CONTENTBUILDERNG_STORAGES'),
             'logo_left'
         );
 

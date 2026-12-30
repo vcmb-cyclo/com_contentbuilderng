@@ -153,8 +153,6 @@ class HtmlView extends BaseHtmlView
 
         if (isset($subScreenTitles[$layout])) {
             $breadcrumb .= ' › ' . Text::_($subScreenTitles[$layout]);
-        } else {
-            $breadcrumb .= ' <span class="fa-solid fa-circle-info ms-2" aria-hidden="true"></span>';
         }
 
         ToolbarHelper::title(
