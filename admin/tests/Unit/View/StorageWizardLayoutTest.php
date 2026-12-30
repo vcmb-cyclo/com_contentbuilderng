@@ -116,6 +116,19 @@ final class StorageWizardLayoutTest extends TestCase
         self::assertStringNotContainsString(' required', $template);
     }
 
+    public function testReusedViewIsNotAnnouncedAsCreated(): void
+    {
+        $controller = \file_get_contents(\dirname(__DIR__, 4) . '/admin/src/Controller/StoragewizardController.php');
+        self::assertIsString($controller);
+
+        // The existing view is looked up before provisioning, so a resumed
+        // storage that already has one gets the "reused" message.
+        self::assertMatchesRegularExpression(
+            '/findExistingFormId\(\$storageId\) > 0;.*resolveOrCreateFormId\(.*WIZARD_VIEW_REUSED/s',
+            $controller
+        );
+    }
+
     public function testStorageScreenKeepsWizardContextOnApply(): void
     {
         $controller = \file_get_contents(\dirname(__DIR__, 4) . '/admin/src/Controller/StorageController.php');
