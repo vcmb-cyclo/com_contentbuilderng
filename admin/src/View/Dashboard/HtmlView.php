@@ -13,9 +13,11 @@ namespace CB\Component\Contentbuilderng\Administrator\View\Dashboard;
 
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\DatabaseAuditHelper;
+use CB\Component\Contentbuilderng\Administrator\Helper\PluginInventoryHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\XmlReaderHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Session\Session;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Toolbar\Toolbar;
@@ -45,6 +47,10 @@ class HtmlView extends BaseHtmlView
     /** @var array<mixed> */
     protected array $plugins = [];
     protected string $pluginNameFilter = '';
+    /** Switching a plugin on or off keeps the right of Joomla's Plugins screen. */
+    protected bool $canEditPluginState = false;
+    /** The changelog dialog is the one of Joomla's Extensions: Manage screen. */
+    protected bool $canViewChangelog = false;
     /** @var array<mixed> */
     protected array $auditReport = [];
     /** @var array<mixed> */
@@ -165,6 +171,30 @@ class HtmlView extends BaseHtmlView
         $wa->getRegistry()->addExtensionRegistryFile('com_contentbuilderng');
         $wa->useStyle('com_contentbuilderng.admin-about');
         $wa->useScript('com_contentbuilderng.admin-about.js');
+
+        if ($layout === 'extensions') {
+            $user = $this->getCurrentUser();
+            // Like the other tools of the dashboard, the switch belongs to administrators.
+            $this->canEditPluginState = $user->authorise('core.admin', 'com_contentbuilderng')
+                && $user->authorise('core.edit.state', 'com_plugins');
+            $this->canViewChangelog = $user->authorise('core.manage', 'com_installer');
+
+            if ($this->canEditPluginState) {
+                $wa->useScript('com_contentbuilderng.dashboard-extensions');
+                $document->addScriptOptions('com_contentbuilderng.dashboard-extensions', [
+                    'url' => Route::_('index.php?option=com_contentbuilderng&task=dashboard.setPluginState&format=json', false),
+                    'token' => Session::getFormToken(),
+                ]);
+                Text::script('JPUBLISHED');
+                Text::script('JUNPUBLISHED');
+                Text::script('COM_CONTENTBUILDERNG_ABOUT_EXTENSIONS_STATE_ERROR');
+            }
+
+            if ($this->canViewChangelog) {
+                $wa->useScript('joomla.dialog-autocreate');
+                $this->getLanguage()->load('com_installer', JPATH_ADMINISTRATOR);
+            }
+        }
 
         /** @var Toolbar $toolbar */
         $toolbar = $document->getToolbar('toolbar');
@@ -424,14 +454,7 @@ class HtmlView extends BaseHtmlView
                     $db->quoteName('manifest_cache'),
                 ])
                 ->from($db->quoteName('#__extensions'))
-                ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
-                ->where(
-                    '('
-                    . $db->quoteName('folder') . ' LIKE ' . $db->quote('contentbuilderng_%')
-                    . ' OR (' . $db->quoteName('folder') . ' = ' . $db->quote('content') . ' AND ' . $db->quoteName('element') . ' LIKE ' . $db->quote('contentbuilderng_%') . ')'
-                    . ' OR (' . $db->quoteName('folder') . ' = ' . $db->quote('system') . ' AND ' . $db->quoteName('element') . ' = ' . $db->quote('contentbuilderng_system') . ')'
-                    . ')'
-                )
+                ->where(PluginInventoryHelper::condition($db))
                 ->order([$db->quoteName('folder') . ' ASC', $db->quoteName('element') . ' ASC']);
 
             $db->setQuery($query);
@@ -474,6 +497,8 @@ class HtmlView extends BaseHtmlView
 
             $plugins[] = [
                 'id' => (int) ($row['extension_id'] ?? 0),
+                // The changelog XML the plugin declares in its manifest, when it has one.
+                'changelogUrl' => $this->changelogUrl(CastHelper::toString($manifest['changelogurl'] ?? '')),
                 'name' => $name !== '' ? Text::_($name) : Text::_('COM_CONTENTBUILDERNG_NOT_AVAILABLE'),
                 'group' => $group,
                 'element' => $element,
@@ -486,6 +511,14 @@ class HtmlView extends BaseHtmlView
         }
 
         return $plugins;
+    }
+
+    /** Only a web address is linked: a manifest is not trusted to hold anything else. */
+    private function changelogUrl(string $url): string
+    {
+        $url = trim($url);
+
+        return preg_match('#^https?://#i', $url) === 1 && filter_var($url, FILTER_VALIDATE_URL) !== false ? $url : '';
     }
 
     /**

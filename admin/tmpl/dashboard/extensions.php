@@ -80,17 +80,48 @@ $columns = [
                             </th>
                             <td><?php echo htmlspecialchars((string) ($plugin['category'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
                             <td class="text-center" data-cb-sort-value="<?php echo htmlspecialchars($isEnabled ? '1' : '0', ENT_QUOTES, 'UTF-8'); ?>">
-                                <span class="tbody-icon<?php echo htmlspecialchars($isEnabled ? ' active' : '', ENT_QUOTES, 'UTF-8'); ?>"
-                                    title="<?php echo Text::_($isEnabled ? 'JPUBLISHED' : 'JUNPUBLISHED'); ?>">
-                                    <span class="<?php echo htmlspecialchars($isEnabled ? 'icon-publish' : 'icon-unpublish', ENT_QUOTES, 'UTF-8'); ?>" aria-hidden="true"></span>
-                                    <span class="visually-hidden"><?php echo Text::_($isEnabled ? 'JPUBLISHED' : 'JUNPUBLISHED'); ?></span>
-                                </span>
+                                <?php if ($this->canEditPluginState && $pluginId > 0) : ?>
+                                    <button type="button"
+                                        class="tbody-icon js-cb-plugin-state<?php echo htmlspecialchars($isEnabled ? ' active' : '', ENT_QUOTES, 'UTF-8'); ?>"
+                                        data-plugin-id="<?php echo htmlspecialchars((string) $pluginId, ENT_QUOTES, 'UTF-8'); ?>"
+                                        title="<?php echo htmlspecialchars(Text::_($isEnabled ? 'JPUBLISHED' : 'JUNPUBLISHED'), ENT_QUOTES, 'UTF-8'); ?>"
+                                        aria-pressed="<?php echo htmlspecialchars($isEnabled ? 'true' : 'false', ENT_QUOTES, 'UTF-8'); ?>"
+                                        aria-label="<?php echo htmlspecialchars(Text::_($isEnabled ? 'JPUBLISHED' : 'JUNPUBLISHED'), ENT_QUOTES, 'UTF-8'); ?>">
+                                        <span class="<?php echo htmlspecialchars($isEnabled ? 'icon-publish' : 'icon-unpublish', ENT_QUOTES, 'UTF-8'); ?>" aria-hidden="true"></span>
+                                    </button>
+                                <?php else : ?>
+                                    <span class="tbody-icon<?php echo htmlspecialchars($isEnabled ? ' active' : '', ENT_QUOTES, 'UTF-8'); ?>"
+                                        title="<?php echo htmlspecialchars(Text::_($isEnabled ? 'JPUBLISHED' : 'JUNPUBLISHED'), ENT_QUOTES, 'UTF-8'); ?>">
+                                        <span class="<?php echo htmlspecialchars($isEnabled ? 'icon-publish' : 'icon-unpublish', ENT_QUOTES, 'UTF-8'); ?>" aria-hidden="true"></span>
+                                        <span class="visually-hidden"><?php echo htmlspecialchars(Text::_($isEnabled ? 'JPUBLISHED' : 'JUNPUBLISHED'), ENT_QUOTES, 'UTF-8'); ?></span>
+                                    </span>
+                                <?php endif; ?>
                             </td>
                             <td>
                                 <?php $purpose = htmlspecialchars((string) ($plugin['purpose'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
                                 <div class="cb-extension-description" title="<?php echo htmlspecialchars((string) ($plugin['purpose'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars((string) ($plugin['purpose'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></div>
                             </td>
-                            <td><?php echo htmlspecialchars((string) ($plugin['version'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td>
+                                <?php $pluginVersion = (string) ($plugin['version'] ?? ''); ?>
+                                <?php if ($pluginVersion !== '' && $this->canViewChangelog && ($plugin['changelogUrl'] ?? '') !== '' && $pluginId > 0) : ?>
+                                    <?php
+                                    // Same dialog as Joomla's Extensions: Manage screen: the version opens the changelog.
+                                    $changelogDialog = [
+                                        'popupType' => 'ajax',
+                                        'textHeader' => Text::sprintf('COM_INSTALLER_CHANGELOG_TITLE', (string) ($plugin['name'] ?? ''), $pluginVersion),
+                                        'src' => Route::_('index.php?option=com_installer&task=manage.loadChangelogRaw&eid=' . $pluginId . '&source=manage&format=raw', false),
+                                        'width' => '800px',
+                                        'height' => 'fit-content',
+                                    ];
+                                    ?>
+                                    <button type="button" class="btn btn-info btn-sm"
+                                        data-joomla-dialog="<?php echo htmlspecialchars(json_encode($changelogDialog, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), ENT_QUOTES, 'UTF-8'); ?>">
+                                        <?php echo htmlspecialchars($pluginVersion, ENT_QUOTES, 'UTF-8'); ?>
+                                    </button>
+                                <?php elseif ($pluginVersion !== '') : ?>
+                                    <span class="badge bg-info"><?php echo htmlspecialchars($pluginVersion, ENT_QUOTES, 'UTF-8'); ?></span>
+                                <?php endif; ?>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>

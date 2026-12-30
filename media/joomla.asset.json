@@ -68,6 +68,17 @@
             "uri": "com_contentbuilderng/admin-about.css"
         },
         {
+            "name": "com_contentbuilderng.dashboard-extensions",
+            "type": "script",
+            "uri": "com_contentbuilderng/dashboard-extensions.js",
+            "dependencies": [
+                "core"
+            ],
+            "attributes": {
+                "type": "module"
+            }
+        },
+        {
             "name": "com_contentbuilderng.admin-about.js",
             "type": "script",
             "uri": "com_contentbuilderng/admin-about.js",

@@ -19,6 +19,7 @@ use CB\Component\Contentbuilderng\Administrator\Helper\DatabaseAuditHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\Audit\DebugModeAuditHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\Audit\GeneratedArticleCategoryAuditHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\Logger;
+use CB\Component\Contentbuilderng\Administrator\Helper\PluginInventoryHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\Audit\StaleInstallerTempAuditHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\Audit\UploadDirectoryProtectionAuditHelper;
 use CB\Component\Contentbuilderng\Administrator\Extension\ContentbuilderngComponent;
@@ -35,6 +36,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
 use Joomla\CMS\MVC\Model\AdminModel;
+use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Response\JsonResponse;
 use Joomla\CMS\Router\Route;
 use Joomla\Database\DatabaseInterface;
@@ -162,6 +164,88 @@ final class DashboardController extends BaseController
     {
         echo new JsonResponse(['ok' => $success], $message, !$success);
         $this->getApp()->close();
+    }
+
+    // -------------------------------------------------------------------------
+    // Extensions
+    // -------------------------------------------------------------------------
+
+    /**
+     * Task: dashboard.setPluginState — switches a ContentBuilder NG plugin on
+     * or off from the Extensions screen, with the right and the model of
+     * Joomla's Plugins screen.
+     */
+    public function setPluginState(): void
+    {
+        if (!$this->checkToken('post', false)) {
+            $this->sendJson(403, Text::_('JINVALID_TOKEN'));
+
+            return;
+        }
+
+        $app = $this->getApp();
+        $user = $app->getIdentity();
+
+        if (
+            !$user?->authorise('core.admin', 'com_contentbuilderng')
+            || !$user->authorise('core.edit.state', 'com_plugins')
+        ) {
+            $this->sendJson(403, Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'));
+
+            return;
+        }
+
+        $id = $this->input->post->getInt('id', 0);
+        $state = $this->input->post->getInt('state', 0) > 0 ? 1 : 0;
+
+        try {
+            if (!PluginInventoryHelper::isListedPlugin($this->getComponent()->getContainer()->get(DatabaseInterface::class), $id)) {
+                $this->sendJson(400, Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
+
+                return;
+            }
+
+            $plugins = $app->bootComponent('com_plugins');
+
+            if (!$plugins instanceof MVCFactoryServiceInterface) {
+                throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
+            }
+
+            $model = $plugins->getMVCFactory()->createModel('Plugin', 'Administrator', ['ignore_request' => true]);
+
+            if (!$model instanceof BaseDatabaseModel || !method_exists($model, 'publish')) {
+                throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
+            }
+
+            $pks = [$id];
+
+            if (!$model->publish($pks, $state)) {
+                $this->sendJson(400, Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
+
+                return;
+            }
+
+            $this->sendJson(200, '', ['state' => $state]);
+        } catch (\Throwable $e) {
+            Logger::exception($e);
+            $this->sendJson(500, $this->safeErrorMessage($e));
+        }
+    }
+
+    /** @param array<string, int>|null $data */
+    private function sendJson(int $status, string $message, ?array $data = null): void
+    {
+        $app = $this->getApp();
+        $app->mimeType = 'application/json';
+        $app->setHeader('Content-Type', 'application/json; charset=utf-8', true);
+
+        if ($status !== 200) {
+            $app->setHeader('status', (string) $status, true);
+        }
+
+        $app->sendHeaders();
+        echo $status === 200 ? new JsonResponse($data, $message) : new JsonResponse(null, $message, true);
+        $app->close();
     }
 
     // -------------------------------------------------------------------------
