@@ -176,7 +176,7 @@ L'exception ne constitue pas une correction de la vulnérabilité upstream.
 Après publication réussie, une branche de release peut être supprimée localement
 et sur GitHub uniquement après vérification de son intégration complète dans
 `origin/main`. Le tag et la release sont conservés. Les développements suivants
-restent sur leur branche `gil_<version>` ; la branche locale `main` peut être
+restent sur leur branche fonctionnelle (voir `AGENTS.md`) ; la branche locale `main` peut être
 synchronisée sans y effectuer de développement.
 
 La version du code et la version proposée par Joomla Update sont deux états

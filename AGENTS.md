@@ -32,13 +32,15 @@ Read and follow the mandatory private testing and stable release policy in [SECU
 - Before a requested local Joomla test, check that Docker Desktop can reach its engine. If it cannot, tell Gilles to start Docker Desktop. Use container PHP only when it sees the exact changed file. Do not require Windows PHP, WSL2, Docker or a package build before privately reviewing an RC; report checks not run locally.
 
 ## Local Git branches
-- Use the development version agreed with Gilles.
+- Use the development version agreed with Gilles; do not invent or increment it.
 - Before editing files, check the active local branch and working tree status.
-- Work on a local branch named `gil_<development-version>`, for example
-  `gil_6.1.15` for version 6.1.15 under development. Use the development version
-  established with Gilles; do not invent or increment it.
-- Create or switch to that branch before making changes, and keep using it
-  for subsequent work on the same development version.
+- Name each branch after the work it carries, not after a version: a standard
+  prefix (`feature/`, `fix/`, `improvement/`, `docs/`, etc.) followed by a
+  functional name in French, words separated by hyphens, with no ticket number
+  and no version number. Example: `feature/historique-versions-vues`.
+- Create or switch to a branch of that kind before making changes, and keep
+  using it for subsequent work on the same subject. Start a new branch for a
+  new subject.
 - Do not work on `main`. Creating a branch only at commit or push time does
   not satisfy this workflow.
 - When commit and push are requested, commit on the working branch and push
