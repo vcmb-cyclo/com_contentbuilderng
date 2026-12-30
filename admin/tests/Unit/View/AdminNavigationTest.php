@@ -39,6 +39,18 @@ final class AdminNavigationTest extends TestCase
         self::assertSame('storages', (string) $submenu[1]['view']);
     }
 
+    public function testManifestSubmenuOpensTheDashboardNotTheRemovedAboutView(): void
+    {
+        $manifest = new \SimpleXMLElement($this->read('contentbuilderng.xml'));
+
+        self::assertSame([], $manifest->xpath('/extension/administration/submenu/menu[@view="about"]'));
+        self::assertCount(1, $manifest->xpath('/extension/administration/submenu/menu[@view="dashboard"]') ?: []);
+        self::assertStringContainsString(
+            'migrateAdminDashboardMenuLinks();',
+            $this->read('script.php')
+        );
+    }
+
     public function testContentbuilderOptionsKeepsItsAdministratorMenuBranchOpen(): void
     {
         $plugin = $this->read(

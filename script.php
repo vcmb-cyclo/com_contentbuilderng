@@ -504,6 +504,9 @@ class com_contentbuilderngInstallerScript
                 // Ensure admin main entry exists for NG
                 $this->ensureAdministrationMainMenuEntry();
 
+                // Point the former About submenu entry at the Dashboard view
+                $this->installerService->migrateAdminDashboardMenuLinks();
+
                 // Ensure Joomla quicktasks (+) for submenu entries
                 $this->ensureSubmenuQuickTasks();
 

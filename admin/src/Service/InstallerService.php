@@ -704,6 +704,31 @@ final class InstallerService
         }
     }
 
+    /** Point administrator menu entries of the former About view at the Dashboard view. */
+    public function migrateAdminDashboardMenuLinks(): void
+    {
+        $db = $this->db();
+        $oldLinks = [
+            'index.php?option=com_contentbuilderng&view=about',
+            'index.php?option=com_contentbuilderng&task=about.display',
+        ];
+
+        $updated = (int) $this->safe(function () use ($db, $oldLinks): int {
+            $query = $db->getQuery(true)
+                ->update($db->quoteName('#__menu'))
+                ->set($db->quoteName('link') . ' = ' . $db->quote('index.php?option=com_contentbuilderng&view=dashboard'))
+                ->where($db->quoteName('client_id') . ' = 1')
+                ->where($db->quoteName('link') . ' IN (' . implode(',', array_map([$db, 'quote'], $oldLinks)) . ')');
+            $db->setQuery($query)->execute();
+
+            return $db->getAffectedRows();
+        }, 0);
+
+        if ($updated > 0) {
+            $this->log("[OK] Updated {$updated} administrator menu link(s) to the Dashboard view.");
+        }
+    }
+
     public function ensureSubmenuQuickTasks(): void
     {
         $db = $this->db();
