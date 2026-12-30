@@ -5,12 +5,16 @@ declare(strict_types=1);
 
 define('_JEXEC', 1);
 define('JPATH_BASE', '/var/www/html');
+$_SERVER['HTTP_HOST'] = 'localhost';
+$_SERVER['SCRIPT_NAME'] = '/index.php';
+$_SERVER['REQUEST_URI'] = '/index.php';
 require JPATH_BASE . '/includes/defines.php';
 require JPATH_BASE . '/includes/framework.php';
 
 use CB\Component\Contentbuilderng\Administrator\Service\FormCategoryService;
 use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\Table\Category;
 use Joomla\CMS\User\User;
 use Joomla\Database\DatabaseInterface;
@@ -20,6 +24,7 @@ $container->alias('session.web', 'session.web.site')->alias('session', 'session.
     ->alias(Joomla\Session\SessionInterface::class, 'session.web.site');
 $app = $container->get(SiteApplication::class);
 Factory::$application = $app;
+$app->loadLanguage($container->get(LanguageFactoryInterface::class)->createLanguage('en-GB', false));
 $app->createExtensionNamespaceMap();
 $app->loadIdentity(new User());
 $app->bootComponent('com_contentbuilderng');
@@ -42,7 +47,7 @@ try {
     $root = $db->setQuery($db->createQuery()->select('parent_id')->from('#__categories')->where('id = ' . $sourceId))->loadResult();
     $roots[] = (int) $root;
     $table = new Category($db);
-    $check($table->delete((int) $root), 'Could not remove source fixture.');
+    $check($table->load((int) $root) && $table->delete(), 'Could not remove source fixture.');
 
     [$target] = $service->remapImportedForms([['name' => 'test', 'catid' => $sourceId, '_category_path' => $exported]]);
     $targetId = (int) $target['catid'];

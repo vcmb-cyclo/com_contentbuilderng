@@ -5,6 +5,9 @@ declare(strict_types=1);
 
 define('_JEXEC', 1);
 define('JPATH_BASE', '/var/www/html');
+$_SERVER['HTTP_HOST'] = 'localhost';
+$_SERVER['SCRIPT_NAME'] = '/administrator/index.php';
+$_SERVER['REQUEST_URI'] = '/administrator/index.php';
 require JPATH_BASE . '/includes/defines.php';
 require JPATH_BASE . '/includes/framework.php';
 
@@ -12,6 +15,7 @@ use CB\Component\Contentbuilderng\Administrator\Model\StorageModel;
 use CB\Component\Contentbuilderng\Administrator\Service\StorageWizardService;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\Database\DatabaseInterface;
 
 $container = Factory::getContainer();
@@ -19,6 +23,7 @@ $container->alias('session.web', 'session.web.administrator')->alias('session', 
     ->alias(Joomla\Session\SessionInterface::class, 'session.web.administrator');
 $app = $container->get(AdministratorApplication::class);
 Factory::$application = $app;
+$app->loadLanguage($container->get(LanguageFactoryInterface::class)->createLanguage('en-GB', false));
 $app->createExtensionNamespaceMap();
 $app->bootComponent('com_contentbuilderng');
 $db = $container->get(DatabaseInterface::class);

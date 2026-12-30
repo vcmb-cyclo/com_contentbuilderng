@@ -28,10 +28,13 @@ use CB\Component\Contentbuilderng\Administrator\Service\ConfigImportService;
 use CB\Component\Contentbuilderng\Administrator\Service\DatatableService;
 use CB\Component\Contentbuilderng\Administrator\Service\FormSupportService;
 use CB\Component\Contentbuilderng\Administrator\Service\RepairWorkflowService;
+use CB\Component\Contentbuilderng\Administrator\Service\TrashInventoryService;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
+use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
+use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\CMS\Response\JsonResponse;
 use Joomla\CMS\Router\Route;
 use Joomla\Database\DatabaseInterface;
@@ -827,7 +830,84 @@ final class AboutController extends BaseController
             $this->setMessage(Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_LOG_LOAD_FAILED', $this->safeErrorMessage($e)), 'error');
         }
 
-        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=about', false));
+        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=about&layout=log', false));
+    }
+
+    // -------------------------------------------------------------------------
+    // Trash of the generated articles
+    // -------------------------------------------------------------------------
+
+    /** Restores the selected articles of the trash (they come back unpublished). */
+    public function restoreTrash(): void
+    {
+        $this->applyToTrash('restore', false);
+    }
+
+    /** Deletes the selected articles of the trash for good. */
+    public function deleteTrash(): void
+    {
+        $this->applyToTrash('delete', false);
+    }
+
+    /** Deletes every article of the trash for good. */
+    public function emptyTrash(): void
+    {
+        $this->applyToTrash('delete', true);
+    }
+
+    private function applyToTrash(string $action, bool $all): void
+    {
+        $this->checkToken();
+
+        $app = $this->getAuthorizedApplication();
+        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=about&layout=trash', false));
+
+        try {
+            $trash = new TrashInventoryService($this->getComponent()->getContainer()->get(DatabaseInterface::class));
+            $selected = $all
+                ? $trash->getTrashedIds()
+                : $trash->onlyTrashed((array) $this->input->get('cid', [], 'array'));
+
+            if ($selected === []) {
+                $this->setMessage(Text::_('COM_CONTENTBUILDERNG_ABOUT_TRASH_NOTHING_SELECTED'), 'warning');
+
+                return;
+            }
+
+            // The Joomla article model checks the rights of the user on each article.
+            $content = $app->bootComponent('com_content');
+
+            if (!$content instanceof MVCFactoryServiceInterface) {
+                throw new \RuntimeException('Unexpected component instance');
+            }
+
+            $model = $content->getMVCFactory()->createModel('Article', 'Administrator', ['ignore_request' => true]);
+
+            if (!$model instanceof AdminModel) {
+                throw new \RuntimeException('Unexpected article model');
+            }
+
+            $ids = $selected;
+            $done = $action === 'restore' ? $model->publish($ids, 0) : $model->delete($ids);
+
+            if ($action === 'delete') {
+                $trash->forgetDeletedArticles();
+            }
+
+            if (!$done) {
+                $this->setMessage(Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_TRASH_FAILED', Text::_('JERROR_AN_ERROR_HAS_OCCURRED')), 'error');
+
+                return;
+            }
+
+            $this->setMessage(Text::plural(
+                $action === 'restore' ? 'COM_CONTENTBUILDERNG_ABOUT_TRASH_RESTORED' : 'COM_CONTENTBUILDERNG_ABOUT_TRASH_DELETED',
+                count($selected)
+            ));
+            Logger::info('About trash action', ['action' => $action, 'articles' => count($selected)]);
+        } catch (\Throwable $e) {
+            $this->setMessage(Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_TRASH_FAILED', $this->safeErrorMessage($e)), 'error');
+        }
     }
 
     // -------------------------------------------------------------------------
