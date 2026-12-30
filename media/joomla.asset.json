@@ -79,6 +79,17 @@
             }
         },
         {
+            "name": "com_contentbuilderng.tools-audit",
+            "type": "script",
+            "uri": "com_contentbuilderng/tools-audit.js",
+            "dependencies": [
+                "core"
+            ],
+            "attributes": {
+                "defer": true
+            }
+        },
+        {
             "name": "com_contentbuilderng.admin-about.js",
             "type": "script",
             "uri": "com_contentbuilderng/admin-about.js",

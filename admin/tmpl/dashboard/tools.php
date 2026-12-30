@@ -5,6 +5,7 @@
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Joomla\CMS\Uri\Uri;
 
 /*
  * The tools of the About screen as tiles, like the dashboard of BreezingForms NG. A tile that acts
@@ -24,7 +25,7 @@ $transferTiles = [];
 if ($canAdmin) {
     $maintenanceTiles = [
         ['id' => 'cb-tools-audit', 'icon' => 'fa-stethoscope', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_RUN_AUDIT',
-            'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_AUDIT_DESC', 'task' => 'dashboard.runAudit'],
+            'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_AUDIT_DESC', 'task' => 'dashboard.runAudit', 'async' => true],
         ['id' => 'cb-tools-log', 'icon' => 'fa-file-lines', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_SHOW_LOG',
             'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_LOG_DESC', 'task' => 'dashboard.showLog'],
         ['id' => 'cb-tools-trash', 'icon' => 'fa-trash-can', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_TRASH_TITLE',
@@ -49,19 +50,42 @@ $informationTiles = [
     ['id' => 'cb-tools-libraries', 'icon' => 'fa-book', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_LIBRARIES_TITLE',
         'description' => $libraryCounts,
         'url' => Route::_('index.php?option=com_contentbuilderng&view=dashboard&layout=libraries', false)],
-    ['id' => 'cb-tools-mcp', 'icon' => 'fa-robot', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_MCP_TITLE',
+    ['id' => 'cb-tools-mcp', 'logo' => true, 'state' => $this->mcpEnabled && $this->mcpRouted, 'title' => 'COM_CONTENTBUILDERNG_ABOUT_MCP_TITLE',
         'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_MCP_DESC',
         'url' => Route::_('index.php?option=com_contentbuilderng&view=dashboard&layout=mcp', false)],
 ];
 
 /** One tile: a link, or the submit button of a form that posts its task with the token. */
-$renderTile = static function (array $tile): string {
+$mcpLogo = Uri::root(true) . '/media/com_contentbuilderng/images/mcp/';
+$renderTile = static function (array $tile) use ($mcpLogo): string {
     $title = htmlspecialchars(Text::_($tile['title']), ENT_QUOTES, 'UTF-8');
     $desc = htmlspecialchars($tile['description'] ?? Text::_($tile['desc']), ENT_QUOTES, 'UTF-8');
     $id = htmlspecialchars($tile['id'], ENT_QUOTES, 'UTF-8');
-    $inner = '<span class="cb-tile__icon fa-solid ' . htmlspecialchars($tile['icon'], ENT_QUOTES, 'UTF-8') . '" aria-hidden="true"></span>'
+    // The MCP mark, in the variant made for the color scheme, cropped by the CSS to the mark alone.
+    $icon = !empty($tile['logo'])
+        ? '<span class="cb-tile__icon cb-tile__icon--logo" aria-hidden="true">'
+            . '<img class="cb-mcp-logo cb-mcp-logo--light" src="' . $mcpLogo . 'light.svg" alt="">'
+            . '<img class="cb-mcp-logo cb-mcp-logo--dark" src="' . $mcpLogo . 'dark.svg" alt=""></span>'
+        : '<span class="cb-tile__icon fa-solid ' . htmlspecialchars($tile['icon'], ENT_QUOTES, 'UTF-8') . '" aria-hidden="true"></span>';
+    $inner = $icon
         . '<span class="cb-tile__title">' . $title . '</span>'
         . '<span class="cb-tile__desc">' . $desc . '</span>';
+
+    // Counted in the background so that the page is not slowed down: the script fills it in.
+    if (!empty($tile['async'])) {
+        $inner .= '<span class="cb-tile__badge badge bg-secondary" data-cb-audit-badge><span class="spinner-border spinner-border-sm" role="status">'
+            . '<span class="visually-hidden">' . htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_TOOLS_AUDIT_LOADING'), ENT_QUOTES, 'UTF-8')
+            . '</span></span></span>';
+    }
+
+    // The state of a switchable feature: green when it works, grey when it does not.
+    if (array_key_exists('state', $tile)) {
+        $inner .= $tile['state']
+            ? '<span class="cb-tile__badge badge bg-success" data-mcp-state="enabled">'
+                . htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_MCP_STATUS_ENABLED'), ENT_QUOTES, 'UTF-8') . '</span>'
+            : '<span class="cb-tile__badge badge bg-secondary" data-mcp-state="disabled">'
+                . htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_MCP_STATUS_DISABLED'), ENT_QUOTES, 'UTF-8') . '</span>';
+    }
 
     // The number of articles in the trash, as a badge on the tile.
     if (!empty($tile['badge'])) {
@@ -83,7 +107,7 @@ $renderTile = static function (array $tile): string {
             <h2 class="h5" id="cb-tools-maintenance-title"><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_TOOLS_MAINTENANCE_TITLE'); ?></h2>
             <?php foreach (array_merge($maintenanceTiles, $transferTiles) as $tile) : ?>
                 <?php if (isset($tile['task'])) : ?>
-                    <form action="<?php echo Route::_('index.php?option=com_contentbuilderng&task=' . $tile['task']); ?>" method="post" id="<?php echo htmlspecialchars($tile['id'], ENT_QUOTES, 'UTF-8'); ?>-form" class="d-none">
+                    <form action="<?php echo Route::_('index.php?option=com_contentbuilderng&task=' . $tile['task']); ?>" method="post" id="<?php echo htmlspecialchars($tile['id'], ENT_QUOTES, 'UTF-8'); ?>-form" class="d-none"<?php if (!empty($tile['async'])) : ?> data-cb-summary-url="<?php echo htmlspecialchars(Route::_('index.php?option=com_contentbuilderng&task=dashboard.auditSummary&format=json', false), ENT_QUOTES, 'UTF-8'); ?>"<?php endif; ?>>
                         <?php echo HTMLHelper::_('form.token'); ?>
                     </form>
                 <?php endif; ?>
