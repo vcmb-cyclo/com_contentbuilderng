@@ -107,6 +107,10 @@ Read and follow the mandatory private testing and stable release policy in [SECU
   class names, implementation details and dependency names unless an
   administrator must act on them.
 - Use clear public categories such as `Fixed`, `Changed` and `Security`.
+- Security entries follow SECURITY.md: write them only for the stable release,
+  once the update is installable, never in an RC or pre-release changelog. Name
+  the affected feature, the kind of weakness and the impact; never write a bare
+  "Security update" and never omit a fix.
 - Exclude RC promotion, branch/commit/PR mechanics, version synchronization,
   CI-only changes, development dependencies and internal documentation from the
   public notes. A production dependency update may be mentioned through its
