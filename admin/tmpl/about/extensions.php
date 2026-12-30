@@ -27,9 +27,6 @@ $plugins = is_array($this->plugins ?? null) ? $this->plugins : [];
                 <span class="fa-solid fa-plug" aria-hidden="true"></span>
                 <?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_EXTENSIONS_MANAGE_PLUGINS'); ?>
             </a>
-            <a class="btn btn-sm btn-outline-secondary" href="<?php echo Route::_('index.php?option=com_contentbuilderng&view=about', false); ?>">
-                <?php echo Text::_('COM_CONTENTBUILDERNG_HELP_BACK_TO_ABOUT'); ?>
-            </a>
         </div>
     </div>
     <div class="card-body">
