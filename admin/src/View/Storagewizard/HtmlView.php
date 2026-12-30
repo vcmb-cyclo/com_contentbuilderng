@@ -17,6 +17,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\Storagewizard;
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseInterface;
@@ -193,9 +194,11 @@ class HtmlView extends BaseHtmlView
         $document = $this->getDocument();
         $currentStep = CastHelper::toString($this->wizardState['current_step'] ?? StorageWizardService::STEP_STORAGE);
 
-        // Rien à recommencer tant que l'étape "Données" n'est pas validée.
+        // Rien à recommencer tant que l'étape "Stockage" n'est pas validée.
         if ($currentStep !== StorageWizardService::STEP_STORAGE) {
-            $document->getToolbar('toolbar')->standardButton('restart')
+            /** @var Toolbar $toolbar */
+            $toolbar = $document->getToolbar('toolbar');
+            $toolbar->standardButton('restart')
                 ->task('storagewizard.start')
                 ->text('COM_CONTENTBUILDERNG_WIZARD_RESTART')
                 ->icon('fa-solid fa-rotate-left')
