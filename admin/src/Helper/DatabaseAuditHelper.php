@@ -225,6 +225,20 @@ use CB\Component\Contentbuilderng\Administrator\Service\FormAuditService;
 final class DatabaseAuditHelper
 {
     /**
+     * An incomplete audit cannot provide a reliable issue count.
+     *
+     * @param DatabaseAuditReport $report
+     */
+    public static function completeIssueCount(array $report): ?int
+    {
+        if ($report['errors'] !== [] || $report['packed_data_audit']['errors'] > 0) {
+            return null;
+        }
+
+        return $report['summary']['issues_total'];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public static function collectTableStatistics(): array

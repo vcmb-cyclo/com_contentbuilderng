@@ -251,7 +251,7 @@ final class DashboardController extends BaseController
         }
 
         try {
-            $summary = (array) (DatabaseAuditHelper::run()['summary'] ?? []);
+            $issues = DatabaseAuditHelper::completeIssueCount(DatabaseAuditHelper::run());
         } catch (\Throwable $e) {
             Logger::exception($e);
             $this->sendJson(500, $this->safeErrorMessage($e));
@@ -259,7 +259,13 @@ final class DashboardController extends BaseController
             return;
         }
 
-        $this->sendJson(200, '', ['issues' => (int) ($summary['issues_total'] ?? 0)]);
+        if ($issues === null) {
+            $this->sendJson(500, Text::_('COM_CONTENTBUILDERNG_TOOLS_AUDIT_UNAVAILABLE'));
+
+            return;
+        }
+
+        $this->sendJson(200, '', ['issues' => $issues]);
     }
 
     /** @param array<string, int>|null $data */
