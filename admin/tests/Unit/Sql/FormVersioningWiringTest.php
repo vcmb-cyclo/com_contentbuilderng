@@ -38,6 +38,18 @@ final class FormVersioningWiringTest extends TestCase
         self::assertStringContainsString("'dbtable' => '#__contentbuilderng_forms'", $script);
     }
 
+    public function testInstallerEnablesTheHistoryAndKeepsTheOriginsOfExistingViews(): void
+    {
+        $root = \dirname(__DIR__, 4);
+        $script = (string) file_get_contents($root . '/script.php');
+        $config = (string) file_get_contents($root . '/admin/config.xml');
+
+        self::assertStringContainsString('$this->setVersionHistoryDefaults();', $script);
+        self::assertStringContainsString('$this->keepFormVersionOrigins();', $script);
+        self::assertStringContainsString('$versioning->keepOrigin($id);', $script);
+        self::assertMatchesRegularExpression('/name="save_history"\s+type="radio"\s+default="1"/', $config);
+    }
+
     public function testOnlyTheRecordStoresAVersionOfTheView(): void
     {
         $model = (string) file_get_contents(\dirname(__DIR__, 3) . '/src/Model/FormModel.php');

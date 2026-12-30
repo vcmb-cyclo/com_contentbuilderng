@@ -72,7 +72,7 @@
         <field
             name="save_history"
             type="radio"
-            default="0"
+            default="1"
             label="JGLOBAL_SAVE_HISTORY_OPTIONS_LABEL"
             description="JGLOBAL_SAVE_HISTORY_OPTIONS_DESC"
             layout="joomla.form.field.radio.switcher"

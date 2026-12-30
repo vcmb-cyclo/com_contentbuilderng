@@ -32,7 +32,9 @@ use CB\Component\Contentbuilderng\Administrator\Service\InstallerService;
 use CB\Component\Contentbuilderng\Administrator\Service\MigrationService;
 use CB\Component\Contentbuilderng\Administrator\Service\PathService;
 use CB\Component\Contentbuilderng\Administrator\Service\PluginInstallerService;
+use CB\Component\Contentbuilderng\Administrator\Model\FormModel;
 use CB\Component\Contentbuilderng\Administrator\Service\FormCategoryService;
+use CB\Component\Contentbuilderng\Administrator\Service\FormVersioning;
 use CB\Component\Contentbuilderng\Administrator\Service\SchemaService;
 
 $serviceBasePath = __DIR__ . '/admin/src/Service';
@@ -417,6 +419,8 @@ class com_contentbuilderngInstallerScript
                 $this->ensureFormsCategoryColumn();
                 $this->fileFormsInCategories();
                 $this->registerFormContentType();
+                $this->setVersionHistoryDefaults();
+                $this->keepFormVersionOrigins();
                 $this->ensureFormsFilterExactMatchDefault();
                 $this->ensureElementsLinkableDefault();
                 $this->ensureElementsDetailIncludeColumn();
@@ -1254,6 +1258,99 @@ class com_contentbuilderngInstallerScript
             $db->setQuery($query)->execute();
             $this->log('[OK] View content type registered for the version history.');
         });
+    }
+
+    /**
+     * The Versionable behaviour reads the option from the stored parameters,
+     * where a missing value means off: enable the history with the defaults
+     * of config.xml until an administrator saves the options.
+     */
+    private function setVersionHistoryDefaults(): void
+    {
+        $this->safe(function (): void {
+            $db = $this->db();
+            $query = $db->createQuery()
+                ->select($db->quoteName('params'))
+                ->from($db->quoteName('#__extensions'))
+                ->where($db->quoteName('type') . ' = ' . $db->quote('component'))
+                ->where($db->quoteName('element') . ' = ' . $db->quote($this->extension));
+            $params = json_decode((string) $db->setQuery($query)->loadResult(), true);
+            $params = \is_array($params) ? $params : [];
+
+            if (!\array_key_exists('save_history', $params)) {
+                $params['save_history'] = 1;
+                $params['history_limit'] = $params['history_limit'] ?? 10;
+
+                $db->setQuery(
+                    $db->createQuery()
+                        ->update($db->quoteName('#__extensions'))
+                        ->set($db->quoteName('params') . ' = ' . $db->quote((string) json_encode($params)))
+                        ->where($db->quoteName('type') . ' = ' . $db->quote('component'))
+                        ->where($db->quoteName('element') . ' = ' . $db->quote($this->extension))
+                )->execute();
+                $this->log('[OK] Version history enabled with its default options.');
+            }
+
+            // Joomla keeps the components, with their parameters, in memory and
+            // in its _system cache: the versions stored by this installation
+            // must read the options from a fresh load.
+            Factory::getContainer()->get(CacheControllerFactoryInterface::class)
+                ->createCacheController('callback', ['defaultgroup' => '_system'])
+                ->clean();
+            (new class () extends \Joomla\CMS\Component\ComponentHelper {
+                public static function reset(): void
+                {
+                    static::$components = [];
+                }
+            })::reset();
+        });
+    }
+
+    /**
+     * Gives each view without versions its version of origin, kept forever.
+     * Replayable: a view that has versions is left alone.
+     */
+    private function keepFormVersionOrigins(): void
+    {
+        try {
+            if (!FormVersioning::isEnabled()) {
+                return;
+            }
+
+            $db = $this->db();
+            \JLoader::registerNamespace(
+                'CB\\Component\\Contentbuilderng\\Administrator',
+                JPATH_ADMINISTRATOR . '/components/com_contentbuilderng/src'
+            );
+            \JLoader::registerNamespace(
+                'CB\\Component\\Contentbuilderng\\Site',
+                JPATH_SITE . '/components/com_contentbuilderng/src'
+            );
+
+            // The component boots behind the web application only: a command
+            // line installation leaves the origins to the first save.
+            $component = Factory::getApplication()->bootComponent($this->extension);
+            $model = $component instanceof \Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface
+                ? $component->getMVCFactory()->createModel('Form', 'Administrator', ['ignore_request' => true])
+                : null;
+
+            if (!$model instanceof FormModel) {
+                throw new \RuntimeException('No view model.');
+            }
+
+            $ids = array_map('intval', $db->setQuery(
+                $db->createQuery()->select($db->quoteName('id'))->from($db->quoteName('#__contentbuilderng_forms'))
+            )->loadColumn());
+            $versioning = new FormVersioning($db, $model);
+
+            foreach ($ids as $id) {
+                $versioning->keepOrigin($id);
+            }
+
+            $this->log('[OK] Versions of origin kept in the history.');
+        } catch (\Throwable $e) {
+            $this->log('[WARNING] Versions of origin not kept in the history: ' . $e->getMessage(), Log::WARNING);
+        }
     }
 
     /** Removes the content type of the views and the versions kept under it. */
