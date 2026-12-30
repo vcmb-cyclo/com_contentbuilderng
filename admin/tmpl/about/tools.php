@@ -47,9 +47,6 @@ $informationTiles = [
     ['id' => 'cb-tools-libraries', 'icon' => 'fa-book', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_LIBRARIES_TITLE',
         'description' => $libraryCounts,
         'url' => Route::_('index.php?option=com_contentbuilderng&view=about&layout=libraries', false)],
-    ['id' => 'cb-tools-extensions', 'icon' => 'fa-plug', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_EXTENSIONS',
-        'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_EXTENSIONS_DESC',
-        'url' => Route::_('index.php?option=com_contentbuilderng&view=about&layout=extensions', false)],
 ];
 
 /** One tile: a link, or the submit button of a form that posts its task with the token. */

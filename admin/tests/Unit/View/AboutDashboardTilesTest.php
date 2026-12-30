@@ -60,8 +60,10 @@ final class AboutDashboardTilesTest extends TestCase
         $tools = $this->read('admin/tmpl/about/tools.php');
 
         self::assertStringContainsString('view=titlesets', $tools);
-        self::assertStringContainsString('view=about&layout=extensions', $tools);
         self::assertStringContainsString('view=about&layout=libraries', $tools);
+        // Extensions is a button of the title bar, not a tile.
+        self::assertStringNotContainsString('view=about&layout=extensions', $tools);
+        self::assertStringContainsString("linkButton('about_extensions')", $this->read('admin/src/View/About/HtmlView.php'));
     }
 
     public function testAdminTilesAreOnlyOfferedToAdministrators(): void

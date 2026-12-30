@@ -178,6 +178,13 @@ class HtmlView extends BaseHtmlView
                 ->icon('fa-solid fa-arrow-left');
         }
 
+        if ($layout === 'default') {
+            $toolbar->linkButton('about_extensions')
+                ->url(Route::_('index.php?option=com_contentbuilderng&view=about&layout=extensions', false))
+                ->text('COM_CONTENTBUILDERNG_ABOUT_EXTENSIONS')
+                ->icon('fa-solid fa-puzzle-piece');
+        }
+
         $configReturn = urlencode(base64_encode(
             (string) Uri::base() . 'index.php?option=com_contentbuilderng&view=forms&layout=default'
         ));

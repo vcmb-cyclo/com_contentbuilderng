@@ -593,7 +593,7 @@
     flex: 0 1 31rem;
     min-width: 0;
 }
-.cb-about-top > .cb-about-version-accordion {
+.cb-about-top > .cb-about-version-accordion.card {
     background: transparent;
     border: 0;
     box-shadow: none;
