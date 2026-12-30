@@ -49,6 +49,9 @@ $informationTiles = [
     ['id' => 'cb-tools-libraries', 'icon' => 'fa-book', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_LIBRARIES_TITLE',
         'description' => $libraryCounts,
         'url' => Route::_('index.php?option=com_contentbuilderng&view=dashboard&layout=libraries', false)],
+    ['id' => 'cb-tools-mcp', 'icon' => 'fa-robot', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_MCP_TITLE',
+        'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_MCP_DESC',
+        'url' => Route::_('index.php?option=com_contentbuilderng&view=dashboard&layout=mcp', false)],
 ];
 
 /** One tile: a link, or the submit button of a form that posts its task with the token. */

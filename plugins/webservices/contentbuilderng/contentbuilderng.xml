@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="webservices" version="6.0" method="upgrade">
+    <name>PLG_WEBSERVICES_CONTENTBUILDERNG</name>
+    <creationDate>2026-12-30</creationDate>
+    <author>XDA+GIL</author>
+    <license>GNU/GPL v2 or later https://www.gnu.org/licenses/old-licenses/gpl-2.0.html</license>
+    <copyright>This Joomla! component is released under the GNU/GPL license</copyright>
+    <authorEmail>noreply@vcmb.fr</authorEmail>
+    <authorUrl>breezingforms-ng.vcmb.fr</authorUrl>
+    <version>6.1.23</version>
+    <description>PLG_WEBSERVICES_CONTENTBUILDERNG_XML_DESCRIPTION</description>
+    <namespace path="src">CB\Plugin\WebServices\Contentbuilderng</namespace>
+    <files>
+        <filename plugin="contentbuilderng">services/provider.php</filename>
+        <filename>index.html</filename>
+        <folder>src</folder>
+        <folder>language</folder>
+    </files>
+    <languages folder="language">
+        <language tag="de-DE">de-DE/plg_webservices_contentbuilderng.ini</language>
+        <language tag="de-DE">de-DE/plg_webservices_contentbuilderng.sys.ini</language>
+        <language tag="en-GB">en-GB/plg_webservices_contentbuilderng.ini</language>
+        <language tag="en-GB">en-GB/plg_webservices_contentbuilderng.sys.ini</language>
+        <language tag="fr-FR">fr-FR/plg_webservices_contentbuilderng.ini</language>
+        <language tag="fr-FR">fr-FR/plg_webservices_contentbuilderng.sys.ini</language>
+    </languages>
+</extension>

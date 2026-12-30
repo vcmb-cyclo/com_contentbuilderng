@@ -860,3 +860,23 @@
     overflow: hidden;
     cursor: help;
 }
+
+/* Dashboard / MCP: the MCP logo, in the variant made for the color scheme of the
+   administrator template, never recolored. */
+.cb-mcp-logo {
+    height: 1.75rem;
+    max-width: 100%;
+    width: auto;
+}
+
+.cb-mcp-logo--dark {
+    display: none;
+}
+
+[data-color-scheme="dark"] .cb-mcp-logo--light {
+    display: none;
+}
+
+[data-color-scheme="dark"] .cb-mcp-logo--dark {
+    display: inline-block;
+}

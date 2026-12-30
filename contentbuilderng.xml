@@ -82,6 +82,16 @@
 
 </administration>
 
+<!-- ===================== -->
+<!-- API (MCP endpoint) -->
+<!-- ===================== -->
+<api>
+    <files folder="api">
+        <filename>index.html</filename>
+        <folder>src</folder>
+    </files>
+</api>
+
 <media folder="media" destination="com_contentbuilderng">
     <folder>css</folder>
     <folder>js</folder>

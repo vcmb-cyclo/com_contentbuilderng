@@ -27,6 +27,7 @@ mkdir -p "${package_dir}" "${output_dir}"
 
 cp -R "${root_dir}/admin" "${package_dir}/admin"
 cp -R "${root_dir}/site" "${package_dir}/site"
+cp -R "${root_dir}/api" "${package_dir}/api"
 cp -R "${root_dir}/media" "${package_dir}/media"
 cp -R "${root_dir}/plugins" "${package_dir}/plugins"
 cp "${root_dir}/contentbuilderng.xml" "${package_dir}/"
