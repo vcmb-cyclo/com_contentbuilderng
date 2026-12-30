@@ -65,9 +65,11 @@ final class FormVersioning
      *
      * All or nothing: a failure leaves neither a new number nor a history row.
      *
+     * With $keepForever, the version it stores is marked "keep forever".
+     *
      * @return int The new version number
      */
-    public function record(int $formId, string $note = ''): int
+    public function record(int $formId, string $note = '', bool $keepForever = false): int
     {
         $db = $this->db;
         // A savepoint inside the transaction of a restore, a transaction on
@@ -116,6 +118,16 @@ final class FormVersioning
                             ->bind(':versionId', $newVersion, ParameterType::INTEGER)
                     )->execute();
                 }
+
+                if ($keepForever && $newVersion > $lastVersion) {
+                    $db->setQuery(
+                        $db->getQuery(true)
+                            ->update($db->quoteName('#__history'))
+                            ->set($db->quoteName('keep_forever') . ' = 1')
+                            ->where($db->quoteName('version_id') . ' = :keepVersionId')
+                            ->bind(':keepVersionId', $newVersion, ParameterType::INTEGER)
+                    )->execute();
+                }
             }
 
             $db->transactionCommit(true);
@@ -138,17 +150,7 @@ final class FormVersioning
             return;
         }
 
-        $this->record($formId, $note !== '' ? $note : Text::_('COM_CONTENTBUILDERNG_FORM_VERSION_NOTE_ORIGIN'));
-
-        $itemId = self::TYPE_ALIAS . '.' . $formId;
-        $this->db->setQuery(
-            $this->db->getQuery(true)
-                ->update($this->db->quoteName('#__history'))
-                ->set($this->db->quoteName('keep_forever') . ' = 1')
-                ->where($this->db->quoteName('item_id') . ' = :itemId')
-                ->where($this->db->quoteName('is_current') . ' = 1')
-                ->bind(':itemId', $itemId)
-        )->execute();
+        $this->record($formId, $note !== '' ? $note : Text::_('COM_CONTENTBUILDERNG_FORM_VERSION_NOTE_ORIGIN'), true);
     }
 
     /**

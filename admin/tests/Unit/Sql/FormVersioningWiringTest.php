@@ -50,6 +50,15 @@ final class FormVersioningWiringTest extends TestCase
         self::assertMatchesRegularExpression('/name="save_history"\s+type="radio"\s+default="1"/', $config);
     }
 
+    public function testFirstVersionOfANewOrCopiedViewIsKeptForever(): void
+    {
+        $root = \dirname(__DIR__, 4);
+        $model = (string) file_get_contents($root . '/admin/src/Model/FormModel.php');
+
+        self::assertStringContainsString("->record(\$formId, '', \$id === 0);", $model);
+        self::assertMatchesRegularExpression('/FORM_VERSION_NOTE_COPY[^;]*,\s*true\s*\);/s', $model);
+    }
+
     public function testVersionComparisonUsesTheLabelsOfTheViewForm(): void
     {
         $root = \dirname(__DIR__, 4);

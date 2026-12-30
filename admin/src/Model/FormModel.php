@@ -1718,8 +1718,8 @@ class FormModel extends AdminModel implements VersionableModelInterface
         // 13) Mettre à jour l'état du modèle / input (utile pour save2new/apply)
         $this->setState($this->getName() . '.id', $formId);
 
-        // Version of the view, with its elements and list states.
-        (new FormVersioning($db, $this))->record($formId);
+        // Version of the view, with its elements and list states. The first version of a new view is kept forever.
+        (new FormVersioning($db, $this))->record($formId, '', $id === 0);
 
         $input->set('id', $formId);
 
@@ -1991,7 +1991,8 @@ class FormModel extends AdminModel implements VersionableModelInterface
             }
             (new FormVersioning($db, $this))->record(
                 CastHelper::toInt($insertId),
-                Text::sprintf('COM_CONTENTBUILDERNG_FORM_VERSION_NOTE_COPY', (string) $origName)
+                Text::sprintf('COM_CONTENTBUILDERNG_FORM_VERSION_NOTE_COPY', (string) $origName),
+                true
             );
             // XDA-Gil fix 'Copy of Form' in Component Menu in Backen CB View
             // MenuService::createBackendMenuItem($insertId, $obj->name, true);
