@@ -30,6 +30,41 @@ final class InstallSummary
         'note' => 'bg-info text-dark',
     ];
 
+    /** @return array<string, list<string>> */
+    public static function packageReleaseNotes(string $source, string $version): array
+    {
+        $path = self::changelogPath($source);
+
+        if ($path === null) {
+            return [];
+        }
+
+        $contents = file_get_contents($path);
+
+        return $contents === false ? [] : self::releaseNotes($contents, $version);
+    }
+
+    /**
+     * A canonical local file directly inside the package, never a stream URL
+     * or a symlink escaping the package directory.
+     *
+     * @psalm-taint-escape file
+     * @psalm-taint-escape ssrf
+     */
+    private static function changelogPath(string $source): ?string
+    {
+        $directory = realpath($source);
+
+        if ($directory === false || !is_dir($directory)) {
+            return null;
+        }
+
+        $expected = $directory . DIRECTORY_SEPARATOR . 'com_contentbuilderng_changelog.xml';
+        $path = realpath($expected);
+
+        return $path === $expected && is_file($path) && is_readable($path) ? $path : null;
+    }
+
     /**
      * @param string $changelog The release notes of the package, in the format of Joomla
      *
@@ -46,7 +81,7 @@ final class InstallSummary
             return [];
         }
 
-        foreach ($xml->changelog as $entry) {
+        foreach ($xml->xpath('/changelogs/changelog') ?: [] as $entry) {
             if (trim((string) $entry->version) !== $version) {
                 continue;
             }
@@ -54,7 +89,7 @@ final class InstallSummary
             $notes = [];
 
             foreach (array_keys(self::CATEGORIES) as $category) {
-                foreach ($entry->{$category}->item ?? [] as $item) {
+                foreach ($entry->xpath($category . '/item') ?: [] as $item) {
                     $notes[$category][] = trim((string) $item);
                 }
             }

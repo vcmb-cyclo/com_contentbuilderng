@@ -38,6 +38,38 @@ final class InstallSummaryScreenTest extends TestCase
         );
         self::assertSame([], InstallSummary::releaseNotes($changelog, '3.0.0'));
         self::assertSame([], InstallSummary::releaseNotes('not xml', '1.0.0'));
+        self::assertSame([], InstallSummary::releaseNotes('<changelogs/>', '1.0.0'));
+        self::assertSame([], InstallSummary::releaseNotes('<other/>', '1.0.0'));
+    }
+
+    public function testPackageNotesStayInsideTheLocalPackage(): void
+    {
+        $directory = sys_get_temp_dir() . '/cbng-notes-' . bin2hex(random_bytes(6));
+        mkdir($directory);
+        mkdir($directory . '/package');
+        $notes = $directory . '/package/com_contentbuilderng_changelog.xml';
+        $outside = $directory . '/outside.xml';
+        $xml = '<changelogs><changelog><version>1.0.0</version><fix><item>Fixed.</item></fix></changelog></changelogs>';
+
+        try {
+            file_put_contents($notes, $xml);
+            self::assertSame(['fix' => ['Fixed.']], InstallSummary::packageReleaseNotes($directory . '/package', '1.0.0'));
+            unlink($notes);
+            self::assertSame([], InstallSummary::packageReleaseNotes($directory . '/package', '1.0.0'));
+            file_put_contents($outside, $xml);
+            symlink($outside, $notes);
+            self::assertSame([], InstallSummary::packageReleaseNotes($directory . '/package', '1.0.0'));
+            self::assertSame([], InstallSummary::packageReleaseNotes('https://example.invalid/package', '1.0.0'));
+        } finally {
+            if (is_link($notes) || is_file($notes)) {
+                unlink($notes);
+            }
+            if (is_file($outside)) {
+                unlink($outside);
+            }
+            rmdir($directory . '/package');
+            rmdir($directory);
+        }
     }
 
     public function testTheReleaseNotesOfTheProjectCanBeRead(): void

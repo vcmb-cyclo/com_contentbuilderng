@@ -606,14 +606,13 @@ class com_contentbuilderngInstallerScript
 
             $version = $this->getIncomingPackageVersion($parent);
             $source = $this->incomingPackageSourceRoot;
-            $changelog = is_string($source) ? $source . '/com_contentbuilderng_changelog.xml' : '';
             $index = 'index.php?option=com_contentbuilderng&view=';
 
             $summary = InstallSummary::render(
                 $version,
                 $this->installedPluginStates(),
-                $changelog !== '' && is_file($changelog)
-                    ? InstallSummary::releaseNotes((string) file_get_contents($changelog), $version)
+                is_string($source)
+                    ? InstallSummary::packageReleaseNotes($source, $version)
                     : [],
                 static fn (string $key): string => Text::_($key),
                 [
