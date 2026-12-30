@@ -845,3 +845,18 @@
 .cb-about-version-date {
     font-weight: 400;
 }
+#cb-extensions-table th.cb-extension-name {
+    min-width: 14rem;
+}
+#cb-extensions-table th.cb-extension-description-column {
+    width: 50%;
+    min-width: 13rem;
+}
+#cb-extensions-table .cb-extension-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    cursor: help;
+}

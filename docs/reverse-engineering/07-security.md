@@ -76,7 +76,7 @@ reste atteignable via un contrôleur non gardé individuellement.
 
 **Fait observé — usage du trait** : le trait est utilisé par tous les
 contrôleurs back-office sauf un :
-`AboutController.php:41-43`, `ConfigtransferController.php:24-26`,
+`DashboardController.php:41-43`, `ConfigtransferController.php:24-26`,
 `DatatableController.php:28-30`, `DisplayController.php:25-27`,
 `ElementoptionsController.php:28-30`, `FormController.php:45-47`,
 `FormsController.php:42-44`, `StorageController.php:43-45`,
@@ -108,7 +108,7 @@ d'une méthode sans appel explicite, contrairement au trait qui protège
 - `admin/src/Controller/TitlesetController.php:293` (`core.manage`).
 - `admin/src/Controller/ConfigtransferController.php:61, 74` (`core.manage`,
   import/export de configuration).
-- `admin/src/Controller/AboutController.php:124, 766, 812, 843, 923`
+- `admin/src/Controller/DashboardController.php:124, 766, 812, 843, 923`
   (`core.manage` avant audit, log, export, import).
 
 **Fait observé — tâches Datatable** : `DatatableController` utilise
@@ -121,7 +121,7 @@ avec la politique ACL souhaitée.
 **Fait observé — CSRF systématique côté back-office** : chaque tâche de
 mutation appelle `$this->checkToken()` avant tout traitement — repéré dans
 `FormController.php` (25 occurrences), `StorageController.php` (16),
-`StoragewizardController.php` (16), `AboutController.php` (13),
+`StoragewizardController.php` (16), `DashboardController.php` (13),
 `TitlesetController.php` (8), `DatatableController.php`,
 `ElementoptionsController.php`, `StoragefieldController.php`,
 `UsersController.php`, `FormsController.php` (via `setDebugMode()`,
@@ -659,7 +659,7 @@ la convention Joomla 1.5–3.
 **Zone à signaler (mineure)** : trois dossiers de gabarits back-office
 récents n'ont **pas** d'`index.html` alors que leurs dossiers voisins en ont
 un : `admin/tmpl/titleset/`, `admin/tmpl/titlesets/`, `admin/tmpl/storagewizard/`
-(à comparer à `admin/tmpl/forms/` et `admin/tmpl/about/`, qui en ont un).
+(à comparer à `admin/tmpl/forms/` et `admin/tmpl/dashboard/`, qui en ont un).
 Chaque fichier `default.php` de ces dossiers porte néanmoins la garde
 `_JEXEC` (vérifié ci-dessus) — l'impact pratique dépend donc uniquement de
 la configuration du serveur web (listage de répertoire activé ou non), pas

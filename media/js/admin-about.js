@@ -134,7 +134,7 @@
     function removeCompletedAction(button) {
         var item = button.closest('li');
 
-        if (item && button.dataset.cbAuditAjaxTask === 'about.deleteStaleInstallerTemp') {
+        if (item && button.dataset.cbAuditAjaxTask === 'dashboard.deleteStaleInstallerTemp') {
             item.remove();
             return;
         }
@@ -330,7 +330,7 @@
         var restore = document.querySelector('[data-cb-about-restore]');
         var hide = document.querySelector('[data-cb-about-hide]');
         var show = document.querySelector('[data-cb-about-show]');
-        var key = 'cbng.about.presentationHidden';
+        var key = 'cbng.dashboard.presentationHidden';
 
         if (!block || !restore || !hide || !show) {
             return;

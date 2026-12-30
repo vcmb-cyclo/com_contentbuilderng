@@ -42,7 +42,7 @@ final class ConfigImportParamKeysTest extends TestCase
     {
         $root = \dirname(__DIR__, 4);
         $service = (string) \file_get_contents($root . '/admin/src/Service/ConfigImportService.php');
-        $controller = (string) \file_get_contents($root . '/admin/src/Controller/AboutController.php');
+        $controller = (string) \file_get_contents($root . '/admin/src/Controller/DashboardController.php');
 
         self::assertStringContainsString('array_flip(self::componentParamKeys(', $service);
         self::assertStringContainsString("if (\$format !== 'cbng-config-export-v1') {", $controller);

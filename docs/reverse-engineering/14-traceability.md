@@ -33,12 +33,12 @@ d'inventer un numéro de ligne.
 | 2. Menu admin & navigation | admin | `MenuService` | `createBackendMenuItem()` (voir aussi #37) | `admin/src/Service/MenuService.php` |
 | 3. Écran d'accueil / `view=edit` | admin | `Contentbuilderng\HtmlView` | `display()` | `admin/src/View/Contentbuilderng/HtmlView.php:20-59` |
 | 3. Écran d'accueil / `view=edit` | admin | `Edit\HtmlView` | `display()` (classe modèle manquante, voir #36) | `admin/src/View/Edit/HtmlView.php` |
-| 4. About/Audit/Repair/Journal | admin | `AboutController` | `runAudit()`, `repairAuditIssue()`, `showLog()`, `exportConfiguration()`, `importConfiguration()` | `admin/src/Controller/AboutController.php` |
+| 4. About/Audit/Repair/Journal | admin | `DashboardController` | `runAudit()`, `repairAuditIssue()`, `showLog()`, `exportConfiguration()`, `importConfiguration()` | `admin/src/Controller/DashboardController.php` |
 | 4. About/Audit/Repair/Journal | admin | `DatabaseAuditHelper` | `run()` | `admin/src/Helper/DatabaseAuditHelper.php` |
 | 4. About/Audit/Repair/Journal | admin | `Audit\*Helper` (×15) | `run()`, `repair()` | `admin/src/Helper/Audit/*.php` |
 | 4. About/Audit/Repair/Journal | admin | `RepairWorkflowService` | `createWorkflowState()`, `executeStep()`, `advanceToNextPendingStep()`, `logAuditReport()` | `admin/src/Service/RepairWorkflowService.php` |
 | 5. Config Transfer | admin | `ConfigtransferController` | `export()`, `import()` | `admin/src/Controller/ConfigtransferController.php` |
-| 5. Config Transfer | admin | `AboutController` | `exportConfiguration()` (`:832-908`), `importConfiguration()` (`:914-1007`), `rememberConfigTransferSelection()` | `admin/src/Controller/AboutController.php` |
+| 5. Config Transfer | admin | `DashboardController` | `exportConfiguration()` (`:832-908`), `importConfiguration()` (`:914-1007`), `rememberConfigTransferSelection()` | `admin/src/Controller/DashboardController.php` |
 | 5. Config Transfer | admin | `ConfigExportService` | `resolveEffectiveSections()`, `buildPayload()`, `buildSummary()` | `admin/src/Service/ConfigExportService.php` |
 | 5. Config Transfer | admin | `ConfigImportService` | `filterPayload()`, `applyPayload()` | `admin/src/Service/ConfigImportService.php` |
 | 5. Config Transfer | admin | `Configtransfer\HtmlView` | `display()`, `hydrateSelectionState()` | `admin/src/View/Configtransfer/HtmlView.php` |

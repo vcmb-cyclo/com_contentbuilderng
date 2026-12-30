@@ -22,7 +22,7 @@
 >
 > Sources croisées : lecture directe de `site/src/Controller/ApiController.php`,
 > `site/src/Controller/EditController.php`, `site/src/Controller/ListController.php`,
-> `admin/src/Controller/{StorageController,FormController,AboutController,
+> `admin/src/Controller/{StorageController,FormController,DashboardController,
 > ConfigtransferController,DatatableController}.php`,
 > `admin/src/Service/{ApiPermissionRequirementService,ConfigExportService}.php`,
 > `admin/src/Dto/CsvImportOptions.php` ; complétée par les brouillons
@@ -42,7 +42,7 @@
    - 4.2 [Bascule état/publication en liste (`edit.state` / `edit.publish`)](#42-bascule-étatpublication-en-liste)
    - 4.3 [Édition inline des champs de Storage (admin)](#43-édition-inline-des-champs-de-storage-admin)
    - 4.4 [Champs système BreezingForms (admin)](#44-champs-système-breezingforms-admin)
-   - 4.5 [Réparations en un clic — Audit (`about.repair*`)](#45-réparations-en-un-clic--audit-aboutrepair)
+   - 4.5 [Réparations en un clic — Audit (`dashboard.repair*`)](#45-réparations-en-un-clic--audit-aboutrepair)
 5. [Événements/hooks Joomla exposés comme points d'extension](#5-événementshooks-joomla-exposés-comme-points-dextension)
 6. [Formats d'import/export](#6-formats-dimportexport)
 7. [Zone d'incertitude tranchée — `action=cbstats`](#7-zone-dincertitude-tranchée--actioncbstats)
@@ -74,7 +74,7 @@ private function respondAjax(bool $success, string $message = ''): void
 }
 ```
 **Fait observé** — occurrences de ce patron : `site/src/Controller/EditController.php:653-662`,
-`admin/src/Controller/AboutController.php:145-154`,
+`admin/src/Controller/DashboardController.php:145-154`,
 `admin/src/Controller/StorageController.php:1303-1318` (avec une variante
 `respondAjaxData()` qui fusionne des données supplémentaires dans `data`).
 
@@ -161,7 +161,7 @@ absence de contrôle, comportement notable) sont signalées.
 | `form.element_flag`/`element_publish` | POST | `:422`/`:434` | Toggles rapides (liste des éléments) |
 | `form.save_labels` | POST | `:442-467` | Édition en masse des libellés |
 | `form.formpublish`/`formunpublish` | POST | `:468`/`:473` | |
-| `form.repairThemePlugin`/`repairEditableTemplate`/`repairDetailsTemplate`/`repairTemplates`/`repairEditableFieldItem` | POST | `:478`–`:694` | Réparations ciblées par vue (à distinguer de `about.repair*`, §4.5, qui sont globales) |
+| `form.repairThemePlugin`/`repairEditableTemplate`/`repairDetailsTemplate`/`repairTemplates`/`repairEditableFieldItem` | POST | `:478`–`:694` | Réparations ciblées par vue (à distinguer de `dashboard.repair*`, §4.5, qui sont globales) |
 | `form.debug_on`/`debug_off` | POST | `:695`/`:700` | Active/désactive le mode debug **par vue** |
 | `form.form_flag` | POST | `:705` | |
 | `form.add_bf_system_field`/`remove_bf_system_field` | POST | `:849`/`:1121` | Variante formulaire classique |
@@ -204,19 +204,19 @@ classiques, l'état courant étant conservé en session
 | `titleset.validateFile` | POST | `:238-252` | Valide sans sauvegarder |
 | `titleset.deleteFile`/`cancel` | POST/GET | `:254`/`:264` | |
 
-### 2.6 `AboutController` / `ConfigtransferController` — voir aussi §4.5 et §6.1
+### 2.6 `DashboardController` / `ConfigtransferController` — voir aussi §4.5 et §6.1
 
 | Tâche | Méthode | Fait observé | Note |
 |---|---|---|---|
 | `configtransfer.export`/`import` | GET | `admin/src/Controller/ConfigtransferController.php:46`/`:51` | Routage seul, redirige vers `view=configtransfer&mode=…` |
 | `configtransfer.back` | GET | `:41` | |
-| `about.runAudit` | POST | `admin/src/Controller/AboutController.php:759-799` | Formulaire classique uniquement (pas d'AJAX) |
-| `about.repairAuditIssue` | POST | `:160-206` | **AJAX** — voir §4.5 |
-| `about.repair*` (12 tâches dédiées) | POST | `:208-758` | **AJAX** — voir §4.5 |
-| `about.deleteStaleInstallerTemp` | POST | `:688-758` | **AJAX** — voir §4.5 |
-| `about.showLog` | POST | `:805-826` | Formulaire classique |
-| `about.exportConfiguration` | POST | `:832-908` | Voir §6.1 — **pas** `configtransfer.export` |
-| `about.importConfiguration` | **multipart** POST | `:914-1007` | Voir §6.1 |
+| `dashboard.runAudit` | POST | `admin/src/Controller/DashboardController.php:759-799` | Formulaire classique uniquement (pas d'AJAX) |
+| `dashboard.repairAuditIssue` | POST | `:160-206` | **AJAX** — voir §4.5 |
+| `dashboard.repair*` (12 tâches dédiées) | POST | `:208-758` | **AJAX** — voir §4.5 |
+| `dashboard.deleteStaleInstallerTemp` | POST | `:688-758` | **AJAX** — voir §4.5 |
+| `dashboard.showLog` | POST | `:805-826` | Formulaire classique |
+| `dashboard.exportConfiguration` | POST | `:832-908` | Voir §6.1 — **pas** `configtransfer.export` |
+| `dashboard.importConfiguration` | **multipart** POST | `:914-1007` | Voir §6.1 |
 
 ### 2.7 `UsersController`
 
@@ -446,11 +446,11 @@ observé dans ces deux méthodes — porté par l'écran Formulaire parent, cf.
 
 ---
 
-### 4.5 Réparations en un clic — Audit (`about.repair*`)
+### 4.5 Réparations en un clic — Audit (`dashboard.repair*`)
 
 **Correction vs. brouillon admin §14** : le brouillon indiquait que seule
-`about.repairAuditIssue` supportait explicitement l'AJAX. **Fait observé**
-(lecture directe, recherche de `isAjaxCall()` dans tout `AboutController.php`) —
+`dashboard.repairAuditIssue` supportait explicitement l'AJAX. **Fait observé**
+(lecture directe, recherche de `isAjaxCall()` dans tout `DashboardController.php`) —
 **13 tâches** au total supportent `cb_ajax=1`, pas une seule :
 `repairAuditIssue`, `repairDebugMode`, `repairFormDetailsTemplate`,
 `repairFormEditableTemplate`, `repairFormTemplates`, `repairFormThemePlugin`,
@@ -473,7 +473,7 @@ observé dans ces deux méthodes — porté par l'écran Formulaire parent, cf.
 | Réponse succès | `{"success":true,"message":"...","messages":[],"data":{"ok":true}}` |
 | Réponse échec | Même enveloppe, `success:false`, `data.ok:false` |
 | Effets de bord | Selon le helper de réparation ciblé (`admin/src/Helper/Audit/*Helper::repair()` / `DatabaseRepairHelper`) — potentiellement `ALTER TABLE`/`DELETE`/renommages, mêmes risques que les DDL manuels de Storage (§2.1), sans sauvegarde automatique préalable |
-| Sans `cb_ajax=1` | Redirection HTTP classique vers `view=about` avec message flash |
+| Sans `cb_ajax=1` | Redirection HTTP classique vers `view=dashboard` avec message flash |
 
 ---
 
@@ -680,12 +680,12 @@ est sélectionnée : `elements`/`list_states`/`resource_access` (si `forms`),
 }
 ```
 
-**Déclencheur** : `task=about.exportConfiguration` (POST, **pas**
+**Déclencheur** : `task=dashboard.exportConfiguration` (POST, **pas**
 `configtransfer.export` qui ne fait que router l'affichage) — téléchargement
 direct, `Content-Disposition: attachment`, nom
 `contentbuilderng-config-YYYYMMDD-His.json`. Requiert `core.manage`.
 
-**Import** : `task=about.importConfiguration` (POST **multipart**, fichier
+**Import** : `task=dashboard.importConfiguration` (POST **multipart**, fichier
 `cb_config_import_file`). Format vérifié **souplement** : `meta.format`
 absent → toléré ; présent avec une valeur **différente** de
 `cbng-config-export-v1` → rejeté. `ConfigImportService::filterPayload()`
@@ -847,7 +847,7 @@ complément ou en correction des brouillons sources) :
    `get-unique-values` (manquait `listaccess`) et `stats`/`cbstats`
    (indiquait potentiellement `api`, alors que seul `stats` est requis) —
    §4.1.
-3. Support AJAX réel de `AboutController` : 13 tâches `repair*` supportent
+3. Support AJAX réel de `DashboardController` : 13 tâches `repair*` supportent
    `cb_ajax=1`, pas seulement `repairAuditIssue` comme indiqué dans le
    brouillon admin §14 — §4.5.
 4. Confirmation exhaustive : **aucun** usage de `com_ajax` dans tout le

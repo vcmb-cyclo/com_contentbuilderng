@@ -76,7 +76,7 @@ $tooltipAudit = Text::_('COM_CONTENTBUILDERNG_ABOUT_TOOLTIP_AUDIT');
 $tooltipLinkVcmb = Text::_('COM_CONTENTBUILDERNG_ABOUT_TOOLTIP_LINK_VCMB');
 $tooltipLinkLicense = Text::_('COM_CONTENTBUILDERNG_ABOUT_TOOLTIP_LINK_LICENSE');
 $tooltipLinkOpenApi = Text::_('COM_CONTENTBUILDERNG_ABOUT_TOOLTIP_LINK_OPENAPI');
-$openApiSpecUrl = Route::_('index.php?option=com_contentbuilderng&view=about&layout=openapi', false);
+$openApiSpecUrl = Route::_('index.php?option=com_contentbuilderng&view=dashboard&layout=openapi', false);
 $labelAuditButton = Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT');
 $auditRowNumberLabel = Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_ROW');
 Text::script('COM_CONTENTBUILDERNG_ABOUT_AUDIT_AJAX_REQUEST_FAILED');
@@ -505,7 +505,7 @@ $renderNumberedAuditTitle = static function (string $sectionId, string $label, b
 <?php require __DIR__ . '/tools.php'; ?>
 
 <form
-    action="<?php echo Route::_('index.php?option=com_contentbuilderng&view=about'); ?>"
+    action="<?php echo Route::_('index.php?option=com_contentbuilderng&view=dashboard'); ?>"
     method="post"
     enctype="multipart/form-data"
     name="adminForm"

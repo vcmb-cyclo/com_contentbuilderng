@@ -21,7 +21,7 @@ use Joomla\CMS\Router\Route;
  */
 
 $groups = (array) $this->trashedArticles;
-$taskUrl = static fn (string $task): string => Route::_('index.php?option=com_contentbuilderng&task=about.' . $task, false);
+$taskUrl = static fn (string $task): string => Route::_('index.php?option=com_contentbuilderng&task=dashboard.' . $task, false);
 $articlesUrl = Route::_('index.php?option=com_content&view=articles&filter[published]=-2', false);
 ?>
 

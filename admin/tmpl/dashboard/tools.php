@@ -24,12 +24,12 @@ $transferTiles = [];
 if ($canAdmin) {
     $maintenanceTiles = [
         ['id' => 'cb-tools-audit', 'icon' => 'fa-stethoscope', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_RUN_AUDIT',
-            'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_AUDIT_DESC', 'task' => 'about.runAudit'],
+            'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_AUDIT_DESC', 'task' => 'dashboard.runAudit'],
         ['id' => 'cb-tools-log', 'icon' => 'fa-file-lines', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_SHOW_LOG',
-            'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_LOG_DESC', 'task' => 'about.showLog'],
+            'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_LOG_DESC', 'task' => 'dashboard.showLog'],
         ['id' => 'cb-tools-trash', 'icon' => 'fa-trash-can', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_TRASH_TITLE',
             'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_TRASH_DESC', 'badge' => (int) $this->trashedTotal,
-            'url' => Route::_('index.php?option=com_contentbuilderng&view=about&layout=trash', false)],
+            'url' => Route::_('index.php?option=com_contentbuilderng&view=dashboard&layout=trash', false)],
     ];
     $transferTiles = [        ['id' => 'cb-tools-export', 'icon' => 'fa-download', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_EXPORT_CONFIGURATION',
             'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_EXPORT_DESC', 'task' => 'configtransfer.export'],
@@ -45,10 +45,10 @@ $maintenanceTiles[] = ['id' => 'cb-tools-titlesets', 'icon' => 'fa-list', 'title
 $informationTiles = [
     ['id' => 'cb-tools-statistics', 'icon' => 'fa-chart-column', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_STATISTICS',
         'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_STATISTICS_DESC',
-        'url' => Route::_('index.php?option=com_contentbuilderng&view=about&layout=statistics', false)],
+        'url' => Route::_('index.php?option=com_contentbuilderng&view=dashboard&layout=statistics', false)],
     ['id' => 'cb-tools-libraries', 'icon' => 'fa-book', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_LIBRARIES_TITLE',
         'description' => $libraryCounts,
-        'url' => Route::_('index.php?option=com_contentbuilderng&view=about&layout=libraries', false)],
+        'url' => Route::_('index.php?option=com_contentbuilderng&view=dashboard&layout=libraries', false)],
 ];
 
 /** One tile: a link, or the submit button of a form that posts its task with the token. */

@@ -107,7 +107,7 @@ sur le modèle de BFNG, avant correction.
 ## Points ouverts
 
 - Version cible de chaque lot (`gil_6.1.16` ou suivante) : à fixer avec Gilles.
-- Les modifications locales en cours (`AboutController.php`, test `AboutImportSelectionTest.php`)
+- Les modifications locales en cours (`DashboardController.php`, test `AboutImportSelectionTest.php`)
   restent à part et ne sont pas touchées par ce plan.
 
 ## Exécution en parallèle (2026-12-29)

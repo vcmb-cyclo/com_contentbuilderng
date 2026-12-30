@@ -18,7 +18,7 @@ final class AdminNavigationTest extends TestCase
     public function testComponentRootAndOptionsCloseReturnToViews(): void
     {
         $displayController = $this->read('admin/src/Controller/DisplayController.php');
-        $aboutView = $this->read('admin/src/View/About/HtmlView.php');
+        $aboutView = $this->read('admin/src/View/Dashboard/HtmlView.php');
 
         self::assertStringContainsString("protected \$default_view = 'forms';", $displayController);
         self::assertStringNotContainsString("protected \$default_view = 'storages';", $displayController);

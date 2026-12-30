@@ -118,12 +118,12 @@ class HtmlView extends BaseHtmlView
             $this->mode = 'export';
         }
 
-        $importReport = $app->getUserState('com_contentbuilderng.about.import', []);
+        $importReport = $app->getUserState('com_contentbuilderng.dashboard.import', []);
         $this->importReport = is_array($importReport) ? $importReport : [];
-        $app->setUserState('com_contentbuilderng.about.import', []);
-        $exportReport = $app->getUserState('com_contentbuilderng.about.export', []);
+        $app->setUserState('com_contentbuilderng.dashboard.import', []);
+        $exportReport = $app->getUserState('com_contentbuilderng.dashboard.export', []);
         $this->exportReport = is_array($exportReport) ? $exportReport : [];
-        $app->setUserState('com_contentbuilderng.about.export', []);
+        $app->setUserState('com_contentbuilderng.dashboard.export', []);
 
         ToolbarHelper::title(
             Text::_('COM_CONTENTBUILDERNG') . ' › ' . Text::_('COM_CONTENTBUILDERNG_ABOUT') . ' › ' . Text::_('COM_CONTENTBUILDERNG_ABOUT_CONFIG_TRANSFER_TITLE'),
@@ -168,7 +168,7 @@ class HtmlView extends BaseHtmlView
             ->listCheck(false);
 
         $toolbar->standardButton('configtransfer_last_log')
-            ->task('about.showLog')
+            ->task('dashboard.showLog')
             ->text('COM_CONTENTBUILDERNG_ABOUT_LAST_LOG')
             ->icon('fa-solid fa-file-lines')
             ->listCheck(false);

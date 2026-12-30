@@ -209,7 +209,7 @@ $wa->useStyle('com_contentbuilderng.admin-form-api');
 <div class="alert alert-secondary py-2 mb-3">
     <strong><?php echo Text::_('COM_CONTENTBUILDERNG_API_OPENAPI_SPEC_TITLE'); ?></strong>
     <?php echo Text::_('COM_CONTENTBUILDERNG_API_OPENAPI_SPEC_TEXT'); ?>
-    <a href="<?php echo htmlspecialchars(Route::_('index.php?option=com_contentbuilderng&view=about&layout=openapi', false), ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener noreferrer">
+    <a href="<?php echo htmlspecialchars(Route::_('index.php?option=com_contentbuilderng&view=dashboard&layout=openapi', false), ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener noreferrer">
         <code class="cb-form-api-inline-code">openapi.json</code>
     </a>
 </div>

@@ -24,7 +24,7 @@ final class AboutDashboardTilesTest extends TestCase
 
     public function testActionsMenuIsReplacedByTiles(): void
     {
-        $view = $this->read('admin/src/View/About/HtmlView.php');
+        $view = $this->read('admin/src/View/Dashboard/HtmlView.php');
 
         self::assertStringNotContainsString('dropdownButton', $view);
         self::assertStringNotContainsString('COM_CONTENTBUILDERNG_TOOLBAR_ACTIONS', $view);
@@ -35,8 +35,8 @@ final class AboutDashboardTilesTest extends TestCase
     public static function formerActions(): array
     {
         return [
-            'audit' => ['about.runAudit', 'COM_CONTENTBUILDERNG_ABOUT_RUN_AUDIT'],
-            'log' => ['about.showLog', 'COM_CONTENTBUILDERNG_ABOUT_SHOW_LOG'],
+            'audit' => ['dashboard.runAudit', 'COM_CONTENTBUILDERNG_ABOUT_RUN_AUDIT'],
+            'log' => ['dashboard.showLog', 'COM_CONTENTBUILDERNG_ABOUT_SHOW_LOG'],
             'export' => ['configtransfer.export', 'COM_CONTENTBUILDERNG_ABOUT_EXPORT_CONFIGURATION'],
             'import' => ['configtransfer.import', 'COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION'],
         ];
@@ -45,7 +45,7 @@ final class AboutDashboardTilesTest extends TestCase
     #[\PHPUnit\Framework\Attributes\DataProvider('formerActions')]
     public function testFormerActionIsATileButtonWithItsToken(string $task, string $label): void
     {
-        $tools = $this->read('admin/tmpl/about/tools.php');
+        $tools = $this->read('admin/tmpl/dashboard/tools.php');
 
         self::assertStringContainsString("'task' => '" . $task . "'", $tools);
         self::assertStringContainsString("'title' => '" . $label . "'", $tools);
@@ -57,19 +57,19 @@ final class AboutDashboardTilesTest extends TestCase
 
     public function testTitlesetsAndExtensionsStayReachable(): void
     {
-        $tools = $this->read('admin/tmpl/about/tools.php');
+        $tools = $this->read('admin/tmpl/dashboard/tools.php');
 
         self::assertStringContainsString('view=titlesets', $tools);
-        self::assertStringContainsString('view=about&layout=libraries', $tools);
+        self::assertStringContainsString('view=dashboard&layout=libraries', $tools);
         // Extensions is a button of the title bar, not a tile.
-        self::assertStringNotContainsString('view=about&layout=extensions', $tools);
-        self::assertStringContainsString("linkButton('about_extensions')", $this->read('admin/src/View/About/HtmlView.php'));
+        self::assertStringNotContainsString('view=dashboard&layout=extensions', $tools);
+        self::assertStringContainsString("linkButton('about_extensions')", $this->read('admin/src/View/Dashboard/HtmlView.php'));
     }
 
     public function testAdminTilesAreOnlyOfferedToAdministrators(): void
     {
-        $tools = $this->read('admin/tmpl/about/tools.php');
-        $controller = $this->read('admin/src/Controller/AboutController.php');
+        $tools = $this->read('admin/tmpl/dashboard/tools.php');
+        $controller = $this->read('admin/src/Controller/DashboardController.php');
 
         self::assertStringContainsString("authorise('core.admin', 'com_contentbuilderng')", $tools);
         // The controllers still refuse anyone else.
@@ -78,13 +78,13 @@ final class AboutDashboardTilesTest extends TestCase
 
     public function testLogScreenIsALayoutOfItsOwn(): void
     {
-        $controller = $this->read('admin/src/Controller/AboutController.php');
-        $view = $this->read('admin/src/View/About/HtmlView.php');
+        $controller = $this->read('admin/src/Controller/DashboardController.php');
+        $view = $this->read('admin/src/View/Dashboard/HtmlView.php');
 
-        self::assertStringContainsString('view=about&layout=log', $controller);
+        self::assertStringContainsString('view=dashboard&layout=log', $controller);
         self::assertStringContainsString("\$layout === 'log'", $view);
-        self::assertFileExists($this->root . '/admin/tmpl/about/log.php');
-        self::assertFileExists($this->root . '/admin/tmpl/about/libraries.php');
+        self::assertFileExists($this->root . '/admin/tmpl/dashboard/log.php');
+        self::assertFileExists($this->root . '/admin/tmpl/dashboard/libraries.php');
     }
 
     public function testNewStringsExistInEveryLanguage(): void
@@ -101,7 +101,7 @@ final class AboutDashboardTilesTest extends TestCase
     public function testSubScreensReachedFromAboutAreNamedInTheBreadcrumb(): void
     {
         $root = \dirname(__DIR__, 4);
-        $about = (string) \file_get_contents($root . '/admin/src/View/About/HtmlView.php');
+        $about = (string) \file_get_contents($root . '/admin/src/View/Dashboard/HtmlView.php');
         $titlesets = (string) \file_get_contents($root . '/admin/src/View/Titlesets/HtmlView.php');
         $titleset = (string) \file_get_contents($root . '/admin/src/View/Titleset/HtmlView.php');
 
@@ -116,14 +116,14 @@ final class AboutDashboardTilesTest extends TestCase
 
     public function testTrashTileListsTrashedGeneratedArticlesForAdministratorsOnly(): void
     {
-        $tools = $this->read('admin/tmpl/about/tools.php');
-        $view = $this->read('admin/src/View/About/HtmlView.php');
+        $tools = $this->read('admin/tmpl/dashboard/tools.php');
+        $view = $this->read('admin/src/View/Dashboard/HtmlView.php');
         $service = $this->read('admin/src/Service/TrashInventoryService.php');
-        $template = $this->read('admin/tmpl/about/trash.php');
+        $template = $this->read('admin/tmpl/dashboard/trash.php');
 
         // The tile sits among the administrator tiles and opens the trash layout.
         self::assertStringContainsString("'id' => 'cb-tools-trash'", $tools);
-        self::assertStringContainsString('view=about&layout=trash', $tools);
+        self::assertStringContainsString('view=dashboard&layout=trash', $tools);
         self::assertStringContainsString('$this->trashedTotal', $tools);
         // The view loads the inventory for administrators and refuses the layout to others.
         self::assertStringContainsString("authorise('core.admin', 'com_contentbuilderng')", $view);
@@ -144,8 +144,8 @@ final class AboutDashboardTilesTest extends TestCase
     #[\PHPUnit\Framework\Attributes\DataProvider('trashTasks')]
     public function testTrashActionIsAButtonWithTokenAndRights(string $task): void
     {
-        $controller = $this->read('admin/src/Controller/AboutController.php');
-        $template = $this->read('admin/tmpl/about/trash.php');
+        $controller = $this->read('admin/src/Controller/DashboardController.php');
+        $template = $this->read('admin/tmpl/dashboard/trash.php');
 
         self::assertStringContainsString('public function ' . $task . '(): void', $controller);
         self::assertStringContainsString("'" . $task . "'", $template);
@@ -154,16 +154,16 @@ final class AboutDashboardTilesTest extends TestCase
 
     public function testTrashFormActionIsNotEscapedTwice(): void
     {
-        $template = $this->read('admin/tmpl/about/trash.php');
+        $template = $this->read('admin/tmpl/dashboard/trash.php');
 
         // Route::_() escapes the address by default; escaping it again would turn "&" into "&amp;amp;"
         // and the task would never reach the controller.
-        self::assertStringContainsString("'index.php?option=com_contentbuilderng&task=about.' . \$task, false)", $template);
+        self::assertStringContainsString("'index.php?option=com_contentbuilderng&task=dashboard.' . \$task, false)", $template);
     }
 
     public function testTrashActionsCheckTokenRightsAndOnlyTouchTrashedArticles(): void
     {
-        $controller = $this->read('admin/src/Controller/AboutController.php');
+        $controller = $this->read('admin/src/Controller/DashboardController.php');
         $start = (int) strpos($controller, 'private function applyToTrash');
         $body = substr($controller, $start, 3600);
 

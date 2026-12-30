@@ -82,7 +82,7 @@ externes) sous forme de listes de traçabilité fichier/classe/méthode.
    9. Normalisation de l'ordre des storages.
    10. `verifyInstalledExtensionConsistency()`.
    11. Purge caches/opcache.
-   12. `enqueueMessage()` avec durée + lien `view=about`.
+   12. `enqueueMessage()` avec durée + lien `view=dashboard`.
 7. Écran de résultat Joomla natif affiché.
 
 ### 1.2 Désinstallation (référence `04-features.md` #1)
@@ -104,12 +104,12 @@ externes) sous forme de listes de traçabilité fichier/classe/méthode.
 ### 2.1 Export de configuration (référence `04-features.md` #5)
 
 1. Administrateur : *ContentBuilder NG › À propos* → bouton « Config Transfer ».
-2. `AboutController` → redirection `view=configtransfer&mode=export`.
+2. `DashboardController` → redirection `view=configtransfer&mode=export`.
 3. `Configtransfer\HtmlView::display()` → `loadForms()`/`loadStorages()` →
    `hydrateSelectionState()` (session `com_contentbuilderng.configtransfer.selection`).
 4. Administrateur coche sections/vues/storages, soumet.
-5. `AboutController::exportConfiguration()` (`:832-908`, task
-   `about.exportConfiguration`) : `rememberConfigTransferSelection()` →
+5. `DashboardController::exportConfiguration()` (`:832-908`, task
+   `dashboard.exportConfiguration`) : `rememberConfigTransferSelection()` →
    `ConfigExportService::resolveEffectiveSections()` →
    `ConfigExportService::buildPayload()` → `buildSummary()`.
 6. Réponse HTTP directe (`Content-Disposition: attachment`,
@@ -119,8 +119,8 @@ externes) sous forme de listes de traçabilité fichier/classe/méthode.
 
 1. Administrateur : *À propos › Config Transfer* → onglet Import, sélectionne
    un fichier JSON + sections/noms + mode (`merge`/`replace`).
-2. `AboutController::importConfiguration()` (`:914-1007`, task
-   `about.importConfiguration`) : lecture upload `cb_config_import_file`,
+2. `DashboardController::importConfiguration()` (`:914-1007`, task
+   `dashboard.importConfiguration`) : lecture upload `cb_config_import_file`,
    vérification `meta.format`.
 3. `ConfigImportService::filterPayload()` → restreint aux sections/noms
    sélectionnés.
@@ -172,21 +172,21 @@ des paramètres par plugin).
 
 ### 3.2 Audit et réparation guidée (référence `04-features.md` #4)
 
-1. *À propos* → bouton « Lancer l'audit » → `AboutController::runAudit()`
-   (`:759-799`, task `about.runAudit`).
+1. *À propos* → bouton « Lancer l'audit » → `DashboardController::runAudit()`
+   (`:759-799`, task `dashboard.runAudit`).
 2. `DatabaseAuditHelper::run()` → boucle sur ~15 `admin/src/Helper/Audit/*Helper::run()`.
-3. Résultat en session (`com_contentbuilderng.about.audit`), rendu
-   `admin/tmpl/about/audit_report.php`.
-4. Clic « Réparer » sur une ligne → `AboutController::repairAuditIssue()`
+3. Résultat en session (`com_contentbuilderng.dashboard.audit`), rendu
+   `admin/tmpl/dashboard/audit_report.php`.
+4. Clic « Réparer » sur une ligne → `DashboardController::repairAuditIssue()`
    (`:160-206`, whitelist `DIRECT_AUDIT_REPAIR_ISSUES`, AJAX ou page complète)
    → `RepairWorkflowService::executeStep($issue)` → helper `::repair()`
    ciblé → ré-audit → rapport rafraîchi.
 5. (Alternative) Ouverture du flux pas-à-pas →
    `RepairWorkflowService::createWorkflowState()` (`:67-135`, checklist de
-   17 étapes, état en session `com_contentbuilderng.about.repair_workflow`)
+   17 étapes, état en session `com_contentbuilderng.dashboard.repair_workflow`)
    → étapes déroulées une à une → `advanceToNextPendingStep()`.
-6. *À propos* → « Journal » → `AboutController::showLog()` (`:805-826`) →
-   `admin/tmpl/about/log.php`.
+6. *À propos* → « Journal » → `DashboardController::showLog()` (`:805-826`) →
+   `admin/tmpl/dashboard/log.php`.
 
 ### 3.3 Gestion des storages, formulaires, éléments, titlesets
 
@@ -747,8 +747,8 @@ séquences d'exécution ; le contrat (paramètres, format de réponse) est dans
 ### 13.5 Réparation d'un problème d'audit (référence `04-features.md` #4)
 
 1. Écran Audit → clic « Réparer » sur une ligne.
-2. `fetch(task=about.repairAuditIssue, isAjaxCall())` →
-   `AboutController::repairAuditIssue()` (`:160-206`) →
+2. `fetch(task=dashboard.repairAuditIssue, isAjaxCall())` →
+   `DashboardController::repairAuditIssue()` (`:160-206`) →
    `RepairWorkflowService::executeStep($issue)` → helper `::repair()` →
    `respondAjax()`.
 

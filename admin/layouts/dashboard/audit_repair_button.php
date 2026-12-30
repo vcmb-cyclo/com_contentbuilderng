@@ -25,7 +25,7 @@ if ($issue === '') {
     <button
         type="button"
         class="btn btn-sm btn-warning"
-        data-cb-audit-ajax-task="about.repairAuditIssue"
+        data-cb-audit-ajax-task="dashboard.repairAuditIssue"
         data-cb-audit-ajax-field="repair_issue"
         data-cb-audit-ajax-value="<?php echo htmlspecialchars($issue, ENT_QUOTES, 'UTF-8'); ?>"
         title="<?php echo htmlspecialchars($description, ENT_QUOTES, 'UTF-8'); ?>"

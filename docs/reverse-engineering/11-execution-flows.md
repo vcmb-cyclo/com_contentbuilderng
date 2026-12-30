@@ -137,18 +137,18 @@ tel dans le code lu.
 
 **Fait observé** (`04-features.md`, `06-api-contracts.md` §4.5) : 17
 vérificateurs d'intégrité, réparation guidée en 17 étapes, exposée via des
-tâches AJAX `about.repair*` (indicateur `cb_ajax=1`, pas de `com_ajax`
+tâches AJAX `dashboard.repair*` (indicateur `cb_ajax=1`, pas de `com_ajax`
 Joomla).
 
 ```mermaid
 flowchart LR
-    A[Admin ouvre view=about] --> B[AboutController::display]
+    A[Admin ouvre view=dashboard] --> B[DashboardController::display]
     B --> C[Exécution des 17 vérificateurs\nAudit*Helper]
     C --> D{Anomalie détectée ?}
     D -- non --> E[Statut OK affiché]
     D -- oui --> F[Item de la liste d'audit\navec action 'Réparer']
     F --> G[Admin clique Réparer]
-    G --> H[task=about.repairAuditIssue\n+ 12 autres tâches repair* dédiées\ncb_ajax=1]
+    G --> H[task=dashboard.repairAuditIssue\n+ 12 autres tâches repair* dédiées\ncb_ajax=1]
     H --> I[Application du correctif ciblé\nen base / fichier]
     I --> J[Réponse JSON\nstatut + message]
     J --> C

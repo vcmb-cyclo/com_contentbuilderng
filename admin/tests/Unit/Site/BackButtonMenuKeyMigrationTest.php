@@ -368,7 +368,7 @@ final class BackButtonMenuKeyMigrationTest extends TestCase
         foreach ([
             'admin/src/Controller/ConfigtransferController.php',
             'admin/src/Controller/DisplayController.php',
-            'admin/src/Controller/AboutController.php',
+            'admin/src/Controller/DashboardController.php',
             'admin/src/Controller/DatatableController.php',
             'admin/src/Controller/StoragefieldController.php',
         ] as $relativePath) {
@@ -415,7 +415,7 @@ final class BackButtonMenuKeyMigrationTest extends TestCase
     public function testAdditionalAdminViewsNoLongerUseGlobalFactoryAccessors(): void
     {
         foreach ([
-            'admin/src/View/About/HtmlView.php',
+            'admin/src/View/Dashboard/HtmlView.php',
             'admin/src/View/Configtransfer/HtmlView.php',
             'admin/src/View/Storage/HtmlView.php',
             'admin/src/View/Storages/HtmlView.php',
@@ -428,7 +428,7 @@ final class BackButtonMenuKeyMigrationTest extends TestCase
             self::assertStringNotContainsString('Factory::getContainer()', $source, $relativePath);
         }
 
-        $aboutView = $this->read('admin/src/View/About/HtmlView.php');
+        $aboutView = $this->read('admin/src/View/Dashboard/HtmlView.php');
         self::assertStringContainsString('private function getDatabase(): DatabaseInterface', $aboutView);
         self::assertStringContainsString('protected function getLanguage(): Language', $aboutView);
 
@@ -501,7 +501,7 @@ final class BackButtonMenuKeyMigrationTest extends TestCase
         self::assertStringNotContainsString('Factory::getApplication()', $repairWorkflowService);
         self::assertStringNotContainsString('Factory::getContainer()', $repairWorkflowService);
 
-        $aboutController = $this->read('admin/src/Controller/AboutController.php');
+        $aboutController = $this->read('admin/src/Controller/DashboardController.php');
         self::assertStringContainsString('private function getRepairWorkflowService(): RepairWorkflowService', $aboutController);
         self::assertStringContainsString('private function getConfigExportService(): ConfigExportService', $aboutController);
         self::assertStringContainsString('private function getConfigImportService(): ConfigImportService', $aboutController);

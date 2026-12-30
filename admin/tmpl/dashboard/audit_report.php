@@ -243,7 +243,7 @@ use Joomla\CMS\Router\Route;
                         </span>
                     </div>
                 <?php else : ?>
-                    <?php echo LayoutHelper::render('about.audit_repair_button', [
+                    <?php echo LayoutHelper::render('dashboard.audit_repair_button', [
                         'issue' => 'duplicate_indexes',
                         'description' => Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_DUPLICATE_GROUPS'),
                     ]); ?>
@@ -323,7 +323,7 @@ use Joomla\CMS\Router\Route;
                                                     <button
                                                         type="button"
                                                         class="btn btn-sm btn-warning"
-                                                        data-cb-audit-ajax-task="about.repairLegacyStorageIndexes"
+                                                        data-cb-audit-ajax-task="dashboard.repairLegacyStorageIndexes"
                                                         data-cb-audit-ajax-field="repair_storage_id"
                                                         data-cb-audit-ajax-value="<?php echo (int) $legacyStorageId; ?>"
                                                         title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_LEGACY_STORAGE_INDEXES_REPAIR_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
@@ -358,7 +358,7 @@ use Joomla\CMS\Router\Route;
                         <button
                             type="button"
                             class="btn btn-sm btn-warning"
-                            data-cb-audit-ajax-task="about.repairUploadDirectoryProtection"
+                            data-cb-audit-ajax-task="dashboard.repairUploadDirectoryProtection"
                             data-cb-audit-ajax-field="repair_upload_directories"
                             data-cb-audit-ajax-value="1"
                             title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_DB_REPAIR_STEP_UPLOAD_DIRECTORY_PROTECTION_DESC'), ENT_QUOTES, 'UTF-8'); ?>"
@@ -412,7 +412,7 @@ use Joomla\CMS\Router\Route;
                         </span>
                     </div>
                 <?php else : ?>
-                    <?php echo LayoutHelper::render('about.audit_repair_button', [
+                    <?php echo LayoutHelper::render('dashboard.audit_repair_button', [
                         'issue' => 'plugin_duplicates',
                         'description' => Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_PLUGIN_DUPLICATES'),
                     ]); ?>
@@ -482,7 +482,7 @@ use Joomla\CMS\Router\Route;
                         </span>
                     </div>
                 <?php else : ?>
-                    <?php echo LayoutHelper::render('about.audit_repair_button', [
+                    <?php echo LayoutHelper::render('dashboard.audit_repair_button', [
                         'issue' => 'historical_tables',
                         'description' => Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_HISTORICAL_TABLES'),
                     ]); ?>
@@ -504,7 +504,7 @@ use Joomla\CMS\Router\Route;
                         </span>
                     </div>
                 <?php else : ?>
-                    <?php echo LayoutHelper::render('about.audit_repair_button', [
+                    <?php echo LayoutHelper::render('dashboard.audit_repair_button', [
                         'issue' => 'historical_menu_entries',
                         'description' => Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_HISTORICAL_MENU_ENTRIES'),
                     ]); ?>
@@ -547,7 +547,7 @@ use Joomla\CMS\Router\Route;
                         </span>
                     </div>
                 <?php else : ?>
-                    <?php echo LayoutHelper::render('about.audit_repair_button', [
+                    <?php echo LayoutHelper::render('dashboard.audit_repair_button', [
                         'issue' => 'audit_columns',
                         'description' => Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_MISSING_AUDIT_COLUMNS'),
                     ]); ?>
@@ -611,7 +611,7 @@ use Joomla\CMS\Router\Route;
                         </span>
                     </div>
                 <?php else : ?>
-                    <?php echo LayoutHelper::render('about.audit_repair_button', [
+                    <?php echo LayoutHelper::render('dashboard.audit_repair_button', [
                         'issue' => 'form_audit_columns',
                         'description' => Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_MISSING_FORM_AUDIT_COLUMNS'),
                     ]); ?>
@@ -763,7 +763,7 @@ use Joomla\CMS\Router\Route;
                     </span>
                 </div>
             <?php else : ?>
-                <?php echo LayoutHelper::render('about.audit_repair_button', [
+                <?php echo LayoutHelper::render('dashboard.audit_repair_button', [
                     'issue' => 'bf_field_sync',
                     'description' => Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_BF_FIELD_SYNC'),
                 ]); ?>
@@ -1026,7 +1026,7 @@ use Joomla\CMS\Router\Route;
                 </div>
             <?php else : ?>
                 <?php if ($hasElementReferenceRepairableIssues) : ?>
-                    <?php echo LayoutHelper::render('about.audit_repair_button', [
+                    <?php echo LayoutHelper::render('dashboard.audit_repair_button', [
                         'issue' => 'element_reference_consistency',
                         'description' => Text::_('COM_CONTENTBUILDERNG_DB_REPAIR_STEP_ELEMENT_REFERENCE_DESC'),
                     ]); ?>
@@ -1204,7 +1204,7 @@ use Joomla\CMS\Router\Route;
                                                             <button
                                                                 type="button"
                                                                 class="btn btn-sm btn-warning ms-2"
-                                                                data-cb-audit-ajax-task="about.repairFormUnknownMarker"
+                                                                data-cb-audit-ajax-task="dashboard.repairFormUnknownMarker"
                                                                 data-cb-audit-ajax-field="form_id"
                                                                 data-cb-audit-ajax-value="<?php echo htmlspecialchars((string) $formId, ENT_QUOTES, 'UTF-8'); ?>"
                                                                 data-cb-audit-ajax-marker-name="<?php echo htmlspecialchars((string) $formAuditCheck['field'], ENT_QUOTES, 'UTF-8'); ?>"
@@ -1221,7 +1221,7 @@ use Joomla\CMS\Router\Route;
                                                                 type="button"
                                                                 class="btn btn-sm btn-warning ms-2"
                                                                 value="thoth"
-                                                                data-cb-audit-ajax-task="about.repairFormThemePlugin"
+                                                                data-cb-audit-ajax-task="dashboard.repairFormThemePlugin"
                                                                 data-cb-audit-ajax-field="form_id"
                                                                 data-cb-audit-ajax-value="<?php echo $formId; ?>"
                                                                 title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_AUDIT_THEME_REPAIR_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
@@ -1236,7 +1236,7 @@ use Joomla\CMS\Router\Route;
                                                                 type="button"
                                                                 class="btn btn-sm btn-warning ms-2"
                                                                 value="thoth"
-                                                                data-cb-audit-ajax-task="about.repairFormEditableTemplate"
+                                                                data-cb-audit-ajax-task="dashboard.repairFormEditableTemplate"
                                                                 data-cb-audit-ajax-field="form_id"
                                                                 data-cb-audit-ajax-value="<?php echo $formId; ?>"
                                                                 title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_AUDIT_EDITABLE_TEMPLATE_REPAIR_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
@@ -1251,7 +1251,7 @@ use Joomla\CMS\Router\Route;
                                                                 type="button"
                                                                 class="btn btn-sm btn-warning ms-2"
                                                                 value="thoth"
-                                                                data-cb-audit-ajax-task="about.repairFormDetailsTemplate"
+                                                                data-cb-audit-ajax-task="dashboard.repairFormDetailsTemplate"
                                                                 data-cb-audit-ajax-field="form_id"
                                                                 data-cb-audit-ajax-value="<?php echo $formId; ?>"
                                                                 title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_AUDIT_DETAILS_TEMPLATE_REPAIR_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
@@ -1266,7 +1266,7 @@ use Joomla\CMS\Router\Route;
                                                                 type="button"
                                                                 class="btn btn-sm btn-warning ms-2"
                                                                 value="thoth"
-                                                                data-cb-audit-ajax-task="about.repairFormTemplates"
+                                                                data-cb-audit-ajax-task="dashboard.repairFormTemplates"
                                                                 data-cb-audit-ajax-field="form_id"
                                                                 data-cb-audit-ajax-value="<?php echo $formId; ?>"
                                                                 title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_AUDIT_TEMPLATES_REPAIR_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
@@ -1300,7 +1300,7 @@ use Joomla\CMS\Router\Route;
                     </span>
                 </div>
             <?php else : ?>
-                <?php echo LayoutHelper::render('about.audit_repair_button', [
+                <?php echo LayoutHelper::render('dashboard.audit_repair_button', [
                     'issue' => 'content_record_duplicates',
                     'description' => Text::_('COM_CONTENTBUILDERNG_DB_REPAIR_STEP_CONTENT_RECORD_DUPLICATES_DESC'),
                 ]); ?>
@@ -1350,7 +1350,7 @@ use Joomla\CMS\Router\Route;
                     <span class="cb-audit-section-title"><span class="cb-audit-ok-check icon-check-circle" aria-hidden="true"></span><span><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_BF_CONTENT_RECORD_ORPHANS_OK'); ?></span></span>
                 </div>
             <?php else : ?>
-                <?php echo LayoutHelper::render('about.audit_repair_button', [
+                <?php echo LayoutHelper::render('dashboard.audit_repair_button', [
                     'issue' => 'bf_content_record_orphans',
                     'description' => Text::_('COM_CONTENTBUILDERNG_DB_REPAIR_STEP_BF_CONTENT_RECORD_ORPHANS_DESC'),
                 ]); ?>
@@ -1401,12 +1401,12 @@ use Joomla\CMS\Router\Route;
                     <button
                         type="submit"
                         class="btn btn-sm btn-warning"
-                        data-cb-audit-ajax-task="about.repairGeneratedArticleCategories"
+                        data-cb-audit-ajax-task="dashboard.repairGeneratedArticleCategories"
                         data-cb-audit-ajax-field="form_ids"
                         data-cb-audit-ajax-checkbox-selector="[data-cb-select-item=&quot;generated-article-categories&quot;]"
                         title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_GENERATED_ARTICLE_CATEGORIES_REPAIR_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
                         aria-label="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_GENERATED_ARTICLE_CATEGORIES_REPAIR'), ENT_QUOTES, 'UTF-8'); ?>"
-                        onclick="this.form.elements['task'].value='about.repairGeneratedArticleCategories';"
+                        onclick="this.form.elements['task'].value='dashboard.repairGeneratedArticleCategories';"
                     >
                         <span class="fa-solid fa-wrench me-1" aria-hidden="true"></span><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_GENERATED_ARTICLE_CATEGORIES_REPAIR'); ?>
                     </button>
@@ -1505,7 +1505,7 @@ use Joomla\CMS\Router\Route;
                         </span>
                     </div>
                 <?php else : ?>
-                    <?php echo LayoutHelper::render('about.audit_repair_button', [
+                    <?php echo LayoutHelper::render('dashboard.audit_repair_button', [
                         'issue' => 'stale_language_files',
                         'description' => Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_STALE_LANGUAGE_FILES'),
                     ]); ?>
@@ -1547,7 +1547,7 @@ use Joomla\CMS\Router\Route;
                         <button
                             type="button"
                             class="btn btn-sm btn-warning"
-                            data-cb-audit-ajax-task="about.repairDebugMode"
+                            data-cb-audit-ajax-task="dashboard.repairDebugMode"
                             data-cb-audit-ajax-field="form_ids"
                             data-cb-audit-ajax-checkbox-selector="[data-cb-select-item=&quot;debug-mode&quot;]"
                             title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_DEBUG_MODE_REPAIR_SELECTED_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
@@ -1623,7 +1623,7 @@ use Joomla\CMS\Router\Route;
                                         <button
                                             type="button"
                                             class="btn btn-sm btn-warning"
-                                            data-cb-audit-ajax-task="about.repairDebugMode"
+                                            data-cb-audit-ajax-task="dashboard.repairDebugMode"
                                             data-cb-audit-ajax-field="form_id"
                                             data-cb-audit-ajax-value="<?php echo $debugFormId; ?>"
                                             title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_DEBUG_MODE_REPAIR_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
@@ -1663,7 +1663,7 @@ use Joomla\CMS\Router\Route;
                         <button
                             type="button"
                             class="btn btn-sm btn-danger"
-                            data-cb-audit-ajax-task="about.deleteStaleInstallerTemp"
+                            data-cb-audit-ajax-task="dashboard.deleteStaleInstallerTemp"
                             data-cb-audit-ajax-field="stale_installer_temp_paths"
                             data-cb-audit-ajax-checkbox-selector="[data-cb-select-item=&quot;stale-installer-temp&quot;]"
                             title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_STALE_INSTALLER_TEMP_DELETE_SELECTED_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
@@ -1716,7 +1716,7 @@ use Joomla\CMS\Router\Route;
                                         <button
                                             type="button"
                                             class="btn btn-sm btn-danger"
-                                            data-cb-audit-ajax-task="about.deleteStaleInstallerTemp"
+                                            data-cb-audit-ajax-task="dashboard.deleteStaleInstallerTemp"
                                             data-cb-audit-ajax-field="stale_installer_temp_path"
                                             data-cb-audit-ajax-value="<?php echo htmlspecialchars($staleInstallerTempPath, ENT_QUOTES, 'UTF-8'); ?>"
                                             title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_STALE_INSTALLER_TEMP_DELETE_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
@@ -1736,7 +1736,7 @@ use Joomla\CMS\Router\Route;
             <div id="<?php echo htmlspecialchars($getAuditSectionHeadingId('table_encoding'), ENT_QUOTES, 'UTF-8'); ?>" class="cb-audit-section-block" style="order: 8;">
                 <h4 class="h6 mt-3<?php echo $hasTableEncodingIssues ? ' text-warning-emphasis' : ''; ?>"><?php echo $renderNumberedAuditTitle('table_encoding', Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_TABLE_ENCODING_ISSUES') . ' (' . $tableEncodingIssueCount . ')', $hasTableEncodingIssues); ?></h4>
             <?php if ($hasTableEncodingIssues || $hasColumnEncodingIssues || $hasMixedCollationIssues) : ?>
-                <?php echo LayoutHelper::render('about.audit_repair_button', [
+                <?php echo LayoutHelper::render('dashboard.audit_repair_button', [
                     'issue' => 'table_encoding',
                     'description' => Text::_('COM_CONTENTBUILDERNG_DB_REPAIR_STEP_TABLE_ENCODING_DESC'),
                 ]); ?>
@@ -1879,7 +1879,7 @@ use Joomla\CMS\Router\Route;
             <div id="<?php echo htmlspecialchars($getAuditSectionHeadingId('packed_data'), ENT_QUOTES, 'UTF-8'); ?>" class="cb-audit-section-block" style="order: 9;">
             <?php if ($hasPackedDataAuditRows) : ?>
                 <h4 class="h6 mt-3"><?php echo $renderNumberedAuditTitle('packed_data', Text::_('COM_CONTENTBUILDERNG_DB_REPAIR_WORKFLOW_PACKED_DATA_DETAILS_TITLE'), $hasPackedDataIssues); ?></h4>
-                <?php echo LayoutHelper::render('about.audit_repair_button', [
+                <?php echo LayoutHelper::render('dashboard.audit_repair_button', [
                     'issue' => 'packed_data',
                     'description' => Text::_('COM_CONTENTBUILDERNG_DB_REPAIR_STEP_PACKED_DATA_DESC'),
                 ]); ?>
@@ -1960,7 +1960,7 @@ use Joomla\CMS\Router\Route;
                                     $packedPayloadLink = '';
                                     if ($packedDataSource !== '' && $recordId > 0) {
                                         $packedPayloadLink = Route::_(
-                                            'index.php?option=com_contentbuilderng&view=about&layout=packedpayload&packed_source=' . rawurlencode($packedDataSource) . '&id=' . $recordId,
+                                            'index.php?option=com_contentbuilderng&view=dashboard&layout=packedpayload&packed_source=' . rawurlencode($packedDataSource) . '&id=' . $recordId,
                                             false
                                         );
                                     }
@@ -2042,7 +2042,7 @@ use Joomla\CMS\Router\Route;
                                             <button
                                                 type="button"
                                                 class="btn btn-sm btn-warning ms-2"
-                                                data-cb-audit-ajax-task="about.repairMissingStorageTable"
+                                                data-cb-audit-ajax-task="dashboard.repairMissingStorageTable"
                                                 data-cb-audit-ajax-field="repair_storage_id"
                                                 data-cb-audit-ajax-value="<?php echo $auditWarningStorageId; ?>"
                                                 title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_STORAGE_TABLE_REPAIR_TIP'), ENT_QUOTES, 'UTF-8'); ?>"

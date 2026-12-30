@@ -80,7 +80,7 @@ final class HtmlView extends BaseHtmlView
             ->listCheck(false)
             ->attributes(['data-cb-titlesets-import-button' => '']);
         $toolbar->linkButton('titlesets-close')
-            ->url(Route::_('index.php?option=com_contentbuilderng&view=about', false))
+            ->url(Route::_('index.php?option=com_contentbuilderng&view=dashboard', false))
             ->text('JTOOLBAR_CLOSE')
             ->icon('icon-cancel')
             ->attributes(['title' => Text::_('COM_CONTENTBUILDERNG_TITLESETS_CLOSE_DESC')]);

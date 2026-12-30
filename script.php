@@ -563,7 +563,7 @@ class com_contentbuilderngInstallerScript
                 $this->log($finishedMessage, Log::INFO);
                 $this->cleanupComponentLogFile();
             } else {
-                $auditUrl = (string) Route::_('index.php?option=com_contentbuilderng&view=about#cb-audit-section', false);
+                $auditUrl = (string) Route::_('index.php?option=com_contentbuilderng&view=dashboard#cb-audit-section', false);
                 $auditLink = '<a href="' . htmlspecialchars($auditUrl, ENT_QUOTES, 'UTF-8') . '">'
                     . '<strong>' . htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT'), ENT_QUOTES, 'UTF-8') . '</strong>'
                     . '</a>';

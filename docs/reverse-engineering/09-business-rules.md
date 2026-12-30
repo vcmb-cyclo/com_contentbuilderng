@@ -1374,7 +1374,7 @@ sur `form_id`/`state_id` ; tout état de n'importe quelle vue avec
 **Fait observé** (`admin/src/Helper/DatabaseAuditHelper.php`,
 `admin/src/Service/RepairWorkflowService.php`, brouillon admin §14) :
 
-- **Audit à la demande** (`about.runAudit`) : agrège ~17 vérificateurs
+- **Audit à la demande** (`dashboard.runAudit`) : agrège ~17 vérificateurs
   spécialisés (index dupliqués, tables historiques orphelines, entrées de
   menu historiques, encodage/collation, colonnes manquantes storage/forms,
   extensions plugin dupliquées, synchronisation BreezingForms, cohérence
@@ -1385,7 +1385,7 @@ sur `form_id`/`state_id` ; tout état de n'importe quelle vue avec
   date/heure invalides, mode debug actif en production, incohérences de
   permissions frontend, protection du répertoire d'upload) — résultat
   journalisé et stocké en session, jamais en base.
-- **Réparation en un clic** (`about.repairAuditIssue`, whitelist
+- **Réparation en un clic** (`dashboard.repairAuditIssue`, whitelist
   `DIRECT_AUDIT_REPAIR_ISSUES`) : ré-exécute l'audit après coup pour
   rafraîchir l'état — supporte l'AJAX, seule action « audit » de ce
   contrôleur à le faire explicitement.

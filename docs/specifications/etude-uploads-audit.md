@@ -44,7 +44,7 @@ l'installation avec un `index.html` vide (`InstallerService::ensureUploadDirecto
   `mod_access_compat`). Pas de règle pour nginx / LiteSpeed.
 - Audit « About » : `UploadDirectoryProtectionAuditHelper` repère les dossiers d'envoi
   configurés, existants, internes, dans la racine web et **sans** `.htaccess` ; la réparation
-  (`AboutController::repairUploadDirectoryProtection`, l. 252) écrit un garde **différent**
+  (`DashboardController::repairUploadDirectoryProtection`, l. 252) écrit un garde **différent**
   (`php_flag engine off`, `RemoveHandler`, `nosniff`) — il empêche l'exécution mais **n'interdit pas
   le téléchargement**. Il n'est écrit que sur décision explicite de l'administrateur. Il ne gère pas
   les chemins à jetons non résolus **[non vérifié en détail]**.
@@ -145,7 +145,7 @@ nouveaux tests `admin/tests/Unit`.
 
 ### B.1 État CBNG
 
-- **Écran** : ContentBuilder NG → À propos → Audit ; **contrôleur** `AboutController` (1276 l.) :
+- **Écran** : ContentBuilder NG → À propos → Audit ; **contrôleur** `DashboardController` (1276 l.) :
   `runAudit` (l. 760), 12 actions de réparation (`repairAuditIssue`, `repairLegacyStorageIndexes`,
   `repairUploadDirectoryProtection`, `repairMissingStorageTable`, `repairFormThemePlugin`,
   `repairFormEditableTemplate`/`DetailsTemplate`/`Templates`, `repairFormUnknownMarker`,
@@ -208,13 +208,13 @@ CBNG a déjà la plupart des contrôles. À étudier, par valeur décroissante :
 
 ### B.5 Fichiers touchés (si portage)
 
-`admin/src/Controller/AboutController.php`, `admin/src/Helper/Audit/EncodingAuditHelper.php`,
-`DuplicateIndexAuditHelper.php`, `Service/RepairWorkflowService.php`, `View/About/HtmlView.php`
+`admin/src/Controller/DashboardController.php`, `admin/src/Helper/Audit/EncodingAuditHelper.php`,
+`DuplicateIndexAuditHelper.php`, `Service/RepairWorkflowService.php`, `View/Dashboard/HtmlView.php`
 et son gabarit, langues, `docs/specifications/about-audit-repair.md`, tests `admin/tests/Unit/Controller`.
 
 ### B.6 Risques
 
-- `AboutController.php` porte des modifications locales à part (signalées par le plan) : ne pas y toucher
+- `DashboardController.php` porte des modifications locales à part (signalées par le plan) : ne pas y toucher
   avant leur intégration.
 - Réparer une collation modifie des tables de données utilisateur : exiger sauvegarde, jetons liés à la
   table et au jeu de caractères, vérification MariaDB/MySQL (`utf8mb4_0900_ai_ci` n'existe pas en MariaDB :
