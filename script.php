@@ -1222,7 +1222,7 @@ class com_contentbuilderngInstallerScript
                 ]),
                 // As FormModel: what each save rewrites is not a change of the view.
                 'content_history_options' => json_encode([
-                    'formFile' => '',
+                    'formFile' => 'administrator/components/com_contentbuilderng/forms/form.xml',
                     'hideFields' => ['checked_out', 'checked_out_time', 'version', 'last_update'],
                     'ignoreChanges' => ['modified_by', 'modified', 'checked_out', 'checked_out_time', 'version', 'ordering', 'last_update'],
                     'convertToInt' => [],

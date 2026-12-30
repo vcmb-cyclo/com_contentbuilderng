@@ -105,9 +105,9 @@ class FormsModel extends ListModel
         // Les nombres du gestionnaire de catégories Joomla ouvrent cette liste avec filter[category_id] et filter[published].
         $categoriesLink = $app->getInput()->get('filter', [], 'array');
         if (is_array($categoriesLink) && isset($categoriesLink['category_id']) && $app->getInput()->get('filter_category', null) === null) {
-            $app->getInput()->set('filter_category', (string) (int) $categoriesLink['category_id']);
+            $app->getInput()->set('filter_category', (string) CastHelper::toInt($categoriesLink['category_id']));
 
-            $linkedState = ['1' => 'P', '0' => 'U'][(string) ($categoriesLink['published'] ?? '')] ?? '';
+            $linkedState = ['1' => 'P', '0' => 'U'][CastHelper::toString($categoriesLink['published'] ?? '')] ?? '';
             $app->setUserState($this->context . '.filter.state', $linkedState);
         }
 
