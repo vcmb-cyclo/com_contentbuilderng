@@ -4,7 +4,7 @@
 
 | Level | Current verification |
 | --- | --- |
-| PHP compatibility | Syntax and PHPUnit matrices on PHP 8.3, 8.4 and 8.5 |
+| PHP compatibility | Syntax and PHPUnit matrices on PHP 8.4 and 8.6 |
 | Unit | PHPUnit services, models, helpers, routing and security regressions |
 | Coverage | PCOV report generated on PHP 8.4 and uploaded as Clover XML |
 | Package | Required and forbidden ZIP entries validated automatically |
@@ -16,8 +16,8 @@ The unit bootstrap simulates Joomla classes for fast isolation. The Docker smoke
 therefore remains mandatory because it exercises the installer, SQL schema, extension
 registration and HTTP application on an actual Joomla instance.
 
-PHP 8.3 and PHP 8.4 are supported production runtimes. PHP 8.4 is the main
-development and Joomla integration target. PHP 8.5 is exercised by syntax and
+PHP 8.4 is the minimum supported production runtime and the main
+development and Joomla integration target. PHP 8.6 is exercised by syntax and
 unit tests as an experimental compatibility target; it is not promoted to
 production support until the pinned Joomla integration image is available and
 the complete smoke test passes on it.
@@ -38,8 +38,8 @@ vendor/bin/phpunit -c phpunit.xml.dist \
   --coverage-clover=coverage.xml
 ```
 
-CI enforces the existing coverage threshold on PHP 8.4. The PHP 8.3 and PHP 8.5
-matrix entries run the same unit suite without generating duplicate reports.
+CI enforces the existing coverage threshold on PHP 8.4. The PHP 8.6
+matrix entry run the same unit suite without generating duplicate reports.
 
 ## Package Validation
 
@@ -78,7 +78,7 @@ Joomla image. The default must stay aligned with the supported main runtime.
 
 `.github/workflows/build-package.yml` runs for pull requests, pushes to `main`
 and manual dispatches. A release is created only by an authorized manual run on
-`main`, and only after the PHP 8.3/8.4/8.5 matrices, coverage, package and Joomla
-integration checks pass. PHP 8.3 and PHP 8.4 are the supported production
-runtimes and must both be named in the release validation report; PHP 8.5 remains
+`main`, and only after the PHP 8.4/8.6 matrices, coverage, package and Joomla
+integration checks pass. PHP 8.4 is the supported production
+runtime and must be named in the release validation report; PHP 8.6 remains
 an experimental compatibility target.

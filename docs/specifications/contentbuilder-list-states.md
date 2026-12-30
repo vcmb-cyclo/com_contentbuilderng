@@ -5,7 +5,7 @@
 - Projet : ContentBuilder NG
 - Version initiale : 6.1.10-RC11-B1
 - Plateforme : Joomla 6 uniquement
-- PHP : 8.3 ou version ultérieure
+- PHP : 8.4 ou version ultérieure
 - Base de données : MySQL ou MariaDB uniquement
 
 Les états sont propres à une vue ContentBuilder NG. Ils permettent d'associer
