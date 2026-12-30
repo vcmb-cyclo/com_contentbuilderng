@@ -28,7 +28,7 @@ final class ElementMutationResyncTest extends TestCase
     public function testAjaxResyncMessagesKeepTheirJoomlaTypes(): void
     {
         $controller = $this->read('admin/src/Controller/FormController.php');
-        $script = $this->read('media/js/form-edit-init.js');
+        $script = $this->read('media/js/form-edit-*.js');
 
         self::assertStringContainsString("'messages' => \$messages", $controller);
         self::assertStringContainsString('respondAjaxMessages(true, $messages)', $controller);
@@ -39,7 +39,7 @@ final class ElementMutationResyncTest extends TestCase
     public function testPublishingAnElementImmediatelyRestoresDependentControls(): void
     {
         $layout = $this->read('admin/layouts/form/elements_table.php');
-        $script = $this->read('media/js/form-edit-init.js');
+        $script = $this->read('media/js/form-edit-*.js');
 
         self::assertStringContainsString('data-cb-published-capability="detail"', $layout);
         self::assertStringContainsString('data-cb-published-capability="edit"', $layout);
@@ -92,9 +92,9 @@ final class ElementMutationResyncTest extends TestCase
 
     private function read(string $relativePath): string
     {
-        $path = $this->root . '/' . $relativePath;
-        self::assertFileExists($path);
+        $paths = glob($this->root . '/' . $relativePath) ?: [];
+        self::assertNotSame([], $paths, 'Missing ' . $relativePath);
 
-        return (string) file_get_contents($path);
+        return implode("\n", array_map('file_get_contents', $paths));
     }
 }

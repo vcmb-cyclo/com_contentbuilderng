@@ -53,7 +53,7 @@ final class FormsDebugActionsTest extends TestCase
     public function testEditViewMarksEnabledDebugStateWithADangerPill(): void
     {
         $layout = $this->read('admin/tmpl/form/edit.php');
-        $script = $this->read('media/js/form-edit-init.js');
+        $script = $this->read('media/js/form-edit-*.js');
         $style = $this->read('media/css/form-edit.css');
 
         // An enabled debug mode must not read like the disabled one at a glance,
@@ -76,14 +76,14 @@ final class FormsDebugActionsTest extends TestCase
 
     public function testEditViewAppliesInitialDebugTabStateAfterDomIsReady(): void
     {
-        $script = $this->read('media/js/form-edit-init.js');
+        $script = $this->read('media/js/form-edit-*.js');
 
         self::assertStringContainsString(
-            "document.addEventListener('DOMContentLoaded', function() {\n        cbToggleDebugTab(cbDebugModeEnabled);\n    });",
+            "document.addEventListener('DOMContentLoaded', function() {\n    cbToggleDebugTab(cbDebugModeEnabled);\n});",
             $script
         );
         self::assertStringNotContainsString(
-            "if (!cbDebugModeEnabled) {\n        cbToggleDebugTab(false);\n    }",
+            "if (!cbDebugModeEnabled) {\n    cbToggleDebugTab(false);\n}",
             $script
         );
     }
@@ -160,8 +160,9 @@ final class FormsDebugActionsTest extends TestCase
 
     private function read(string $relativePath): string
     {
-        $contents = \file_get_contents($this->root . '/' . $relativePath);
-        self::assertIsString($contents, 'Unable to read ' . $relativePath);
+        $paths = \glob($this->root . '/' . $relativePath) ?: [];
+        self::assertNotSame([], $paths, 'Unable to read ' . $relativePath);
+        $contents = \implode("\n", \array_map('file_get_contents', $paths));
 
         return str_replace("\r\n", "\n", $contents);
     }

@@ -257,6 +257,7 @@
         });
     });
 
+    // Sortable tables (Libraries screen): a click on a header sorts by that column, again to reverse.
     function initializeTableSorting() {
         document.querySelectorAll('[data-cb-sortable-table]').forEach(function (table) {
             var buttons = table.querySelectorAll('[data-cb-table-sort]');
@@ -272,9 +273,12 @@
                     var numeric = button.dataset.cbTableSort === 'number';
                     var rows = Array.from(body.rows).map(function (row, position) {
                         var cell = row.cells[index];
-                        var value = cell ? (cell.dataset.cbSortValue || cell.textContent.trim()) : '';
 
-                        return { row: row, position: position, value: value };
+                        return {
+                            row: row,
+                            position: position,
+                            value: cell ? (cell.dataset.cbSortValue || cell.textContent.trim()) : ''
+                        };
                     });
 
                     rows.sort(function (left, right) {
@@ -289,14 +293,97 @@
                         body.appendChild(item.row);
                     });
                     buttons.forEach(function (otherButton) {
-                        otherButton.parentElement.setAttribute('aria-sort', otherButton === button && direction === 1 ? 'ascending' : otherButton === button ? 'descending' : 'none');
+                        otherButton.parentElement.setAttribute(
+                            'aria-sort',
+                            otherButton !== button ? 'none' : (direction === 1 ? 'ascending' : 'descending')
+                        );
                     });
                 });
             });
         });
     }
 
+    // The number of GitHub stars, shown when the public API answers; the link works without it.
+    function initializeGithubStars() {
+        var link = document.querySelector('[data-cb-github-stars]');
+        var counter = link ? link.querySelector('[data-cb-github-stars-count]') : null;
+        var badge = link ? link.querySelector('.cb-about-github-stars') : null;
+
+        if (!link || !counter || !badge || typeof window.fetch !== 'function') {
+            return;
+        }
+
+        window.fetch('https://api.github.com/repos/' + link.dataset.cbGithubStars, { headers: { Accept: 'application/vnd.github+json' } })
+            .then(function (response) { return response.ok ? response.json() : null; })
+            .then(function (repository) {
+                if (repository && Number.isInteger(repository.stargazers_count)) {
+                    counter.textContent = new Intl.NumberFormat(document.documentElement.lang || undefined).format(repository.stargazers_count);
+                    badge.hidden = false;
+                }
+            })
+            .catch(function () {});
+    }
+
+    // The presentation block can be hidden; the choice is kept in this browser.
+    function initializePresentationVisibility() {
+        var block = document.querySelector('[data-cb-about-top]');
+        var restore = document.querySelector('[data-cb-about-restore]');
+        var hide = document.querySelector('[data-cb-about-hide]');
+        var show = document.querySelector('[data-cb-about-show]');
+        var key = 'cbng.about.presentationHidden';
+
+        if (!block || !restore || !hide || !show) {
+            return;
+        }
+
+        var apply = function (hidden) {
+            block.hidden = hidden;
+            restore.hidden = !hidden;
+        };
+        var store = function (hidden) {
+            try {
+                if (hidden) {
+                    window.localStorage.setItem(key, '1');
+                } else {
+                    window.localStorage.removeItem(key);
+                }
+            } catch {
+                // Storage can be blocked: the block is then hidden for this visit only.
+            }
+        };
+        var remembered = false;
+
+        try {
+            remembered = window.localStorage.getItem(key) === '1';
+        } catch {
+            // Without storage nothing is remembered: the block is shown.
+        }
+
+        apply(remembered);
+        hide.addEventListener('click', function () {
+            apply(true);
+            store(true);
+            show.focus();
+        });
+        show.addEventListener('click', function () {
+            apply(false);
+            store(false);
+            hide.focus();
+        });
+    }
+
+    // A button with data-cb-confirm asks for confirmation before it submits its form.
+    document.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-cb-confirm]');
+
+        if (button && !window.confirm(button.dataset.cbConfirm)) {
+            event.preventDefault();
+        }
+    });
+
     initializeTooltips();
-    initializeTableSorting();
     initializeEasterEgg();
+    initializeTableSorting();
+    initializePresentationVisibility();
+    initializeGithubStars();
 }());

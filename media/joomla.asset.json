@@ -90,6 +90,312 @@
             }
         },
         {
+            "name": "com_contentbuilderng.form-edit-ajax",
+            "type": "script",
+            "uri": "com_contentbuilderng/form-edit-ajax.js",
+            "dependencies": [
+                "core"
+            ],
+            "importmap": true,
+            "attributes": {
+                "type": "module"
+            },
+            "version": "auto"
+        },
+        {
+            "name": "com_contentbuilderng.form-edit-colors",
+            "type": "script",
+            "uri": "com_contentbuilderng/form-edit-colors.js",
+            "dependencies": [
+                "core"
+            ],
+            "importmap": true,
+            "attributes": {
+                "type": "module"
+            },
+            "version": "auto"
+        },
+        {
+            "name": "com_contentbuilderng.form-edit-config",
+            "type": "script",
+            "uri": "com_contentbuilderng/form-edit-config.js",
+            "importmap": true,
+            "attributes": {
+                "type": "module"
+            },
+            "version": "auto",
+            "dependencies": [
+                "core"
+            ]
+        },
+        {
+            "name": "com_contentbuilderng.form-edit-contextual-actions",
+            "type": "script",
+            "uri": "com_contentbuilderng/form-edit-contextual-actions.js",
+            "dependencies": [
+                "core"
+            ],
+            "importmap": true,
+            "attributes": {
+                "type": "module"
+            },
+            "version": "auto"
+        },
+        {
+            "name": "com_contentbuilderng.form-edit-dirty-editors",
+            "type": "script",
+            "uri": "com_contentbuilderng/form-edit-dirty-editors.js",
+            "dependencies": [
+                "core"
+            ],
+            "importmap": true,
+            "attributes": {
+                "type": "module"
+            },
+            "version": "auto"
+        },
+        {
+            "name": "com_contentbuilderng.form-edit-dirty-tracking",
+            "type": "script",
+            "uri": "com_contentbuilderng/form-edit-dirty-tracking.js",
+            "dependencies": [
+                "core"
+            ],
+            "importmap": true,
+            "attributes": {
+                "type": "module"
+            },
+            "version": "auto"
+        },
+        {
+            "name": "com_contentbuilderng.form-edit-edit-by-type",
+            "type": "script",
+            "uri": "com_contentbuilderng/form-edit-edit-by-type.js",
+            "dependencies": [
+                "core"
+            ],
+            "importmap": true,
+            "attributes": {
+                "type": "module"
+            },
+            "version": "auto"
+        },
+        {
+            "name": "com_contentbuilderng.form-edit-editors",
+            "type": "script",
+            "uri": "com_contentbuilderng/form-edit-editors.js",
+            "dependencies": [
+                "core"
+            ],
+            "importmap": true,
+            "attributes": {
+                "type": "module"
+            },
+            "version": "auto"
+        },
+        {
+            "name": "com_contentbuilderng.form-edit-element-order",
+            "type": "script",
+            "uri": "com_contentbuilderng/form-edit-element-order.js",
+            "dependencies": [
+                "core"
+            ],
+            "importmap": true,
+            "attributes": {
+                "type": "module"
+            },
+            "version": "auto"
+        },
+        {
+            "name": "com_contentbuilderng.form-edit-elements-table",
+            "type": "script",
+            "uri": "com_contentbuilderng/form-edit-elements-table.js",
+            "dependencies": [
+                "core"
+            ],
+            "importmap": true,
+            "attributes": {
+                "type": "module"
+            },
+            "version": "auto"
+        },
+        {
+            "name": "com_contentbuilderng.form-edit-feedback",
+            "type": "script",
+            "uri": "com_contentbuilderng/form-edit-feedback.js",
+            "dependencies": [
+                "core"
+            ],
+            "importmap": true,
+            "attributes": {
+                "type": "module"
+            },
+            "version": "auto"
+        },
+        {
+            "name": "com_contentbuilderng.form-edit-firefox",
+            "type": "script",
+            "uri": "com_contentbuilderng/form-edit-firefox.js",
+            "dependencies": [
+                "core"
+            ],
+            "importmap": true,
+            "attributes": {
+                "type": "module"
+            },
+            "version": "auto"
+        },
+        {
+            "name": "com_contentbuilderng.form-edit-permissions",
+            "type": "script",
+            "uri": "com_contentbuilderng/form-edit-permissions.js",
+            "dependencies": [
+                "core"
+            ],
+            "importmap": true,
+            "attributes": {
+                "type": "module"
+            },
+            "version": "auto"
+        },
+        {
+            "name": "com_contentbuilderng.form-edit-prepare-snippets",
+            "type": "script",
+            "uri": "com_contentbuilderng/form-edit-prepare-snippets.js",
+            "dependencies": [
+                "core"
+            ],
+            "importmap": true,
+            "attributes": {
+                "type": "module"
+            },
+            "version": "auto"
+        },
+        {
+            "name": "com_contentbuilderng.form-edit-row-toggles",
+            "type": "script",
+            "uri": "com_contentbuilderng/form-edit-row-toggles.js",
+            "dependencies": [
+                "core"
+            ],
+            "importmap": true,
+            "attributes": {
+                "type": "module"
+            },
+            "version": "auto"
+        },
+        {
+            "name": "com_contentbuilderng.form-edit-samples",
+            "type": "script",
+            "uri": "com_contentbuilderng/form-edit-samples.js",
+            "dependencies": [
+                "core"
+            ],
+            "importmap": true,
+            "attributes": {
+                "type": "module"
+            },
+            "version": "auto"
+        },
+        {
+            "name": "com_contentbuilderng.form-edit-save-buttons",
+            "type": "script",
+            "uri": "com_contentbuilderng/form-edit-save-buttons.js",
+            "dependencies": [
+                "core"
+            ],
+            "importmap": true,
+            "attributes": {
+                "type": "module"
+            },
+            "version": "auto"
+        },
+        {
+            "name": "com_contentbuilderng.form-edit-state-resets",
+            "type": "script",
+            "uri": "com_contentbuilderng/form-edit-state-resets.js",
+            "dependencies": [
+                "core"
+            ],
+            "importmap": true,
+            "attributes": {
+                "type": "module"
+            },
+            "version": "auto"
+        },
+        {
+            "name": "com_contentbuilderng.form-edit-submit",
+            "type": "script",
+            "uri": "com_contentbuilderng/form-edit-submit.js",
+            "dependencies": [
+                "core"
+            ],
+            "importmap": true,
+            "attributes": {
+                "type": "module"
+            },
+            "version": "auto"
+        },
+        {
+            "name": "com_contentbuilderng.form-edit-template-actions",
+            "type": "script",
+            "uri": "com_contentbuilderng/form-edit-template-actions.js",
+            "dependencies": [
+                "core"
+            ],
+            "importmap": true,
+            "attributes": {
+                "type": "module"
+            },
+            "version": "auto"
+        },
+        {
+            "name": "com_contentbuilderng.form-edit-viewport",
+            "type": "script",
+            "uri": "com_contentbuilderng/form-edit-viewport.js",
+            "dependencies": [
+                "core"
+            ],
+            "importmap": true,
+            "attributes": {
+                "type": "module"
+            },
+            "version": "auto"
+        },
+        {
+            "name": "com_contentbuilderng.form-edit-init",
+            "type": "script",
+            "uri": "com_contentbuilderng/form-edit-init.js",
+            "dependencies": [
+                "core",
+                "com_contentbuilderng.form-edit-ajax",
+                "com_contentbuilderng.form-edit-colors",
+                "com_contentbuilderng.form-edit-config",
+                "com_contentbuilderng.form-edit-contextual-actions",
+                "com_contentbuilderng.form-edit-dirty-editors",
+                "com_contentbuilderng.form-edit-dirty-tracking",
+                "com_contentbuilderng.form-edit-edit-by-type",
+                "com_contentbuilderng.form-edit-editors",
+                "com_contentbuilderng.form-edit-element-order",
+                "com_contentbuilderng.form-edit-elements-table",
+                "com_contentbuilderng.form-edit-feedback",
+                "com_contentbuilderng.form-edit-firefox",
+                "com_contentbuilderng.form-edit-permissions",
+                "com_contentbuilderng.form-edit-prepare-snippets",
+                "com_contentbuilderng.form-edit-row-toggles",
+                "com_contentbuilderng.form-edit-samples",
+                "com_contentbuilderng.form-edit-save-buttons",
+                "com_contentbuilderng.form-edit-state-resets",
+                "com_contentbuilderng.form-edit-submit",
+                "com_contentbuilderng.form-edit-template-actions",
+                "com_contentbuilderng.form-edit-viewport"
+            ],
+            "attributes": {
+                "type": "module"
+            },
+            "version": "auto"
+        },
+        {
             "name": "com_contentbuilderng.elementoptions-close",
             "type": "script",
             "uri": "com_contentbuilderng/elementoptions-close.js",

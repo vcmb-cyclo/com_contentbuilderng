@@ -117,9 +117,9 @@ class FormsModel extends ListModel
 
         if ($user && $user->id) {
             if ($hasRequestValue) {
-                $this->saveUserProfileValue((int) $user->id, $profileKey, CastHelper::toString($filterCategory));
+                $this->saveUserProfileValue($user->id, $profileKey, CastHelper::toString($filterCategory));
             } elseif ($filterCategory === '') {
-                $savedCategory = $this->loadUserProfileValue((int) $user->id, $profileKey);
+                $savedCategory = $this->loadUserProfileValue($user->id, $profileKey);
                 if ($savedCategory !== '') {
                     $filterCategory = $savedCategory;
                     $app->setUserState($this->context . '.filter.category', $filterCategory);
