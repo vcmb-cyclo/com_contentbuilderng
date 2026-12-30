@@ -66,7 +66,7 @@ final class DirectStorageFormProvisioningService
         return $formId;
     }
 
-    private function findExistingFormId(int $storageId): int
+    public function findExistingFormId(int $storageId): int
     {
         $type = self::TYPE;
         $query = $this->db->getQuery(true)

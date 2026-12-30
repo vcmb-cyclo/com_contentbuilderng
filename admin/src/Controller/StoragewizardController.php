@@ -387,9 +387,10 @@ final class StoragewizardController extends BaseController
         $storageId = CastHelper::toInt($state['storage_id'] ?? 0);
 
         try {
-            $formId = $this->getComponent()->getContainer()
-                ->get(DirectStorageFormProvisioningService::class)
-                ->resolveOrCreateFormId($storageId, 'thoth', true);
+            $provisioning = $this->getComponent()->getContainer()
+                ->get(DirectStorageFormProvisioningService::class);
+            $viewExisted = $provisioning->findExistingFormId($storageId) > 0;
+            $formId = $provisioning->resolveOrCreateFormId($storageId, 'thoth', true);
         } catch (\Throwable $e) {
             Logger::exception($e);
             $this->redirectToWizard($this->safeErrorMessage($e), 'error');
@@ -407,7 +408,9 @@ final class StoragewizardController extends BaseController
         $state = $wizardService->advanceTo($state, StorageWizardService::STEP_DONE);
         $wizardService->saveState($state);
 
-        $this->redirectToWizard(Text::_('COM_CONTENTBUILDERNG_WIZARD_VIEW_CREATED'));
+        $this->redirectToWizard(Text::_(
+            $viewExisted ? 'COM_CONTENTBUILDERNG_WIZARD_VIEW_REUSED' : 'COM_CONTENTBUILDERNG_WIZARD_VIEW_CREATED'
+        ));
     }
 
     /**
