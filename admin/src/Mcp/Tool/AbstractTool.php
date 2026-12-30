@@ -52,7 +52,7 @@ abstract class AbstractTool implements McpTool
             'items' => [
                 'type' => 'object',
                 'properties' => [
-                    'name' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 64, 'description' => 'Column name: letters, digits and underscores.'],
+                    'name' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 64, 'description' => 'Column name: start with a letter or underscore, then letters, digits and underscores.'],
                     'title' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Label of the field (default: its name).'],
                     'sql_type' => [
                         'type' => 'string',

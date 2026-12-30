@@ -74,6 +74,7 @@ final class DirectStorageFormProvisioningService
             ->from($this->db->quoteName('#__contentbuilderng_forms'))
             ->where($this->db->quoteName('type') . ' = :cbType')
             ->where($this->db->quoteName('reference_id') . ' = :cbReferenceId')
+            ->order($this->db->quoteName('id') . ' ASC')
             ->bind(':cbType', $type)
             ->bind(':cbReferenceId', $storageId, ParameterType::INTEGER);
         $this->db->setQuery($query);
@@ -214,7 +215,7 @@ final class DirectStorageFormProvisioningService
         $editableTemplate = trim((string) ($row['editable_template'] ?? ''));
         $detailsTemplate = trim((string) ($row['details_template'] ?? ''));
 
-        $form = FormSourceFactory::getForm(self::TYPE, $storageId);
+        $form = FormSourceFactory::getForm(self::TYPE, $storageId, true);
 
         if (!is_object($form)) {
             return;
@@ -253,7 +254,7 @@ final class DirectStorageFormProvisioningService
         $this->db->setQuery($elementsUpdate);
         $this->db->execute();
 
-        $this->enableSearchForTextAndDateFields($formId, $storageId);
+        $this->enableSearchForTextAndDateFields($formId, $storageId, $existingReferences);
 
         if ($editableTemplate !== '' && $detailsTemplate !== '') {
             return;
@@ -296,8 +297,10 @@ final class DirectStorageFormProvisioningService
      * Enables list search (search_include) on the elements synced from
      * text/varchar and date/datetime storage fields, so free-text search on
      * the frontend list covers them out of the box.
+     *
+     * @param list<string> $existingReferences Elements whose chosen options must be preserved.
      */
-    private function enableSearchForTextAndDateFields(int $formId, int $storageId): void
+    private function enableSearchForTextAndDateFields(int $formId, int $storageId, array $existingReferences): void
     {
         $fieldsQuery = $this->db->getQuery(true)
             ->select($this->db->quoteName(['id', 'sql_type']))
@@ -311,6 +314,10 @@ final class DirectStorageFormProvisioningService
         $searchableIds = [];
 
         foreach ($fields as $field) {
+            if (in_array((string) $field['id'], $existingReferences, true)) {
+                continue;
+            }
+
             if (in_array(StorageColumnTypeHelper::normalize((string) ($field['sql_type'] ?? '')), $searchableTypes, true)) {
                 $searchableIds[] = (int) $field['id'];
             }

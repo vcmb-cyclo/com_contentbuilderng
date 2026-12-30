@@ -96,6 +96,7 @@ final class McpConfigWriter
      */
     public function addFields(int $storageId, array $fields): array
     {
+        $this->checkFieldNames($fields);
         $storage = $this->catalog->storageRow($storageId);
 
         if ($storage === null) {
@@ -104,8 +105,6 @@ final class McpConfigWriter
         if (CastHelper::toInt($storage['bytable']) > 0) {
             throw new ToolException('The fields of a storage on an external table come from the columns of that table: they cannot be added here.');
         }
-        $this->checkFieldNames($fields);
-
         foreach ($fields as $field) {
             $this->fields->addField($storageId, [
                 'name' => CastHelper::toString($field['name']),
@@ -135,13 +134,53 @@ final class McpConfigWriter
         }
 
         $existing = $this->catalog->storageViewIds($storageId);
-        $viewId = $this->provisioning->resolveOrCreateFormId($storageId, 'thoth', true);
+        $db = $this->db;
+        $versioning = new FormVersioning($db, $this->forms);
+        $existingId = $existing[0] ?? 0;
+        $db->transactionStart();
 
-        if ($viewId < 1) {
-            throw new ToolException('The view could not be created.');
+        try {
+            if ($existingId > 0) {
+                $versioning->keepOrigin($existingId);
+            }
+
+            $before = $existingId > 0 ? $this->viewSnapshot($existingId) : null;
+            $viewId = $this->provisioning->resolveOrCreateFormId($storageId, 'thoth', true);
+
+            if ($viewId < 1) {
+                throw new ToolException('The view could not be created.');
+            }
+
+            if ($existingId === 0 && FormVersioning::isEnabled()) {
+                $versioning->keepOrigin($viewId, self::VERSION_NOTE);
+            } elseif ($before === null || $before !== $this->viewSnapshot($viewId)) {
+                $versioning->record($viewId, self::VERSION_NOTE);
+            }
+
+            $db->transactionCommit();
+        } catch (\Throwable $e) {
+            $db->transactionRollback();
+
+            throw $e;
         }
 
         return ['id' => $viewId, 'created' => !in_array($viewId, $existing, true)];
+    }
+
+    /** @return array{view: array<string, mixed>|null, elements: list<array<string, mixed>>} */
+    private function viewSnapshot(int $viewId): array
+    {
+        $db = $this->db;
+        $view = $db->setQuery(
+            $db->getQuery(true)->select('*')->from($db->quoteName('#__contentbuilderng_forms'))
+                ->where($db->quoteName('id') . ' = ' . $viewId)
+        )->loadAssoc();
+        $elements = $db->setQuery(
+            $db->getQuery(true)->select('*')->from($db->quoteName('#__contentbuilderng_elements'))
+                ->where($db->quoteName('form_id') . ' = ' . $viewId)->order($db->quoteName('id'))
+        )->loadAssocList();
+
+        return ['view' => is_array($view) ? $view : null, 'elements' => array_values($elements ?: [])];
     }
 
     /**
@@ -226,7 +265,12 @@ final class McpConfigWriter
         $names = [];
 
         foreach ($fields as $field) {
-            $name = strtolower(trim(CastHelper::toString($field['name'])));
+            $name = CastHelper::toString($field['name']);
+            // Accept identifiers that StorageFieldService will store unchanged.
+            if (preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]{0,63}\z/D', $name) !== 1) {
+                throw new ToolException('Field names must start with a letter or underscore and contain only letters, digits and underscores (64 characters maximum).');
+            }
+            $name = strtolower($name);
             if (in_array($name, StorageModel::SYSTEM_FIELD_NAMES, true)) {
                 throw new ToolException(sprintf('"%s" is a system field of every storage: choose another name.', $name));
             }

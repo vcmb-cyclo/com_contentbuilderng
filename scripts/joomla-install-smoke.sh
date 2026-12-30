@@ -290,4 +290,7 @@ docker exec --user www-data "${web_container}" php /tmp/cbng-category-transfer.p
 docker cp scripts/joomla-wizard-fields.php "${web_container}:/tmp/cbng-wizard-fields.php" >/dev/null
 docker exec --user www-data "${web_container}" php /tmp/cbng-wizard-fields.php
 
+docker cp scripts/joomla-mcp-writes.php "${web_container}:/tmp/cbng-mcp-writes.php" >/dev/null
+docker exec --user www-data "${web_container}" php /tmp/cbng-mcp-writes.php
+
 echo "Joomla installation, update, migration, database maintenance, API and export security smoke tests passed."

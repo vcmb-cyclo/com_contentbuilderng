@@ -79,7 +79,7 @@ final class FormSourceFactory
      *
      * @return  \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng|null
      */
-    public static function getForm(string $type, $referenceId)
+    public static function getForm(string $type, $referenceId, bool $refresh = false)
     {
         /** @var array<string, array<int, \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng|null>> $cache */
         static $cache = [];
@@ -91,7 +91,7 @@ final class FormSourceFactory
             return null;
         }
 
-        if (isset($cache[$type][$referenceId])) {
+        if (!$refresh && isset($cache[$type][$referenceId])) {
             return $cache[$type][$referenceId];
         }
 
