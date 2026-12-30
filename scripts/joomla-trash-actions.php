@@ -11,7 +11,7 @@ $_SERVER['REQUEST_URI'] = '/administrator/index.php';
 require JPATH_BASE . '/includes/defines.php';
 require JPATH_BASE . '/includes/framework.php';
 
-use CB\Component\Contentbuilderng\Administrator\Controller\AboutController;
+use CB\Component\Contentbuilderng\Administrator\Controller\DashboardController;
 use CB\Component\Contentbuilderng\Administrator\Service\TrashInventoryService;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Factory;
@@ -33,7 +33,7 @@ $db = $container->get(DatabaseInterface::class);
 $adminId = (int) $db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id = 8')->loadResult();
 $app->loadIdentity($container->get(UserFactoryInterface::class)->loadUserById($adminId));
 $component = $app->bootComponent('com_contentbuilderng');
-$controller = new AboutController(['base_path' => JPATH_ADMINISTRATOR . '/components/com_contentbuilderng'], $component->getMVCFactory(), $app, $app->getInput());
+$controller = new DashboardController(['base_path' => JPATH_ADMINISTRATOR . '/components/com_contentbuilderng'], $component->getMVCFactory(), $app, $app->getInput());
 $trash = new TrashInventoryService($db);
 $ids = [];
 $check = static function (bool $ok, string $message): void {
