@@ -132,25 +132,10 @@ final class StoragewizardController extends BaseController
     }
 
     /**
-     * Task: storagewizard.begin — starts the guided setup from its welcome page.
-     */
-    public function begin(): void
-    {
-        $this->checkToken();
-        $this->requireManagePermission();
-
-        $wizardService = $this->getWizardService();
-        $state = $wizardService->getState();
-        $state['started'] = true;
-        $wizardService->saveState($state);
-
-        $this->redirectToWizard();
-    }
-
-    /**
      * Task: storagewizard.saveStorage — unique validation de l'étape
-     * "Stockage" : créer une nouvelle table, utiliser une table existante ou
-     * reprendre un storage déjà créé, puis passer aux champs.
+     * "Données" : créer une nouvelle table, utiliser une table existante ou
+     * reprendre un storage déjà créé. Un storage qui a déjà des champs passe
+     * directement à la vue, sinon l'assistant s'arrête à l'étape "Champs".
      */
     public function saveStorage(): void
     {
@@ -172,7 +157,6 @@ final class StoragewizardController extends BaseController
         }
 
         $wizardService = $this->getWizardService();
-        $fieldsMode = StorageWizardService::FIELDS_MANUAL;
         $bytable = '';
 
         if ($source === StorageWizardService::SOURCE_EXISTING_TABLE) {
@@ -189,23 +173,19 @@ final class StoragewizardController extends BaseController
         } else {
             $title = trim((string) $this->input->post->getString('title', ''));
             $name = trim((string) $this->input->post->getString('name', ''));
-
-            if (trim($this->input->post->getCmd('fields_mode', '')) === StorageWizardService::FIELDS_FILE) {
-                $fieldsMode = StorageWizardService::FIELDS_FILE;
-            }
         }
 
-        $input = $this->prepareStorageInput($wizardService, $source, $name, $title, $bytable, $fieldsMode);
+        $input = $this->prepareStorageInput($wizardService, $source, $name, $title, $bytable);
 
         if ($input === null) {
             return;
         }
 
-        $this->createStorage($input['name'], $input['title'], $input['bytable'], $source, $fieldsMode);
+        $this->createStorage($input['name'], $input['title'], $input['bytable'], $source);
     }
 
     /**
-     * Reprend un storage déjà créé et saute directement à l'étape "fields".
+     * Reprend un storage déjà créé.
      */
     private function resumeStorage(int $storageId): void
     {
@@ -229,15 +209,7 @@ final class StoragewizardController extends BaseController
             return;
         }
 
-        $wizardService = $this->getWizardService();
-        $state = $wizardService->getState();
-        $state['storage_id'] = $storageId;
-        $state['form_id'] = 0;
-        unset($state['pending_storage_input']);
-        $state = $wizardService->advanceTo($state, StorageWizardService::STEP_FIELDS);
-        $wizardService->saveState($state);
-
-        $this->redirectToWizard();
+        $this->continueWithStorage($storageId);
     }
 
     /**
@@ -250,8 +222,7 @@ final class StoragewizardController extends BaseController
         string $source,
         string $name,
         string $title,
-        string $bytable,
-        string $fieldsMode
+        string $bytable
     ): ?array {
         $db = $this->getComponent()->getContainer()->get(DatabaseInterface::class);
 
@@ -259,7 +230,7 @@ final class StoragewizardController extends BaseController
             $bytable !== ''
             && !$this->getComponent()->getContainer()->get(ExternalTableService::class)->isSelectable($bytable)
         ) {
-            $this->rememberStorageInput($wizardService, $source, $name, $title, '', $fieldsMode);
+            $this->rememberStorageInput($wizardService, $source, $name, $title, '');
             $this->redirectToWizard(Text::_('COM_CONTENTBUILDERNG_WIZARD_TABLE_REQUIRED'), 'error');
 
             return null;
@@ -274,7 +245,7 @@ final class StoragewizardController extends BaseController
         }
 
         if ($name === '') {
-            $this->rememberStorageInput($wizardService, $source, $name, $title, $bytable, $fieldsMode);
+            $this->rememberStorageInput($wizardService, $source, $name, $title, $bytable);
             $this->redirectToWizard(Text::_('COM_CONTENTBUILDERNG_WIZARD_STORAGE_FIELDS_REQUIRED'), 'error');
 
             return null;
@@ -290,7 +261,7 @@ final class StoragewizardController extends BaseController
             $maxNameLength = 64 - strlen($db->getPrefix());
 
             if (strlen(StorageModel::normalizeStorageName($name)) > $maxNameLength) {
-                $this->rememberStorageInput($wizardService, $source, $name, $title, $bytable, $fieldsMode);
+                $this->rememberStorageInput($wizardService, $source, $name, $title, $bytable);
                 $this->redirectToWizard(
                     Text::sprintf('COM_CONTENTBUILDERNG_STORAGE_NAME_TOO_LONG', $maxNameLength),
                     'error'
@@ -307,8 +278,7 @@ final class StoragewizardController extends BaseController
         string $name,
         string $title,
         string $bytable,
-        string $source,
-        string $fieldsMode
+        string $source
     ): void {
         $wizardService = $this->getWizardService();
         $db = $this->getComponent()->getContainer()->get(DatabaseInterface::class);
@@ -324,7 +294,7 @@ final class StoragewizardController extends BaseController
 
         if ($duplicateStorageTitle !== null) {
             $duplicateStorageTitle = trim((string) $duplicateStorageTitle);
-            $this->rememberStorageInput($wizardService, $source, $name, $title, $bytable, $fieldsMode);
+            $this->rememberStorageInput($wizardService, $source, $name, $title, $bytable);
             $this->redirectToWizard(
                 Text::sprintf(
                     'COM_CONTENTBUILDERNG_WIZARD_STORAGE_NAME_DUPLICATE',
@@ -360,7 +330,7 @@ final class StoragewizardController extends BaseController
                 $error = Text::sprintf('COM_CONTENTBUILDERNG_WIZARD_STORAGE_NAME_DUPLICATE', $name, $name);
             }
 
-            $this->rememberStorageInput($wizardService, $source, $name, $title, $bytable, $fieldsMode);
+            $this->rememberStorageInput($wizardService, $source, $name, $title, $bytable);
             $this->redirectToWizard($error, 'error');
 
             return;
@@ -376,6 +346,17 @@ final class StoragewizardController extends BaseController
 
         $model->ensureDataTable($storageId, true, null);
 
+        $this->continueWithStorage($storageId, Text::_('COM_CONTENTBUILDERNG_WIZARD_STORAGE_CREATED'));
+    }
+
+    /**
+     * Rattache le storage à l'assistant : s'il a déjà des champs (table
+     * existante, reprise), la vue est créée tout de suite ; sinon l'assistant
+     * s'arrête à l'étape "Champs".
+     */
+    private function continueWithStorage(int $storageId, string $message = ''): void
+    {
+        $wizardService = $this->getWizardService();
         $state = $wizardService->getState();
         $state['storage_id'] = $storageId;
         $state['form_id'] = 0;
@@ -383,20 +364,50 @@ final class StoragewizardController extends BaseController
         $state = $wizardService->advanceTo($state, StorageWizardService::STEP_FIELDS);
         $wizardService->saveState($state);
 
-        if ($source === StorageWizardService::SOURCE_NEW && $fieldsMode === StorageWizardService::FIELDS_FILE) {
-            $this->setRedirect(
-                Route::_(
-                    'index.php?option=com_contentbuilderng&view=storage&layout=edit&id=' . $storageId
-                    . '&wizard=1&tabStartOffset=tab1&csv_import=1',
-                    false
-                ),
-                Text::_('COM_CONTENTBUILDERNG_WIZARD_STORAGE_CREATED')
-            );
+        $db = $this->getComponent()->getContainer()->get(DatabaseInterface::class);
+
+        if ($wizardService->countUserFields($db, $storageId) > 0) {
+            $this->provisionView($state);
 
             return;
         }
 
-        $this->redirectToWizard(Text::_('COM_CONTENTBUILDERNG_WIZARD_STORAGE_CREATED'));
+        $this->redirectToWizard($message);
+    }
+
+    /**
+     * Provisionne (ou réutilise) la vue du storage via le même service que le
+     * mode "storage direct" côté site, puis affiche le récapitulatif.
+     *
+     * @param array<mixed> $state
+     */
+    private function provisionView(array $state): void
+    {
+        $wizardService = $this->getWizardService();
+        $storageId = CastHelper::toInt($state['storage_id'] ?? 0);
+
+        try {
+            $formId = $this->getComponent()->getContainer()
+                ->get(DirectStorageFormProvisioningService::class)
+                ->resolveOrCreateFormId($storageId, 'thoth', true);
+        } catch (\Throwable $e) {
+            Logger::exception($e);
+            $this->redirectToWizard($this->safeErrorMessage($e), 'error');
+
+            return;
+        }
+
+        if (!$formId) {
+            $this->redirectToWizard(Text::_('COM_CONTENTBUILDERNG_ERROR'), 'error');
+
+            return;
+        }
+
+        $state['form_id'] = $formId;
+        $state = $wizardService->advanceTo($state, StorageWizardService::STEP_DONE);
+        $wizardService->saveState($state);
+
+        $this->redirectToWizard(Text::_('COM_CONTENTBUILDERNG_WIZARD_VIEW_CREATED'));
     }
 
     /**
@@ -408,8 +419,7 @@ final class StoragewizardController extends BaseController
         string $source,
         string $name,
         string $title,
-        string $bytable = '',
-        string $fieldsMode = StorageWizardService::FIELDS_MANUAL
+        string $bytable = ''
     ): void {
         $state = $wizardService->getState();
         $state['pending_storage_input'] = [
@@ -417,14 +427,13 @@ final class StoragewizardController extends BaseController
             'name' => $name,
             'title' => $title,
             'bytable' => $bytable,
-            'fields_mode' => $fieldsMode,
         ];
         $wizardService->saveState($state);
     }
 
     /**
-     * Task: storagewizard.confirmFields — étape 2, l'admin a géré les champs
-     * sur l'écran Storage (CSV ou manuel) puis revient confirmer.
+     * Task: storagewizard.confirmFields — étape 2, l'admin a ajouté les
+     * champs sur l'écran Storage (fichier ou manuel) : la vue est créée.
      */
     public function confirmFields(): void
     {
@@ -450,80 +459,7 @@ final class StoragewizardController extends BaseController
             return;
         }
 
-        $state = $wizardService->advanceTo($state, StorageWizardService::STEP_FORM);
-        $wizardService->saveState($state);
-
-        $this->redirectToWizard();
-    }
-
-    /**
-     * Task: storagewizard.createForm — étape 3, provisionne (ou réutilise)
-     * le #__contentbuilderng_forms du storage via le même service que le
-     * mode "storage direct" côté site.
-     */
-    public function createForm(): void
-    {
-        $this->checkToken();
-        $this->requireManagePermission();
-
-        $wizardService = $this->getWizardService();
-        $state = $wizardService->getState();
-        $storageId = CastHelper::toInt($state['storage_id'] ?? 0);
-
-        if (!$storageId) {
-            $this->redirectToWizard(Text::_('COM_CONTENTBUILDERNG_WIZARD_NO_STORAGE'), 'error');
-
-            return;
-        }
-
-        try {
-            $formId = $this->getComponent()->getContainer()
-                ->get(DirectStorageFormProvisioningService::class)
-                ->resolveOrCreateFormId($storageId, 'thoth', true);
-        } catch (\Throwable $e) {
-            Logger::exception($e);
-            $this->redirectToWizard($this->safeErrorMessage($e), 'error');
-
-            return;
-        }
-
-        if (!$formId) {
-            $this->redirectToWizard(Text::_('COM_CONTENTBUILDERNG_ERROR'), 'error');
-
-            return;
-        }
-
-        // On reste sur l'étape "form" (pas d'avance automatique) : l'utilisateur
-        // peut maintenant ouvrir l'écran Formulaire pour le personnaliser avant
-        // de passer à l'étape menu, comme pour l'étape "fields"/Storage.
-        $state['form_id'] = $formId;
-        $wizardService->saveState($state);
-
-        $this->redirectToWizard(Text::_('COM_CONTENTBUILDERNG_WIZARD_FORM_CREATED'));
-    }
-
-    /**
-     * Task: storagewizard.confirmForm — étape 3 → 4, valide qu'un formulaire
-     * a bien été créé et passe à l'étape finale.
-     */
-    public function confirmForm(): void
-    {
-        $this->checkToken();
-        $this->requireManagePermission();
-
-        $wizardService = $this->getWizardService();
-        $state = $wizardService->getState();
-
-        if (CastHelper::toInt($state['form_id'] ?? 0) < 1) {
-            $this->redirectToWizard(Text::_('COM_CONTENTBUILDERNG_WIZARD_NO_FORM'), 'error');
-
-            return;
-        }
-
-        $state = $wizardService->advanceTo($state, StorageWizardService::STEP_DONE);
-        $wizardService->saveState($state);
-
-        $this->redirectToWizard();
+        $this->provisionView($state);
     }
 
     /**
