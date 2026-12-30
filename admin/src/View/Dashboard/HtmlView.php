@@ -268,6 +268,11 @@ class HtmlView extends BaseHtmlView
                 $this->trashedArticles = $trash->getTrashedArticles();
             } elseif ($layout === 'default') {
                 $this->trashedTotal = $trash->countTrashedArticles();
+                $wa->useScript('com_contentbuilderng.tools-audit');
+
+                foreach (['ISSUES', 'ISSUES_1', 'CLEAN', 'UNAVAILABLE'] as $key) {
+                    Text::script('COM_CONTENTBUILDERNG_TOOLS_AUDIT_' . $key);
+                }
             }
         } elseif ($layout === 'trash') {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);

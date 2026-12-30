@@ -698,6 +698,17 @@
     font-size: 1.25rem;
     grid-area: 1 / 1;
 }
+.cb-tile__icon--logo {
+    display: block;
+    height: 1.5rem;
+    overflow: hidden; /* only the mark, on the left of the wide logo: the file itself is not altered */
+    width: 1.5rem;
+}
+.cb-tile__icon--logo .cb-mcp-logo {
+    height: 1.5rem;
+    max-width: none;
+    vertical-align: top;
+}
 .cb-tile__title {
     font-weight: 600;
     grid-area: 1 / 2;

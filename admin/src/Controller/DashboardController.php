@@ -232,6 +232,36 @@ final class DashboardController extends BaseController
         }
     }
 
+    /**
+     * Number of issues found by the audit, read in the background by the badge of the Audit tile.
+     * Read-only: nothing is stored or logged, the report itself is built by the Audit tile.
+     */
+    public function auditSummary(): void
+    {
+        if (!$this->checkToken('post', false)) {
+            $this->sendJson(403, Text::_('JINVALID_TOKEN'));
+
+            return;
+        }
+
+        if (!$this->getApp()->getIdentity()?->authorise('core.admin', 'com_contentbuilderng')) {
+            $this->sendJson(403, Text::_('JERROR_ALERTNOAUTHOR'));
+
+            return;
+        }
+
+        try {
+            $summary = (array) (DatabaseAuditHelper::run()['summary'] ?? []);
+        } catch (\Throwable $e) {
+            Logger::exception($e);
+            $this->sendJson(500, $this->safeErrorMessage($e));
+
+            return;
+        }
+
+        $this->sendJson(200, '', ['issues' => (int) ($summary['issues_total'] ?? 0)]);
+    }
+
     /** @param array<string, int>|null $data */
     private function sendJson(int $status, string $message, ?array $data = null): void
     {
