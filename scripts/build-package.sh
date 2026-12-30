@@ -31,6 +31,7 @@ cp -R "${root_dir}/media" "${package_dir}/media"
 cp -R "${root_dir}/plugins" "${package_dir}/plugins"
 cp "${root_dir}/contentbuilderng.xml" "${package_dir}/"
 cp "${root_dir}/script.php" "${package_dir}/"
+cp "${root_dir}/com_contentbuilderng_changelog.xml" "${package_dir}/"
 
 rm -rf \
     "${package_dir}/admin/tests" \
