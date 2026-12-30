@@ -477,7 +477,7 @@ chacun (une ligne) :
 | `admin-ui.js` | Utilitaires UI transverses de l'admin (onglets, `ContentBuilderNgAdmin` namespace). |
 | `contentbuilderng.js` | Utilitaires génériques partagés (ex. `is_numeric`, animation de fondu `fade`). |
 | `form-audit.js` | Gestion AJAX de l'audit/réparation de formulaire (onglet Audit de l'édition de formulaire). |
-| `form-edit-init.js` | Initialisation de la vue d'édition de formulaire (le plus volumineux, 3486 lignes), pilotée par `window.cbFormEditConfig`. |
+| `form-edit-init.js` | Point d'entrée de la vue d'édition de formulaire : charge en modules ES les 20 fichiers `form-edit-*.js` (configuration et état partagé, bascules Ajax, envoi, éditeurs, couleurs, états de liste, actions contextuelles, suivi des modifications, colonnes, permissions), pilotés par `window.cbFormEditConfig`. |
 | `list-init.js` | Initialisation de la vue liste front-end, pilotée par `window.cbListConfig`. |
 | `list-limit-field.js` | Comportement du champ "limite de résultats" (choix de pagination). |
 | `menu-list-options.js` | Options de menu Joomla pour les vues de type liste ContentBuilder NG. |

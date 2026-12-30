@@ -29,7 +29,7 @@ final class ListStatesResetTest extends TestCase
     public function testActionsToolbarIsContextualAndClosedWhenContextChanges(): void
     {
         $root = \dirname(__DIR__, 4);
-        $script = (string) \file_get_contents($root . '/media/js/form-edit-init.js');
+        $script = (string) implode("\n", array_map('file_get_contents', glob($root . '/media/js/form-edit-*.js')));
 
         self::assertStringContainsString('function cbRefreshContextualActions(closeMenu)', $script);
         self::assertStringContainsString('cbCloseActionsToolbarMenu();', $script);
@@ -46,7 +46,7 @@ final class ListStatesResetTest extends TestCase
     public function testResetScriptPreservesRecordAssignments(): void
     {
         $root = \dirname(__DIR__, 4);
-        $script = (string) \file_get_contents($root . '/media/js/form-edit-init.js');
+        $script = (string) implode("\n", array_map('file_get_contents', glob($root . '/media/js/form-edit-*.js')));
 
         self::assertStringContainsString("['60E309', 'FF9800', 'FCFC00', 'FC0000']", $script);
         self::assertStringContainsString("action === 'inactive'", $script);

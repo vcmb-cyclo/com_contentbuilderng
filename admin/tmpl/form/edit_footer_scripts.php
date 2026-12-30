@@ -55,7 +55,7 @@
             const link = document.createElement('a');
             link.className = 'cb-item-type-badge is-modified';
             link.href = 'index.php?option=com_contentbuilderng&view=elementoptions&tmpl=component&element_id='
-                + encodeURIComponent(elementId) + '&id=' + encodeURIComponent(cbFormId);
+                + encodeURIComponent(elementId) + '&id=' + encodeURIComponent(window.cbFormEditConfig.formId);
             link.setAttribute('data-bs-toggle', 'modal');
             link.setAttribute('data-bs-target', '#text-type-modal');
             link.setAttribute('title', 'Element settings changed from default');

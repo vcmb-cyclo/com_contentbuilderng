@@ -13,7 +13,7 @@ final class ElementLabelSortLayoutTest extends TestCase
         $root = \dirname(__DIR__, 4);
         $layout = (string) \file_get_contents($root . '/admin/layouts/form/elements_table.php');
         $style = (string) \file_get_contents($root . '/media/css/form-edit.css');
-        $script = (string) \file_get_contents($root . '/media/js/form-edit-init.js');
+        $script = (string) implode("\n", array_map('file_get_contents', glob($root . '/media/js/form-edit-*.js')));
 
         self::assertStringContainsString('class="cb-item-label-cell"', $layout);
         self::assertStringNotContainsString('cb-item-order-type-details', $layout);

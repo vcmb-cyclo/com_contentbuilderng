@@ -10,32 +10,28 @@ final class FormSaveButtonTest extends TestCase
 {
     public function testSaveButtonsFollowDirtyStateAndSubmitTheExplicitForm(): void
     {
-        $script = file_get_contents(
-            \dirname(__DIR__, 4) . '/media/js/form-edit-init.js'
-        );
+        $script = implode("\n", array_map('file_get_contents', glob(\dirname(__DIR__, 4) . '/media/js/form-edit-*.js')));
 
         self::assertIsString($script);
         $script = str_replace("\r\n", "\n", $script);
         self::assertStringContainsString(
             "function cbSetDirtyState(isDirty) {\n"
-                . "        cbDirtyState = !!isDirty;\n"
-                . "        cbSetSaveButtonsEnabled(cbDirtyState);",
+                . "    cbState.dirtyState = !!isDirty;\n"
+                . "    cbSetSaveButtonsEnabled(cbState.dirtyState);",
             $script
         );
         self::assertStringContainsString(
             "if (!error) {\n"
-                . "                    cbSetDirtyState(false);\n"
-                . "                    cbAnimateSaveButton();\n"
-                . "                    Joomla.submitform(task, form);",
+                . "                cbSetDirtyState(false);\n"
+                . "                cbAnimateSaveButton();\n"
+                . "                Joomla.submitform(task, form);",
             $script
         );
     }
 
     public function testCompositeHiddenFieldsCanOptIntoDirtyTracking(): void
     {
-        $dirtyTrackingScript = file_get_contents(
-            \dirname(__DIR__, 4) . '/media/js/form-edit-init.js'
-        );
+        $dirtyTrackingScript = implode("\n", array_map('file_get_contents', glob(\dirname(__DIR__, 4) . '/media/js/form-edit-*.js')));
         $listLimitField = file_get_contents(
             \dirname(__DIR__, 3) . '/src/Field/ListlimitField.php'
         );
