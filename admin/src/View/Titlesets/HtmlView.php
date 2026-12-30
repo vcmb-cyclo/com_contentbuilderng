@@ -38,7 +38,10 @@ final class HtmlView extends BaseHtmlView
         }
         $this->items = $model->getItems();
 
-        ToolbarHelper::title(Text::_('COM_CONTENTBUILDERNG_TITLESETS_TITLE'), 'list');
+        ToolbarHelper::title(
+            Text::_('COM_CONTENTBUILDERNG') . ' › ' . Text::_('COM_CONTENTBUILDERNG_ABOUT') . ' › ' . Text::_('COM_CONTENTBUILDERNG_TITLESETS_TITLE'),
+            'logo_left'
+        );
         /** @var HtmlDocument $document */
         $document = $this->getDocument();
         /** @var Toolbar $toolbar */

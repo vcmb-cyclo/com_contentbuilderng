@@ -26,6 +26,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Language\Language;
 use Joomla\Database\DatabaseInterface;
 use CB\Component\Contentbuilderng\Administrator\Service\OpenApiSpecService;
+use CB\Component\Contentbuilderng\Administrator\Service\TrashInventoryService;
 use CB\Component\Contentbuilderng\Administrator\Extension\ContentbuilderngComponent;
 
 class HtmlView extends BaseHtmlView
@@ -50,6 +51,9 @@ class HtmlView extends BaseHtmlView
     protected array $logReport = [];
     /** @var array<mixed> */
     protected array $packedPayloadReport = [];
+    /** @var list<array{form_id: int, form_name: string, items: list<array{id: int, title: string, record_id: string}>}> */
+    protected array $trashedArticles = [];
+    protected int $trashedTotal = 0;
 
     private function getApp(): AdministratorApplication
     {
@@ -137,67 +141,40 @@ class HtmlView extends BaseHtmlView
 
         $layout = $this->getLayout();
 
+        // Breadcrumb: the sub-screens reached from the tiles name themselves after "About".
+        $subScreenTitles = [
+            'libraries' => 'COM_CONTENTBUILDERNG_ABOUT_LIBRARIES_TITLE',
+            'log' => 'COM_CONTENTBUILDERNG_ABOUT_SHOW_LOG',
+            'trash' => 'COM_CONTENTBUILDERNG_ABOUT_TRASH_TITLE',
+            'extensions' => 'COM_CONTENTBUILDERNG_ABOUT_EXTENSIONS',
+            'statistics' => 'COM_CONTENTBUILDERNG_ABOUT_STATISTICS',
+        ];
+        $breadcrumb = Text::_('COM_CONTENTBUILDERNG') . ' › ' . Text::_('COM_CONTENTBUILDERNG_ABOUT');
+
+        if (isset($subScreenTitles[$layout])) {
+            $breadcrumb .= ' › ' . Text::_($subScreenTitles[$layout]);
+        } else {
+            $breadcrumb .= ' <span class="fa-solid fa-circle-info ms-2" aria-hidden="true"></span>';
+        }
+
         ToolbarHelper::title(
             $layout === 'packedpayload'
                 ? Text::_('COM_CONTENTBUILDERNG_DB_REPAIR_WORKFLOW_PACKED_DATA_RAW_TITLE')
-                : Text::_('COM_CONTENTBUILDERNG') . ' › ' . Text::_('COM_CONTENTBUILDERNG_ABOUT')
-                    . ' <span class="fa-solid fa-circle-info ms-2" aria-hidden="true"></span>',
+                : $breadcrumb,
             'logo_left'
         );
 
+        $wa->getRegistry()->addExtensionRegistryFile('com_contentbuilderng');
+        $wa->useStyle('com_contentbuilderng.admin-about');
+        $wa->useScript('com_contentbuilderng.admin-about.js');
+
         /** @var Toolbar $toolbar */
         $toolbar = $document->getToolbar('toolbar');
-        if (!in_array($layout, ['extensions', 'statistics'], true)) {
-            $maintenanceDropdown = $toolbar->dropdownButton('about-maintenance-group');
-            $maintenanceDropdown->text(Text::_('COM_CONTENTBUILDERNG_TOOLBAR_ACTIONS'));
-            $maintenanceDropdown->toggleSplit(false);
-            $maintenanceDropdown->icon('fa-solid fa-wrench');
-            $maintenanceDropdown->buttonClass('btn btn-action');
-            $maintenanceDropdown->listCheck(false);
 
-            $maintenanceChildToolbar = $maintenanceDropdown->getChildToolbar();
-            $maintenanceChildToolbar->standardButton('about_audit')
-                ->task('about.runAudit')
-                ->text('COM_CONTENTBUILDERNG_ABOUT_RUN_AUDIT')
-                ->icon('fa-solid fa-stethoscope')
-                ->listCheck(false);
-
-            $maintenanceChildToolbar->standardButton('about_export_configuration')
-                ->task('configtransfer.export')
-                ->text('COM_CONTENTBUILDERNG_ABOUT_EXPORT_CONFIGURATION')
-                ->icon('fa-solid fa-download')
-                ->listCheck(false);
-
-            $maintenanceChildToolbar->standardButton('about_import_configuration')
-                ->task('configtransfer.import')
-                ->text('COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION')
-                ->icon('fa-solid fa-upload')
-                ->listCheck(false);
-
-            $maintenanceChildToolbar->linkButton('about_titlesets')
-                ->url(Route::_('index.php?option=com_contentbuilderng&view=titlesets', false))
-                ->text('COM_CONTENTBUILDERNG_TITLESETS_TITLE')
-                ->icon('fa-solid fa-list');
-
-            $toolbar->standardButton('about_show_log')
-                ->task('about.showLog')
-                ->text('COM_CONTENTBUILDERNG_ABOUT_SHOW_LOG')
-                ->icon('fa-solid fa-file-lines')
-                ->listCheck(false);
-
-            $toolbar->linkButton('about_extensions')
-                ->url(Route::_('index.php?option=com_contentbuilderng&view=about&layout=extensions', false))
-                ->text('COM_CONTENTBUILDERNG_ABOUT_EXTENSIONS')
-                ->icon('fa-solid fa-plug');
-
-            $toolbar->linkButton('about_statistics')
-                ->url(Route::_('index.php?option=com_contentbuilderng&view=about&layout=statistics', false))
-                ->text('COM_CONTENTBUILDERNG_ABOUT_STATISTICS')
-                ->icon('fa-solid fa-chart-column');
-        }
-
-        if ($layout === 'statistics') {
-            $toolbar->linkButton('about_statistics_back')
+        // The maintenance actions are the tiles of the page, like the dashboard of BreezingForms NG:
+        // the toolbar only brings back to the page from its sub-screens.
+        if (in_array($layout, ['libraries', 'log', 'trash', 'extensions', 'statistics'], true)) {
+            $toolbar->linkButton('about_back')
                 ->url(Route::_('index.php?option=com_contentbuilderng&view=about', false))
                 ->text('JTOOLBAR_BACK')
                 ->icon('fa-solid fa-arrow-left');
@@ -230,19 +207,35 @@ class HtmlView extends BaseHtmlView
         $this->javascriptLibraries = $this->getInstalledJavascriptLibraries();
         $this->pluginNameFilter = trim((string) $app->getInput()->getString('filter_plugin_name', ''));
         $this->plugins = $this->filterPluginsByName($this->getInstalledPlugins(), $this->pluginNameFilter);
-        $auditReport = $app->getUserState('com_contentbuilderng.about.audit', []);
-        $this->auditReport = is_array($auditReport) ? $auditReport : [];
-        $app->setUserState('com_contentbuilderng.about.audit', []);
-        $logReport = $app->getUserState('com_contentbuilderng.about.log', []);
-        $this->logReport = is_array($logReport) ? $logReport : [];
-        $app->setUserState('com_contentbuilderng.about.log', []);
-        if ($layout === 'statistics') {
-            // Read-only: the table inventory of the audit, without its repair actions.
-            $this->auditReport = DatabaseAuditHelper::collectTableStatistics();
+
+        if ($layout === 'log') {
+            $logReport = $app->getUserState('com_contentbuilderng.about.log', []);
+            $this->logReport = is_array($logReport) ? $logReport : [];
+        } else {
+            $auditReport = $app->getUserState('com_contentbuilderng.about.audit', []);
+            $this->auditReport = is_array($auditReport) ? $auditReport : [];
+            $app->setUserState('com_contentbuilderng.about.audit', []);
         }
+
+        // The trash lists the titles of generated articles: it belongs to administrators, like the other tools.
+        if ($app->getIdentity()?->authorise('core.admin', 'com_contentbuilderng')) {
+            $trash = new TrashInventoryService($this->getDatabase());
+
+            if ($layout === 'trash') {
+                $this->trashedArticles = $trash->getTrashedArticles();
+            } elseif ($layout === 'default') {
+                $this->trashedTotal = $trash->countTrashedArticles();
+            }
+        } elseif ($layout === 'trash') {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
         $this->packedPayloadReport = $this->getLayout() === 'packedpayload'
             ? $this->getPackedPayloadReport($app)
             : [];
+        if ($layout === 'statistics') {
+            $this->auditReport = DatabaseAuditHelper::collectTableStatistics();
+        }
         // 3️⃣ Affichage du layout
         parent::display($tpl);
     }
@@ -547,7 +540,7 @@ class HtmlView extends BaseHtmlView
         ];
     }
 
-    /** @return list<array<string, bool|string>> */
+    /** @return list<array<string, mixed>> */
     private function getInstalledPhpLibraries(): array
     {
         $componentRoot = JPATH_ADMINISTRATOR . '/components/com_contentbuilderng';
@@ -558,13 +551,93 @@ class HtmlView extends BaseHtmlView
         }
 
         $this->mergeDirectRequirements($libraries, $componentRoot);
+        $libraries = $this->describeLibraries($libraries, $componentRoot);
 
         usort(
             $libraries,
-            static fn(array $a, array $b): int => strcmp((string) $a['name'], (string) $b['name'])
+            static fn(array $a, array $b): int => strcmp(CastHelper::toString($a['name']), CastHelper::toString($b['name']))
         );
 
         return $libraries;
+    }
+
+    /**
+     * Adds what the Libraries screen shows: release date, licence, description, project page and use.
+     * The details come from the Composer metadata shipped with the component, when it is there.
+     *
+     * @param list<array<string, bool|string>> $libraries
+     * @return list<array<string, mixed>>
+     */
+    private function describeLibraries(array $libraries, string $componentRoot): array
+    {
+        $details = [];
+        $installedJson = $componentRoot . '/vendor/composer/installed.json';
+        $jsonData = is_file($installedJson) ? file_get_contents($installedJson) : false;
+        $installed = is_string($jsonData) && $jsonData !== '' ? json_decode($jsonData, true) : null;
+        $packages = is_array($installed) ? ($installed['packages'] ?? $installed) : [];
+
+        foreach (is_array($packages) ? $packages : [] as $package) {
+            if (is_array($package) && is_string($package['name'] ?? null)) {
+                $details[$package['name']] = $package;
+            }
+        }
+
+        $composerJson = $componentRoot . '/composer.json';
+        $composerData = is_file($composerJson) ? json_decode((string) file_get_contents($composerJson), true) : null;
+        $direct = is_array($composerData) && is_array($composerData['require'] ?? null)
+            ? array_keys($composerData['require'])
+            : [];
+        $requires = [];
+
+        foreach ($libraries as $library) {
+            $name = CastHelper::toString($library['name'] ?? '');
+            $requires[$name] = array_keys((array) ($details[$name]['require'] ?? []));
+        }
+
+        $described = [];
+
+        foreach ($libraries as $library) {
+            $name = CastHelper::toString($library['name'] ?? '');
+            $package = $details[$name] ?? [];
+            $neededBy = [];
+
+            foreach ($requires as $other => $otherRequires) {
+                if (in_array($name, $otherRequires, true)) {
+                    $neededBy[] = (string) $other;
+                }
+            }
+
+            sort($neededBy);
+            $described[] = $library + [
+                'released' => CastHelper::toString($package['time'] ?? ''),
+                'license' => implode(', ', array_filter((array) ($package['license'] ?? []), 'is_string')),
+                'description' => trim(CastHelper::toString($package['description'] ?? '')),
+                'url' => $this->libraryUrl($name, $package),
+                'direct' => in_array($name, $direct, true),
+                'needed_by' => $neededBy,
+            ];
+        }
+
+        return $described;
+    }
+
+    /**
+     * The page of a library: only a secure web address from its package, else its Packagist page.
+     *
+     * @psalm-taint-escape url_scheme
+     * @param array<mixed> $package
+     */
+    private function libraryUrl(string $name, array $package): string
+    {
+        $source = is_array($package['source'] ?? null) ? CastHelper::toString($package['source']['url'] ?? '') : '';
+
+        foreach ([CastHelper::toString($package['homepage'] ?? ''), (string) preg_replace('/\.git$/', '', $source)] as $url) {
+            if (str_starts_with($url, 'https://') && filter_var($url, FILTER_VALIDATE_URL) !== false) {
+                return $url;
+            }
+        }
+
+        return 'https://packagist.org/packages/' . implode('/', array_map('rawurlencode', explode('/', $name)));
     }
 
     /** @return list<array<string, bool|string>> */
@@ -768,7 +841,7 @@ class HtmlView extends BaseHtmlView
         }
     }
 
-    /** @return list<array<string, list<mixed>|string>> */
+    /** @return list<array<string, mixed>> */
     private function getInstalledJavascriptLibraries(): array
     {
         $assetFile = JPATH_ROOT . '/media/com_contentbuilderng/joomla.asset.json';
@@ -823,6 +896,8 @@ class HtmlView extends BaseHtmlView
                     'version' => $this->extractVersionFromUri($uri),
                     'assets' => [],
                     'source' => $this->extractHostFromUri($uri),
+                    'url' => 'https://www.npmjs.com/package/@melloware/coloris',
+                    'external' => true,
                 ];
             }
 

@@ -41,9 +41,12 @@ final class HtmlView extends BaseHtmlView
             || $app->getInput()->getBool('duplicate', false)
             || $app->getInput()->getBool('copy', false);
         $isProvided = ($this->data['source'] ?? '') === 'provided';
-        ToolbarHelper::title(Text::_($isProvided
-            ? 'COM_CONTENTBUILDERNG_TITLESETS_VIEW_TITLE'
-            : 'COM_CONTENTBUILDERNG_TITLESETS_EDIT_TITLE'), $isProvided ? 'eye' : 'edit');
+        ToolbarHelper::title(
+            Text::_('COM_CONTENTBUILDERNG') . ' › ' . Text::_('COM_CONTENTBUILDERNG_ABOUT') . ' › ' . Text::_($isProvided
+                ? 'COM_CONTENTBUILDERNG_TITLESETS_VIEW_TITLE'
+                : 'COM_CONTENTBUILDERNG_TITLESETS_EDIT_TITLE'),
+            'logo_left'
+        );
         if ($isProvided) {
             /** @var HtmlDocument $document */
             $document = $this->getDocument();
