@@ -180,6 +180,12 @@ final class PluginInstallerService
         $this->migrateRenamedPlugin('content', 'contentbuilderng_stats', 'contentbuilderng_cbstats');
     }
 
+    /**
+     * Plugins left as the administrator set them: Joomla installs them disabled.
+     * The MCP endpoint opens the site to AI assistants: it is enabled on purpose only.
+     */
+    public const NOT_ACTIVATED = ['webservices/contentbuilderng'];
+
     public function activatePlugins(): void
     {
         $db = $this->db();
@@ -187,6 +193,10 @@ final class PluginInstallerService
 
         foreach ($this->getPlugins() as $folder => $elements) {
             foreach ($elements as $element) {
+                if (in_array($folder . '/' . $element, self::NOT_ACTIVATED, true)) {
+                    continue;
+                }
+
                 $selectQuery = $db->getQuery(true)
                     ->select($db->quoteName('enabled'))
                     ->from($db->quoteName('#__extensions'))
@@ -702,6 +712,7 @@ final class PluginInstallerService
             'contentbuilderng_verify' => ['paypal', 'passthrough'],
             'contentbuilderng_themes' => ['khepri', 'blank', 'thoth', 'dark'],
             'system' => ['contentbuilderng_system'],
+            'webservices' => ['contentbuilderng'],
             'contentbuilderng_submit' => ['submit_sample'],
             'contentbuilderng_listaction' => ['trash', 'untrash'],
             'content' => ['contentbuilderng_verify', 'contentbuilderng_permission_observer', 'contentbuilderng_image_scale', 'contentbuilderng_download', 'contentbuilderng_rating', 'contentbuilderng_cbstats', 'contentbuilderng_cblist'],

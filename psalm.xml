@@ -23,6 +23,7 @@
         <directory name="site/src"/>
         <directory name="site/layouts"/>
         <directory name="site/tmpl"/>
+        <directory name="api/src"/>
         <directory name="plugins"/>
         <file name="script.php"/>
         <ignoreFiles>

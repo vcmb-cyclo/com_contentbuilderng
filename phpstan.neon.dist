@@ -13,6 +13,7 @@ parameters:
         - admin/layouts
         - site/src
         - site/layouts
+        - api/src
         - plugins
         - script.php
     excludePaths:

@@ -11,6 +11,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\Dashboard;
 
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Mcp\McpAvailability;
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\DatabaseAuditHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
@@ -54,6 +55,9 @@ class HtmlView extends BaseHtmlView
     /** @var list<array{form_id: int, form_name: string, items: list<array{id: int, title: string, record_id: string}>}> */
     protected array $trashedArticles = [];
     protected int $trashedTotal = 0;
+    protected bool $mcpEnabled = false;
+    protected bool $mcpRouted = false;
+    protected bool $canConfigure = false;
 
     private function getApp(): AdministratorApplication
     {
@@ -148,6 +152,7 @@ class HtmlView extends BaseHtmlView
             'trash' => 'COM_CONTENTBUILDERNG_ABOUT_TRASH_TITLE',
             'extensions' => 'COM_CONTENTBUILDERNG_ABOUT_EXTENSIONS',
             'statistics' => 'COM_CONTENTBUILDERNG_ABOUT_STATISTICS',
+            'mcp' => 'COM_CONTENTBUILDERNG_CONFIG_MCP_FIELDSET',
         ];
         $breadcrumb = Text::_('COM_CONTENTBUILDERNG') . ' › ' . Text::_('COM_CONTENTBUILDERNG_ABOUT');
 
@@ -171,7 +176,7 @@ class HtmlView extends BaseHtmlView
 
         // The maintenance actions are the tiles of the page, like the dashboard of BreezingForms NG:
         // the toolbar only brings back to the page from its sub-screens.
-        if (in_array($layout, ['libraries', 'log', 'trash', 'extensions', 'statistics'], true)) {
+        if (in_array($layout, ['libraries', 'log', 'trash', 'extensions', 'statistics', 'mcp'], true)) {
             $toolbar->linkButton('about_back')
                 ->url(Route::_('index.php?option=com_contentbuilderng&view=dashboard', false))
                 ->text('JTOOLBAR_BACK')
@@ -210,6 +215,9 @@ class HtmlView extends BaseHtmlView
         $this->componentBuildTimestamp = (string) ($versionInformation['buildTimestamp'] ?? '');
         $this->phpLibraries = $this->getInstalledPhpLibraries();
         $this->javascriptLibraries = $this->getInstalledJavascriptLibraries();
+        $this->mcpEnabled = McpAvailability::isEnabled();
+        $this->mcpRouted = McpAvailability::isRouted();
+        $this->canConfigure = (bool) $app->getIdentity()?->authorise('core.admin', 'com_contentbuilderng');
         $this->pluginNameFilter = trim((string) $app->getInput()->getString('filter_plugin_name', ''));
         $this->plugins = $this->filterPluginsByName($this->getInstalledPlugins(), $this->pluginNameFilter);
 
