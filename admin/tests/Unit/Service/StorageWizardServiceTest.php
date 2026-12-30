@@ -26,7 +26,6 @@ final class StorageWizardServiceTest extends TestCase
     public function testReturnToStoragePreservesTheResumeSelection(): void
     {
         $state = $this->service->returnToStorage([
-            'started' => true,
             'current_step' => StorageWizardService::STEP_FIELDS,
             'storage_id' => 15,
             'form_id' => 9,
@@ -36,13 +35,11 @@ final class StorageWizardServiceTest extends TestCase
         self::assertSame(['source' => StorageWizardService::SOURCE_RESUME, 'existing_storage_id' => 15], $state['pending_storage_input']);
         self::assertSame(0, $state['storage_id']);
         self::assertSame(0, $state['form_id']);
-        self::assertTrue($state['started']);
     }
 
     public function testCreatesInitialState(): void
     {
         self::assertSame([
-            'started' => false,
             'current_step' => StorageWizardService::STEP_STORAGE,
             'storage_id' => 0,
             'form_id' => 0,
@@ -64,7 +61,7 @@ final class StorageWizardServiceTest extends TestCase
     public function testSavesReturnsAndResetsState(): void
     {
         $state = [
-            'current_step' => StorageWizardService::STEP_FORM,
+            'current_step' => StorageWizardService::STEP_DONE,
             'storage_id' => 7,
             'form_id' => 9,
         ];
@@ -97,8 +94,7 @@ final class StorageWizardServiceTest extends TestCase
         return [
             'storage' => [StorageWizardService::STEP_STORAGE, 0],
             'fields' => [StorageWizardService::STEP_FIELDS, 1],
-            'form' => [StorageWizardService::STEP_FORM, 2],
-            'done' => [StorageWizardService::STEP_DONE, 3],
+            'done' => [StorageWizardService::STEP_DONE, 2],
             'unknown' => ['unknown', 0],
         ];
     }

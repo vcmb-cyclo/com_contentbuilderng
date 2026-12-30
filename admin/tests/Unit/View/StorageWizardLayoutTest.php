@@ -8,16 +8,39 @@ use PHPUnit\Framework\TestCase;
 
 final class StorageWizardLayoutTest extends TestCase
 {
-    public function testWelcomePageHasStartActionAndStepExplanations(): void
+    public function testWizardOpensOnTheStorageStepWithoutAWelcomePage(): void
     {
-        $template = \file_get_contents(\dirname(__DIR__, 4) . '/admin/tmpl/storagewizard/default.php');
+        $root = \dirname(__DIR__, 4);
+        $template = \file_get_contents($root . '/admin/tmpl/storagewizard/default.php');
+        $controller = \file_get_contents($root . '/admin/src/Controller/StoragewizardController.php');
+        $service = \file_get_contents($root . '/admin/src/Service/StorageWizardService.php');
         self::assertIsString($template);
+        self::assertIsString($controller);
+        self::assertIsString($service);
 
-        self::assertStringContainsString("if (!\$wizardStarted)", $template);
-        self::assertStringContainsString('COM_CONTENTBUILDERNG_WIZARD_WELCOME_DESC', $template);
-        self::assertStringContainsString('COM_CONTENTBUILDERNG_WIZARD_START', $template);
-        self::assertStringContainsString("Joomla.submitbutton('storagewizard.begin')", $template);
-        self::assertStringContainsString('$stepDescriptions', $template);
+        self::assertStringNotContainsString('WIZARD_WELCOME', $template);
+        self::assertStringNotContainsString('storagewizard.begin', $template);
+        self::assertStringNotContainsString('function begin()', $controller);
+        self::assertStringNotContainsString("'started'", $service);
+    }
+
+    public function testViewIsCreatedAutomaticallyOnceTheStorageHasFields(): void
+    {
+        $root = \dirname(__DIR__, 4);
+        $template = \file_get_contents($root . '/admin/tmpl/storagewizard/default.php');
+        $controller = \file_get_contents($root . '/admin/src/Controller/StoragewizardController.php');
+        self::assertIsString($template);
+        self::assertIsString($controller);
+
+        // No separate "Form" step: confirming the fields creates the view,
+        // and a storage that already has fields skips the Fields step.
+        self::assertStringNotContainsString('STEP_FORM', $template);
+        self::assertStringNotContainsString('function createForm()', $controller);
+        self::assertStringNotContainsString('function confirmForm()', $controller);
+        self::assertMatchesRegularExpression('/function confirmFields\(\).*?\$this->provisionView\(\$state\);/s', $controller);
+        self::assertMatchesRegularExpression('/function continueWithStorage\(.*?countUserFields\(.*?\$this->provisionView\(\$state\);/s', $controller);
+        self::assertStringContainsString("Joomla.submitbutton('storagewizard.confirmFields')", $template);
+        self::assertStringContainsString('COM_CONTENTBUILDERNG_WIZARD_CREATE_VIEW', $template);
     }
 
     public function testWizardKeepsSpreadsheetImportAvailableFromTheFieldsStep(): void
@@ -83,8 +106,9 @@ final class StorageWizardLayoutTest extends TestCase
         self::assertStringContainsString("Joomla.submitbutton('storagewizard.saveStorage')", $template);
         self::assertStringContainsString('SOURCE_EXISTING_TABLE', $template);
         self::assertStringContainsString('SOURCE_RESUME', $template);
-        // The former multi-screen sub-steps are gone.
-        foreach (['chooseStorageMode', 'chooseCreationMode', 'chooseInitializationMode', 'saveStorageDetails', 'backSubstep'] as $removed) {
+        // The former multi-screen sub-steps and the nested "how to create the
+        // fields" choice are gone: both methods are offered on the Fields step.
+        foreach (['chooseStorageMode', 'chooseCreationMode', 'chooseInitializationMode', 'saveStorageDetails', 'backSubstep', 'fields_mode'] as $removed) {
             self::assertStringNotContainsString($removed, $controller);
             self::assertStringNotContainsString($removed, $template);
         }

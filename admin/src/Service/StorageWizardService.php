@@ -22,8 +22,9 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 
 /**
- * Session state for the "Assistant": one Storage screen (new table, existing
- * table or resume) -> Fields (CSV import or manual) -> Formulaire. Mirrors the
+ * Session state for the "Assistant": Data (new table, existing table or
+ * resume) -> Fields (only while the storage has none) -> View, created
+ * automatically and summarized on the last screen. Mirrors the
  * getUserState()/setUserState() pattern already used by
  * RepairWorkflowService, but for a simple linear flow instead of an
  * audit/repair checklist.
@@ -34,13 +35,11 @@ class StorageWizardService
 
     public const STEP_STORAGE = 'storage';
     public const STEP_FIELDS = 'fields';
-    public const STEP_FORM = 'form';
     public const STEP_DONE = 'done';
 
     public const STEPS = [
         self::STEP_STORAGE,
         self::STEP_FIELDS,
-        self::STEP_FORM,
         self::STEP_DONE,
     ];
 
@@ -55,19 +54,14 @@ class StorageWizardService
         self::SOURCE_RESUME,
     ];
 
-    /** How the columns of a new internal table are created. */
-    public const string FIELDS_MANUAL = 'manual';
-    public const string FIELDS_FILE = 'file';
-
     public function __construct(private readonly AdministratorApplication $app)
     {
     }
 
-    /** @return array<string, int|string|false> */
+    /** @return array<string, int|string> */
     public function createState(): array
     {
         return [
-            'started' => false,
             'current_step' => self::STEP_STORAGE,
             'storage_id' => 0,
             'form_id' => 0,
@@ -80,7 +74,10 @@ class StorageWizardService
     {
         $state = $this->app->getUserState(self::STATE_KEY, []);
 
-        if (!is_array($state) || $state === [] || !isset($state['current_step'])) {
+        if (
+            !is_array($state)
+            || !in_array($state['current_step'] ?? null, self::STEPS, true)
+        ) {
             return $this->createState();
         }
 

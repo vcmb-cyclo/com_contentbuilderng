@@ -191,12 +191,16 @@ class HtmlView extends BaseHtmlView
 
         /** @var \Joomla\CMS\Document\HtmlDocument $document */
         $document = $this->getDocument();
-        $toolbar = $document->getToolbar('toolbar');
-        $toolbar->standardButton('restart')
-            ->task('storagewizard.start')
-            ->text('COM_CONTENTBUILDERNG_WIZARD_RESTART')
-            ->icon('fa-solid fa-rotate-left')
-            ->listCheck(false);
+        $currentStep = CastHelper::toString($this->wizardState['current_step'] ?? StorageWizardService::STEP_STORAGE);
+
+        // Rien à recommencer tant que l'étape "Données" n'est pas validée.
+        if ($currentStep !== StorageWizardService::STEP_STORAGE) {
+            $document->getToolbar('toolbar')->standardButton('restart')
+                ->task('storagewizard.start')
+                ->text('COM_CONTENTBUILDERNG_WIZARD_RESTART')
+                ->icon('fa-solid fa-rotate-left')
+                ->listCheck(false);
+        }
 
         ToolbarHelper::cancel('storagewizard.finish', 'JTOOLBAR_CLOSE');
     }
