@@ -77,8 +77,7 @@ class HtmlView extends BaseHtmlView
             $title .= Text::_('COM_CONTENTBUILDERNG_ABOUT_CONFIG_SECTION_FORMS') . ' › #' . $formId . ' › ';
         }
 
-        $title .= Text::_('COM_CONTENTBUILDERNG_USERS')
-            . ' <span class="fa-solid fa-users ms-2" aria-hidden="true"></span>';
+        $title .= Text::_('COM_CONTENTBUILDERNG_USERS');
 
         ToolbarHelper::title($title, 'users');
 

@@ -91,7 +91,7 @@ Les écrans de liste, Verify, About et Configtransfer ne sont pas des éditeurs.
 ### État de CBNG
 
 - `script.php` (2 480 lignes) ne contient **aucun `echo`** ; tous les messages passent par `Factory::getApplication()->enqueueMessage(...)` via `log()` (`script.php:761-785`). Le défaut « écran perdu à la redirection » n'existe donc pas en l'état.
-- Message de fin (`postflight`, l. 470-495) : ligne `[OK] ContentBuilder NG update finished. <date> <fuseau>. Duration: …` + rappel d'audit avec lien vers `view=about#cb-audit-section` (`COM_CONTENTBUILDERNG_INSTALLATION_AUDIT_REMINDER`). Plus, à la mise à jour, « Updated shipped plugins/scripts » (l. 1576) et les avertissements de migration des menus (l. 2110). Test de caractérisation existant : `admin/tests/Unit/Installer/UpdateSummaryLogTest.php`.
+- Message de fin (`postflight`, l. 470-495) : ligne `[OK] ContentBuilder NG update finished. <date> <fuseau>. Duration: …` + rappel d'audit avec lien vers `view=dashboard#cb-audit-section` (`COM_CONTENTBUILDERNG_INSTALLATION_AUDIT_REMINDER`). Plus, à la mise à jour, « Updated shipped plugins/scripts » (l. 1576) et les avertissements de migration des menus (l. 2110). Test de caractérisation existant : `admin/tests/Unit/Installer/UpdateSummaryLogTest.php`.
 - Il n'y a **pas** de récapitulatif structuré (version, extensions et état, nouveautés, liens). Aucune classe `InstallSummary` dans `admin/src/Service`.
 - `loadComponentLanguage()` (l. 789) existe et est appelé avant le message final : le principe « recharger la langue de la nouvelle version » est déjà appliqué.
 - Pas de garde `format=html` : `log()` met en file sans tester le contexte (le comportement en ligne de commande ou en JSON n'a pas été examiné : non vérifié).
@@ -150,7 +150,7 @@ Recherche sur `admin/src`, `admin/layouts`, `admin/tmpl`, `site/src`, `plugins`,
 | Lieu | Usage | Particularités |
 |---|---|---|
 | `script.php:1723` | version du manifeste installé (`simplexml_load_file`, avec `@`) | essai/capture, version vide = écart |
-| `admin/src/View/About/HtmlView.php:292` | version, date, auteur… du manifeste `contentbuilderng.xml` | aucun drapeau libxml, pas de gestion d'erreur |
+| `admin/src/View/Dashboard/HtmlView.php:292` | version, date, auteur… du manifeste `contentbuilderng.xml` | aucun drapeau libxml, pas de gestion d'erreur |
 | `admin/src/Service/PluginInstallerService.php:854` et `:882` | version et recherche du manifeste d'un greffon (`glob *.xml`) | `try/catch \Throwable` |
 | `admin/layouts/form/advanced_options.php:474,493` | `new SimpleXMLElement` sur une chaîne **constante** pour construire un champ de formulaire | pas une lecture de fichier |
 | `site/src/Field/CbmenuresetField.php:41`, `MenuoverrideresetField.php:19` | `$this->form->getXml()` (API native Joomla) | pas une lecture de fichier |

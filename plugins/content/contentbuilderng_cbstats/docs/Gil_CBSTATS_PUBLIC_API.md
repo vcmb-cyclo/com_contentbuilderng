@@ -604,4 +604,4 @@ an optional `[metadata]` section and a required `[titles]` section containing
 Only a safe `.ini` filename without a path is accepted. Missing or invalid
 files preserve original values without a frontend error. With Joomla Debug
 enabled, the issue is recorded as a CBStats Warning. Manage custom files from
-ContentBuilder NG → About → CBStats title sets.
+ContentBuilder NG → Dashboard → CBStats title sets.

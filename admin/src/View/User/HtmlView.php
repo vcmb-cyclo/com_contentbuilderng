@@ -59,7 +59,7 @@ class HtmlView extends BaseHtmlView
         }
 
         $title .= Text::_('COM_CONTENTBUILDERNG_USERS')
-            . ' <span class="fa-solid fa-users mx-2" aria-hidden="true"></span> › ' . $subjectLabel;
+            . ' › ' . $subjectLabel;
 
         ToolbarHelper::title($title, 'users');
         ToolbarHelper::saveGroup(

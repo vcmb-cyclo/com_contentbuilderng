@@ -11,7 +11,7 @@ final class AboutEasterEggTest extends TestCase
     public function testAboutEasterEggRequiresFiveClicksAndUsesPackagedWebp(): void
     {
         $root = dirname(__DIR__, 4);
-        $template = file_get_contents($root . '/admin/tmpl/about/default.php');
+        $template = file_get_contents($root . '/admin/tmpl/dashboard/default.php');
         $script = file_get_contents($root . '/media/js/admin-about.js');
         $image = $root . '/media/images/cbng-easter-egg-2026.webp';
 

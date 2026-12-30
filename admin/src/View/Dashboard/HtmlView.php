@@ -7,7 +7,7 @@
  * @license     GNU General Public License version 2 or later; see LICENSE.txt
 */
 
-namespace CB\Component\Contentbuilderng\Administrator\View\About;
+namespace CB\Component\Contentbuilderng\Administrator\View\Dashboard;
 
 \defined('_JEXEC') or die('Restricted access');
 
@@ -153,8 +153,6 @@ class HtmlView extends BaseHtmlView
 
         if (isset($subScreenTitles[$layout])) {
             $breadcrumb .= ' › ' . Text::_($subScreenTitles[$layout]);
-        } else {
-            $breadcrumb .= ' <span class="fa-solid fa-circle-info ms-2" aria-hidden="true"></span>';
         }
 
         ToolbarHelper::title(
@@ -175,9 +173,16 @@ class HtmlView extends BaseHtmlView
         // the toolbar only brings back to the page from its sub-screens.
         if (in_array($layout, ['libraries', 'log', 'trash', 'extensions', 'statistics'], true)) {
             $toolbar->linkButton('about_back')
-                ->url(Route::_('index.php?option=com_contentbuilderng&view=about', false))
+                ->url(Route::_('index.php?option=com_contentbuilderng&view=dashboard', false))
                 ->text('JTOOLBAR_BACK')
                 ->icon('fa-solid fa-arrow-left');
+        }
+
+        if ($layout === 'default') {
+            $toolbar->linkButton('about_extensions')
+                ->url(Route::_('index.php?option=com_contentbuilderng&view=dashboard&layout=extensions', false))
+                ->text('COM_CONTENTBUILDERNG_ABOUT_EXTENSIONS')
+                ->icon('fa-solid fa-puzzle-piece');
         }
 
         $configReturn = urlencode(base64_encode(
@@ -192,7 +197,7 @@ class HtmlView extends BaseHtmlView
         ToolbarHelper::help(
             'COM_CONTENTBUILDERNG_HELP_ABOUT_TITLE',
             false,
-            Uri::base() . 'index.php?option=com_contentbuilderng&view=about&layout=help&tmpl=component'
+            Uri::base() . 'index.php?option=com_contentbuilderng&view=dashboard&layout=help&tmpl=component'
         );
 
         $versionInformation = $this->getVersionInformation();
@@ -209,12 +214,12 @@ class HtmlView extends BaseHtmlView
         $this->plugins = $this->filterPluginsByName($this->getInstalledPlugins(), $this->pluginNameFilter);
 
         if ($layout === 'log') {
-            $logReport = $app->getUserState('com_contentbuilderng.about.log', []);
+            $logReport = $app->getUserState('com_contentbuilderng.dashboard.log', []);
             $this->logReport = is_array($logReport) ? $logReport : [];
         } else {
-            $auditReport = $app->getUserState('com_contentbuilderng.about.audit', []);
+            $auditReport = $app->getUserState('com_contentbuilderng.dashboard.audit', []);
             $this->auditReport = is_array($auditReport) ? $auditReport : [];
-            $app->setUserState('com_contentbuilderng.about.audit', []);
+            $app->setUserState('com_contentbuilderng.dashboard.audit', []);
         }
 
         // The trash lists the titles of generated articles: it belongs to administrators, like the other tools.

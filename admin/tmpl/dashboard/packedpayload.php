@@ -23,7 +23,7 @@ $recordId = (int) ($packedPayloadReport['record_id'] ?? 0);
 $recordLabel = trim((string) ($packedPayloadReport['record_label'] ?? ''));
 $rawValue = (string) ($packedPayloadReport['raw_value'] ?? '');
 $message = trim((string) ($packedPayloadReport['message'] ?? ''));
-$backUrl = Route::_('index.php?option=com_contentbuilderng&view=about', false);
+$backUrl = Route::_('index.php?option=com_contentbuilderng&view=dashboard', false);
 ?>
 <div class="card mt-3">
     <div class="card-body">

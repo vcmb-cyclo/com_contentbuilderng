@@ -28,6 +28,48 @@ final class FormVersioningWiringTest extends TestCase
         self::assertStringContainsString('ADD COLUMN `version` INT UNSIGNED NOT NULL DEFAULT 0', $update);
     }
 
+    public function testInstallerRegistersTheViewContentTypeForTheHistory(): void
+    {
+        $script = (string) file_get_contents(\dirname(__DIR__, 4) . '/script.php');
+
+        self::assertStringContainsString("FORM_CONTENT_TYPE_ALIAS = 'com_contentbuilderng.form'", $script);
+        self::assertStringContainsString('$this->registerFormContentType();', $script);
+        self::assertStringContainsString('$this->unregisterFormContentType($db);', $script);
+        self::assertStringContainsString("'dbtable' => '#__contentbuilderng_forms'", $script);
+    }
+
+    public function testInstallerEnablesTheHistoryAndKeepsTheOriginsOfExistingViews(): void
+    {
+        $root = \dirname(__DIR__, 4);
+        $script = (string) file_get_contents($root . '/script.php');
+        $config = (string) file_get_contents($root . '/admin/config.xml');
+
+        self::assertStringContainsString('$this->setVersionHistoryDefaults();', $script);
+        self::assertStringContainsString('$this->keepFormVersionOrigins();', $script);
+        self::assertStringContainsString('$versioning->keepOrigin($id);', $script);
+        self::assertMatchesRegularExpression('/name="save_history"\s+type="radio"\s+default="1"/', $config);
+    }
+
+    public function testVersionComparisonUsesTheLabelsOfTheViewForm(): void
+    {
+        $root = \dirname(__DIR__, 4);
+        $script = (string) file_get_contents($root . '/script.php');
+        $form = (string) file_get_contents($root . '/admin/forms/form.xml');
+
+        self::assertStringContainsString("'formFile' => 'administrator/components/com_contentbuilderng/forms/form.xml'", $script);
+        self::assertStringContainsString('name="cb_elements"', $form);
+        self::assertStringContainsString('name="cb_list_states"', $form);
+    }
+
+    public function testOnlyTheRecordStoresAVersionOfTheView(): void
+    {
+        $model = (string) file_get_contents(\dirname(__DIR__, 3) . '/src/Model/FormModel.php');
+        $service = (string) file_get_contents(\dirname(__DIR__, 3) . '/src/Service/FormVersioning.php');
+
+        self::assertMatchesRegularExpression('/public function saveHistory\(array \$data, string \$context\)\s*\{\s*return true;/', $model);
+        self::assertStringContainsString('$this->forms->storeVersion([], self::TYPE_ALIAS)', $service);
+    }
+
     public function testHistoryOptionsAreInTheConfiguration(): void
     {
         $config = (string) file_get_contents(\dirname(__DIR__, 3) . '/config.xml');

@@ -449,6 +449,15 @@
   ======================== -->
   <fieldset name="dynamic" label="COM_CONTENTBUILDERNG_FIELDSET_DYNAMIC" hidden="true">
 
+    <!-- Elements and list states stored with a version of the view: labels of the version history -->
+    <field name="cb_elements"
+           type="hidden"
+           label="COM_CONTENTBUILDERNG_FORM_VERSION_ELEMENTS" />
+
+    <field name="cb_list_states"
+           type="hidden"
+           label="COM_CONTENTBUILDERNG_FORM_VERSION_LIST_STATES" />
+
     <!-- Elements table editor arrays -->
     <field name="itemLabels"
            type="hidden"

@@ -36,7 +36,7 @@ use Joomla\Database\DatabaseInterface;
 
 class RepairWorkflowService
 {
-    public const WORKFLOW_STATE_KEY = 'com_contentbuilderng.about.repair_workflow';
+    public const string WORKFLOW_STATE_KEY = 'com_contentbuilderng.dashboard.repair_workflow';
 
     private const WORKFLOW_STEPS = [
         'duplicate_indexes',

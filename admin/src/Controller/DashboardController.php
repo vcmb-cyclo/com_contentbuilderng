@@ -42,12 +42,15 @@ use Joomla\Database\DatabaseInterface;
 use CB\Component\Contentbuilderng\Administrator\Controller\Traits\ComponentAccessTrait;
 use CB\Component\Contentbuilderng\Administrator\Controller\Traits\SafeErrorMessageTrait;
 
-final class AboutController extends BaseController
+/**
+ * @psalm-suppress PropertyNotSetInConstructor
+ */
+final class DashboardController extends BaseController
 {
     use ComponentAccessTrait;
     use SafeErrorMessageTrait;
 
-    protected $default_view = 'about';
+    protected $default_view = 'dashboard';
 
     private const CONFIG_TRANSFER_SELECTION_STATE_KEY = 'com_contentbuilderng.configtransfer.selection';
     private const ABOUT_LOG_FILES = ['com_contentbuilderng.log'];
@@ -181,7 +184,7 @@ final class AboutController extends BaseController
             $result = $service->executeStep($issue);
 
             $report = DatabaseAuditHelper::run();
-            $app->setUserState('com_contentbuilderng.about.audit', $report);
+            $app->setUserState('com_contentbuilderng.dashboard.audit', $report);
             $service->logStepResult($issue, 'apply', $result);
 
             $message = trim(CastHelper::toString($result['summary'] ?? ''));
@@ -210,7 +213,7 @@ final class AboutController extends BaseController
             $this->setMessage($message, 'error');
         }
 
-        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=about', false));
+        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=dashboard', false));
     }
 
     public function repairLegacyStorageIndexes(): void
@@ -230,7 +233,7 @@ final class AboutController extends BaseController
                 ->repairLegacyAuditIndexes($storageId);
 
             $report = DatabaseAuditHelper::run();
-            $app->setUserState('com_contentbuilderng.about.audit', $report);
+            $app->setUserState('com_contentbuilderng.dashboard.audit', $report);
             $this->getRepairWorkflowService()->logAuditReport($report);
 
             $message = Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_AUDIT_LEGACY_STORAGE_INDEXES_REPAIRED', $renamed);
@@ -253,7 +256,7 @@ final class AboutController extends BaseController
             $this->setMessage($message, 'error');
         }
 
-        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=about', false));
+        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=dashboard', false));
     }
 
     public function repairUploadDirectoryProtection(): void
@@ -268,7 +271,7 @@ final class AboutController extends BaseController
             );
 
             $report = DatabaseAuditHelper::run();
-            $app->setUserState('com_contentbuilderng.about.audit', $report);
+            $app->setUserState('com_contentbuilderng.dashboard.audit', $report);
             $this->getRepairWorkflowService()->logAuditReport($report);
 
             $message = Text::sprintf(
@@ -298,7 +301,7 @@ final class AboutController extends BaseController
             $this->setMessage($message, 'error');
         }
 
-        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=about', false));
+        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=dashboard', false));
     }
 
     public function repairMissingStorageTable(): void
@@ -341,7 +344,7 @@ final class AboutController extends BaseController
             }
 
             $report = DatabaseAuditHelper::run();
-            $app->setUserState('com_contentbuilderng.about.audit', $report);
+            $app->setUserState('com_contentbuilderng.dashboard.audit', $report);
             $this->getRepairWorkflowService()->logAuditReport($report);
 
             $message = Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_AUDIT_STORAGE_TABLE_REPAIRED', $tableName);
@@ -361,7 +364,7 @@ final class AboutController extends BaseController
             $this->setMessage($message, 'error');
         }
 
-        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=about', false));
+        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=dashboard', false));
     }
 
     public function repairFormThemePlugin(): void
@@ -397,7 +400,7 @@ final class AboutController extends BaseController
             $db->execute();
 
             $report = DatabaseAuditHelper::run();
-            $app->setUserState('com_contentbuilderng.about.audit', $report);
+            $app->setUserState('com_contentbuilderng.dashboard.audit', $report);
             $this->getRepairWorkflowService()->logAuditReport($report);
 
             $message = Text::sprintf('COM_CONTENTBUILDERNG_AUDIT_THEME_REPAIRED', 'Thoth');
@@ -417,7 +420,7 @@ final class AboutController extends BaseController
             $this->setMessage($message, 'error');
         }
 
-        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=about', false));
+        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=dashboard', false));
     }
 
     public function repairFormEditableTemplate(): void
@@ -432,7 +435,7 @@ final class AboutController extends BaseController
             $formName = $formSupportService->regenerateEditableTemplate($formId, $this->getCurrentUserId());
 
             $report = DatabaseAuditHelper::run();
-            $app->setUserState('com_contentbuilderng.about.audit', $report);
+            $app->setUserState('com_contentbuilderng.dashboard.audit', $report);
             $this->getRepairWorkflowService()->logAuditReport($report);
 
             $message = Text::sprintf('COM_CONTENTBUILDERNG_AUDIT_EDITABLE_TEMPLATE_REPAIRED', $formName);
@@ -452,7 +455,7 @@ final class AboutController extends BaseController
             $this->setMessage($message, 'error');
         }
 
-        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=about', false));
+        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=dashboard', false));
     }
 
     public function repairFormDetailsTemplate(): void
@@ -467,7 +470,7 @@ final class AboutController extends BaseController
             $formName = $formSupportService->regenerateDetailsTemplate($formId, $this->getCurrentUserId());
 
             $report = DatabaseAuditHelper::run();
-            $app->setUserState('com_contentbuilderng.about.audit', $report);
+            $app->setUserState('com_contentbuilderng.dashboard.audit', $report);
             $this->getRepairWorkflowService()->logAuditReport($report);
 
             $message = Text::sprintf('COM_CONTENTBUILDERNG_AUDIT_DETAILS_TEMPLATE_REPAIRED', $formName);
@@ -487,7 +490,7 @@ final class AboutController extends BaseController
             $this->setMessage($message, 'error');
         }
 
-        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=about', false));
+        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=dashboard', false));
     }
 
     public function repairFormTemplates(): void
@@ -502,7 +505,7 @@ final class AboutController extends BaseController
             $formName = $formSupportService->regenerateBothTemplates($formId, $this->getCurrentUserId());
 
             $report = DatabaseAuditHelper::run();
-            $app->setUserState('com_contentbuilderng.about.audit', $report);
+            $app->setUserState('com_contentbuilderng.dashboard.audit', $report);
             $this->getRepairWorkflowService()->logAuditReport($report);
 
             $message = Text::sprintf('COM_CONTENTBUILDERNG_AUDIT_TEMPLATES_REPAIRED', $formName);
@@ -522,7 +525,7 @@ final class AboutController extends BaseController
             $this->setMessage($message, 'error');
         }
 
-        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=about', false));
+        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=dashboard', false));
     }
 
     public function repairFormUnknownMarker(): void
@@ -547,7 +550,7 @@ final class AboutController extends BaseController
                 : 'COM_CONTENTBUILDERNG_TAB_EDIT_DISPLAY');
 
             $report = DatabaseAuditHelper::run();
-            $app->setUserState('com_contentbuilderng.about.audit', $report);
+            $app->setUserState('com_contentbuilderng.dashboard.audit', $report);
             $this->getRepairWorkflowService()->logAuditReport($report);
 
             $message = Text::sprintf(
@@ -574,7 +577,7 @@ final class AboutController extends BaseController
             $this->setMessage($message, 'error');
         }
 
-        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=about', false));
+        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=dashboard', false));
     }
 
     public function repairGeneratedArticleCategories(): void
@@ -598,7 +601,7 @@ final class AboutController extends BaseController
             );
 
             $report = DatabaseAuditHelper::run();
-            $app->setUserState('com_contentbuilderng.about.audit', $report);
+            $app->setUserState('com_contentbuilderng.dashboard.audit', $report);
             $this->getRepairWorkflowService()->logAuditReport($report);
 
             $message = Text::sprintf(
@@ -630,7 +633,7 @@ final class AboutController extends BaseController
             $this->setMessage($message, 'error');
         }
 
-        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=about', false));
+        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=dashboard', false));
     }
 
     public function repairDebugMode(): void
@@ -663,7 +666,7 @@ final class AboutController extends BaseController
             );
 
             $report = DatabaseAuditHelper::run();
-            $app->setUserState('com_contentbuilderng.about.audit', $report);
+            $app->setUserState('com_contentbuilderng.dashboard.audit', $report);
             $this->getRepairWorkflowService()->logAuditReport($report);
 
             $message = Text::sprintf(
@@ -690,7 +693,7 @@ final class AboutController extends BaseController
             $this->setMessage($message, 'error');
         }
 
-        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=about', false));
+        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=dashboard', false));
     }
 
     public function deleteStaleInstallerTemp(): void
@@ -732,7 +735,7 @@ final class AboutController extends BaseController
             }
 
             $report = DatabaseAuditHelper::run();
-            $app->setUserState('com_contentbuilderng.about.audit', $report);
+            $app->setUserState('com_contentbuilderng.dashboard.audit', $report);
             $this->getRepairWorkflowService()->logAuditReport($report);
 
             $message = count($deletedPaths) === 1
@@ -761,7 +764,7 @@ final class AboutController extends BaseController
             $this->setMessage($message, 'error');
         }
 
-        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=about', false));
+        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=dashboard', false));
     }
 
     public function runAudit(): void
@@ -777,7 +780,7 @@ final class AboutController extends BaseController
 
         try {
             $report = DatabaseAuditHelper::run();
-            $app->setUserState('com_contentbuilderng.about.audit', $report);
+            $app->setUserState('com_contentbuilderng.dashboard.audit', $report);
 
             $auditErrorCount = (int) ($report['summary']['audit_errors'] ?? count((array) ($report['errors'] ?? [])));
             $auditWarningCount = (int) ($report['summary']['audit_warnings'] ?? 0);
@@ -803,7 +806,7 @@ final class AboutController extends BaseController
             $this->setMessage(Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_AUDIT_FAILED', $this->safeErrorMessage($e)), 'error');
         }
 
-        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=about', false));
+        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=dashboard', false));
     }
 
     // -------------------------------------------------------------------------
@@ -823,14 +826,14 @@ final class AboutController extends BaseController
 
         try {
             $logReport = $this->readAboutLogReport();
-            $app->setUserState('com_contentbuilderng.about.log', $logReport);
+            $app->setUserState('com_contentbuilderng.dashboard.log', $logReport);
             $this->setMessage(Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_LOG_LOADED', (string) ($logReport['file'] ?? '')), 'message');
         } catch (\Throwable $e) {
-            $app->setUserState('com_contentbuilderng.about.log', []);
+            $app->setUserState('com_contentbuilderng.dashboard.log', []);
             $this->setMessage(Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_LOG_LOAD_FAILED', $this->safeErrorMessage($e)), 'error');
         }
 
-        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=about&layout=log', false));
+        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=dashboard&layout=log', false));
     }
 
     // -------------------------------------------------------------------------
@@ -860,7 +863,7 @@ final class AboutController extends BaseController
         $this->checkToken();
 
         $app = $this->getAuthorizedApplication();
-        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=about&layout=trash', false));
+        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=dashboard&layout=trash', false));
 
         try {
             $trash = new TrashInventoryService($this->getComponent()->getContainer()->get(DatabaseInterface::class));
@@ -952,7 +955,7 @@ final class AboutController extends BaseController
             $exportSummary = $service->buildSummary($payload, $selectedSections, $selectedFormIds, $selectedStorageIds, $includeStorageContent);
             $fileName = 'contentbuilderng-config-' . (new Date())->format('Ymd-His') . '.json';
 
-            $app->setUserState('com_contentbuilderng.about.export', [
+            $app->setUserState('com_contentbuilderng.dashboard.export', [
                 'generated_at' => $this->getJoomlaLocalDateTime(),
                 'summary' => array_merge($exportSummary, ['file_name' => $fileName]),
             ]);
@@ -973,7 +976,7 @@ final class AboutController extends BaseController
             echo $json;
             $app->close();
         } catch (\Throwable $e) {
-            $app->setUserState('com_contentbuilderng.about.export', [
+            $app->setUserState('com_contentbuilderng.dashboard.export', [
                 'generated_at' => $this->getJoomlaLocalDateTime(),
                 'summary' => [
                     'status' => 'error',
@@ -1055,7 +1058,7 @@ final class AboutController extends BaseController
 
             $summary = $service->applyPayload($payload, $selectedSections, $importMode);
 
-            $app->setUserState('com_contentbuilderng.about.import', [
+            $app->setUserState('com_contentbuilderng.dashboard.import', [
                 'generated_at' => $this->getJoomlaLocalDateTime(),
                 'summary' => $summary,
             ]);
@@ -1079,7 +1082,7 @@ final class AboutController extends BaseController
                 'message'
             );
         } catch (\Throwable $e) {
-            $app->setUserState('com_contentbuilderng.about.import', [
+            $app->setUserState('com_contentbuilderng.dashboard.import', [
                 'generated_at' => $this->getJoomlaLocalDateTime(),
                 'summary' => [
                     'status' => 'error',
@@ -1203,7 +1206,7 @@ final class AboutController extends BaseController
             return Route::_('index.php?option=com_contentbuilderng&view=configtransfer&mode=' . $returnMode, false);
         }
 
-        return Route::_('index.php?option=com_contentbuilderng&view=about', false);
+        return Route::_('index.php?option=com_contentbuilderng&view=dashboard', false);
     }
 
     private function rememberConfigTransferSelection(): void
@@ -1230,7 +1233,7 @@ final class AboutController extends BaseController
         $includeStorageContent = CastHelper::toInt($previous['include_storage_content'] ?? 0) === 1;
         if (array_key_exists('cb_export_storage_content', $postData)) {
             $includeStorageContent = (int) ($postData['cb_export_storage_content'] ?? 0) === 1;
-        } elseif (((string) ($postData['task'] ?? '')) === 'about.exportConfiguration') {
+        } elseif (((string) ($postData['task'] ?? '')) === 'dashboard.exportConfiguration') {
             $includeStorageContent = false;
         }
 

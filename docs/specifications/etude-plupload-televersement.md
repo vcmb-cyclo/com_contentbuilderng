@@ -49,7 +49,7 @@ classique :
 | Champ « upload » d'un formulaire (site) | `admin/src/Service/TemplateRenderService.php:1629` ; formulaire `site/tmpl/edit/default.php:1069` (et 1076, 1261, 1297) | `site/src/Model/EditModel.php` (~l. 1217-1375), `File::upload()` l. 1368 |
 | Import CSV/Excel d'un stockage (admin) | `admin/layouts/storage/information_tab.php:174,345` | `StorageController` (`checkToken`, l. 165/571), `StorageModel` l. 1338/1544 |
 | Import de jeux de titres (admin) | `admin/tmpl/titlesets/default.php:129` | `TitlesetController::importFiles` l. 135 |
-| Import de configuration (admin) | `admin/tmpl/configtransfer/default.php:273` | `AboutController` ~l. 943 |
+| Import de configuration (admin) | `admin/tmpl/configtransfer/default.php:273` | `DashboardController` ~l. 943 |
 
 Contrôles côté site (`EditModel`) : taille maximale par champ ; liste d'extensions du champ, sinon liste
 blanche par défaut ; refus des extensions exécutables sur chaque segment du nom

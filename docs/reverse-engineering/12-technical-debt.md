@@ -413,7 +413,7 @@ appliquer `phpcbf` avant caractérisation comportementale (§2, chantier D,
 | Rang | Lignes | Fichier |
 |---:|---:|---|
 | 1 | 3 111 | `site/src/Model/EditModel.php` |
-| 2 | 2 128 | `admin/tmpl/about/audit_report.php` |
+| 2 | 2 128 | `admin/tmpl/dashboard/audit_report.php` |
 | 3 | 2 037 | `admin/tmpl/storage/default.php` |
 | 4 | 1 963 | `admin/src/types/com_breezingformsng.php` |
 | 5 | 1 891 | `admin/src/Model/FormModel.php` |

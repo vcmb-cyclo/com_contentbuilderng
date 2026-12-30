@@ -330,10 +330,8 @@ class HtmlView extends BaseHtmlView
                 ENT_QUOTES,
                 'UTF-8'
             ) . '">'
-                . Text::_('COM_CONTENTBUILDERNG_WIZARD_TITLE')
-                . ' <span class="fa-solid fa-wand-magic-sparkles mx-2" aria-hidden="true"></span></a>'
-            : Text::_('COM_CONTENTBUILDERNG_STORAGES')
-                . ' <span class="fa-solid fa-database mx-2" aria-hidden="true"></span>';
+                . Text::_('COM_CONTENTBUILDERNG_WIZARD_TITLE') . '</a>'
+            : Text::_('COM_CONTENTBUILDERNG_STORAGES');
 
         ToolbarHelper::title(
             Text::_('COM_CONTENTBUILDERNG') . ' › ' . $breadcrumbMiddle . ' › ' . $storageLabel

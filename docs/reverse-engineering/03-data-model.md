@@ -386,7 +386,7 @@ l'usage dans `ArticleService`) ; `default_category` → `#__categories.id`
 - **Autres écritures ciblées** : `admin/src/Controller/FormController.php:502,743`
   (toggle de champs isolés), `admin/src/Controller/FormsController.php:244`
   (action de liste, probable publish/unpublish en masse),
-  `admin/src/Controller/AboutController.php:383` (réparation depuis l'écran
+  `admin/src/Controller/DashboardController.php:383` (réparation depuis l'écran
   d'audit), `admin/src/Service/PluginInstallerService.php:420,443` (normalisation
   du thème lors d'une mise à jour de plugin, `postflight`),
   `site/src/Model/ListModel.php:775-782` (rafraîchissement `rand_date_update`

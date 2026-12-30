@@ -60,11 +60,11 @@ final class UnescapedTemplateOutputTest extends TestCase
      */
     private const BASELINE = [
         // +7 trusted audit helpers, translated labels and integer orphan identifiers.
-        'admin/tmpl/about/audit_report.php' => 164,
+        'admin/tmpl/dashboard/audit_report.php' => 164,
         // The Libraries screen builds name, date, use and sortable header cells in closures that escape every part.
-        'admin/tmpl/about/libraries.php' => 16,
-        'admin/tmpl/about/tools.php' => 2, // renderTile() escapes every part it emits.
-        'admin/tmpl/about/version_summary.php' => 1,
+        'admin/tmpl/dashboard/libraries.php' => 16,
+        'admin/tmpl/dashboard/tools.php' => 3, // Maintenance, Transfer and Information call renderTile(), which escapes every part.
+        'admin/tmpl/dashboard/version_summary.php' => 1,
         'admin/tmpl/configtransfer/default.php' => 17,
         'admin/tmpl/elementoptions/default.php' => 41,
         'admin/tmpl/form/edit.php' => 7,

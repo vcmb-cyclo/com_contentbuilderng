@@ -656,7 +656,7 @@ controls the chart inside the Card.
 ```
 ```
 
-The administrator can manage these files from **ContentBuilder NG → About →
+The administrator can manage these files from **ContentBuilder NG → Dashboard →
 Actions → CBStats title sets**. Clicking a filename displays its contents.
 Provided files remain read-only and can be duplicated into the site's custom
 directory; site-specific files are editable. The list's column selector is
@@ -685,7 +685,7 @@ and identify Filename, Title or Entries directly.
 
 Missing, unreadable, empty or invalid files preserve original values and never
 replace the frontend result with an error. Joomla Debug records one Warning per
-file and request. ContentBuilder NG About links to the native Joomla manager;
+file and request. ContentBuilder NG Dashboard links to the native Joomla manager;
 provided files are read-only and can be duplicated into the custom directory.
 # Case rules
 

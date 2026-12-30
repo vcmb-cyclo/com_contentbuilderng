@@ -390,7 +390,7 @@ Text::script('COM_CONTENTBUILDERNG_ABOUT_IMPORT_STORAGE_CONTENT_NOT_AVAILABLE_EX
         </div>
     </div>
 
-    <input type="hidden" name="task" id="cb_config_task" value="<?php echo $isExportMode ? 'about.exportConfiguration' : 'about.importConfiguration'; ?>">
+    <input type="hidden" name="task" id="cb_config_task" value="<?php echo $isExportMode ? 'dashboard.exportConfiguration' : 'dashboard.importConfiguration'; ?>">
     <input type="hidden" name="return_view" value="configtransfer">
     <input type="hidden" name="return_mode" value="<?php echo $isExportMode ? 'export' : 'import'; ?>">
     <?php if ($isExportMode) : ?>

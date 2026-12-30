@@ -26,7 +26,7 @@ manifeste `<files><filename plugin="contentbuilderng_system">services/provider.p
 
 | Couche | Fichiers | Détail |
 |---|---|---|
-| Controller | 15 (`admin/src/Controller/`) | `AboutController`, `ConfigtransferController`, `DatatableController`, `DisplayController`, `ElementoptionsController`, `FormController`, `FormsController`, `StorageController`, `StoragefieldController`, `StoragesController`, `StoragewizardController`, `TitlesetController`, `UsersController` + `Traits/` (dont `ComponentAccessTrait`, gate ACL `core.manage` global — `07-security.md`) |
+| Controller | 15 (`admin/src/Controller/`) | `DashboardController`, `ConfigtransferController`, `DatatableController`, `DisplayController`, `ElementoptionsController`, `FormController`, `FormsController`, `StorageController`, `StoragefieldController`, `StoragesController`, `StoragewizardController`, `TitlesetController`, `UsersController` + `Traits/` (dont `ComponentAccessTrait`, gate ACL `core.manage` global — `07-security.md`) |
 | Model | 14 | Un par entité/écran (Storage, Storages, Form, Forms, Storagefields, Elementoptions, Configtransfer, Titleset, Users, About...) |
 | View | 16 (`admin/src/View/`) | `About`, `Configtransfer`, `Contentbuilderng` (vue par défaut, page d'accueil), `Edit`, `Elementoptions`, `Form`, `Forms`, `Storage`, `Storages`, `Storagewizard`, `Titleset`, `Titlesets`, `User`, `Users`, `Verify` |
 | Table | 6 (`admin/src/Table/`) | `CbuserTable`, `ElementoptionsTable`, `FormTable`, `ListTable`, `StorageFieldsTable`, `StorageTable` |

@@ -17,17 +17,17 @@ final class AboutRepairWorkflowPresentationTest extends TestCase
 
     public function testWorkflowIsReplacedByDirectAuditRepairs(): void
     {
-        $controller = (string) file_get_contents($this->root . '/admin/src/Controller/AboutController.php');
-        $view = (string) file_get_contents($this->root . '/admin/src/View/About/HtmlView.php');
-        $template = (string) file_get_contents($this->root . '/admin/tmpl/about/audit_report.php');
-        $defaultTemplate = (string) file_get_contents($this->root . '/admin/tmpl/about/default.php');
-        $buttonLayout = (string) file_get_contents($this->root . '/admin/layouts/about/audit_repair_button.php');
+        $controller = (string) file_get_contents($this->root . '/admin/src/Controller/DashboardController.php');
+        $view = (string) file_get_contents($this->root . '/admin/src/View/Dashboard/HtmlView.php');
+        $template = (string) file_get_contents($this->root . '/admin/tmpl/dashboard/audit_report.php');
+        $defaultTemplate = (string) file_get_contents($this->root . '/admin/tmpl/dashboard/default.php');
+        $buttonLayout = (string) file_get_contents($this->root . '/admin/layouts/dashboard/audit_repair_button.php');
 
         self::assertStringContainsString('public function repairAuditIssue(): void', $controller);
         self::assertStringNotContainsString('startRepairWorkflow', $controller);
-        self::assertStringNotContainsString('about.startRepairWorkflow', $view);
+        self::assertStringNotContainsString('dashboard.startRepairWorkflow', $view);
         self::assertStringNotContainsString('repair_workflow.php', $defaultTemplate);
-        self::assertStringContainsString('data-cb-audit-ajax-task="about.repairAuditIssue"', $buttonLayout);
+        self::assertStringContainsString('data-cb-audit-ajax-task="dashboard.repairAuditIssue"', $buttonLayout);
 
         foreach ([
             'duplicate_indexes',
@@ -71,15 +71,15 @@ final class AboutRepairWorkflowPresentationTest extends TestCase
     {
         $auditService = (string) file_get_contents($this->root . '/admin/src/Service/FormAuditService.php');
         $formSupportService = (string) file_get_contents($this->root . '/admin/src/Service/FormSupportService.php');
-        $controller = (string) file_get_contents($this->root . '/admin/src/Controller/AboutController.php');
-        $template = (string) file_get_contents($this->root . '/admin/tmpl/about/audit_report.php');
+        $controller = (string) file_get_contents($this->root . '/admin/src/Controller/DashboardController.php');
+        $template = (string) file_get_contents($this->root . '/admin/tmpl/dashboard/audit_report.php');
         $script = (string) file_get_contents($this->root . '/media/js/admin-about.js');
 
         self::assertStringContainsString("'code' => 'unknown_marker_details'", $auditService);
         self::assertStringContainsString("'code' => 'unknown_marker_edit'", $auditService);
         self::assertStringContainsString('removeUnknownTemplateMarker', $formSupportService);
         self::assertStringContainsString('public function repairFormUnknownMarker(): void', $controller);
-        self::assertStringContainsString('about.repairFormUnknownMarker', $template);
+        self::assertStringContainsString('dashboard.repairFormUnknownMarker', $template);
         self::assertStringContainsString('data-cb-audit-ajax-marker-name', $template);
         self::assertStringContainsString("formData.set('marker_name', markerName)", $script);
         self::assertStringContainsString("formData.set('template_type', templateType)", $script);
@@ -103,7 +103,7 @@ final class AboutRepairWorkflowPresentationTest extends TestCase
 
     public function testAuditSectionVisualOrderMatchesSummaryOrder(): void
     {
-        $template = (string) file_get_contents($this->root . '/admin/tmpl/about/audit_report.php');
+        $template = (string) file_get_contents($this->root . '/admin/tmpl/dashboard/audit_report.php');
         $expectedOrder = [
             'duplicate_indexes' => 2,
             'legacy_storage_indexes' => 4,
@@ -151,8 +151,8 @@ final class AboutRepairWorkflowPresentationTest extends TestCase
         $auditHelper = (string) file_get_contents($this->root . '/admin/src/Helper/Audit/StorageIndexNamingAuditHelper.php');
         $audit = (string) file_get_contents($this->root . '/admin/src/Helper/DatabaseAuditHelper.php');
         $reportBuilder = (string) file_get_contents($this->root . '/admin/src/Helper/Audit/DatabaseAuditReportBuilder.php');
-        $controller = (string) file_get_contents($this->root . '/admin/src/Controller/AboutController.php');
-        $template = (string) file_get_contents($this->root . '/admin/tmpl/about/audit_report.php');
+        $controller = (string) file_get_contents($this->root . '/admin/src/Controller/DashboardController.php');
+        $template = (string) file_get_contents($this->root . '/admin/tmpl/dashboard/audit_report.php');
 
         self::assertStringContainsString('public function repairLegacyAuditIndexes(int $storageId): int', $service);
         $ensureStart = strpos($service, 'private function ensureInternalAuditColumnsAndIndexes');
@@ -169,7 +169,7 @@ final class AboutRepairWorkflowPresentationTest extends TestCase
         self::assertStringContainsString('\'legacy_storage_index_issues\' => $legacyStorageIndexIssues', $audit);
         self::assertStringContainsString('\'legacy_storage_index_issues\' => $legacyStorageIndexIssues', $reportBuilder);
         self::assertStringContainsString('repairLegacyStorageIndexes()', $controller);
-        self::assertStringContainsString('about.repairLegacyStorageIndexes', $template);
+        self::assertStringContainsString('dashboard.repairLegacyStorageIndexes', $template);
         self::assertStringContainsString('cb-audit-legacy-storage-indexes-table', $template);
         // One repair renames all legacy indexes of a storage: a single button spans its rows.
         self::assertStringContainsString('rowspan="<?php echo count($legacyIndexes); ?>"', $template);
@@ -197,8 +197,8 @@ final class AboutRepairWorkflowPresentationTest extends TestCase
         $workflow = (string) file_get_contents($this->root . '/admin/src/Service/RepairWorkflowService.php');
         $audit = (string) file_get_contents($this->root . '/admin/src/Helper/DatabaseAuditHelper.php');
         $reportBuilder = (string) file_get_contents($this->root . '/admin/src/Helper/Audit/DatabaseAuditReportBuilder.php');
-        $controller = (string) file_get_contents($this->root . '/admin/src/Controller/AboutController.php');
-        $template = (string) file_get_contents($this->root . '/admin/tmpl/about/audit_report.php');
+        $controller = (string) file_get_contents($this->root . '/admin/src/Controller/DashboardController.php');
+        $template = (string) file_get_contents($this->root . '/admin/tmpl/dashboard/audit_report.php');
 
         self::assertStringNotContainsString('UploadDirectoryProtectionAuditHelper', $workflow);
         self::assertStringContainsString('UploadDirectoryProtectionAuditHelper::inspect($db)', $audit);
@@ -206,7 +206,7 @@ final class AboutRepairWorkflowPresentationTest extends TestCase
         self::assertStringContainsString('\'upload_directory_protection_issues\' => $uploadDirectoryProtectionIssues', $reportBuilder);
         self::assertStringContainsString('public function repairUploadDirectoryProtection()', $controller);
         self::assertStringContainsString('UploadDirectoryProtectionAuditHelper::repair', $controller);
-        self::assertStringContainsString('about.repairUploadDirectoryProtection', $template);
+        self::assertStringContainsString('dashboard.repairUploadDirectoryProtection', $template);
         self::assertStringContainsString('cb-audit-upload-directory-protection-table', $template);
 
         $expectedLabels = [

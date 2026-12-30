@@ -78,8 +78,9 @@ class FormModel extends AdminModel implements VersionableModelInterface
     }
 
     /**
-     * As the trait, with the elements and the list states of the view added
-     * to the version: they are restored with it.
+     * AdminModel::save() calls this with the posted form, before the elements
+     * are saved: the version is stored by FormVersioning::record() once the
+     * whole view is saved, so this call stores nothing.
      *
      * @param array<array-key, mixed> $data
      *
@@ -87,6 +88,17 @@ class FormModel extends AdminModel implements VersionableModelInterface
      */
     #[\Override]
     public function saveHistory(array $data, string $context)
+    {
+        return true;
+    }
+
+    /**
+     * As the trait, with the elements and the list states of the view added
+     * to the version: they are restored with it.
+     *
+     * @param array<array-key, mixed> $data
+     */
+    public function storeVersion(array $data, string $context): bool
     {
         $formId = CastHelper::toInt($this->getState($this->getName() . '.id'));
 

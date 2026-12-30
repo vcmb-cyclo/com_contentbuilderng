@@ -19,18 +19,20 @@ $libraryCounts = Text::plural('COM_CONTENTBUILDERNG_N_PHP_LIBRARIES', count((arr
 
 // Each tile: id, icon, title key, description key, then either a task (form) or a link.
 $maintenanceTiles = [];
+$transferTiles = [];
 
 if ($canAdmin) {
     $maintenanceTiles = [
         ['id' => 'cb-tools-audit', 'icon' => 'fa-stethoscope', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_RUN_AUDIT',
-            'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_AUDIT_DESC', 'task' => 'about.runAudit'],
+            'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_AUDIT_DESC', 'task' => 'dashboard.runAudit'],
         ['id' => 'cb-tools-log', 'icon' => 'fa-file-lines', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_SHOW_LOG',
-            'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_LOG_DESC', 'task' => 'about.showLog'],
-        ['id' => 'cb-tools-export', 'icon' => 'fa-download', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_EXPORT_CONFIGURATION',
-            'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_EXPORT_DESC', 'task' => 'configtransfer.export'],
+            'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_LOG_DESC', 'task' => 'dashboard.showLog'],
         ['id' => 'cb-tools-trash', 'icon' => 'fa-trash-can', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_TRASH_TITLE',
             'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_TRASH_DESC', 'badge' => (int) $this->trashedTotal,
-            'url' => Route::_('index.php?option=com_contentbuilderng&view=about&layout=trash', false)],
+            'url' => Route::_('index.php?option=com_contentbuilderng&view=dashboard&layout=trash', false)],
+    ];
+    $transferTiles = [        ['id' => 'cb-tools-export', 'icon' => 'fa-download', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_EXPORT_CONFIGURATION',
+            'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_EXPORT_DESC', 'task' => 'configtransfer.export'],
         ['id' => 'cb-tools-import', 'icon' => 'fa-upload', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_IMPORT_CONFIGURATION',
             'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_IMPORT_DESC', 'task' => 'configtransfer.import'],
     ];
@@ -42,14 +44,11 @@ $maintenanceTiles[] = ['id' => 'cb-tools-titlesets', 'icon' => 'fa-list', 'title
 
 $informationTiles = [
     ['id' => 'cb-tools-statistics', 'icon' => 'fa-chart-column', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_STATISTICS',
-        'description' => Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT_CB_TABLE_STATS'),
-        'url' => Route::_('index.php?option=com_contentbuilderng&view=about&layout=statistics', false)],
+        'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_STATISTICS_DESC',
+        'url' => Route::_('index.php?option=com_contentbuilderng&view=dashboard&layout=statistics', false)],
     ['id' => 'cb-tools-libraries', 'icon' => 'fa-book', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_LIBRARIES_TITLE',
         'description' => $libraryCounts,
-        'url' => Route::_('index.php?option=com_contentbuilderng&view=about&layout=libraries', false)],
-    ['id' => 'cb-tools-extensions', 'icon' => 'fa-plug', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_EXTENSIONS',
-        'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_EXTENSIONS_DESC',
-        'url' => Route::_('index.php?option=com_contentbuilderng&view=about&layout=extensions', false)],
+        'url' => Route::_('index.php?option=com_contentbuilderng&view=dashboard&layout=libraries', false)],
 ];
 
 /** One tile: a link, or the submit button of a form that posts its task with the token. */
@@ -79,7 +78,7 @@ $renderTile = static function (array $tile): string {
     <section class="card" id="cb-tools-maintenance" aria-labelledby="cb-tools-maintenance-title">
         <div class="card-body">
             <h2 class="h5" id="cb-tools-maintenance-title"><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_TOOLS_MAINTENANCE_TITLE'); ?></h2>
-            <?php foreach ($maintenanceTiles as $tile) : ?>
+            <?php foreach (array_merge($maintenanceTiles, $transferTiles) as $tile) : ?>
                 <?php if (isset($tile['task'])) : ?>
                     <form action="<?php echo Route::_('index.php?option=com_contentbuilderng&task=' . $tile['task']); ?>" method="post" id="<?php echo htmlspecialchars($tile['id'], ENT_QUOTES, 'UTF-8'); ?>-form" class="d-none">
                         <?php echo HTMLHelper::_('form.token'); ?>
@@ -93,6 +92,19 @@ $renderTile = static function (array $tile): string {
             </div>
         </div>
     </section>
+
+    <?php if ($transferTiles !== []) : ?>
+    <section class="card" id="cb-tools-transfer" aria-labelledby="cb-tools-transfer-title">
+        <div class="card-body">
+            <h2 class="h5" id="cb-tools-transfer-title"><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_TOOLS_TRANSFER_TITLE'); ?></h2>
+            <div class="cb-tiles">
+                <?php foreach ($transferTiles as $tile) : ?>
+                    <?php echo $renderTile($tile); ?>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </section>
+    <?php endif; ?>
 
     <section class="card" id="cb-tools-information" aria-labelledby="cb-tools-information-title">
         <div class="card-body">

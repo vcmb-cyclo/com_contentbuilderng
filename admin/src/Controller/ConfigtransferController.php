@@ -75,6 +75,6 @@ final class ConfigtransferController extends BaseController
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
-        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=about', false));
+        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=dashboard', false));
     }
 }

@@ -296,7 +296,7 @@ comportement normal (page vide, volontaire) et une anomalie potentielle
 
 ## 4. About / Audit / Repair workflow / Journal
 
-**Nom** : écran « À propos » (`view=about`) — version, bibliothèques, plugins
+**Nom** : écran « À propos » (`view=dashboard`) — version, bibliothèques, plugins
 installés, **audit de base de données**, **flux de réparation guidé**,
 visualiseur de journal, point d'entrée vers Config Transfer (fonctionnalité 5).
 
@@ -312,7 +312,7 @@ visible avant/après chaque réparation.
 en fin d'installation/mise à jour (fonctionnalité 1).
 
 **Flux nominal — audit** :
-1. `AboutController::runAudit()` (`:759-799`, task `about.runAudit`) →
+1. `DashboardController::runAudit()` (`:759-799`, task `dashboard.runAudit`) →
    `DatabaseAuditHelper::run()` (369 lignes) — agrège **~15 vérificateurs
    spécialisés** (`admin/src/Helper/Audit/*.php`) : index dupliqués, tables
    historiques orphelines, entrées de menu historiques, encodage/collation,
@@ -326,10 +326,10 @@ en fin d'installation/mise à jour (fonctionnalité 1).
    storage suspects, tri sur colonnes date/heure invalides, mode debug
    laissé actif en production, incohérences de permissions frontend,
    protection du répertoire d'upload.
-2. Résultat en session (`com_contentbuilderng.about.audit`), journalisé,
+2. Résultat en session (`com_contentbuilderng.dashboard.audit`), journalisé,
    résumé affiché (`_AUDIT_SUMMARY_CLEAN` si 0 erreur/avertissement, sinon
    `_SUMMARY_COUNTS`).
-3. Réparation en un clic par ligne : `AboutController::repairAuditIssue()`
+3. Réparation en un clic par ligne : `DashboardController::repairAuditIssue()`
    (`:160-206`, whitelist `DIRECT_AUDIT_REPAIR_ISSUES`) →
    `RepairWorkflowService::executeStep($issue)` (`match` vers l'un des 17
    helpers, méthode `::repair()`), ré-exécute l'audit, journalise. **Supporte
@@ -347,12 +347,12 @@ degré de duplication), `repairFormThemePlugin()`, `repairFormEditableTemplate()
 (`:67-135`) construit une **checklist séquentielle de 17 étapes**
 (`WORKFLOW_STEPS`), avec pré-check par étape (`buildPrechecks()`, marque
 `not_required` si `count=0`). État en session
-(`WORKFLOW_STATE_KEY='com_contentbuilderng.about.repair_workflow'`, même
+(`WORKFLOW_STATE_KEY='com_contentbuilderng.dashboard.repair_workflow'`, même
 patron que le Storage Wizard, fonctionnalité 7) — permet de dérouler les
 étapes une à une avec décision explicite plutôt que « tout réparer d'un
 coup ». `advanceToNextPendingStep()` saute les étapes déjà `not_required`/`done`.
 
-**Flux alternatif — Journal** : `AboutController::showLog()` (`:805-826`) lit
+**Flux alternatif — Journal** : `DashboardController::showLog()` (`:805-826`) lit
 la fin du fichier de log applicatif (lecture tronquée par `tailBytes`).
 
 **Gestion des erreurs** : chaque tâche capture `\Throwable`, journalise,
@@ -371,7 +371,7 @@ de `FormAuditService` (audit **par formulaire**, onglet Audit d'une vue,
 tab12 — **distinct** de `DatabaseAuditHelper`, audit **global** base de
 données).
 
-**Classes** : `admin/src/Controller/AboutController.php`,
+**Classes** : `admin/src/Controller/DashboardController.php`,
 `admin/src/Service/RepairWorkflowService.php`,
 `admin/src/Helper/DatabaseAuditHelper.php`, `admin/src/Helper/Audit/*.php`
 (17 helpers), `admin/src/Helper/DatabaseRepairHelper.php`,
@@ -379,7 +379,7 @@ données).
 `admin/src/Helper/StorageAuditColumnsHelper.php`,
 `admin/src/Helper/FormDisplayColumnsHelper.php`,
 `admin/src/Helper/PluginExtensionDedupHelper.php`,
-`admin/src/View/About/HtmlView.php`.
+`admin/src/View/Dashboard/HtmlView.php`.
 
 **Cas limites** : étape de réparation exécutée alors que le pré-check la
 marquait déjà `not_required`/`done` → `executeStep()` l'exécute quand même si
@@ -404,13 +404,13 @@ applicative (Vues, Storages et dépendances) pour migration/sauvegarde —
 **Flux nominal — Export** :
 1. `ConfigtransferController::export()` (`:46-49`) vérifie `core.manage` et
    redirige vers `view=configtransfer&mode=export` — le contrôleur ne fait
-   **que** router, toute la logique métier est dans `AboutController`.
+   **que** router, toute la logique métier est dans `DashboardController`.
 2. `Configtransfer\HtmlView::display()` charge vues/storages disponibles,
    **hydrate la sélection depuis l'état persisté en session**
    (`hydrateSelectionState()`, clé `com_contentbuilderng.configtransfer.selection`)
    — par défaut (première visite) **tout est présélectionné**.
-3. Soumission → `AboutController::exportConfiguration()` (`:832-908`, task
-   `about.exportConfiguration`, **pas** `configtransfer.export`) :
+3. Soumission → `DashboardController::exportConfiguration()` (`:832-908`, task
+   `dashboard.exportConfiguration`, **pas** `configtransfer.export`) :
    `rememberConfigTransferSelection()`, résout les sections effectives
    (`ConfigExportService::resolveEffectiveSections()` — ajoute
    automatiquement les sections dépendantes : `elements`/`list_states`/
@@ -422,8 +422,8 @@ applicative (Vues, Storages et dépendances) pour migration/sauvegarde —
    exporte aussi les **lignes de données** des tables `#__<storage.name>`.
 
 **Flux nominal — Import** :
-1. `AboutController::importConfiguration()` (`:914-1007`, task
-   `about.importConfiguration`) : upload obligatoire, lecture JSON,
+1. `DashboardController::importConfiguration()` (`:914-1007`, task
+   `dashboard.importConfiguration`) : upload obligatoire, lecture JSON,
    vérification souple du format (`meta.format`, tolère l'absence mais
    rejette une valeur différente de `cbng-config-export-v1`).
 2. `ConfigImportService::filterPayload()` restreint aux sections cochées
@@ -443,7 +443,7 @@ les brouillons sources) — en cas d'échec en cours d'`applyPayload()`,
 l'atomicité n'est pas confirmée.
 
 **Permissions/ACL** : `core.manage`, vérifié par `ConfigtransferController`
-(affichage) **et** `AboutController` (actions elles-mêmes).
+(affichage) **et** `DashboardController` (actions elles-mêmes).
 
 **Effets de bord** : un import en mode `replace` **supprime** des données
 existantes avant réinsertion — opération destructive si le fichier importé
@@ -454,7 +454,7 @@ est incomplet/erroné. Aucune sauvegarde automatique préalable.
 `#__<storage.name>` (contenu).
 
 **Classes** : `admin/src/Controller/ConfigtransferController.php` (routage),
-`admin/src/Controller/AboutController.php` (logique métier),
+`admin/src/Controller/DashboardController.php` (logique métier),
 `admin/src/Service/{ConfigExportService,ConfigImportService}.php`,
 `admin/src/View/Configtransfer/HtmlView.php`.
 

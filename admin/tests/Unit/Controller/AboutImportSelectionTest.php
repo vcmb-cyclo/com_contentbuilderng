@@ -10,7 +10,7 @@ final class AboutImportSelectionTest extends TestCase
 {
     public function testMalformedImportNameIsRefusedInsteadOfWideningTheImport(): void
     {
-        $source = (string) file_get_contents(\dirname(__DIR__, 3) . '/src/Controller/AboutController.php');
+        $source = (string) file_get_contents(\dirname(__DIR__, 3) . '/src/Controller/DashboardController.php');
         $start = strpos($source, 'private function getSelectedConfigImportNames(');
         self::assertIsInt($start);
 
