@@ -220,8 +220,7 @@ final class DashboardController extends BaseController
             $pks = [$id];
 
             if (!$model->publish($pks, $state)) {
-                $error = CastHelper::toString($model->getError());
-                $this->sendJson(400, $error !== '' ? $error : Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
+                $this->sendJson(400, Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
 
                 return;
             }

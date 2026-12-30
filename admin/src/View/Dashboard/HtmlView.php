@@ -173,11 +173,11 @@ class HtmlView extends BaseHtmlView
         $wa->useScript('com_contentbuilderng.admin-about.js');
 
         if ($layout === 'extensions') {
-            $user = $app->getIdentity();
+            $user = $this->getCurrentUser();
             // Like the other tools of the dashboard, the switch belongs to administrators.
-            $this->canEditPluginState = (bool) $user?->authorise('core.admin', 'com_contentbuilderng')
-                && (bool) $user?->authorise('core.edit.state', 'com_plugins');
-            $this->canViewChangelog = (bool) $user?->authorise('core.manage', 'com_installer');
+            $this->canEditPluginState = $user->authorise('core.admin', 'com_contentbuilderng')
+                && $user->authorise('core.edit.state', 'com_plugins');
+            $this->canViewChangelog = $user->authorise('core.manage', 'com_installer');
 
             if ($this->canEditPluginState) {
                 $wa->useScript('com_contentbuilderng.dashboard-extensions');
@@ -192,7 +192,7 @@ class HtmlView extends BaseHtmlView
 
             if ($this->canViewChangelog) {
                 $wa->useScript('joomla.dialog-autocreate');
-                $app->getLanguage()->load('com_installer', JPATH_ADMINISTRATOR);
+                $this->getLanguage()->load('com_installer', JPATH_ADMINISTRATOR);
             }
         }
 
