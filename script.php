@@ -21,6 +21,7 @@ use Joomla\CMS\Installer\InstallerAdapter;
 use Joomla\CMS\Cache\CacheControllerFactoryInterface;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Router\Route;
+use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
@@ -28,6 +29,7 @@ use CB\Component\Contentbuilderng\Administrator\Helper\Audit\UploadDirectoryProt
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\ContentbuilderngHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\PackedDataMigrationHelper;
+use CB\Component\Contentbuilderng\Administrator\Service\InstallSummary;
 use CB\Component\Contentbuilderng\Administrator\Service\InstallerService;
 use CB\Component\Contentbuilderng\Administrator\Service\MigrationService;
 use CB\Component\Contentbuilderng\Administrator\Service\PathService;
@@ -56,6 +58,8 @@ class_exists('CB\Component\Contentbuilderng\Administrator\Helper\PackedDataHelpe
     || require_once $helperBasePath . '/PackedDataHelper.php';
 class_exists(PackedDataMigrationHelper::class, false)
     || require_once $helperBasePath . '/PackedDataMigrationHelper.php';
+class_exists(InstallSummary::class, false)
+    || require_once $serviceBasePath . '/InstallSummary.php';
 class_exists(InstallerService::class, false)
     || require_once $serviceBasePath . '/InstallerService.php';
 class_exists(MigrationService::class, false)
@@ -573,12 +577,95 @@ class com_contentbuilderngInstallerScript
                 );
 
                 $this->log($finishedMessage, Log::INFO, $finishedMessage . '<br>' . $auditReminder);
+
+                if (in_array($type, ['install', 'update', 'discover_install'], true)) {
+                    $this->showInstallSummary($parent);
+                }
             }
         } catch (\Throwable $e) {
             // In installer scripts, throwing aborts installer; log & rethrow for visibility
             $this->log('[ERROR] Postflight aborted: ' . $e->getMessage(), Log::ERROR);
             throw $e;
         }
+    }
+
+    /**
+     * Deliver the summary through Joomla's message queue so it survives the installer redirect.
+     * Never write HTML to CLI/JSON responses; a failure here never fails the installation.
+     *
+     * @param mixed $parent
+     */
+    private function showInstallSummary($parent): void
+    {
+        try {
+            $app = Factory::getApplication();
+
+            if (!$app->isClient('administrator') || $app->getInput()->getCmd('format', 'html') !== 'html') {
+                return;
+            }
+
+            $version = $this->getIncomingPackageVersion($parent);
+            $source = $this->incomingPackageSourceRoot;
+            $changelog = is_string($source) ? $source . '/com_contentbuilderng_changelog.xml' : '';
+            $index = 'index.php?option=com_contentbuilderng&view=';
+
+            $summary = InstallSummary::render(
+                $version,
+                $this->installedPluginStates(),
+                $changelog !== '' && is_file($changelog)
+                    ? InstallSummary::releaseNotes((string) file_get_contents($changelog), $version)
+                    : [],
+                static fn (string $key): string => Text::_($key),
+                [
+                    'logo' => Uri::root(true) . '/media/com_contentbuilderng/images/piranha_50x500_blanc.png',
+                    'views' => $index . 'forms',
+                    'wizard' => $index . 'storagewizard',
+                    'site' => 'https://breezingforms-ng.vcmb.fr',
+                    'support' => 'https://github.com/vcmb-cyclo/com_contentbuilderng/issues',
+                ]
+            );
+            $app->enqueueMessage($summary, 'message');
+            $this->writeInstallLogEntry('[INFO] Installation summary queued for version ' . $version . '.', Log::INFO);
+        } catch (\Throwable $e) {
+            $this->writeInstallLogEntry('[WARNING] The installation summary could not be shown: ' . $e->getMessage(), Log::WARNING);
+            Factory::getApplication()->enqueueMessage(Text::_('COM_CONTENTBUILDERNG_INSTALL_SUMMARY_UNAVAILABLE'), 'warning');
+        }
+    }
+
+    /**
+     * @return list<array{name: string, enabled: bool}> The plugins of the package, with their state
+     */
+    private function installedPluginStates(): array
+    {
+        $db = $this->db();
+        $wanted = [];
+
+        foreach ($this->pluginInstallerService->getPlugins() as $folder => $elements) {
+            foreach ($elements as $element) {
+                $wanted[] = $folder . ':' . $element;
+            }
+        }
+
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['folder', 'element', 'name', 'enabled']))
+            ->from($db->quoteName('#__extensions'))
+            ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
+            ->order($db->quoteName(['folder', 'element']));
+        $language = Factory::getApplication()->getLanguage();
+        $states = [];
+
+        foreach ($db->setQuery($query)->loadObjectList() as $plugin) {
+            if (!in_array($plugin->folder . ':' . $plugin->element, $wanted, true)) {
+                continue;
+            }
+
+            $file = 'plg_' . $plugin->folder . '_' . $plugin->element . '.sys';
+            $language->load($file, JPATH_ADMINISTRATOR)
+                || $language->load($file, JPATH_PLUGINS . '/' . $plugin->folder . '/' . $plugin->element);
+            $states[] = ['name' => Text::_((string) $plugin->name), 'enabled' => (int) $plugin->enabled === 1];
+        }
+
+        return $states;
     }
 
     // ---------------------------------------------------------------------

@@ -695,8 +695,8 @@ final class PluginInstallerService
         }
     }
 
-    /** @return array<string, list<string>> */
-    private function getPlugins(): array
+    /** @return array<string, list<string>> The plugins shipped in the package, by folder */
+    public function getPlugins(): array
     {
         return [
             'contentbuilderng_verify' => ['paypal', 'passthrough'],
