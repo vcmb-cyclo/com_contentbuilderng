@@ -25,7 +25,6 @@ See the [user documentation](docs/en/index.md) for configuration and examples.
 | Requirement | Support |
 |---|---|
 | Joomla | 6.x; the Backward Compatibility plugin is not required |
-| PHP 8.3 | Supported for production |
 | PHP 8.4 | Supported for production; recommended development and deployment target |
 | PHP 8.5 | Experimental. Compatibility with Joomla 6 is pending validation. |
 | Database | MySQL or MariaDB compatible with Joomla 6 |

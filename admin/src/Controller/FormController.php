@@ -39,6 +39,7 @@ use CB\Component\Contentbuilderng\Administrator\Model\ElementoptionsModel;
 use CB\Component\Contentbuilderng\Administrator\Helper\FormSourceFactory;
 use CB\Component\Contentbuilderng\Administrator\Helper\PackedDataHelper;
 use CB\Component\Contentbuilderng\Administrator\Service\FormSupportService;
+use CB\Component\Contentbuilderng\Administrator\Service\FormVersioning;
 
 use CB\Component\Contentbuilderng\Administrator\Controller\Traits\ComponentAccessTrait;
 use CB\Component\Contentbuilderng\Administrator\Controller\Traits\SafeErrorMessageTrait;
@@ -184,6 +185,62 @@ class FormController extends BaseFormController
         }
 
         return $result;
+    }
+
+    /**
+     * Restores the chosen version as a new version of the view, then reopens
+     * the view. The options, the elements, the list states and the new version
+     * are written in one transaction: a failure leaves the view as it was.
+     *
+     * Task of the Restore button of the Joomla Versions window:
+     * form.loadhistory, after the type alias com_contentbuilderng.form.
+     */
+    public function loadhistory(): void
+    {
+        $this->checkToken('get');
+
+        $redirect = Route::_('index.php?option=com_contentbuilderng&view=forms', false);
+        $db = $this->getDatabase();
+        $formId = 0;
+
+        try {
+            $model = $this->getFormModelForSaveActions();
+            $versioning = new FormVersioning($db, $model);
+            $version = $versioning->load($this->input->getInt('version_id', 0));
+            $formId = $version['formId'];
+
+            $identity = $this->getApp()->getIdentity();
+            if (
+                !$identity?->authorise('core.manage', 'com_contentbuilderng')
+                && !$identity?->authorise('core.edit', 'com_contentbuilderng.form.' . $formId)
+                && !$identity?->authorise('core.edit', 'com_contentbuilderng')
+            ) {
+                throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            }
+
+            $db->transactionStart();
+
+            try {
+                $versioning->restore($version);
+                $versioning->record($formId, Text::sprintf('COM_CONTENTBUILDERNG_FORM_VERSION_NOTE_RESTORED_DATE', $version['saveDate']));
+                // As loadHistory(): the restored version is the current one.
+                $model->markRestoredVersion($formId, $version['versionId']);
+                $db->transactionCommit();
+            } catch (\Throwable $e) {
+                $db->transactionRollback();
+
+                throw $e;
+            }
+
+            // The message of the Joomla Restore button (VersionableControllerTrait).
+            $this->setMessage(Text::sprintf('JLIB_APPLICATION_SUCCESS_LOAD_HISTORY', $version['saveDate'], htmlspecialchars($version['note'], ENT_QUOTES, 'UTF-8')));
+            $redirect = $this->getEditRedirectUrl($formId);
+        } catch (\Throwable $e) {
+            $this->setMessage(Text::sprintf('COM_CONTENTBUILDERNG_FORM_VERSION_RESTORE_FAILED', $e->getMessage()), 'error');
+            $redirect = $formId > 0 ? $this->getEditRedirectUrl($formId) : $redirect;
+        }
+
+        $this->setRedirect($redirect);
     }
 
     #[\Override]

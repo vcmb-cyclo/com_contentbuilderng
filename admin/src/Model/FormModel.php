@@ -29,12 +29,15 @@ use Joomla\CMS\Language\Text;
 use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\File;
 use Joomla\CMS\MVC\Model\AdminModel;
+use Joomla\CMS\Versioning\VersionableModelInterface;
+use Joomla\CMS\Versioning\VersionableModelTrait;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use CB\Component\Contentbuilderng\Administrator\Extension\ContentbuilderngComponent;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use CB\Component\Contentbuilderng\Administrator\Service\FormCategoryService;
+use CB\Component\Contentbuilderng\Administrator\Service\FormVersioning;
 use CB\Component\Contentbuilderng\Administrator\Service\FormSupportService;
 use CB\Component\Contentbuilderng\Administrator\Service\PathService;
 use CB\Component\Contentbuilderng\Administrator\Helper\FormSourceDiagnosticHelper;
@@ -42,8 +45,19 @@ use CB\Component\Contentbuilderng\Administrator\Helper\FormSourceFactory;
 use CB\Component\Contentbuilderng\Administrator\Helper\Logger;
 use CB\Component\Contentbuilderng\Administrator\Helper\PackedDataHelper;
 
-class FormModel extends AdminModel
+/**
+ * Its versions use the Joomla 6 version history of models, as articles do:
+ * FormVersioning stores a version after each save.
+ */
+class FormModel extends AdminModel implements VersionableModelInterface
 {
+    use VersionableModelTrait {
+        saveHistory as private saveModelHistory;
+    }
+
+    /** @var string */
+    public $typeAlias = FormVersioning::TYPE_ALIAS;
+
     protected int $formId = 0;
 
     /** @var array<int, array<string, mixed>> */
@@ -58,6 +72,54 @@ class FormModel extends AdminModel
         parent::__construct($config, $factory);
         $this->option = 'com_contentbuilderng';
         $this->_default_list_states = $this->buildDefaultListStates();
+
+        // As articles: what each save rewrites is not a change of the view.
+        $this->setIgnoreChanges(['modified_by', 'modified', 'checked_out', 'checked_out_time', 'version', 'ordering']);
+    }
+
+    /**
+     * As the trait, with the elements and the list states of the view added
+     * to the version: they are restored with it.
+     *
+     * @param array<array-key, mixed> $data
+     *
+     * @return bool
+     */
+    #[\Override]
+    public function saveHistory(array $data, string $context)
+    {
+        $formId = CastHelper::toInt($this->getState($this->getName() . '.id'));
+
+        if ($formId > 0) {
+            $db = $this->getDatabase();
+            $data[FormVersioning::ELEMENTS] = $this->loadRelatedRows($db, '#__contentbuilderng_elements', $formId);
+            $data[FormVersioning::LIST_STATES] = $this->loadRelatedRows($db, '#__contentbuilderng_list_states', $formId);
+        }
+
+        return $this->saveModelHistory($data, $context);
+    }
+
+    /**
+     * Marks a restored version as the current one, as loadHistory() does.
+     */
+    public function markRestoredVersion(int $formId, int $versionId): void
+    {
+        $this->markVersionAsCurrent($versionId, FormVersioning::TYPE_ALIAS . '.' . $formId);
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function loadRelatedRows(\Joomla\Database\DatabaseInterface $db, string $table, int $formId): array
+    {
+        $rows = $db->setQuery(
+            $db->getQuery(true)
+                ->select('*')
+                ->from($db->quoteName($table))
+                ->where($db->quoteName('form_id') . ' = :form')
+                ->order($db->quoteName('id'))
+                ->bind(':form', $formId, \Joomla\Database\ParameterType::INTEGER)
+        )->loadAssocList();
+
+        return \is_array($rows) ? array_values($rows) : [];
     }
 
     private function getComponent(): ContentbuilderngComponent
@@ -995,6 +1057,11 @@ class FormModel extends AdminModel
         $id = CastHelper::toInt($input->getInt('id', 0) ?: CastHelper::toInt($jform['id'] ?? 0));
         $jform['id'] = $id;
 
+        // The state before the first versioned change is kept forever.
+        if ($id > 0) {
+            (new FormVersioning($db, $this))->keepOrigin($id);
+        }
+
         Logger::info('Form save flags', [
             'task' => $input->getCmd('task', ''),
             'create_sample' => $jform['create_sample'] ?? null,
@@ -1638,6 +1705,10 @@ class FormModel extends AdminModel
 
         // 13) Mettre à jour l'état du modèle / input (utile pour save2new/apply)
         $this->setState($this->getName() . '.id', $formId);
+
+        // Version of the view, with its elements and list states.
+        (new FormVersioning($db, $this))->record($formId);
+
         $input->set('id', $formId);
 
         $jform['id'] = $formId;
@@ -1718,6 +1789,8 @@ class FormModel extends AdminModel
                 $db->execute();
             }
 
+
+            FormVersioning::deleteHistory($db, (int) $cid);
 
             $query = $db->getQuery(true)
                 ->delete($db->quoteName('#__contentbuilderng_elements'))
@@ -1865,10 +1938,12 @@ class FormModel extends AdminModel
 
         foreach ($result as $obj) {
             $origId = $obj->id;
+            $origName = $obj->name;
             unset($obj->id);
 
             $obj->name = Text::sprintf('COM_CONTENTBUILDERNG_COPY_OF', $obj->name);
             $obj->published = 0;
+            $obj->version = 0;
 
             // $obj->created = (new Date())->toSql();
             $obj->modified = (new Date())->toSql();
@@ -1902,6 +1977,10 @@ class FormModel extends AdminModel
                 $element->form_id = $insertId;
                 $db->insertObject('#__contentbuilderng_list_states', $element);
             }
+            (new FormVersioning($db, $this))->record(
+                CastHelper::toInt($insertId),
+                Text::sprintf('COM_CONTENTBUILDERNG_FORM_VERSION_NOTE_COPY', (string) $origName)
+            );
             // XDA-Gil fix 'Copy of Form' in Component Menu in Backen CB View
             // MenuService::createBackendMenuItem($insertId, $obj->name, true);
         }

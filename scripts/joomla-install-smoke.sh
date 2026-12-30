@@ -232,10 +232,7 @@ schema_version="$(
         -e "SELECT s.version_id FROM \`${table_prefix}schemas\` AS s INNER JOIN \`${table_prefix}extensions\` AS e ON e.extension_id = s.extension_id WHERE e.type = 'component' AND e.element = 'com_contentbuilderng';"
 )"
 
-if [[ -z "${manifest_version}" || "${schema_version}" != "${manifest_version}" ]]; then
-    echo "Database schema version does not match the component manifest: ${schema_version:-missing} != ${manifest_version:-missing}" >&2
-    exit 1
-fi
+php "$(dirname "${BASH_SOURCE[0]}")/check-schema-version.php" "${manifest_version}" "${schema_version}"
 
 if ! grep -Fq 'All database table structures are up to date.' <<< "${database_audit}"; then
     echo "Joomla database maintenance reported an extension schema problem." >&2

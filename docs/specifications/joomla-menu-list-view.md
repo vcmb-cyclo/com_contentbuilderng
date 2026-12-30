@@ -27,7 +27,7 @@ Cette spécification décrit le nouveau type de menu ContentBuilder NG
 - Version du document : 2.2
 - Dernière mise à jour : 2026-09-27
 - Plateforme : Joomla 6 uniquement
-- PHP : 8.3 ou version ultérieure
+- PHP : 8.4 ou version ultérieure
 - Base de données : MySQL ou MariaDB uniquement
 - Layout Joomla : `list/default`
 - Fichier de paramètres : `site/tmpl/list/default.xml`

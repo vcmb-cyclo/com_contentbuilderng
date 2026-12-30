@@ -10,19 +10,18 @@ supporté.
 
 | Version | Statut | Validation obligatoire |
 | --- | --- | --- |
-| PHP 8.3 | Supporté / Production | Syntaxe et suite PHPUnit complètes |
 | PHP 8.4 | Supporté / Production | Syntaxe, PHPUnit, couverture, PHPStan, packaging et smoke test Joomla |
-| PHP 8.5 | Compatibilité testée / Expérimental | Syntaxe et suite PHPUnit complètes avec les extensions requises |
+| PHP 8.6 | Compatibilité testée / Expérimental | Syntaxe et suite PHPUnit complètes avec les extensions requises |
 
 PHP 8.4 est l'environnement standard de développement et la cible principale
-de validation. PHP 8.3 demeure le plancher de compatibilité : une fonctionnalité
-PHP 8.4 ou 8.5 ne peut donc pas être utilisée dans le code distribué. PHP 8.5 ne
+de validation. PHP 8.4 est le plancher de compatibilité : une fonctionnalité
+PHP 8.5 ou 8.6 ne peut donc pas être utilisée dans le code distribué. PHP 8.6 ne
 devient une cible de production qu'après validation explicite du smoke test sur
 une image Joomla 6 épinglée et supportée.
 
 ## Règles de CI
 
-- La syntaxe et PHPUnit sont exécutés sous PHP 8.3, 8.4 et 8.5.
+- La syntaxe et PHPUnit sont exécutés sous PHP 8.4 et 8.6.
 - L'extension `intl`, requise par CBStats, est déclarée explicitement pour la
   matrice PHPUnit.
 - La couverture, PHPStan, PHPCS, Composer, le packaging et le smoke test Joomla
@@ -31,8 +30,7 @@ une image Joomla 6 épinglée et supportée.
 - La baseline PHPStan ne doit pas être élargie pour masquer une incompatibilité
   de version.
 - Le compte rendu d'une release doit citer explicitement les validations de
-  production PHP 8.3 **et** PHP 8.4. Un test PHP 8.3 seul ne suffit pas à
-  déclarer la release prête.
+  production PHP 8.4.
 
 ## Classification des constats
 
@@ -48,7 +46,7 @@ fallback ou de contournement permanent dans le composant.
 ## Critères de promotion
 
 Une release peut déclarer PHP 8.4 prêt pour la production uniquement si toutes
-les validations PHP 8.3/8.4 sont vertes et si le smoke test Joomla 6/PHP 8.4
-réussit. Le statut PHP 8.5 doit rester « expérimental » tant que la même preuve
+les validations PHP 8.4 sont vertes et si le smoke test Joomla 6/PHP 8.4
+réussit. Le statut PHP 8.6 doit rester « expérimental » tant que la même preuve
 d'intégration Joomla n'est pas disponible, même si la syntaxe et PHPUnit sont
 verts.

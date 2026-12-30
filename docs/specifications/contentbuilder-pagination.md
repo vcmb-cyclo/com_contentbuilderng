@@ -11,7 +11,7 @@ listes ContentBuilder NG pour les humains et les assistants de développement.
 - Dernière mise à jour : 2026-08-06
 - Version cible : ContentBuilder NG 6.1.10-RC02
 - Plateforme : Joomla 6 uniquement
-- PHP : 8.3 ou version ultérieure
+- PHP : 8.4 ou version ultérieure
 - Base de données : MySQL ou MariaDB uniquement
 
 ## 2. Objectif

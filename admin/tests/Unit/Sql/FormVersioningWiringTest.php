@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace CB\Component\Contentbuilderng\Tests\Unit\Sql;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+final class FormVersioningWiringTest extends TestCase
+{
+    private const KEYS = [
+        'COM_CONTENTBUILDERNG_FORM_VERSION_NOT_FOUND',
+        'COM_CONTENTBUILDERNG_FORM_VERSION_NOT_STORED',
+        'COM_CONTENTBUILDERNG_FORM_VERSION_NOTE_ORIGIN',
+        'COM_CONTENTBUILDERNG_FORM_VERSION_NOTE_COPY',
+        'COM_CONTENTBUILDERNG_FORM_VERSION_NOTE_RESTORED_DATE',
+        'COM_CONTENTBUILDERNG_FORM_VERSION_RESTORE_FAILED',
+    ];
+
+    public function testVersionColumnIsInstalledAndUpdated(): void
+    {
+        $admin = \dirname(__DIR__, 3);
+        $install = (string) file_get_contents($admin . '/sql/install.sql');
+        $update = (string) file_get_contents($admin . '/sql/updates/mysql/6.1.24.sql');
+
+        self::assertMatchesRegularExpression('/CREATE TABLE IF NOT EXISTS `#__contentbuilderng_forms`.*?`version`\s+int unsigned NOT NULL DEFAULT \'0\'/s', $install);
+        self::assertStringContainsString('ADD COLUMN `version` INT UNSIGNED NOT NULL DEFAULT 0', $update);
+    }
+
+    public function testHistoryOptionsAreInTheConfiguration(): void
+    {
+        $config = (string) file_get_contents(\dirname(__DIR__, 3) . '/config.xml');
+
+        self::assertStringContainsString('name="save_history"', $config);
+        self::assertStringContainsString('name="history_limit"', $config);
+    }
+
+    #[DataProvider('localeProvider')]
+    public function testVersionStringsExistInEveryLanguage(string $locale): void
+    {
+        $strings = parse_ini_file(\dirname(__DIR__, 3) . '/language/' . $locale . '/com_contentbuilderng.ini');
+
+        self::assertIsArray($strings);
+
+        foreach (self::KEYS as $key) {
+            self::assertArrayHasKey($key, $strings);
+            self::assertNotSame('', $strings[$key]);
+        }
+    }
+
+    /** @return array<string, array{string}> */
+    public static function localeProvider(): array
+    {
+        return ['en-GB' => ['en-GB'], 'fr-FR' => ['fr-FR'], 'de-DE' => ['de-DE']];
+    }
+}

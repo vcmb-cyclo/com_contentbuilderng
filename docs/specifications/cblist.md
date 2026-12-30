@@ -32,7 +32,7 @@ les assistants de développement (Codex, Claude ou autre).
 - Version de la pagination compacte : ContentBuilder NG 6.1.10-RC02
 - Version de `pagination=0`, `output=value` et `offset` : ContentBuilder NG 6.1.10-RC10
 - Plateforme : Joomla 6 uniquement
-- PHP : 8.3 ou version ultérieure
+- PHP : 8.4 ou version ultérieure
 - Base de données : MySQL ou MariaDB uniquement
 - Base fonctionnelle : comportement publié au commit `d9ff1471`
 - Évolutions documentées : correction du rétrécissement de l'iframe après une
@@ -73,7 +73,7 @@ Ne font pas partie de son contrat :
 - le contournement de la publication, de la langue, de la propriété ou des
   filtres de la vue ;
 - le choix d'un thème dans la balise : il n'existe pas d'option `theme=` ;
-- une compatibilité avec Joomla antérieur à 6 ou PHP antérieur à 8.3 ;
+- une compatibilité avec Joomla antérieur à 6 ou PHP antérieur à 8.4 ;
 - une option `itemid=` propre à CBList.
 
 ## 4. Syntaxe générale
@@ -549,7 +549,7 @@ Copier le bloc suivant dans la demande, puis ajouter le changement souhaité :
 ```text
 Travaille uniquement dans le dépôt ContentBuilder NG indiqué.
 Respecte AGENTS.md et CBLIST_SPECIFICATION.md.
-Joomla 6, PHP 8.3+, MySQL/MariaDB uniquement ; aucune compatibilité legacy.
+Joomla 6, PHP 8.4+, MySQL/MariaDB uniquement ; aucune compatibilité legacy.
 
 Avant toute modification :
 1. reformule le comportement demandé et les critères d'acceptation concernés ;
