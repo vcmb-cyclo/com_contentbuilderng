@@ -36,13 +36,13 @@ $plugins = is_array($this->plugins ?? null) ? $this->plugins : [];
             </div>
         <?php else : ?>
             <div class="table-responsive">
-                <table id="cb-extensions-table" class="table table-sm table-striped align-middle mb-0">
+                <table id="cb-extensions-table" class="table table-sm table-striped align-middle mb-0" data-cb-sortable-table>
                     <thead>
                     <tr>
-                        <th scope="col"><?php echo Text::_('COM_CONTENTBUILDERNG_PLUGIN'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_EXTENSION_CATEGORY'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_CONTENTBUILDERNG_PLUGIN_STATUS'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_EXTENSION_PURPOSE'); ?></th>
+                        <th scope="col" aria-sort="none"><button type="button" class="btn btn-link p-0 text-reset text-decoration-none fw-bold" data-cb-table-sort="text"><?php echo Text::_('COM_CONTENTBUILDERNG_PLUGIN'); ?></button></th>
+                        <th scope="col" aria-sort="none"><button type="button" class="btn btn-link p-0 text-reset text-decoration-none fw-bold" data-cb-table-sort="text"><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_EXTENSION_CATEGORY'); ?></button></th>
+                        <th scope="col" aria-sort="none"><button type="button" class="btn btn-link p-0 text-reset text-decoration-none fw-bold" data-cb-table-sort="text"><?php echo Text::_('COM_CONTENTBUILDERNG_PLUGIN_STATUS'); ?></button></th>
+                        <th scope="col" aria-sort="none"><button type="button" class="btn btn-link p-0 text-reset text-decoration-none fw-bold" data-cb-table-sort="text"><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_EXTENSION_PURPOSE'); ?></button></th>
                     </tr>
                     </thead>
                     <tbody>
@@ -54,7 +54,7 @@ $plugins = is_array($this->plugins ?? null) ? $this->plugins : [];
                             : '';
                         ?>
                         <tr>
-                            <th scope="row">
+                            <th scope="row" data-cb-sort-value="<?php echo htmlspecialchars((string) ($plugin['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
                                 <?php if ($pluginEditUrl !== '') : ?>
                                     <a href="<?php echo htmlspecialchars($pluginEditUrl, ENT_QUOTES, 'UTF-8'); ?>">
                                         <strong><?php echo htmlspecialchars((string) ($plugin['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></strong>
@@ -72,7 +72,7 @@ $plugins = is_array($this->plugins ?? null) ? $this->plugins : [];
                                 </span>
                             </th>
                             <td><?php echo htmlspecialchars((string) ($plugin['category'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td>
+                            <td data-cb-sort-value="<?php echo !empty($plugin['enabled']) ? '1' : '0'; ?>">
                                 <span class="badge <?php echo !empty($plugin['enabled']) ? 'bg-success' : 'bg-secondary'; ?>">
                                     <?php echo Text::_(!empty($plugin['enabled']) ? 'COM_CONTENTBUILDERNG_PUBLISHED' : 'COM_CONTENTBUILDERNG_UNPUBLISHED'); ?>
                                 </span>
