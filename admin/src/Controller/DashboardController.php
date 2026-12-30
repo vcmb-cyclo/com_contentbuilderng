@@ -42,6 +42,9 @@ use Joomla\Database\DatabaseInterface;
 use CB\Component\Contentbuilderng\Administrator\Controller\Traits\ComponentAccessTrait;
 use CB\Component\Contentbuilderng\Administrator\Controller\Traits\SafeErrorMessageTrait;
 
+/**
+ * @psalm-suppress PropertyNotSetInConstructor
+ */
 final class DashboardController extends BaseController
 {
     use ComponentAccessTrait;

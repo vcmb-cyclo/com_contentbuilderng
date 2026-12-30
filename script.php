@@ -563,7 +563,7 @@ class com_contentbuilderngInstallerScript
                 $this->log($finishedMessage, Log::INFO);
                 $this->cleanupComponentLogFile();
             } else {
-                $auditUrl = (string) Route::_('index.php?option=com_contentbuilderng&view=dashboard#cb-audit-section', false);
+                $auditUrl = Route::_('index.php?option=com_contentbuilderng&view=dashboard#cb-audit-section', false);
                 $auditLink = '<a href="' . htmlspecialchars($auditUrl, ENT_QUOTES, 'UTF-8') . '">'
                     . '<strong>' . htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_ABOUT_AUDIT'), ENT_QUOTES, 'UTF-8') . '</strong>'
                     . '</a>';
@@ -1223,7 +1223,7 @@ class com_contentbuilderngInstallerScript
                 // As FormModel: what each save rewrites is not a change of the view.
                 'content_history_options' => json_encode([
                     'formFile' => 'administrator/components/com_contentbuilderng/forms/form.xml',
-                    'hideFields' => ['checked_out', 'checked_out_time', 'version', 'last_update'],
+                    'hideFields' => ['checked_out', 'checked_out_time', 'version', 'last_update', 'typeAlias'],
                     'ignoreChanges' => ['modified_by', 'modified', 'checked_out', 'checked_out_time', 'version', 'ordering', 'last_update'],
                     'convertToInt' => [],
                     'displayLookup' => [],

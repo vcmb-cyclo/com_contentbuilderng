@@ -926,7 +926,7 @@ class contentbuilderng_com_contentbuilderng
      */
     public function isAuditElementReference(string $referenceId): bool
     {
-        foreach ((array) $this->elements as $element) {
+        foreach ($this->elements as $element) {
             if (CastHelper::toString($element['id'] ?? '') === $referenceId) {
                 return in_array(CastHelper::toString($element['name'] ?? ''), ['created', 'created_by', 'modified', 'modified_by'], true);
             }

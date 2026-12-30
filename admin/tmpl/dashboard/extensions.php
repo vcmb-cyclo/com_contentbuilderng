@@ -64,7 +64,7 @@ $columns = [
                         ?>
                         <?php $isEnabled = !empty($plugin['enabled']); ?>
                         <tr>
-                            <td class="text-center" data-cb-sort-value="<?php echo (int) $pluginId; ?>"><?php echo (int) $pluginId; ?></td>
+                            <td class="text-center" data-cb-sort-value="<?php echo htmlspecialchars((string) $pluginId, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars((string) $pluginId, ENT_QUOTES, 'UTF-8'); ?></td>
                             <th scope="row">
                                 <?php if ($pluginEditUrl !== '') : ?>
                                     <a href="<?php echo htmlspecialchars($pluginEditUrl, ENT_QUOTES, 'UTF-8'); ?>">
@@ -79,7 +79,7 @@ $columns = [
                                 </span>
                             </th>
                             <td><?php echo htmlspecialchars((string) ($plugin['category'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td class="text-center" data-cb-sort-value="<?php echo (int) $isEnabled; ?>">
+                            <td class="text-center" data-cb-sort-value="<?php echo htmlspecialchars($isEnabled ? '1' : '0', ENT_QUOTES, 'UTF-8'); ?>">
                                 <span class="tbody-icon<?php echo htmlspecialchars($isEnabled ? ' active' : '', ENT_QUOTES, 'UTF-8'); ?>"
                                     title="<?php echo Text::_($isEnabled ? 'JPUBLISHED' : 'JUNPUBLISHED'); ?>">
                                     <span class="<?php echo htmlspecialchars($isEnabled ? 'icon-publish' : 'icon-unpublish', ENT_QUOTES, 'UTF-8'); ?>" aria-hidden="true"></span>

@@ -770,7 +770,7 @@ final class InstallerService
                     ->where($db->quoteName('link') . ' IN (' . implode(',', $quotedLinks) . ')');
 
                 if ($ownsEntry) {
-                    $query->where($db->quoteName('component_id') . ' = ' . (int) $componentId);
+                    $query->where($db->quoteName('component_id') . ' = ' . $componentId);
                 }
                 $db->setQuery($query);
 
