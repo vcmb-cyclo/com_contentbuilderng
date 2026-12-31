@@ -14,9 +14,12 @@ use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\AddStorageFieldsTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\CreateStorageTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\GetStorageTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\GetViewTool;
+use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ListExtensionsTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ListStoragesTool;
+use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ListTrashTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ListViewsTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ProvisionViewTool;
+use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\RunAuditTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\UpdateViewTool;
 use Joomla\Database\DatabaseInterface;
 use PHPUnit\Framework\TestCase;
@@ -27,6 +30,7 @@ require_once __DIR__ . '/McpTestSupport.php';
 final class McpToolsTest extends TestCase
 {
     private const READ_TOOLS = ['cbng_list_views', 'cbng_get_view', 'cbng_list_storages', 'cbng_get_storage'];
+    private const ADMIN_READ_TOOLS = ['cbng_run_audit', 'cbng_list_extensions', 'cbng_list_trash'];
     private const WRITE_TOOLS = ['cbng_create_storage', 'cbng_add_storage_fields', 'cbng_provision_view', 'cbng_update_view'];
 
     /** @return list<McpTool> */
@@ -44,6 +48,9 @@ final class McpToolsTest extends TestCase
             new AddStorageFieldsTool($writer),
             new ProvisionViewTool($writer, $catalog),
             new UpdateViewTool($writer, $catalog),
+            new RunAuditTool(static fn (): array => []),
+            new ListExtensionsTool(static fn (): array => []),
+            new ListTrashTool(static fn (): array => []),
         ];
     }
 
@@ -65,7 +72,7 @@ final class McpToolsTest extends TestCase
     {
         $names = array_map(static fn (McpTool $tool): string => $tool->name(), $this->tools());
 
-        self::assertSame([...self::READ_TOOLS, ...self::WRITE_TOOLS], $names);
+        self::assertSame([...self::READ_TOOLS, ...self::WRITE_TOOLS, ...self::ADMIN_READ_TOOLS], $names);
     }
 
     public function testReadingNeedsAccessAndChangingNeedsTheMatchingAction(): void
@@ -81,17 +88,18 @@ final class McpToolsTest extends TestCase
             $this->listedFor(['core.manage', 'core.edit'])
         );
         self::assertSame([...self::READ_TOOLS, ...self::WRITE_TOOLS], $this->listedFor(['core.manage', 'core.create', 'core.edit']));
+        self::assertSame([...self::READ_TOOLS, ...self::ADMIN_READ_TOOLS], $this->listedFor(['core.manage', 'core.admin']));
     }
 
     public function testOnlyTheReadToolsAreMarkedReadOnlyAndNoneIsDestructive(): void
     {
         $response = (new McpServer($this->tools(), '1.0.0'))->handleBody(
             '{"jsonrpc":"2.0","id":1,"method":"tools/list"}',
-            McpTestDoubles::user(['core.manage', 'core.create', 'core.edit'])
+            McpTestDoubles::user(['core.manage', 'core.create', 'core.edit', 'core.admin'])
         );
 
         foreach ($response['result']['tools'] as $tool) {
-            self::assertSame(in_array($tool['name'], self::READ_TOOLS, true), $tool['annotations']['readOnlyHint'], $tool['name']);
+            self::assertSame(in_array($tool['name'], [...self::READ_TOOLS, ...self::ADMIN_READ_TOOLS], true), $tool['annotations']['readOnlyHint'], $tool['name']);
             self::assertFalse($tool['annotations']['destructiveHint'], $tool['name']);
         }
     }
@@ -108,6 +116,65 @@ final class McpToolsTest extends TestCase
             ['search' => '', 'limit' => 25, 'offset' => 0],
             ArgumentValidator::validate([], $tools[2]->inputSchema())
         );
+    }
+
+    public function testTheAuditReturnsCountsThenTheFindingsOfACategoryPaged(): void
+    {
+        $report = [
+            'generated_at' => '2026-12-31 10:00:00',
+            'scanned_tables' => 12,
+            'summary' => ['issues_total' => 4],
+            'menu_view_issues' => [['a'], ['b'], ['c']],
+            'debug_mode_issues' => [['d']],
+            'errors' => ['one', 'two'],
+        ];
+        $tool = new RunAuditTool(static fn (): array => $report);
+        $user = McpTestDoubles::user(['core.manage', 'core.admin']);
+
+        $overview = $tool->call(ArgumentValidator::validate([], $tool->inputSchema()), $user);
+        self::assertSame(['menu_view_issues' => 3, 'debug_mode_issues' => 1], (array) $overview['categories']);
+        self::assertSame(['issues_total' => 4], $overview['summary']);
+        self::assertSame(['one', 'two'], $overview['errors']);
+
+        $page = $tool->call(ArgumentValidator::validate(['category' => 'menu_view_issues', 'limit' => 2, 'offset' => 1], $tool->inputSchema()), $user);
+        self::assertSame(3, $page['total']);
+        self::assertSame([['b'], ['c']], $page['findings']);
+
+        $this->expectException(\InvalidArgumentException::class);
+        ArgumentValidator::validate(['category' => 'form_audits'], $tool->inputSchema());
+    }
+
+    public function testTheExtensionsAreListedWithTheirVersionAndState(): void
+    {
+        $tool = new ListExtensionsTool(static fn (): array => [
+            ['extension_id' => '338', 'folder' => 'content', 'element' => 'contentbuilderng_cblist', 'enabled' => '1', 'manifest_cache' => '{"version":"6.1.24"}'],
+            ['extension_id' => '340', 'folder' => 'webservices', 'element' => 'contentbuilderng', 'enabled' => '0', 'manifest_cache' => ''],
+        ]);
+
+        self::assertSame(
+            [
+                'total' => 2,
+                'plugins' => [
+                    ['id' => 338, 'group' => 'content', 'element' => 'contentbuilderng_cblist', 'version' => '6.1.24', 'enabled' => true],
+                    ['id' => 340, 'group' => 'webservices', 'element' => 'contentbuilderng', 'version' => '', 'enabled' => false],
+                ],
+            ],
+            $tool->call([], McpTestDoubles::user(['core.admin']))
+        );
+    }
+
+    public function testTheTrashIsFlattenedAndPaged(): void
+    {
+        $tool = new ListTrashTool(static fn (): array => [
+            ['form_id' => 15, 'form_name' => 'Contacts', 'items' => [['id' => 7, 'title' => 'A', 'record_id' => '1'], ['id' => 8, 'title' => 'B', 'record_id' => '2']]],
+            ['form_id' => 16, 'form_name' => 'Events', 'items' => [['id' => 9, 'title' => 'C', 'record_id' => '3']]],
+        ]);
+
+        $result = $tool->call(ArgumentValidator::validate(['limit' => 2, 'offset' => 1], $tool->inputSchema()), McpTestDoubles::user(['core.admin']));
+
+        self::assertSame(3, $result['total']);
+        self::assertSame([8, 9], array_column($result['articles'], 'article_id'));
+        self::assertSame('Events', $result['articles'][1]['view_name']);
     }
 
     public function testNewFieldsGetTheTextTypeAndOnlyKnownTypesAreAccepted(): void

@@ -28,7 +28,7 @@ abstract class AbstractTool implements McpTool
     #[\Override]
     public function readOnly(): bool
     {
-        return static::ACTION === 'core.manage';
+        return in_array(static::ACTION, ['core.manage', 'core.admin'], true);
     }
 
     #[\Override]

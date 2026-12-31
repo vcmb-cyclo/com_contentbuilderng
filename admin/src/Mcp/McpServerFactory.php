@@ -19,14 +19,20 @@ use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\AddStorageFieldsTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\CreateStorageTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\GetStorageTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\GetViewTool;
+use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ListExtensionsTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ListStoragesTool;
+use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ListTrashTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ListViewsTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ProvisionViewTool;
+use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\RunAuditTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\UpdateViewTool;
+use CB\Component\Contentbuilderng\Administrator\Helper\DatabaseAuditHelper;
+use CB\Component\Contentbuilderng\Administrator\Helper\PluginInventoryHelper;
 use CB\Component\Contentbuilderng\Administrator\Model\FormModel;
 use CB\Component\Contentbuilderng\Administrator\Model\StorageModel;
 use CB\Component\Contentbuilderng\Administrator\Service\DirectStorageFormProvisioningService;
 use CB\Component\Contentbuilderng\Administrator\Service\StorageFieldService;
+use CB\Component\Contentbuilderng\Administrator\Service\TrashInventoryService;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
@@ -81,6 +87,15 @@ final class McpServerFactory
                 new AddStorageFieldsTool($writer),
                 new ProvisionViewTool($writer, $catalog),
                 new UpdateViewTool($writer, $catalog),
+                new RunAuditTool(static fn (): array => DatabaseAuditHelper::run()),
+                new ListExtensionsTool(static fn (): array => (array) $db->setQuery(
+                    $db->getQuery(true)
+                        ->select($db->quoteName(['extension_id', 'element', 'folder', 'enabled', 'manifest_cache']))
+                        ->from($db->quoteName('#__extensions'))
+                        ->where(PluginInventoryHelper::condition($db))
+                        ->order([$db->quoteName('folder') . ' ASC', $db->quoteName('element') . ' ASC'])
+                )->loadAssocList()),
+                new ListTrashTool(static fn (): array => (new TrashInventoryService($db))->getTrashedArticles()),
             ],
             self::version($db),
             // The class and place of the failure only: its message may quote site data.
