@@ -43,7 +43,7 @@ final class DetailEditContextualActionsTest extends TestCase
         );
         self::assertStringContainsString("Joomla.submitbutton('form.apply');", $source);
         self::assertStringContainsString('cbApplyAjaxRowMutation(actionElement, task, rowId);', $source);
-        self::assertStringContainsString('cbReloadForDebugToggle(rowId);', $source);
+        self::assertStringContainsString('cbRefreshServerState(task, rowId);', $source);
         self::assertStringNotContainsString('cbReloadAfterLockedEditableChange', $source);
         self::assertStringContainsString("cbSetEditorFieldValue('details_template', '');", $source);
         self::assertStringContainsString("cbSetEditorFieldValue('editable_template', '');", $source);

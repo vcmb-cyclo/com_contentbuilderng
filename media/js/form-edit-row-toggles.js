@@ -485,9 +485,137 @@ function cbToggleDebugTab(show) {
 
 // La colonne "Champ BF" (mode Debug) de la liste des fields est rendue
 // côté serveur : un rechargement est nécessaire pour qu'elle apparaisse/disparaisse.
-export function cbReloadForDebugToggle(rowId) {
+function cbReloadForDebugToggle(rowId) {
     cbRememberViewport(rowId || '');
     window.location.reload();
+}
+
+var cbServerStateRequest = 0;
+
+function cbDisposeTooltips(root) {
+    if (!window.bootstrap || typeof window.bootstrap.Tooltip !== 'function') {
+        return;
+    }
+
+    root.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function(el) {
+        var tooltip = window.bootstrap.Tooltip.getInstance(el);
+        if (tooltip) {
+            tooltip.dispose();
+        }
+    });
+}
+
+function cbInitTooltips(root) {
+    var adminUi = window.ContentBuilderNgAdmin || null;
+    if (adminUi && typeof adminUi.initBootstrapTooltips === 'function') {
+        adminUi.initBootstrapTooltips(root);
+    }
+}
+
+function cbRefreshViewTabLabels(freshDocument) {
+    document.querySelectorAll('joomla-tab#view-pane > div[role="tablist"] > button[aria-controls]').forEach(function(button) {
+        var id = button.getAttribute('aria-controls');
+        var freshPanel = freshDocument.getElementById(id);
+        var livePanel = document.getElementById(id);
+        if (!freshPanel || !livePanel) {
+            return;
+        }
+
+        var label = String(freshPanel.getAttribute('name') || '');
+        if (label === '' || label === String(livePanel.getAttribute('name') || '')) {
+            return;
+        }
+
+        cbDisposeTooltips(button);
+        livePanel.setAttribute('name', label);
+        button.innerHTML = label;
+
+        var tip = button.querySelector('[data-bs-title]');
+        if (tip && button.hasAttribute('data-bs-title')) {
+            var tooltip = window.bootstrap && window.bootstrap.Tooltip ? window.bootstrap.Tooltip.getInstance(button) : null;
+            if (tooltip) {
+                tooltip.dispose();
+            }
+            button.setAttribute('title', tip.getAttribute('data-bs-title'));
+            button.setAttribute('data-bs-title', tip.getAttribute('data-bs-title'));
+        }
+
+        cbInitTooltips(button);
+    });
+}
+
+function cbRefreshLiveFragments(freshDocument) {
+    document.querySelectorAll('[data-cb-live-fragment]').forEach(function(fragment) {
+        var key = fragment.getAttribute('data-cb-live-fragment');
+        var freshFragment = freshDocument.querySelector('[data-cb-live-fragment="' + window.CSS.escape(key) + '"]');
+        if (!freshFragment) {
+            return;
+        }
+
+        var replacement = document.importNode(freshFragment, true);
+        cbDisposeTooltips(fragment);
+        fragment.replaceWith(replacement);
+        cbInitTooltips(replacement);
+    });
+
+    document.querySelectorAll('select.cb-snippet-select[id]').forEach(function(select) {
+        var freshSelect = freshDocument.getElementById(select.id);
+        if (!freshSelect) {
+            return;
+        }
+
+        var value = select.value;
+        select.innerHTML = freshSelect.innerHTML;
+        if (Array.prototype.some.call(select.options, function(option) { return option.value === value; })) {
+            select.value = value;
+        }
+    });
+}
+
+// Element actions are persisted immediately by the AJAX endpoint. The tab
+// indicators, audit results and template helpers depend on the whole view
+// configuration, so the saved edit screen is read again and only those
+// server-rendered parts are swapped in: unsaved edits elsewhere are kept.
+export function cbRefreshServerState(task, rowId) {
+    if (task === 'form.debug_on' || task === 'form.debug_off') {
+        cbReloadForDebugToggle(rowId);
+        return;
+    }
+
+    var request = ++cbServerStateRequest;
+
+    fetch(window.location.href, {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(function(response) {
+            if (!response.ok) {
+                throw new Error(String(response.status));
+            }
+
+            return response.text();
+        })
+        .then(function(html) {
+            if (request !== cbServerStateRequest) {
+                return;
+            }
+
+            var freshDocument = new DOMParser().parseFromString(html, 'text/html');
+            if (!freshDocument.getElementById('view-pane')) {
+                throw new Error('view-pane');
+            }
+
+            cbRefreshViewTabLabels(freshDocument);
+            cbRefreshLiveFragments(freshDocument);
+        })
+        .catch(function() {
+            if (request === cbServerStateRequest) {
+                cbReloadForDebugToggle(rowId);
+            }
+        });
 }
 
 document.addEventListener('DOMContentLoaded', function() {

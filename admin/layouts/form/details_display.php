@@ -49,10 +49,12 @@ $items["COUNT"]["value"] = (is_numeric((string) $items["COUNT"]["value"]) && (fl
 $items["DATE_LABEL"]["label"] = (string) $items["DATE_LABEL"]["label"] . " (" . date("Y-m-d") . ")";
 TXT;
 ?>
+<div data-cb-live-fragment="details-template-audit">
 <?php echo LayoutHelper::render('form.template_audit_errors', [
     'auditChecks' => $templateAuditChecks,
     'references' => $templateAuditReferences,
 ]); ?>
+</div>
 <h3 id="cb-form-details-display" class="mb-3">
     <?php echo Text::_('COM_CONTENTBUILDERNG_TAB_DETAILS_DISPLAY'); ?>
 </h3>

@@ -15,7 +15,7 @@ import { cbCloseUnsavedMessage, cbFormEditConfig, cbState } from 'com_contentbui
 import { cbBypassDirtyBeforeUnload, cbRefreshDirtyState, cbSetDirtyState } from 'com_contentbuilderng.form-edit-dirty-tracking';
 import { cbNormalizeEditableTemplateForEditByType } from 'com_contentbuilderng.form-edit-edit-by-type';
 import { cbAnimateSaveButton } from 'com_contentbuilderng.form-edit-feedback';
-import { cbApplyAjaxRowMutation, cbIsAjaxToggleTask, cbReloadForDebugToggle, cbSetOrCreateHidden } from 'com_contentbuilderng.form-edit-row-toggles';
+import { cbApplyAjaxRowMutation, cbIsAjaxToggleTask, cbRefreshServerState, cbSetOrCreateHidden } from 'com_contentbuilderng.form-edit-row-toggles';
 import { cbRememberViewport } from 'com_contentbuilderng.form-edit-viewport';
 
 export function listItemTask(id, task) {
@@ -70,10 +70,7 @@ export function listItemTask(id, task) {
 
             cbSubmitTaskAjax(task, rowId, function() {
                 cbApplyAjaxRowMutation(actionElement, task, rowId);
-                // Element actions are persisted immediately by the AJAX endpoint.
-                // Reload the saved view so every server-derived tab indicator,
-                // audit result and locked template reflects the new configuration.
-                cbReloadForDebugToggle(rowId);
+                cbRefreshServerState(task, rowId);
             }, null, actionElement);
             return false;
         }

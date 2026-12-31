@@ -156,7 +156,7 @@ $renderCheck = static function (array $check) use ($statusBadges, $checkRepairs,
     return $html . '</li>';
 };
 ?>
-<div class="p-3" data-cb-form-audit-panel>
+<div class="p-3" data-cb-form-audit-panel data-cb-live-fragment="audit">
     <div class="alert alert-info">
         <span class="fa-solid fa-bug me-1" aria-hidden="true"></span><?php echo Text::_('COM_CONTENTBUILDERNG_AUDIT_SAVED_CONFIGURATION_NOTICE'); ?>
     </div>
