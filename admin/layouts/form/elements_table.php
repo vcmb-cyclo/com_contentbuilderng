@@ -40,6 +40,7 @@ foreach ($elements as $element) {
 }
 $columnOptions = [
     'id' => Text::_('COM_CONTENTBUILDERNG_ID'),
+    'publish' => Text::_('COM_CONTENTBUILDERNG_ELEMENT_HEADING_PUBLISH'),
     'label' => Text::_('COM_CONTENTBUILDERNG_LABEL'),
     'order-type' => Text::_('COM_CONTENTBUILDERNG_ELEMENT_HEADING_ORDER_TYPE'),
     'list' => Text::_('COM_CONTENTBUILDERNG_ELEMENT_HEADING_LIST'),
@@ -50,7 +51,6 @@ $columnOptions = [
     'api' => Text::_('COM_CONTENTBUILDERNG_ELEMENT_HEADING_API'),
     'export' => Text::_('COM_CONTENTBUILDERNG_ELEMENT_HEADING_EXPORT'),
     'wordwrap' => Text::_('COM_CONTENTBUILDERNG_LIST_WORDWRAP'),
-    'publish' => Text::_('COM_CONTENTBUILDERNG_ELEMENT_HEADING_PUBLISH'),
     'order' => Text::_('COM_CONTENTBUILDERNG_ORDERBY'),
 ];
 if ($debugModeEnabled) {
@@ -59,7 +59,7 @@ if ($debugModeEnabled) {
         + array_slice($columnOptions, 1, null, true);
 }
 if ($hasBfSystemFields) {
-    $labelSplitOffset = $debugModeEnabled ? 4 : 3;
+    $labelSplitOffset = $debugModeEnabled ? 5 : 4;
     $columnOptions = array_slice($columnOptions, 0, $labelSplitOffset, true)
         + ['actions' => Text::_('COM_CONTENTBUILDERNG_TOOLBAR_ACTIONS')]
         + array_slice($columnOptions, $labelSplitOffset, null, true);
@@ -72,10 +72,10 @@ if ($debugModeEnabled) {
 }
 // Heading row grouping the columns; each group lists its columns, in table order.
 $columnGroups = [
-    ['label' => '', 'cols' => array_values(array_filter(['check', 'id', $debugModeEnabled ? 'debug-name' : '', 'label', 'order-type', $hasBfSystemFields ? 'actions' : '']))],
+    ['label' => '', 'cols' => array_values(array_filter(['check', 'id', $debugModeEnabled ? 'debug-name' : '', 'publish', 'label', 'order-type', $hasBfSystemFields ? 'actions' : '']))],
     ['label' => Text::_('COM_CONTENTBUILDERNG_ELEMENT_GROUP_DISPLAY'), 'cols' => ['list', 'search', 'link', 'detail']],
     ['label' => Text::_('COM_CONTENTBUILDERNG_ELEMENT_GROUP_INPUT_DATA'), 'cols' => ['edit', 'api', 'export']],
-    ['label' => '', 'cols' => ['wordwrap', 'publish', 'order']],
+    ['label' => '', 'cols' => ['wordwrap', 'order']],
 ];
 ?>
 <input type="hidden" name="bf_system_element_id" id="cb_bf_system_element_id" value="" />
@@ -141,6 +141,12 @@ $columnGroups = [
                     </span>
                 </th>
             <?php endif; ?>
+            <th id="cb-form-view-elements-heading-published" data-cb-col="publish">
+                <span class="editlinktip hasTip cb-elements-heading-label"
+                    title="<?php echo Text::_('COM_CONTENTBUILDERNG_ELEMENT_PUBLISHED_TIP'); ?>">
+                    <?php echo is_callable($sortLink) ? $sortLink(Text::_('COM_CONTENTBUILDERNG_ELEMENT_HEADING_PUBLISH'), 'published') : Text::_('COM_CONTENTBUILDERNG_ELEMENT_HEADING_PUBLISH'); ?>
+                </span>
+            </th>
             <th id="cb-form-view-elements-heading-label" data-cb-col="label">
                 <span class="editlinktip hasTip"
                     title="<?php echo Text::_('COM_CONTENTBUILDERNG_LABEL_TIP'); ?>">
@@ -208,12 +214,6 @@ $columnGroups = [
                     <?php echo is_callable($sortLink) ? $sortLink(Text::_('COM_CONTENTBUILDERNG_LIST_WORDWRAP'), 'wordwrap') : Text::_('COM_CONTENTBUILDERNG_LIST_WORDWRAP'); ?>
                 </span>
             </th>
-            <th id="cb-form-view-elements-heading-published" data-cb-col="publish">
-                <span class="editlinktip hasTip cb-elements-heading-label"
-                    title="<?php echo Text::_('COM_CONTENTBUILDERNG_ELEMENT_PUBLISHED_TIP'); ?>">
-                    <?php echo is_callable($sortLink) ? $sortLink(Text::_('COM_CONTENTBUILDERNG_ELEMENT_HEADING_PUBLISH'), 'published') : Text::_('COM_CONTENTBUILDERNG_ELEMENT_HEADING_PUBLISH'); ?>
-                </span>
-            </th>
             <th id="cb-form-view-elements-heading-ordering" width="120" class="cb-order-head" data-cb-col="order">
                 <?php if (!empty($elements)) : ?>
                     <?php echo is_callable($sortLink) ? $sortLink(Text::_('COM_CONTENTBUILDERNG_ORDERBY'), 'ordering') : Text::_('COM_CONTENTBUILDERNG_ORDERBY'); ?>
@@ -267,6 +267,9 @@ $columnGroups = [
                         <?php echo htmlspecialchars(CastHelper::toString($debugElementNames[(int) ($row->reference_id ?? 0)] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
                     </td>
                 <?php endif; ?>
+                <td class="align-top" data-cb-col="publish">
+                    <?php echo $published; ?>
+                </td>
                 <td class="align-top" data-cb-col="label">
                     <div class="cb-item-label-cell">
                         <div class="cb-item-label-display"
@@ -375,9 +378,6 @@ $columnGroups = [
                     <input class="form-control form-control-sm cb-wordwrap-input" type="text" size="4" maxlength="4" inputmode="numeric" pattern="[0-9]{0,4}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4);"
                         name="jform[itemWordwrap][<?php echo $row->id ?>]"
                         value="<?php echo htmlspecialchars($row->wordwrap ?? '', ENT_QUOTES, 'UTF-8') ?>" />
-                </td>
-                <td class="align-top" data-cb-col="publish">
-                    <?php echo $published; ?>
                 </td>
                 <td class="order align-top" data-cb-col="order">
                     <?php
