@@ -92,13 +92,13 @@ final class McpServerFactory
                 new ProvisionViewTool($writer, $catalog),
                 new UpdateViewTool($writer, $catalog),
                 new RunAuditTool(static fn (): array => DatabaseAuditHelper::run()),
-                new ListExtensionsTool(static fn (): array => (array) $db->setQuery(
+                new ListExtensionsTool(static fn (): array => array_values((array) $db->setQuery(
                     $db->getQuery(true)
                         ->select($db->quoteName(['extension_id', 'element', 'folder', 'enabled', 'manifest_cache']))
                         ->from($db->quoteName('#__extensions'))
                         ->where(PluginInventoryHelper::condition($db))
                         ->order([$db->quoteName('folder') . ' ASC', $db->quoteName('element') . ' ASC'])
-                )->loadAssocList()),
+                )->loadAssocList())),
                 new ExportConfigurationTool(
                     static fn (array $sections, array $viewIds, array $storageIds, int $userId): array => (new ConfigExportService($db))->buildPayload($sections, $viewIds, $storageIds, false, $userId)
                 ),

@@ -20,9 +20,9 @@ use Joomla\CMS\User\User;
 /** Reads the end of the ContentBuilder NG log, as the Log screen of the dashboard does. */
 final class ReadLogTool extends AbstractTool
 {
-    protected const ACTION = 'core.admin';
+    protected const string ACTION = 'core.admin';
 
-    /** @param \Closure(): ?array{file: string, size: int, content: string, truncated: int} $log The end of the log file, or null when there is none. */
+    /** @param \Closure(): ?array<string, int|string> $log The end of the log file, or null when there is none. */
     public function __construct(private readonly \Closure $log)
     {
     }
@@ -64,7 +64,7 @@ final class ReadLogTool extends AbstractTool
     public function call(array $arguments, User $user): array
     {
         $log = ($this->log)() ?? throw new ToolException('There is no ContentBuilder NG log file.');
-        $lines = preg_split('/\R/', $log['content']) ?: [];
+        $lines = preg_split('/\R/', CastHelper::toString($log['content'])) ?: [];
         $search = trim(CastHelper::toString($arguments['search']));
 
         if ($search !== '') {
@@ -74,9 +74,9 @@ final class ReadLogTool extends AbstractTool
         $total = count($lines);
 
         return [
-            'file' => $log['file'],
-            'size' => $log['size'],
-            'truncated' => $log['truncated'] === 1,
+            'file' => CastHelper::toString($log['file']),
+            'size' => CastHelper::toInt($log['size']),
+            'truncated' => CastHelper::toInt($log['truncated']) === 1,
             'matching_lines' => $total,
             'lines' => array_slice($lines, -CastHelper::toInt($arguments['lines'])),
         ];

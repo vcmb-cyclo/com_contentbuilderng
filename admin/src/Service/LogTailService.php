@@ -20,7 +20,13 @@ final class LogTailService
 
     public const TAIL_BYTES = 262144;
 
-    /** The log folder of the site: the one set in the Joomla configuration, else logs/ at its root. */
+    /**
+     * The log folder of the site: the one set in the Joomla configuration, else logs/ at its root.
+     * It never comes from a request: no tool or screen lets the caller choose it.
+     *
+     * @psalm-taint-escape file
+     * @psalm-taint-escape ssrf
+     */
     public static function directory(string $configuredPath): string
     {
         $configuredPath = trim($configuredPath);

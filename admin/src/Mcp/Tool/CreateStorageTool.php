@@ -21,7 +21,7 @@ use Joomla\CMS\User\User;
 /** Creates a storage, with its own database table and its fields. */
 final class CreateStorageTool extends AbstractTool
 {
-    protected const ACTION = 'core.create';
+    protected const string ACTION = 'core.create';
 
     public function __construct(private readonly McpConfigWriter $writer, private readonly McpCatalog $catalog)
     {

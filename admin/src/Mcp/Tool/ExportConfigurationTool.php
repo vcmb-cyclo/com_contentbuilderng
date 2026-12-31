@@ -23,7 +23,7 @@ use Joomla\CMS\User\User;
  */
 final class ExportConfigurationTool extends AbstractTool
 {
-    protected const ACTION = 'core.admin';
+    protected const string ACTION = 'core.admin';
 
     private const MAX_IDS = 20;
 

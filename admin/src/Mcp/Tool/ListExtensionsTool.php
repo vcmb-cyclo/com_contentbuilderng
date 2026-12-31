@@ -19,7 +19,7 @@ use Joomla\CMS\User\User;
 /** Lists the plugins shipped with ContentBuilder NG, as the Extensions screen of the dashboard does. */
 final class ListExtensionsTool extends AbstractTool
 {
-    protected const ACTION = 'core.admin';
+    protected const string ACTION = 'core.admin';
 
     /** @param \Closure(): list<array<string, mixed>> $plugins The #__extensions rows of the plugins of the dashboard. */
     public function __construct(private readonly \Closure $plugins)

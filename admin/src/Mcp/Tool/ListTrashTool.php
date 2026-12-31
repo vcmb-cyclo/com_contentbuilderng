@@ -19,7 +19,7 @@ use Joomla\CMS\User\User;
 /** Lists the trashed articles that ContentBuilder NG generated, as the Trash screen of the dashboard does. */
 final class ListTrashTool extends AbstractTool
 {
-    protected const ACTION = 'core.admin';
+    protected const string ACTION = 'core.admin';
 
     /** @param \Closure(): list<array{form_id: int, form_name: string, items: list<array{id: int, title: string, record_id: string}>}> $trash */
     public function __construct(private readonly \Closure $trash)

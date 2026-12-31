@@ -21,7 +21,7 @@ use Joomla\CMS\User\User;
 /** Creates the view of a storage, or adds the new fields of the storage to its view. */
 final class ProvisionViewTool extends AbstractTool
 {
-    protected const ACTION = 'core.create';
+    protected const string ACTION = 'core.create';
 
     public function __construct(private readonly McpConfigWriter $writer, private readonly McpCatalog $catalog)
     {

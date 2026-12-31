@@ -20,7 +20,7 @@ use Joomla\CMS\User\User;
 /** Adds fields to a storage with its own table. */
 final class AddStorageFieldsTool extends AbstractTool
 {
-    protected const ACTION = 'core.edit';
+    protected const string ACTION = 'core.edit';
 
     public function __construct(private readonly McpConfigWriter $writer)
     {

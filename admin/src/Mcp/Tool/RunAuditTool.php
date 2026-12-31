@@ -19,7 +19,7 @@ use Joomla\CMS\User\User;
 /** Runs the database audit of the dashboard, which only reads the site. */
 final class RunAuditTool extends AbstractTool
 {
-    protected const ACTION = 'core.admin';
+    protected const string ACTION = 'core.admin';
 
     /** The lists of findings of the audit report, by name. */
     public const CATEGORIES = [
