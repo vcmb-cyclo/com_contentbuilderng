@@ -79,6 +79,16 @@ function cbInitColumnToggle(config) {
             });
         });
 
+        if (config.groupAttr) {
+            document.querySelectorAll('[' + config.groupAttr + ']').forEach(function(cell) {
+                var span = String(cell.getAttribute(config.groupAttr) || '').split(' ').filter(function(key) {
+                    return key !== '' && state[key] !== false;
+                }).length;
+                cell.colSpan = Math.max(span, 1);
+                cell.classList.toggle(config.hiddenClass, span === 0);
+            });
+        }
+
         checkboxes.forEach(function(input) {
             input.checked = state[String(input.value || '')] !== false;
         });
@@ -127,6 +137,7 @@ document.addEventListener('DOMContentLoaded', function() {
         checkboxSel:       '.cb-elements-column-toggle[data-cb-column-toggle="1"]',
         resetSel:          '.cb-elements-columns-reset[data-cb-columns-reset="1"]',
         colAttr:           'data-cb-col',
+        groupAttr:         'data-cb-col-group',
         hiddenClass:       'cb-elements-col-hidden',
         pendingClass:      'cb-elements-columns-pending',
         buildDefaultState: function(cbs) {

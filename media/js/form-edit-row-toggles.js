@@ -244,8 +244,8 @@ function cbUpdateEditableBadge(actionElement, task, rowId) {
     }
 
     if (!editCell.querySelector('.cb-item-type-badge')) {
-        var wrapper = document.createElement('div');
-        wrapper.className = 'mt-1';
+        var wrapper = document.createElement('span');
+        wrapper.className = 'ms-1';
         var link = document.createElement('a');
         link.className = 'cb-item-type-badge is-default';
         link.href = 'index.php?option=com_contentbuilderng&view=elementoptions&tmpl=component&element_id='

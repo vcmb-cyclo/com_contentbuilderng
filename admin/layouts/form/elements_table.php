@@ -70,6 +70,13 @@ $tableColumnCount = $hasBfSystemFields ? 15 : 14;
 if ($debugModeEnabled) {
     $tableColumnCount++;
 }
+// Heading row grouping the columns; each group lists its columns, in table order.
+$columnGroups = [
+    ['label' => '', 'cols' => array_values(array_filter(['check', 'id', $debugModeEnabled ? 'debug-name' : '', 'label', 'order-type', $hasBfSystemFields ? 'actions' : '']))],
+    ['label' => Text::_('COM_CONTENTBUILDERNG_ELEMENT_GROUP_DISPLAY'), 'cols' => ['list', 'search', 'link', 'detail']],
+    ['label' => Text::_('COM_CONTENTBUILDERNG_ELEMENT_GROUP_INPUT_DATA'), 'cols' => ['edit', 'api', 'export']],
+    ['label' => '', 'cols' => ['wordwrap', 'publish', 'order']],
+];
 ?>
 <input type="hidden" name="bf_system_element_id" id="cb_bf_system_element_id" value="" />
 <div class="alert alert-info hide-aware-inline-help d-none" role="note">
@@ -107,7 +114,21 @@ if ($debugModeEnabled) {
 <div class="table-responsive mb-3 cb-elements-columns-pending">
 <table class="table table-striped cb-elements-table" data-cb-elements-ordering="<?php echo $ordering ? '1' : '0'; ?>">
     <thead>
+        <tr class="cb-elements-group-row">
+            <?php foreach ($columnGroups as $columnGroup) : ?>
+                <?php if ($columnGroup['label'] === '') : ?>
+                    <td colspan="<?php echo (int) count($columnGroup['cols']); ?>" data-cb-col-group="<?php echo htmlspecialchars(implode(' ', $columnGroup['cols']), ENT_QUOTES, 'UTF-8'); ?>"></td>
+                <?php else : ?>
+                    <th scope="colgroup" colspan="<?php echo (int) count($columnGroup['cols']); ?>" class="text-center border-bottom" data-cb-col-group="<?php echo htmlspecialchars(implode(' ', $columnGroup['cols']), ENT_QUOTES, 'UTF-8'); ?>">
+                        <?php echo htmlspecialchars($columnGroup['label'], ENT_QUOTES, 'UTF-8'); ?>
+                    </th>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </tr>
         <tr>
+            <th id="cb-form-view-elements-heading-checkall" width="20" data-cb-col="check">
+                <input class="form-check-input" type="checkbox" name="checkall-toggle" value="" onclick="Joomla.checkAll(this);" aria-label="<?php echo htmlspecialchars(Text::_('JGLOBAL_CHECK_ALL'), ENT_QUOTES, 'UTF-8'); ?>">
+            </th>
             <th id="cb-form-view-elements-heading-id" width="5" data-cb-col="id">
                 <?php echo is_callable($sortLink) ? $sortLink(Text::_('COM_CONTENTBUILDERNG_ID'), 'id') : Text::_('COM_CONTENTBUILDERNG_ID'); ?>
             </th>
@@ -119,9 +140,6 @@ if ($debugModeEnabled) {
                     </span>
                 </th>
             <?php endif; ?>
-            <th id="cb-form-view-elements-heading-checkall" width="20" data-cb-col="check">
-                <input class="form-check-input" type="checkbox" name="checkall-toggle" value="" onclick="Joomla.checkAll(this);" aria-label="<?php echo htmlspecialchars(Text::_('JGLOBAL_CHECK_ALL'), ENT_QUOTES, 'UTF-8'); ?>">
-            </th>
             <th id="cb-form-view-elements-heading-label" data-cb-col="label">
                 <span class="editlinktip hasTip"
                     title="<?php echo Text::_('COM_CONTENTBUILDERNG_LABEL_TIP'); ?>">
@@ -237,6 +255,9 @@ if ($debugModeEnabled) {
             $isModifiedElement = is_callable($isModifiedElementSettings) ? (bool) $isModifiedElementSettings($row) : false;
             ?>
             <tr id="cb-row-<?php echo (int) $row->id; ?>" class="<?php echo 'row' . $k; ?>" data-cb-row-id="<?php echo (int) $row->id; ?>">
+                <td class="align-top" data-cb-col="check">
+                    <?php echo $checked; ?>
+                </td>
                 <td class="align-top" data-cb-col="id">
                     <?php echo $row->id; ?>
                 </td>
@@ -245,9 +266,6 @@ if ($debugModeEnabled) {
                         <?php echo htmlspecialchars(CastHelper::toString($debugElementNames[(int) ($row->reference_id ?? 0)] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
                     </td>
                 <?php endif; ?>
-                <td class="align-top" data-cb-col="check">
-                    <?php echo $checked; ?>
-                </td>
                 <td class="align-top" data-cb-col="label">
                     <div class="cb-item-label-cell">
                         <div class="cb-item-label-display"
@@ -328,7 +346,7 @@ if ($debugModeEnabled) {
                     <span data-cb-capability-lock<?php echo !$isPublished && $isDetailEnabled ? '' : ' hidden'; ?>><?php echo $unavailable; ?></span>
                     <span data-cb-capability-off<?php echo !$isPublished && !$isDetailEnabled ? '' : ' hidden'; ?>><?php echo $inactive; ?></span>
                 </td>
-                <td class="align-top" data-cb-col="edit"<?php echo $isBfSystemField ? '' : ' data-cb-published-capability="edit" data-cb-capability-enabled="' . ($isEditEnabled ? '1' : '0') . '"'; ?>>
+                <td class="align-top text-nowrap" data-cb-col="edit"<?php echo $isBfSystemField ? '' : ' data-cb-published-capability="edit" data-cb-capability-enabled="' . ($isEditEnabled ? '1' : '0') . '"'; ?>>
                     <?php if ($isBfSystemField) : ?>
                         <?php echo $editable; ?>
                     <?php else : ?>
@@ -340,7 +358,7 @@ if ($debugModeEnabled) {
                     if (!($item->edit_by_type ?? false) && (int) ($row->editable ?? 0) === 1) {
                         $typeBadgeClass = $isModifiedElement ? 'is-modified' : 'is-default';
                         $typeBadgeTitle = $isModifiedElement ? ' title="' . htmlspecialchars('Element settings changed from default', ENT_QUOTES, 'UTF-8') . '"' : '';
-                        echo '<div class="mt-1" data-cb-edit-type-badge' . ($isPublished ? '' : ' hidden') . '><a class="cb-item-type-badge ' . $typeBadgeClass . '" href="index.php?option=com_contentbuilderng&amp;view=elementoptions&amp;tmpl=component&amp;element_id=' . $row->id . '&amp;id=' . (int) ($item->id ?? 0) . '" data-bs-toggle="modal" data-bs-target="#text-type-modal"' . $typeBadgeTitle . '>' . ($isModifiedElement ? 'Modified' : 'Default') . '</a></div>';
+                        echo '<span class="ms-1" data-cb-edit-type-badge' . ($isPublished ? '' : ' hidden') . '><a class="cb-item-type-badge ' . $typeBadgeClass . '" href="index.php?option=com_contentbuilderng&amp;view=elementoptions&amp;tmpl=component&amp;element_id=' . $row->id . '&amp;id=' . (int) ($item->id ?? 0) . '" data-bs-toggle="modal" data-bs-target="#text-type-modal"' . $typeBadgeTitle . '>' . ($isModifiedElement ? 'Modified' : 'Default') . '</a></span>';
                     }
                     ?>
                 </td>
