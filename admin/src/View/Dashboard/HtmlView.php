@@ -154,6 +154,7 @@ class HtmlView extends BaseHtmlView
         // Breadcrumb: the sub-screens reached from the tiles name themselves after "About".
         $subScreenTitles = [
             'libraries' => 'COM_CONTENTBUILDERNG_ABOUT_LIBRARIES_TITLE',
+            'audit' => 'COM_CONTENTBUILDERNG_ABOUT_AUDIT_TITLE',
             'log' => 'COM_CONTENTBUILDERNG_ABOUT_SHOW_LOG',
             'trash' => 'COM_CONTENTBUILDERNG_ABOUT_TRASH_TITLE',
             'extensions' => 'COM_CONTENTBUILDERNG_ABOUT_EXTENSIONS',
@@ -206,7 +207,7 @@ class HtmlView extends BaseHtmlView
 
         // The maintenance actions are the tiles of the page, like the dashboard of BreezingForms NG:
         // the toolbar only brings back to the page from its sub-screens.
-        if (in_array($layout, ['libraries', 'log', 'trash', 'extensions', 'statistics', 'mcp'], true)) {
+        if (in_array($layout, ['libraries', 'audit', 'log', 'trash', 'extensions', 'statistics', 'mcp'], true)) {
             $toolbar->linkButton('about_back')
                 ->url(Route::_('index.php?option=com_contentbuilderng&view=dashboard', false))
                 ->text('JTOOLBAR_BACK')

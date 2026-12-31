@@ -926,7 +926,7 @@ final class DashboardController extends BaseController
             $this->setMessage(Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_AUDIT_FAILED', $this->safeErrorMessage($e)), 'error');
         }
 
-        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=dashboard', false));
+        $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=dashboard&layout=audit', false));
     }
 
     // -------------------------------------------------------------------------
