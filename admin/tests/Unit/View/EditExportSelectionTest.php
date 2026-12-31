@@ -86,7 +86,9 @@ final class EditExportSelectionTest extends TestCase
         }
 
         $toggles = (string) \file_get_contents($root . '/media/js/form-edit-row-toggles.js');
-        self::assertSame(1, substr_count($toggles, 'window.location.reload();'));
+        self::assertStringNotContainsString('window.location.reload()', $toggles);
+        self::assertStringNotContainsString('fetch(window.location.href', $toggles);
+        self::assertStringContainsString('fetch(cbEditScreenUrl(), {', $toggles);
         self::assertStringContainsString("task === 'form.debug_on' || task === 'form.debug_off'", $toggles);
     }
 

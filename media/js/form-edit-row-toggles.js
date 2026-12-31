@@ -485,9 +485,21 @@ function cbToggleDebugTab(show) {
 
 // La colonne "Champ BF" (mode Debug) de la liste des fields est rendue
 // côté serveur : un rechargement est nécessaire pour qu'elle apparaisse/disparaisse.
+// After a sort or a save the address is the bare form action, so the edit
+// screen URL is rebuilt: reloading it never re-sends the posted form.
+function cbEditScreenUrl() {
+    var url = 'index.php?option=com_contentbuilderng&view=form&layout=edit&id=' + encodeURIComponent(String(cbFormId));
+    var activeTab = document.querySelector('joomla-tab#view-pane > div[role="tablist"] > button[aria-selected="true"][aria-controls]');
+    if (activeTab) {
+        url += '&tab=' + encodeURIComponent(activeTab.getAttribute('aria-controls'));
+    }
+
+    return url;
+}
+
 function cbReloadForDebugToggle(rowId) {
     cbRememberViewport(rowId || '');
-    window.location.reload();
+    window.location.assign(cbEditScreenUrl());
 }
 
 var cbServerStateRequest = 0;
@@ -584,7 +596,7 @@ export function cbRefreshServerState(task, rowId) {
 
     var request = ++cbServerStateRequest;
 
-    fetch(window.location.href, {
+    fetch(cbEditScreenUrl(), {
             method: 'GET',
             credentials: 'same-origin',
             headers: {
