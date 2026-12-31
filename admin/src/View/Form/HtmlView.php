@@ -220,7 +220,7 @@ class HtmlView extends BaseHtmlView
             : BreadcrumbHelper::link(Text::_('COM_CONTENTBUILDERNG_ABOUT_CONFIG_SECTION_FORMS'), 'index.php?option=com_contentbuilderng&view=forms');
 
         ToolbarHelper::title(
-            Text::_('COM_CONTENTBUILDERNG') . ' › ' . $breadcrumbMiddle . ' › ' . $formLabel
+            Text::_('COM_CONTENTBUILDERNG') . ' › ' . $breadcrumbMiddle . ' › ' . $this->escape($formLabel)
                 . ' <small><small>[ ' . $text . ' ]</small></small>',
             'logo_left'
         );
