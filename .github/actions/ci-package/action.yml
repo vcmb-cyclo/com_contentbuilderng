@@ -1,0 +1,93 @@
+name: Build and verify installation package
+description: Rebuild locally on each test runner without exposing development ZIPs.
+inputs:
+  epoch:
+    description: Shared creation time from the first package job
+    required: false
+    default: ''
+  expected:
+    description: Digest of the files tested by the package job
+    required: false
+    default: ''
+outputs:
+  epoch:
+    description: Creation time
+    value: ${{ steps.package.outputs.epoch }}
+  archive:
+    description: Verified archive path
+    value: ${{ steps.package.outputs.archive }}
+  digest:
+    description: Hash of sorted filenames and uncompressed contents
+    value: ${{ steps.digest.outputs.value }}
+runs:
+  using: composite
+  steps:
+    - name: Setup PHP 8.4
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.4'
+        tools: composer:v2
+        coverage: none
+
+    - name: Get Composer cache directory
+      id: composer-cache
+      working-directory: admin
+      shell: bash
+      run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+    - name: Cache Composer packages
+      uses: actions/cache@v6
+      with:
+        path: ${{ steps.composer-cache.outputs.dir }}
+        key: composer-8.4-${{ hashFiles('admin/composer.lock') }}
+        restore-keys: composer-8.4-
+
+    - name: Set package creation date
+      env:
+        INPUT_EPOCH: ${{ inputs.epoch }}
+      shell: bash
+      run: |
+        epoch="$INPUT_EPOCH"
+        if [[ -z "$epoch" ]]; then epoch="$(date +%s)"; fi
+        echo "PACKAGE_EPOCH=$epoch" >> "$GITHUB_ENV"
+        creation_date="$(TZ=Europe/Paris date -d "@$epoch" +%F)"
+        build_timestamp="$(date -u -d "@$epoch" +%Y-%m-%dT%H:%M:%SZ)"
+        perl -0pi -e "s#<creationDate>.*?</creationDate>#<creationDate>${creation_date}</creationDate>#" contentbuilderng.xml
+        perl -0pi -e "s#\\n\\s*<buildType>.*?</buildType>##g; s#(<creationDate>.*?</creationDate>)#\$1\n    <buildType>production</buildType>#" contentbuilderng.xml
+        perl -0pi -e "s#\\n\\s*<buildTimestamp>.*?</buildTimestamp>##g; s#(<buildType>.*?</buildType>)#\$1\n    <buildTimestamp>${build_timestamp}</buildTimestamp>#" contentbuilderng.xml
+
+    - name: Build production package
+      id: package
+      shell: bash
+      run: |
+        grep -Eq '<version>[0-9]+(\.[0-9]+){2,3}(-RC[1-9][0-9]*)?</version>' contentbuilderng.xml
+        echo "epoch=$PACKAGE_EPOCH" >> "$GITHUB_OUTPUT"
+        archive="$(scripts/build-package.sh)"
+        echo "archive=$archive" >> "$GITHUB_OUTPUT"
+    - name: Check package contents
+      id: digest
+      shell: bash
+      env:
+        ARCHIVE: ${{ steps.package.outputs.archive }}
+        INPUT_EPOCH: ${{ inputs.epoch }}
+        EXPECTED: ${{ inputs.expected }}
+      run: |
+        scripts/validate-package.sh "$ARCHIVE"
+        digest="$(python3 - "$ARCHIVE" <<'PY'
+        import hashlib, sys, zipfile
+        result = hashlib.sha256()
+        with zipfile.ZipFile(sys.argv[1]) as archive:
+            for item in sorted(archive.infolist(), key=lambda entry: entry.filename):
+                result.update(item.filename.encode() + b'\0')
+                result.update(hashlib.sha256(archive.read(item)).digest())
+        print(result.hexdigest())
+        PY
+        )"
+        if [[ "$GITHUB_JOB" != package ]]; then
+          [[ -n "$INPUT_EPOCH" && -n "$EXPECTED" ]] || exit 1
+        fi
+        if [[ -n "$EXPECTED" && "$digest" != "$EXPECTED" ]]; then
+          echo "::error::Installation files differ from the tested build."
+          exit 1
+        fi
+        echo "value=$digest" >> "$GITHUB_OUTPUT"
