@@ -89,6 +89,7 @@ $columnGroups = [
             id="cb-elements-columns-toggle"
             data-bs-toggle="dropdown"
             data-bs-auto-close="outside"
+            data-bs-popper-config='{"strategy":"fixed"}'
             aria-haspopup="true"
             aria-expanded="false">
             <span class="cb-elements-columns-count"><?php echo (int) $visibleColumnCount; ?>/<?php echo (int) $visibleColumnCount; ?> <?php echo Text::_('COM_CONTENTBUILDERNG_COLUMNS'); ?></span>
@@ -149,7 +150,7 @@ $columnGroups = [
             <th id="cb-form-view-elements-heading-order-type" data-cb-col="order-type">
                 <span class="editlinktip hasTip cb-elements-heading-label"
                     title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_ORDER_TYPE_TIP'), ENT_QUOTES, 'UTF-8'); ?>">
-                    <?php echo Text::_('COM_CONTENTBUILDERNG_ELEMENT_HEADING_ORDER_TYPE'); ?>
+                    <?php echo is_callable($sortLink) ? $sortLink(Text::_('COM_CONTENTBUILDERNG_ELEMENT_HEADING_ORDER_TYPE'), 'order_type') : Text::_('COM_CONTENTBUILDERNG_ELEMENT_HEADING_ORDER_TYPE'); ?>
                 </span>
             </th>
             <?php if ($hasBfSystemFields) : ?>
@@ -204,7 +205,7 @@ $columnGroups = [
             <th id="cb-form-view-elements-heading-wordwrap" data-cb-col="wordwrap">
                 <span class="editlinktip hasTip"
                     title="<?php echo Text::_('COM_CONTENTBUILDERNG_LIST_WORDWRAP_TIP'); ?>">
-                    <?php echo Text::_('COM_CONTENTBUILDERNG_LIST_WORDWRAP'); ?>
+                    <?php echo is_callable($sortLink) ? $sortLink(Text::_('COM_CONTENTBUILDERNG_LIST_WORDWRAP'), 'wordwrap') : Text::_('COM_CONTENTBUILDERNG_LIST_WORDWRAP'); ?>
                 </span>
             </th>
             <th id="cb-form-view-elements-heading-published" data-cb-col="publish">

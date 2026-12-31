@@ -38,7 +38,7 @@ joomla-tab#view-pane > div[role="tablist"] > button[role="tab"]:focus-visible{ou
 joomla-tab#view-pane > div[role="tablist"] > button[role="tab"][aria-selected="true"]{color:var(--joomla-tab-btn-hvr)!important;background:var(--joomla-tab-btn-aria-exp-bg)!important;box-shadow:none!important}
 joomla-tab#view-pane > div[role="tablist"] > button[role="tab"][aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:0;background:var(--btn-primary-bg)}
 @media (max-width:991.98px){
-    joomla-tab#view-pane > div[role="tablist"]{flex-wrap:nowrap;overflow:auto;-webkit-overflow-scrolling:touch}
+    joomla-tab#view-pane > div[role="tablist"]{flex-wrap:wrap}
     joomla-tab#view-pane > div[role="tablist"] > button[role="tab"]{white-space:nowrap}
 }
 

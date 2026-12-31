@@ -13,11 +13,12 @@
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
 $item = $displayData['item'] ?? null;
 $form = $displayData['form'] ?? null;
-$session = $displayData['session'] ?? null;
 $renderCheckbox = $displayData['renderCheckbox'] ?? null;
 $breezingFormsProvidedMessage = (string) ($displayData['breezingFormsProvidedMessage'] ?? '');
 ?>
@@ -70,14 +71,9 @@ $breezingFormsProvidedMessage = (string) ($displayData['breezingFormsProvidedMes
     <input type="hidden" name="jform[email_recipients_attach_uploads]" id="cb-form-email-user-recipients-attach-uploads-hidden" value="<?php echo htmlspecialchars($item->email_recipients_attach_uploads ?? '', ENT_QUOTES, 'UTF-8'); ?>"/>
     <input type="hidden" name="jform[email_html]" id="cb-form-email-user-html-hidden" value="<?php echo htmlspecialchars($item->email_html ?? '', ENT_QUOTES, 'UTF-8'); ?>"/>
 <?php else : ?>
-    <div id="cb-form-email-admins" style="cursor:pointer; width: 100%; background-color: var(--bs-body-bg);"
-        onclick="if(document.adminForm.email_admins.value=='none'){document.adminForm.email_admins.value='';document.getElementById('email_admins_div').style.display='';}else{document.adminForm.email_admins.value='none';document.getElementById('email_admins_div').style.display='none';}">
-        <h3>
-            <?php echo Text::_('COM_CONTENTBUILDERNG_EMAIL_ADMINS'); ?>
-        </h3>
-    </div>
-    <div id="email_admins_div"
-        style="display:<?php echo $session ? $session->get('com_contentbuilderng.email_admins', '') : ''; ?>">
+    <?php echo CastHelper::toString(HTMLHelper::_('uitab.startTabSet', 'email-pane', ['active' => 'emailtab1'])); ?>
+    <?php echo CastHelper::toString(HTMLHelper::_('uitab.addTab', 'email-pane', 'emailtab1', Text::_('COM_CONTENTBUILDERNG_EMAIL_ADMINS'))); ?>
+    <div id="email_admins_div">
         <div class="table-responsive mb-3">
         <table class="table table-striped cb-form-email-settings-table" id="cb-form-email-admins-table">
             <tr>
@@ -178,12 +174,8 @@ $breezingFormsProvidedMessage = (string) ($displayData['breezingFormsProvidedMes
             <?php echo $form ? $form->renderField('email_admin_template') : ''; ?>
         </div>
     </div>
-
-    <div id="cb-form-email-users" style="cursor:pointer; width: 100%; background-color: var(--bs-body-bg);">
-        <h3>
-            <?php echo Text::_('COM_CONTENTBUILDERNG_EMAIL_USERS'); ?>
-        </h3>
-    </div>
+    <?php echo CastHelper::toString(HTMLHelper::_('uitab.endTab')); ?>
+    <?php echo CastHelper::toString(HTMLHelper::_('uitab.addTab', 'email-pane', 'emailtab2', Text::_('COM_CONTENTBUILDERNG_EMAIL_USERS'))); ?>
     <div id="email_users_div">
         <div class="table-responsive mb-3">
         <table class="table table-striped cb-form-email-settings-table" id="cb-form-email-users-table">
@@ -282,4 +274,6 @@ $breezingFormsProvidedMessage = (string) ($displayData['breezingFormsProvidedMes
             <?php echo $form ? $form->renderField('email_template') : ''; ?>
         </div>
     </div>
+    <?php echo CastHelper::toString(HTMLHelper::_('uitab.endTab')); ?>
+    <?php echo CastHelper::toString(HTMLHelper::_('uitab.endTabSet')); ?>
 <?php endif; ?>

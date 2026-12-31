@@ -28,14 +28,23 @@ function cbInitColumnToggle(config) {
         return;
     }
 
-    var sourcePanel = document.getElementById('cb-form-view-source');
     var columnsControl = typeof toggleButton.closest === 'function'
         ? toggleButton.closest('.cb-elements-columns-pending') : null;
-    if (sourcePanel && columnsControl && columnsControl.parentElement !== sourcePanel) {
-        sourcePanel.appendChild(columnsControl);
-        columnsControl.classList.remove('mb-2');
-        columnsControl.classList.add('ms-auto', 'mb-0', 'flex-shrink-0');
-    }
+
+    // The control sits at the end of the heading row grouping the columns, in its last visible cell.
+    var placeColumnsControl = function() {
+        if (!columnsControl || !config.groupAttr) {
+            return;
+        }
+        var cells = Array.from(document.querySelectorAll('[' + config.groupAttr + ']')).filter(function(cell) {
+            return !cell.classList.contains(config.hiddenClass);
+        });
+        var target = cells[cells.length - 1];
+        if (target && columnsControl.parentElement !== target) {
+            target.appendChild(columnsControl);
+            columnsControl.classList.remove('mb-2');
+        }
+    };
 
     var defaultState = config.buildDefaultState(checkboxes);
     var totalCount = checkboxes.length;
@@ -87,6 +96,7 @@ function cbInitColumnToggle(config) {
                 cell.colSpan = Math.max(span, 1);
                 cell.classList.toggle(config.hiddenClass, span === 0);
             });
+            placeColumnsControl();
         }
 
         checkboxes.forEach(function(input) {

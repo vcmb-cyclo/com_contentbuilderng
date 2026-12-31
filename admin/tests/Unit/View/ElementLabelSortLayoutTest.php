@@ -32,4 +32,16 @@ final class ElementLabelSortLayoutTest extends TestCase
         );
         self::assertStringContainsString("'order-type': false", $script);
     }
+
+    public function testSortTypeAndWordwrapColumnsCanBeSorted(): void
+    {
+        $root = \dirname(__DIR__, 4);
+        $layout = (string) \file_get_contents($root . '/admin/layouts/form/elements_table.php');
+        $model = (string) \file_get_contents($root . '/admin/src/Model/ElementsModel.php');
+
+        foreach (['order_type' => 'COM_CONTENTBUILDERNG_ELEMENT_HEADING_ORDER_TYPE', 'wordwrap' => 'COM_CONTENTBUILDERNG_LIST_WORDWRAP'] as $field => $label) {
+            self::assertStringContainsString("\$sortLink(Text::_('" . $label . "'), '" . $field . "')", $layout);
+            self::assertStringContainsString("            '" . $field . "',\n", $model);
+        }
+    }
 }
