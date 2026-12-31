@@ -118,9 +118,9 @@ $columnGroups = [
         <tr class="cb-elements-group-row">
             <?php foreach ($columnGroups as $columnGroup) : ?>
                 <?php if ($columnGroup['label'] === '') : ?>
-                    <td colspan="<?php echo (int) count($columnGroup['cols']); ?>" data-cb-col-group="<?php echo htmlspecialchars(implode(' ', $columnGroup['cols']), ENT_QUOTES, 'UTF-8'); ?>"></td>
+                    <td colspan="<?php echo count($columnGroup['cols']); ?>" data-cb-col-group="<?php echo htmlspecialchars(implode(' ', $columnGroup['cols']), ENT_QUOTES, 'UTF-8'); ?>"></td>
                 <?php else : ?>
-                    <th scope="colgroup" colspan="<?php echo (int) count($columnGroup['cols']); ?>" class="text-center border-bottom" data-cb-col-group="<?php echo htmlspecialchars(implode(' ', $columnGroup['cols']), ENT_QUOTES, 'UTF-8'); ?>">
+                    <th scope="colgroup" colspan="<?php echo count($columnGroup['cols']); ?>" class="text-center border-bottom" data-cb-col-group="<?php echo htmlspecialchars(implode(' ', $columnGroup['cols']), ENT_QUOTES, 'UTF-8'); ?>">
                         <?php echo htmlspecialchars($columnGroup['label'], ENT_QUOTES, 'UTF-8'); ?>
                     </th>
                 <?php endif; ?>
