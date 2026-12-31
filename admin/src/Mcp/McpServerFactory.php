@@ -19,6 +19,7 @@ use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\AddStorageFieldsTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\CreateStorageTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\GetStorageTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\GetViewTool;
+use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ExportConfigurationTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ListExtensionsTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ListStoragesTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ListTrashTool;
@@ -30,6 +31,7 @@ use CB\Component\Contentbuilderng\Administrator\Helper\DatabaseAuditHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\PluginInventoryHelper;
 use CB\Component\Contentbuilderng\Administrator\Model\FormModel;
 use CB\Component\Contentbuilderng\Administrator\Model\StorageModel;
+use CB\Component\Contentbuilderng\Administrator\Service\ConfigExportService;
 use CB\Component\Contentbuilderng\Administrator\Service\DirectStorageFormProvisioningService;
 use CB\Component\Contentbuilderng\Administrator\Service\StorageFieldService;
 use CB\Component\Contentbuilderng\Administrator\Service\TrashInventoryService;
@@ -95,6 +97,9 @@ final class McpServerFactory
                         ->where(PluginInventoryHelper::condition($db))
                         ->order([$db->quoteName('folder') . ' ASC', $db->quoteName('element') . ' ASC'])
                 )->loadAssocList()),
+                new ExportConfigurationTool(
+                    static fn (array $sections, array $viewIds, array $storageIds, int $userId): array => (new ConfigExportService($db))->buildPayload($sections, $viewIds, $storageIds, false, $userId)
+                ),
                 new ListTrashTool(static fn (): array => (new TrashInventoryService($db))->getTrashedArticles()),
             ],
             self::version($db),

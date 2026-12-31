@@ -14,6 +14,7 @@ use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\AddStorageFieldsTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\CreateStorageTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\GetStorageTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\GetViewTool;
+use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ExportConfigurationTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ListExtensionsTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ListStoragesTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ListTrashTool;
@@ -30,7 +31,7 @@ require_once __DIR__ . '/McpTestSupport.php';
 final class McpToolsTest extends TestCase
 {
     private const READ_TOOLS = ['cbng_list_views', 'cbng_get_view', 'cbng_list_storages', 'cbng_get_storage'];
-    private const ADMIN_READ_TOOLS = ['cbng_run_audit', 'cbng_list_extensions', 'cbng_list_trash'];
+    private const ADMIN_READ_TOOLS = ['cbng_run_audit', 'cbng_list_extensions', 'cbng_list_trash', 'cbng_export_configuration'];
     private const WRITE_TOOLS = ['cbng_create_storage', 'cbng_add_storage_fields', 'cbng_provision_view', 'cbng_update_view'];
 
     /** @return list<McpTool> */
@@ -51,6 +52,7 @@ final class McpToolsTest extends TestCase
             new RunAuditTool(static fn (): array => []),
             new ListExtensionsTool(static fn (): array => []),
             new ListTrashTool(static fn (): array => []),
+            new ExportConfigurationTool(static fn (): array => []),
         ];
     }
 
@@ -175,6 +177,44 @@ final class McpToolsTest extends TestCase
         self::assertSame(3, $result['total']);
         self::assertSame([8, 9], array_column($result['articles'], 'article_id'));
         self::assertSame('Events', $result['articles'][1]['view_name']);
+    }
+
+    public function testTheExportAsksForTheSectionsOfTheChosenIdsAndNeverForStorageContent(): void
+    {
+        $calls = [];
+        $tool = new ExportConfigurationTool(static function (array $sections, array $viewIds, array $storageIds, int $userId) use (&$calls): array {
+            $calls[] = [$sections, $viewIds, $storageIds, $userId];
+
+            return ['data' => []];
+        });
+        $user = McpTestDoubles::user(['core.manage', 'core.admin']);
+        $user->id = 42;
+
+        $tool->call(['view_ids' => [15, 15, 16]], $user);
+        $tool->call(['storage_ids' => [3]], $user);
+        $tool->call(['view_ids' => [15], 'storage_ids' => [3]], $user);
+
+        self::assertSame(
+            [[['forms'], [15, 16], [], 42], [['storages'], [], [3], 42], [['forms', 'storages'], [15], [3], 42]],
+            $calls
+        );
+    }
+
+    public function testTheExportNeedsAnIdAndOffersNoWayToExportRecords(): void
+    {
+        $tool = new ExportConfigurationTool(static fn (): array => []);
+
+        self::assertSame(['view_ids', 'storage_ids'], array_keys($tool->inputSchema()['properties']));
+
+        try {
+            $tool->call([], McpTestDoubles::user(['core.admin']));
+            self::fail('An export without id was accepted.');
+        } catch (\CB\Component\Contentbuilderng\Administrator\Mcp\ToolException) {
+            self::assertTrue(true);
+        }
+
+        $this->expectException(\InvalidArgumentException::class);
+        ArgumentValidator::validate(['view_ids' => [0]], $tool->inputSchema());
     }
 
     public function testNewFieldsGetTheTextTypeAndOnlyKnownTypesAreAccepted(): void
