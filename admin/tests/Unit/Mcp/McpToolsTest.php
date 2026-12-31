@@ -20,6 +20,7 @@ use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ListStoragesTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ListTrashTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ListViewsTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ProvisionViewTool;
+use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ReadLogTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\RunAuditTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\UpdateViewTool;
 use Joomla\Database\DatabaseInterface;
@@ -31,7 +32,7 @@ require_once __DIR__ . '/McpTestSupport.php';
 final class McpToolsTest extends TestCase
 {
     private const READ_TOOLS = ['cbng_list_views', 'cbng_get_view', 'cbng_list_storages', 'cbng_get_storage'];
-    private const ADMIN_READ_TOOLS = ['cbng_run_audit', 'cbng_list_extensions', 'cbng_list_trash', 'cbng_export_configuration'];
+    private const ADMIN_READ_TOOLS = ['cbng_run_audit', 'cbng_list_extensions', 'cbng_list_trash', 'cbng_export_configuration', 'cbng_read_log'];
     private const WRITE_TOOLS = ['cbng_create_storage', 'cbng_add_storage_fields', 'cbng_provision_view', 'cbng_update_view'];
 
     /** @return list<McpTool> */
@@ -53,6 +54,7 @@ final class McpToolsTest extends TestCase
             new ListExtensionsTool(static fn (): array => []),
             new ListTrashTool(static fn (): array => []),
             new ExportConfigurationTool(static fn (): array => []),
+            new ReadLogTool(static fn (): ?array => null),
         ];
     }
 
@@ -215,6 +217,34 @@ final class McpToolsTest extends TestCase
 
         $this->expectException(\InvalidArgumentException::class);
         ArgumentValidator::validate(['view_ids' => [0]], $tool->inputSchema());
+    }
+
+    public function testTheLogGivesTheLastMatchingLinesWithoutItsServerPath(): void
+    {
+        $tool = new ReadLogTool(static fn (): array => [
+            'file' => 'com_contentbuilderng.log',
+            'size' => 90,
+            'truncated' => 1,
+            'content' => "ERROR one\nINFO two\nerror three\nINFO four",
+        ]);
+        $user = McpTestDoubles::user(['core.admin']);
+
+        $all = $tool->call(ArgumentValidator::validate(['lines' => 3], $tool->inputSchema()), $user);
+        self::assertSame(['INFO two', 'error three', 'INFO four'], $all['lines']);
+        self::assertTrue($all['truncated']);
+        self::assertArrayNotHasKey('path', $all);
+
+        $errors = $tool->call(ArgumentValidator::validate(['search' => 'ERROR'], $tool->inputSchema()), $user);
+        self::assertSame(['ERROR one', 'error three'], $errors['lines']);
+        self::assertSame(2, $errors['matching_lines']);
+    }
+
+    public function testAMissingLogIsReportedToTheClient(): void
+    {
+        $tool = new ReadLogTool(static fn (): ?array => null);
+
+        $this->expectException(\CB\Component\Contentbuilderng\Administrator\Mcp\ToolException::class);
+        $tool->call(ArgumentValidator::validate([], $tool->inputSchema()), McpTestDoubles::user(['core.admin']));
     }
 
     public function testNewFieldsGetTheTextTypeAndOnlyKnownTypesAreAccepted(): void

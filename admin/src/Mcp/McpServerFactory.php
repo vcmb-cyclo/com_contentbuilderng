@@ -25,6 +25,7 @@ use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ListStoragesTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ListTrashTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ListViewsTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ProvisionViewTool;
+use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\ReadLogTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\RunAuditTool;
 use CB\Component\Contentbuilderng\Administrator\Mcp\Tool\UpdateViewTool;
 use CB\Component\Contentbuilderng\Administrator\Helper\DatabaseAuditHelper;
@@ -33,6 +34,7 @@ use CB\Component\Contentbuilderng\Administrator\Model\FormModel;
 use CB\Component\Contentbuilderng\Administrator\Model\StorageModel;
 use CB\Component\Contentbuilderng\Administrator\Service\ConfigExportService;
 use CB\Component\Contentbuilderng\Administrator\Service\DirectStorageFormProvisioningService;
+use CB\Component\Contentbuilderng\Administrator\Service\LogTailService;
 use CB\Component\Contentbuilderng\Administrator\Service\StorageFieldService;
 use CB\Component\Contentbuilderng\Administrator\Service\TrashInventoryService;
 use Joomla\CMS\Factory;
@@ -100,6 +102,7 @@ final class McpServerFactory
                 new ExportConfigurationTool(
                     static fn (array $sections, array $viewIds, array $storageIds, int $userId): array => (new ConfigExportService($db))->buildPayload($sections, $viewIds, $storageIds, false, $userId)
                 ),
+                new ReadLogTool(static fn (): ?array => (new LogTailService(LogTailService::directory(CastHelper::toString($app->get('log_path', '')))))->read()),
                 new ListTrashTool(static fn (): array => (new TrashInventoryService($db))->getTrashedArticles()),
             ],
             self::version($db),
