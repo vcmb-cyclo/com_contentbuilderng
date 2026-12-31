@@ -11,6 +11,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\Dashboard;
 
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\BreadcrumbHelper;
 use CB\Component\Contentbuilderng\Administrator\Mcp\McpAvailability;
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\DatabaseAuditHelper;
@@ -161,10 +162,12 @@ class HtmlView extends BaseHtmlView
             'statistics' => 'COM_CONTENTBUILDERNG_ABOUT_STATISTICS',
             'mcp' => 'COM_CONTENTBUILDERNG_CONFIG_MCP_FIELDSET',
         ];
-        $breadcrumb = Text::_('COM_CONTENTBUILDERNG') . ' › ' . Text::_('COM_CONTENTBUILDERNG_ABOUT');
+        $breadcrumb = Text::_('COM_CONTENTBUILDERNG') . ' › ';
 
         if (isset($subScreenTitles[$layout])) {
-            $breadcrumb .= ' › ' . Text::_($subScreenTitles[$layout]);
+            $breadcrumb .= BreadcrumbHelper::link(Text::_('COM_CONTENTBUILDERNG_ABOUT'), 'index.php?option=com_contentbuilderng&view=dashboard') . ' › ' . Text::_($subScreenTitles[$layout]);
+        } else {
+            $breadcrumb .= Text::_('COM_CONTENTBUILDERNG_ABOUT');
         }
 
         ToolbarHelper::title(

@@ -110,8 +110,8 @@ final class AboutDashboardTilesTest extends TestCase
         }
 
         self::assertStringContainsString("['libraries', 'audit', 'log', 'trash', 'extensions', 'statistics', 'mcp']", $about);
-        self::assertStringContainsString("Text::_('COM_CONTENTBUILDERNG_ABOUT') . ' › ' . Text::_('COM_CONTENTBUILDERNG_TITLESETS_TITLE')", $titlesets);
-        self::assertStringContainsString("Text::_('COM_CONTENTBUILDERNG_ABOUT') . ' › ' . Text::_(\$isProvided", $titleset);
+        self::assertStringContainsString("'index.php?option=com_contentbuilderng&view=dashboard') . ' › ' . Text::_('COM_CONTENTBUILDERNG_TITLESETS_TITLE')", $titlesets);
+        self::assertStringContainsString("'index.php?option=com_contentbuilderng&view=dashboard') . ' › ' . Text::_(\$isProvided", $titleset);
     }
 
     public function testTrashTileListsTrashedGeneratedArticlesForAdministratorsOnly(): void

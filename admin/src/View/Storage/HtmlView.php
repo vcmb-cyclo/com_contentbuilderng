@@ -13,6 +13,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\Storage;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\BreadcrumbHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\Logger;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
@@ -331,7 +332,7 @@ class HtmlView extends BaseHtmlView
                 'UTF-8'
             ) . '">'
                 . Text::_('COM_CONTENTBUILDERNG_WIZARD_TITLE') . '</a>'
-            : Text::_('COM_CONTENTBUILDERNG_STORAGES');
+            : BreadcrumbHelper::link(Text::_('COM_CONTENTBUILDERNG_STORAGES'), 'index.php?option=com_contentbuilderng&view=storages');
 
         ToolbarHelper::title(
             Text::_('COM_CONTENTBUILDERNG') . ' › ' . $breadcrumbMiddle . ' › ' . $storageLabel
