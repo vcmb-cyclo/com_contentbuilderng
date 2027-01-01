@@ -12,6 +12,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\Form;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\BreadcrumbHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use Joomla\CMS\Application\CMSApplication;
@@ -216,10 +217,10 @@ class HtmlView extends BaseHtmlView
         $breadcrumbMiddle = $isFromWizard
             ? '<a href="' . htmlspecialchars(Route::_('index.php?option=com_contentbuilderng&view=storagewizard'), ENT_QUOTES, 'UTF-8') . '">'
                 . Text::_('COM_CONTENTBUILDERNG_WIZARD_TITLE') . '</a>'
-            : Text::_('COM_CONTENTBUILDERNG_ABOUT_CONFIG_SECTION_FORMS');
+            : BreadcrumbHelper::link(Text::_('COM_CONTENTBUILDERNG_ABOUT_CONFIG_SECTION_FORMS'), 'index.php?option=com_contentbuilderng&view=forms');
 
         ToolbarHelper::title(
-            Text::_('COM_CONTENTBUILDERNG') . ' › ' . $breadcrumbMiddle . ' › ' . $formLabel
+            Text::_('COM_CONTENTBUILDERNG') . ' › ' . $breadcrumbMiddle . ' › ' . htmlspecialchars($formLabel, ENT_QUOTES, 'UTF-8')
                 . ' <small><small>[ ' . $text . ' ]</small></small>',
             'logo_left'
         );

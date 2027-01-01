@@ -16,6 +16,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\User;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\BreadcrumbHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Toolbar\ToolbarHelper;
@@ -55,10 +56,15 @@ class HtmlView extends BaseHtmlView
         $title = Text::_('COM_CONTENTBUILDERNG') . ' › ';
 
         if ($formId > 0) {
-            $title .= Text::_('COM_CONTENTBUILDERNG_ABOUT_CONFIG_SECTION_FORMS') . ' › #' . $formId . ' › ';
+            $title .= BreadcrumbHelper::link(Text::_('COM_CONTENTBUILDERNG_ABOUT_CONFIG_SECTION_FORMS'), 'index.php?option=com_contentbuilderng&view=forms')
+                . ' › ' . BreadcrumbHelper::link('#' . $formId, 'index.php?option=com_contentbuilderng&task=form.edit&id=' . $formId)
+                . ' › ';
         }
 
-        $title .= Text::_('COM_CONTENTBUILDERNG_USERS')
+        $title .= BreadcrumbHelper::link(
+            Text::_('COM_CONTENTBUILDERNG_USERS'),
+            'index.php?option=com_contentbuilderng&view=users' . ($formId > 0 ? '&form_id=' . $formId : '')
+        )
             . ' › ' . $subjectLabel;
 
         ToolbarHelper::title($title, 'users');

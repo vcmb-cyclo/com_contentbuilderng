@@ -15,6 +15,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\Users;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\BreadcrumbHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
@@ -74,7 +75,9 @@ class HtmlView extends BaseHtmlView
         $title = Text::_('COM_CONTENTBUILDERNG') . ' › ';
 
         if ($formId > 0) {
-            $title .= Text::_('COM_CONTENTBUILDERNG_ABOUT_CONFIG_SECTION_FORMS') . ' › #' . $formId . ' › ';
+            $title .= BreadcrumbHelper::link(Text::_('COM_CONTENTBUILDERNG_ABOUT_CONFIG_SECTION_FORMS'), 'index.php?option=com_contentbuilderng&view=forms')
+                . ' › ' . BreadcrumbHelper::link('#' . $formId, 'index.php?option=com_contentbuilderng&task=form.edit&id=' . $formId)
+                . ' › ';
         }
 
         $title .= Text::_('COM_CONTENTBUILDERNG_USERS');

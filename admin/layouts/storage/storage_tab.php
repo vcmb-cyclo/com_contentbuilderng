@@ -40,6 +40,7 @@ $canEditSqlType = empty($item->bytable) && $recordsCount !== null && CastHelper:
 
 $storageFieldColumns = [
     'id' => Text::_('COM_CONTENTBUILDERNG_ID'),
+    'publish' => Text::_('COM_CONTENTBUILDERNG_LIST_STATES_PUBLISHED'),
     'name' => Text::_('COM_CONTENTBUILDERNG_NAME'),
     'title' => Text::_('COM_CONTENTBUILDERNG_LIST_STATES_TITLE'),
     'sql_type' => Text::_('COM_CONTENTBUILDERNG_STORAGE_SQL_TYPE'),
@@ -47,7 +48,6 @@ $storageFieldColumns = [
     'required' => Text::_('COM_CONTENTBUILDERNG_STORAGE_FIELD_REQUIRED'),
     'group' => Text::_('COM_CONTENTBUILDERNG_STORAGE_GROUP'),
     'order' => Text::_('COM_CONTENTBUILDERNG_ORDERBY'),
-    'publish' => Text::_('COM_CONTENTBUILDERNG_LIST_STATES_PUBLISHED'),
 ];
 ?>
 <?php if (empty($item->bytable) && !empty($item->id)) : ?>
@@ -126,6 +126,9 @@ $storageFieldColumns = [
                         <th width="60" class="text-nowrap" data-cb-storage-col="id">
                             <?php echo is_callable($sortLink) ? $sortLink(Text::_('COM_CONTENTBUILDERNG_ID'), 'id') : Text::_('COM_CONTENTBUILDERNG_ID'); ?>
                         </th>
+                        <th data-cb-storage-col="publish" title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_STORAGE_FIELD_PUBLISHED_TIP'), ENT_QUOTES, 'UTF-8'); ?>">
+                            <?php echo is_callable($sortLink) ? $sortLink(Text::_('COM_CONTENTBUILDERNG_LIST_STATES_PUBLISHED'), 'published') : Text::_('COM_CONTENTBUILDERNG_LIST_STATES_PUBLISHED'); ?>
+                        </th>
                         <th data-cb-storage-col="name" title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_STORAGE_FIELD_NAME_TIP'), ENT_QUOTES, 'UTF-8'); ?>">
                             <?php echo is_callable($sortLink) ? $sortLink(Text::_('COM_CONTENTBUILDERNG_NAME'), 'name') : Text::_('COM_CONTENTBUILDERNG_NAME'); ?>
                         </th>
@@ -146,9 +149,6 @@ $storageFieldColumns = [
                         </th>
                         <th class="cb-order-col" data-cb-storage-col="order" title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_STORAGE_FIELD_ORDER_TIP'), ENT_QUOTES, 'UTF-8'); ?>">
                             <?php echo is_callable($sortLink) ? $sortLink(Text::_('COM_CONTENTBUILDERNG_ORDERBY'), 'ordering') : Text::_('COM_CONTENTBUILDERNG_ORDERBY'); ?>
-                        </th>
-                        <th data-cb-storage-col="publish" title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_STORAGE_FIELD_PUBLISHED_TIP'), ENT_QUOTES, 'UTF-8'); ?>">
-                            <?php echo is_callable($sortLink) ? $sortLink(Text::_('COM_CONTENTBUILDERNG_LIST_STATES_PUBLISHED'), 'published') : Text::_('COM_CONTENTBUILDERNG_LIST_STATES_PUBLISHED'); ?>
                         </th>
                         <th width="90" class="text-center" data-cb-storage-col="actions">
                             <?php if (empty($item->bytable) && !empty($item->id)) : ?>
@@ -210,6 +210,7 @@ $storageFieldColumns = [
                         data-cb-item-label="<?php echo $title !== '' ? $title : $name; ?>">
                         <td class="text-center" data-cb-storage-col="check"><?php echo $checked; ?></td>
                         <td class="text-nowrap" data-cb-storage-col="id"><?php echo $id; ?></td>
+                        <td class="text-center" data-cb-storage-col="publish"><?php echo $published; ?></td>
                         <td data-cb-storage-col="name">
                             <?php echo $name; ?>
                             <?php if ($isSystemField) : ?>
@@ -340,7 +341,6 @@ $storageFieldColumns = [
                                     class="cb-storage-fields-order-input" />
                             <?php endif; ?>
                         </td>
-                        <td class="text-center" data-cb-storage-col="publish"><?php echo $published; ?></td>
                         <td class="text-center text-nowrap" data-cb-storage-col="actions">
                             <?php
                             // Un champ système (ni supprimable ni réordonnable) et une

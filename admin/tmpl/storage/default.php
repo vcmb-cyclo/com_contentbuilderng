@@ -1051,6 +1051,7 @@ function initStorageInlineAddField() {
         row.innerHTML =
             '<td class="text-center" data-cb-storage-col="check"><span class="fa-solid fa-plus text-success" aria-hidden="true"></span></td>' +
             '<td class="text-nowrap" data-cb-storage-col="id">—</td>' +
+            '<td class="text-center" data-cb-storage-col="publish"></td>' +
             '<td data-cb-storage-col="name"><input type="text" class="form-control form-control-sm" name="jform[fieldname]" placeholder="' + cbFieldNamePlaceholder + '"></td>' +
             '<td data-cb-storage-col="title"><input type="text" class="form-control form-control-sm" name="jform[fieldtitle]" placeholder="' + cbFieldTitlePlaceholder + '"></td>' +
             '<td data-cb-storage-col="sql_type"><select class="form-select form-select-sm" name="jform[sql_type]" style="width:auto; max-width:12rem;">' + buildTypeOptionsHtml() + '</select></td>' +
@@ -1069,7 +1070,6 @@ function initStorageInlineAddField() {
                 '<input type="hidden" name="jform[is_group]" value="0" class="cb-storage-field-new-is-group-value">' +
             '</td>' +
             '<td class="cb-order-col" data-cb-storage-col="order"></td>' +
-            '<td class="text-center" data-cb-storage-col="publish"></td>' +
             '<td class="text-center text-nowrap" data-cb-storage-col="actions">' +
                 '<div class="btn-group btn-group-sm cb-storage-field-actions" role="group">' +
                     '<button type="button" class="btn btn-primary cb-storage-field-new-confirm" title="' + cbFieldConfirmLabel + '"><span class="fa-solid fa-floppy-disk" aria-hidden="true"></span></button>' +

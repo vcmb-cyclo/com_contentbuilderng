@@ -76,6 +76,7 @@ class ElementsModel extends ListModel
             'search_include',
             'ordering',
             'order_type',
+            'wordwrap',
             'reference_id',
         ];
     }

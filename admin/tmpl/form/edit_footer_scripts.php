@@ -119,6 +119,7 @@
         adminUi.persistJoomlaTabset('perm-pane', KEY_PERM, (id) => {
             adminUi.setHiddenInputValue('slideStartOffset', id);
         });
+        adminUi.persistJoomlaTabset('email-pane', 'cb_active_email_tab');
 
         adminUi.applyTabTooltips('view-pane', viewTabTooltips);
         adminUi.applyTabTooltips('perm-pane', permTabTooltips);

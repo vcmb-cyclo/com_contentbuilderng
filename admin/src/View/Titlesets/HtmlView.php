@@ -6,6 +6,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\Titlesets;
 
 \defined('_JEXEC') or die;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\BreadcrumbHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Router\Route;
@@ -39,7 +40,7 @@ final class HtmlView extends BaseHtmlView
         $this->items = $model->getItems();
 
         ToolbarHelper::title(
-            Text::_('COM_CONTENTBUILDERNG') . ' › ' . Text::_('COM_CONTENTBUILDERNG_ABOUT') . ' › ' . Text::_('COM_CONTENTBUILDERNG_TITLESETS_TITLE'),
+            Text::_('COM_CONTENTBUILDERNG') . ' › ' . BreadcrumbHelper::link(Text::_('COM_CONTENTBUILDERNG_ABOUT'), 'index.php?option=com_contentbuilderng&view=dashboard') . ' › ' . Text::_('COM_CONTENTBUILDERNG_TITLESETS_TITLE'),
             'logo_left'
         );
         /** @var HtmlDocument $document */

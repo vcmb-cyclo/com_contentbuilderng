@@ -86,7 +86,7 @@ if (!is_object($item) || !is_callable($formatTypeDisplay)) {
         </select>
     <?php else : ?>
         <div></div>
-        <div class="alert py-2 mb-2 d-flex flex-wrap align-items-center gap-3" id="cb-form-view-source">
+        <div class="alert py-2 mb-2 d-inline-flex flex-wrap align-items-center gap-3" id="cb-form-view-source">
             <div class="d-flex flex-grow-1 flex-wrap align-items-center gap-2 cb-form-view-source-details">
                 <label<?php echo !$item->reference_id ? ' for="cb_form_reference_select"' : ''; ?>>
                     <b><?php echo Text::_('COM_CONTENTBUILDERNG_FORM_SOURCE'); ?>:</b>
