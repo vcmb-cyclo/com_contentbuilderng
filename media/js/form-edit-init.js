@@ -15,7 +15,7 @@ import { cbHandleItemLabelBlur } from 'com_contentbuilderng.form-edit-element-or
 import 'com_contentbuilderng.form-edit-firefox';
 import { cbRememberViewport, cbRestoreViewport } from 'com_contentbuilderng.form-edit-viewport';
 import 'com_contentbuilderng.form-edit-feedback';
-import { cbApplyAjaxRowMutation, cbExtractListItemTask, cbIsAjaxToggleTask, cbNormalizeRowTask, cbReloadForDebugToggle, cbResolveRowId } from 'com_contentbuilderng.form-edit-row-toggles';
+import { cbApplyAjaxRowMutation, cbExtractListItemTask, cbIsAjaxToggleTask, cbNormalizeRowTask, cbRefreshServerState, cbResolveRowId } from 'com_contentbuilderng.form-edit-row-toggles';
 import { cbSubmitTaskAjax } from 'com_contentbuilderng.form-edit-ajax';
 import { listItemTask, saveorder, submitbutton } from 'com_contentbuilderng.form-edit-submit';
 import { cbQueueEmailAdminSampleGeneration, cbQueueEmailUserSampleGeneration } from 'com_contentbuilderng.form-edit-samples';
@@ -84,7 +84,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         cbSubmitTaskAjax(task, rowId, function() {
             cbApplyAjaxRowMutation(actionElement, task, rowId);
-            cbReloadForDebugToggle(rowId);
+            cbRefreshServerState(task, rowId);
         }, null, actionElement);
     }, true);
 

@@ -33,10 +33,12 @@ $prepareEffectOptions = is_array($displayData['prepareEffectOptions'] ?? null) ?
 $templateAuditChecks = (array) ($displayData['templateAuditChecks'] ?? []);
 $templateAuditReferences = (array) ($displayData['templateAuditReferences'] ?? []);
 ?>
+<div data-cb-live-fragment="edit-template-audit">
 <?php echo LayoutHelper::render('form.template_audit_errors', [
     'auditChecks' => $templateAuditChecks,
     'references' => $templateAuditReferences,
 ]); ?>
+</div>
 <h3 id="cb-form-edit-display" class="mb-1">
     <?php echo Text::_('COM_CONTENTBUILDERNG_TAB_EDIT_DISPLAY'); ?>
 </h3>

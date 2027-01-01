@@ -18,7 +18,7 @@ $data = is_array($audit['data'] ?? null) ? $audit['data'] : [];
 $source = trim(CastHelper::toString($data['source_type'] ?? '')) . ' / ' . CastHelper::toInt($data['source_reference_id'] ?? 0);
 $sourceTitle = trim(CastHelper::toString($data['source_title'] ?? ''));
 ?>
-<div class="p-3">
+<div class="p-3" data-cb-live-fragment="data">
     <div class="alert alert-info">
         <span class="fa-solid fa-bug me-1" aria-hidden="true"></span><?php echo Text::_('COM_CONTENTBUILDERNG_AUDIT_SAVED_CONFIGURATION_NOTICE'); ?>
     </div>

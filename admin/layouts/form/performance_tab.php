@@ -21,7 +21,7 @@ $checks = array_values(array_filter(
     static fn($check): bool => is_array($check) && CastHelper::toString($check['code'] ?? '') === 'performance'
 ));
 ?>
-<div class="p-3">
+<div class="p-3" data-cb-live-fragment="performance">
     <div class="alert alert-info">
         <span class="fa-solid fa-bug me-1" aria-hidden="true"></span><?php echo Text::_('COM_CONTENTBUILDERNG_AUDIT_SAVED_CONFIGURATION_NOTICE'); ?>
     </div>

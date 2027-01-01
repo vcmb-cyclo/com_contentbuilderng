@@ -60,13 +60,36 @@ final class EditExportSelectionTest extends TestCase
         self::assertStringContainsString("':item}'", $editableGenerator);
     }
 
-    public function testEveryAjaxElementToggleReloadsServerDerivedState(): void
+    public function testEveryAjaxElementToggleRefreshesServerDerivedState(): void
     {
         $root = \dirname(__DIR__, 4);
         $formScript = (string) implode("\n", array_map('file_get_contents', glob($root . '/media/js/form-edit-*.js')));
 
         self::assertStringNotContainsString('cbReloadAfterLockedEditableChange', $formScript);
-        self::assertSame(2, substr_count($formScript, 'cbReloadForDebugToggle(rowId);'));
+        self::assertSame(2, substr_count($formScript, 'cbRefreshServerState(task, rowId);'));
+    }
+
+    public function testServerDerivedFragmentsCanBeRefreshedWithoutReload(): void
+    {
+        $root = \dirname(__DIR__, 4);
+        $fragments = [
+            'details_display' => 'details-template-audit',
+            'edit_display' => 'edit-template-audit',
+            'audit_tab' => 'audit',
+            'performance_tab' => 'performance',
+            'data_tab' => 'data',
+        ];
+
+        foreach ($fragments as $layout => $key) {
+            $source = (string) \file_get_contents($root . '/admin/layouts/form/' . $layout . '.php');
+            self::assertStringContainsString('data-cb-live-fragment="' . $key . '"', $source, $layout);
+        }
+
+        $toggles = (string) \file_get_contents($root . '/media/js/form-edit-row-toggles.js');
+        self::assertStringNotContainsString('window.location.reload()', $toggles);
+        self::assertStringNotContainsString('fetch(window.location.href', $toggles);
+        self::assertStringContainsString('fetch(cbEditScreenUrl(), {', $toggles);
+        self::assertStringContainsString("task === 'form.debug_on' || task === 'form.debug_off'", $toggles);
     }
 
     public function testExportStateLookupIsScopedToTheCurrentView(): void
