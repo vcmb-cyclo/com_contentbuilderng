@@ -16,14 +16,16 @@ final class AdminListExportRouteTest extends TestCase
     }
 
     #[DataProvider('templateProvider')]
-    public function testXlsxExportTargetsTheSiteApplication(string $template): void
+    public function testAdministratorListHasNoXlsxExport(string $template): void
     {
         $path = dirname(__DIR__, 3) . '/tmpl/list/' . $template;
         $source = file_get_contents($path);
 
         self::assertIsString($source);
-        self::assertStringContainsString("Route::link('site', 'index.php?option=com_contentbuilderng&view=export", $source);
-        self::assertStringNotContainsString("Route::_('index.php?option=com_contentbuilderng&view=export", $source);
+        self::assertStringNotContainsString('export_button.php', $source);
+        self::assertStringNotContainsString('view=export', $source);
+        self::assertStringNotContainsString('task=export.display', $source);
+        self::assertFileDoesNotExist(dirname(__DIR__, 3) . '/src/Controller/ExportController.php');
     }
 
     public function testBreezingFormsNgSourceUsesTheRenamedJoomla6TypeFile(): void

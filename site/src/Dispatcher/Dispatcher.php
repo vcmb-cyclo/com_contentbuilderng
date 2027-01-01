@@ -98,6 +98,7 @@ class Dispatcher extends ComponentDispatcher
             'cb_menu_export_fields' => null,
             'cb_menu_published_fields' => null,
             'cb_new_list_menu' => null,
+            'cb_new_show_export' => null,
             'cb_new_show_search' => null,
             'cb_new_show_list_edit' => null,
             'cb_new_show_limit_selector' => null,

@@ -19,6 +19,7 @@ use CB\Component\Contentbuilderng\Administrator\Helper\PluginInventoryHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\XmlReaderHelper;
 use Joomla\CMS\Language\Text;
+use CB\Component\Contentbuilderng\Administrator\Service\DashboardLogService;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
@@ -57,6 +58,8 @@ class HtmlView extends BaseHtmlView
     protected array $auditReport = [];
     /** @var array<mixed> */
     protected array $logReport = [];
+    /** @var array<string,string> */
+    protected array $logFilters = [];
     /** @var array<mixed> */
     protected array $packedPayloadReport = [];
     /** @var list<array{form_id: int, form_name: string, items: list<array{id: int, title: string, record_id: string}>}> */
@@ -208,13 +211,19 @@ class HtmlView extends BaseHtmlView
         /** @var Toolbar $toolbar */
         $toolbar = $document->getToolbar('toolbar');
 
-        // The maintenance actions are the tiles of the page, like the dashboard of BreezingForms NG:
-        // the toolbar only brings back to the page from its sub-screens.
         if (in_array($layout, ['libraries', 'audit', 'log', 'trash', 'extensions', 'statistics', 'mcp'], true)) {
             $toolbar->linkButton('about_back')
                 ->url(Route::_('index.php?option=com_contentbuilderng&view=dashboard', false))
                 ->text('JTOOLBAR_BACK')
                 ->icon('fa-solid fa-arrow-left');
+        }
+
+        if ($layout === 'audit') {
+            $toolbar->standardButton('about_audit')
+                ->task('dashboard.runAudit')
+                ->text('COM_CONTENTBUILDERNG_ABOUT_RUN_AUDIT')
+                ->icon('fa-solid fa-wave-square')
+                ->listCheck(false);
         }
 
         if ($layout === 'default') {
@@ -256,8 +265,19 @@ class HtmlView extends BaseHtmlView
         $this->plugins = $this->filterPluginsByName($this->getInstalledPlugins(), $this->pluginNameFilter);
 
         if ($layout === 'log') {
-            $logReport = $app->getUserState('com_contentbuilderng.dashboard.log', []);
-            $this->logReport = is_array($logReport) ? $logReport : [];
+            $logs = DashboardLogService::forAdmin($app);
+            $app->setHeader('Cache-Control', 'private, no-store', true);
+            $this->logFilters = DashboardLogService::filters($app);
+            $this->logReport = $logs->report($this->logFilters, $app->getInput()->getInt('log_page', 1));
+            $toolbar->linkButton('refresh_logs')
+                ->url(Route::_('index.php?' . Uri::getInstance()->getQuery(), false))
+                ->text('COM_CONTENTBUILDERNG_LOG_REFRESH')
+                ->icon('fa-solid fa-rotate');
+            $toolbar->standardButton('download_logs')
+                ->task('dashboard.downloadLog')
+                ->text('COM_CONTENTBUILDERNG_LOG_DOWNLOAD')
+                ->icon('fa-solid fa-download')
+                ->listCheck(false);
         } else {
             $auditReport = $app->getUserState('com_contentbuilderng.dashboard.audit', []);
             $this->auditReport = is_array($auditReport) ? $auditReport : [];
@@ -272,6 +292,11 @@ class HtmlView extends BaseHtmlView
                 $this->trashedArticles = $trash->getTrashedArticles();
             } elseif ($layout === 'default') {
                 $this->trashedTotal = $trash->countTrashedArticles();
+                try {
+                    $this->logReport['counts'] = DashboardLogService::forAdmin($app)->recentIssues();
+                } catch (\RuntimeException) {
+                    $this->logReport = [];
+                }
                 $wa->useScript('com_contentbuilderng.tools-audit');
 
                 foreach (['ISSUES', 'ISSUES_1', 'CLEAN', 'UNAVAILABLE'] as $key) {

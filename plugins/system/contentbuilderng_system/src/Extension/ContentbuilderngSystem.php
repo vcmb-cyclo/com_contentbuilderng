@@ -147,11 +147,33 @@ final class ContentbuilderngSystem extends CMSPlugin implements SubscriberInterf
     public static function getSubscribedEvents(): array
     {
         return [
+            'onError' => 'onError',
             'onAfterDispatch' => 'onAfterDispatch',
             'onAfterInitialise' => 'onAfterInitialise',
             'onAfterRoute' => 'onAfterRoute',
             'onBeforeRender' => 'onBeforeRender',
         ];
+    }
+
+    public function onError(\Joomla\CMS\Event\ErrorEvent $event): void
+    {
+        if ($this->app->getInput()->getCmd('option') !== 'com_contentbuilderng') {
+            return;
+        }
+
+        $error = $event->getError();
+        try {
+            $code = (int) $error->getCode();
+            if ($code >= 400 && $code < 500) {
+                \CB\Component\Contentbuilderng\Administrator\Helper\Logger::warning('CB request refused', [
+                    'status' => $code, 'exception' => $error::class, 'line' => $error->getLine(),
+                ]);
+            } else {
+                \CB\Component\Contentbuilderng\Administrator\Helper\Logger::exception($error);
+            }
+        } catch (\Throwable) {
+            // Joomla must still render the original error if logging fails.
+        }
     }
 
     /** @return void */
@@ -165,6 +187,22 @@ final class ContentbuilderngSystem extends CMSPlugin implements SubscriberInterf
         }
 
         $this->keepContentbuilderAdminMenuOpenInOptions();
+
+        $input = $this->app->getInput();
+        if ($this->app->isClient('administrator')
+            && $input->getCmd('option') === 'com_categories'
+            && $input->getCmd('view', 'categories') === 'categories'
+            && $input->getCmd('extension') === 'com_contentbuilderng'
+            && $this->app->getDocument() instanceof \Joomla\CMS\Document\HtmlDocument
+        ) {
+            $this->app->getDocument()->getWebAssetManager()->addInlineStyle(<<<'CSS'
+#adminForm > .row > * { min-width: 0; }
+#categoryList :is(th, td) { padding-inline: clamp(.35rem, 1vw - .4rem, 1rem); }
+#categoryList th[scope="row"] { overflow-wrap: anywhere; }
+#categoryList thead th.w-10.text-center { white-space: normal; }
+#adminForm .js-stools-container-bar { flex-wrap: wrap; }
+CSS);
+        }
     }
 
     /**

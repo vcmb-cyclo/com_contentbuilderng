@@ -47,7 +47,7 @@ $formatBuildTimestamp = static function (string $timestamp): string {
         return '';
     }
 };
-$buildTimestampDisplay = $isProductionBuild ? $formatBuildTimestamp($buildTimestampValue) : '';
+$buildTimestampDisplay = $formatBuildTimestamp($buildTimestampValue);
 $buildTypeDisplay = $buildTimestampDisplay !== ''
     ? $buildTypeLabel . ' · ' . $buildTimestampDisplay
     : $buildTypeLabel;

@@ -187,6 +187,8 @@ final class InstallerService
             JPATH_ADMINISTRATOR . '/components/com_contentbuilder/classes/PHPExcel',
             JPATH_ADMINISTRATOR . '/components/com_contentbuilder/classes/PHPExcel.php',
             JPATH_ADMINISTRATOR . '/components/com_contentbuilderng/contentbuilderng.php',
+            JPATH_ADMINISTRATOR . '/components/com_contentbuilderng/src/Controller/ExportController.php',
+            JPATH_ADMINISTRATOR . '/components/com_contentbuilderng/tmpl/list/export_button.php',
             JPATH_ADMINISTRATOR . '/components/com_contentbuilderng/controller.php',
             JPATH_ADMINISTRATOR . '/components/com_contentbuilderng/src/contentbuilderng_classes.php',
             JPATH_ADMINISTRATOR . '/components/com_contentbuilderng/src/controller.php',

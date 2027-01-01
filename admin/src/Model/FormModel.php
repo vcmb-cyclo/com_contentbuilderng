@@ -1292,6 +1292,7 @@ class FormModel extends AdminModel implements VersionableModelInterface
         ];
         $permissionKeys = [
             ...$ownKeys,
+            'export',
             'stats',
         ];
         $own    = (array) ($jform['own'] ?? []);
@@ -1320,8 +1321,9 @@ class FormModel extends AdminModel implements VersionableModelInterface
             $config['permissions_fe'][$gid] = [];
 
             foreach ($permissionKeys as $k) {
-                $config['permissions'][$gid][$k] =
-                    !empty($perms[$gid][$k]) ? true : false;
+                if ($k !== 'export') {
+                    $config['permissions'][$gid][$k] = !empty($perms[$gid][$k]);
+                }
 
                 $config['permissions_fe'][$gid][$k] =
                     !empty($perms_fe[$gid][$k]) ? true : false;

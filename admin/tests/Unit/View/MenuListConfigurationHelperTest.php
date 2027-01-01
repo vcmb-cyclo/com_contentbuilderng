@@ -19,7 +19,7 @@ final class MenuListConfigurationHelperTest extends TestCase
                     self::assertSame($choice !== 'default', array_key_exists($key, $parameters));
                     $data = (object) [$field => $viewValue];
                     MenuListConfigurationHelper::applyDisplayActionOverrides($data, [$action => $parameters[$key] ?? 'default']);
-                    self::assertSame($choice === 'default' ? $viewValue : (int) ($choice === 'yes'), $data->{$field});
+                    self::assertSame(($choice === 'default' || ($action === 'export' && $choice === 'yes')) ? $viewValue : (int) ($choice === 'yes'), $data->{$field});
                     if ($choice === 'no') {
                         self::assertNotContains($action, explode('|', $parameters['cblist_actions']));
                     }
@@ -273,7 +273,7 @@ final class MenuListConfigurationHelperTest extends TestCase
             'columns' => ['12'],
             'exportFields' => ['9'],
         ]);
-        $exportModel = (string) file_get_contents(dirname(__DIR__, 4) . '/site/src/Model/ExportModel.php');
+        $exportModel = (string) file_get_contents(dirname(__DIR__, 4) . '/admin/src/Service/SpreadsheetExportAccess.php');
 
         self::assertSame('12', $parameters['cblist_fields']);
         self::assertSame('9', $parameters['cb_menu_export_fields']);
@@ -297,8 +297,8 @@ final class MenuListConfigurationHelperTest extends TestCase
         self::assertStringContainsString("'cb_menu_export_fields' =>", $template);
         self::assertStringContainsString("'cb_menu_published_fields' =>", $template);
         self::assertStringContainsString("'cblist_sort' =>", $template);
-        self::assertStringContainsString('selectElementsInMenuOrder(', $exportModel);
-        self::assertStringContainsString('$this->recordFilters[$filterKey] = $filterTerms;', $exportModel);
+        self::assertStringContainsString('selectElementsInMenuOrder(', (string) file_get_contents($root . '/admin/src/Service/SpreadsheetExportAccess.php'));
+        self::assertStringContainsString('$this->recordFilters[$filterKey] ??= $filterTerms;', $exportModel);
         self::assertStringNotContainsString('$this->recordFilters = $new_filters;', $exportModel);
     }
 }

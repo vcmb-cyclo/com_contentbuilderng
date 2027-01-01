@@ -244,6 +244,7 @@ final class FormAuditService
             'delete' => Text::_('COM_CONTENTBUILDERNG_PERM_DELETE'),
             'state' => Text::_('COM_CONTENTBUILDERNG_PERM_STATE'),
             'publish' => Text::_('COM_CONTENTBUILDERNG_PUBLISH'),
+            'export' => Text::_('COM_CONTENTBUILDERNG_PERM_EXPORT'),
             'api' => Text::_('COM_CONTENTBUILDERNG_PERM_API'),
             'stats' => Text::_('COM_CONTENTBUILDERNG_PERM_STATS'),
             'fullarticle' => Text::_('COM_CONTENTBUILDERNG_PERM_FULL_ARTICLE'),

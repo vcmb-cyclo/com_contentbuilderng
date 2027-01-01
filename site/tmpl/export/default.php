@@ -349,11 +349,9 @@ foreach ($spreadsheet->getWorksheetIterator() as $worksheet) {
 }
 
 
-header("Pragma: public");
+header('Cache-Control: private, no-store');
 header("Expires: 0");
-header("Cache-Control: must-revalidate, post-check=0, pre-check=0");
 header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-header('Cache-Control: max-age=0');
 $asciiFilename = preg_replace('/[^A-Za-z0-9._-]+/', '_', $filename) ?: 'export.xlsx';
 header(
     'Content-Disposition: attachment; filename="' . $asciiFilename
@@ -368,5 +366,10 @@ ob_start();
 
 $objWriter = new Xlsx($spreadsheet);
 $objWriter->save('php://output');
+\CB\Component\Contentbuilderng\Administrator\Helper\Logger::info('XLSX generated', [
+    'view' => (int) $this->data->id,
+    'user' => (int) $app->getIdentity()->id,
+    'rows' => count($exportItems),
+]);
 
 exit;

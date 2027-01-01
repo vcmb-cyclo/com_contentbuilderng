@@ -27,7 +27,7 @@ if ($canAdmin) {
         ['id' => 'cb-tools-audit', 'icon' => 'fa-stethoscope', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_RUN_AUDIT',
             'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_AUDIT_DESC', 'task' => 'dashboard.runAudit', 'async' => true],
         ['id' => 'cb-tools-log', 'icon' => 'fa-file-lines', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_SHOW_LOG',
-            'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_LOG_DESC', 'task' => 'dashboard.showLog'],
+            'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_LOG_DESC', 'task' => 'dashboard.showLog', 'counts' => $this->logReport['counts'] ?? []],
         ['id' => 'cb-tools-trash', 'icon' => 'fa-trash-can', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_TRASH_TITLE',
             'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_TRASH_DESC', 'badge' => (int) $this->trashedTotal,
             'url' => Route::_('index.php?option=com_contentbuilderng&view=dashboard&layout=trash', false)],
@@ -39,14 +39,16 @@ if ($canAdmin) {
     ];
 }
 
-$maintenanceTiles[] = ['id' => 'cb-tools-titlesets', 'icon' => 'fa-list', 'title' => 'COM_CONTENTBUILDERNG_TITLESETS_TITLE',
-    'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_TITLESETS_DESC',
-    'url' => Route::_('index.php?option=com_contentbuilderng&view=titlesets', false)];
-
-$informationTiles = [
+$statisticsTiles = [
+    ['id' => 'cb-tools-titlesets', 'icon' => 'fa-list', 'title' => 'COM_CONTENTBUILDERNG_TITLESETS_TITLE',
+        'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_TITLESETS_DESC',
+        'url' => Route::_('index.php?option=com_contentbuilderng&view=titlesets', false)],
     ['id' => 'cb-tools-statistics', 'icon' => 'fa-chart-column', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_STATISTICS',
         'desc' => 'COM_CONTENTBUILDERNG_ABOUT_TILE_STATISTICS_DESC',
         'url' => Route::_('index.php?option=com_contentbuilderng&view=dashboard&layout=statistics', false)],
+];
+
+$informationTiles = [
     ['id' => 'cb-tools-libraries', 'icon' => 'fa-book', 'title' => 'COM_CONTENTBUILDERNG_ABOUT_LIBRARIES_TITLE',
         'description' => $libraryCounts,
         'url' => Route::_('index.php?option=com_contentbuilderng&view=dashboard&layout=libraries', false)],
@@ -78,6 +80,16 @@ $renderTile = static function (array $tile) use ($mcpLogo): string {
             . '</span></span></span>';
     }
 
+    if ($tile['id'] === 'cb-tools-log') {
+        $counts = $tile['counts'];
+        $errors = (int) ($counts['error'] ?? 0);
+        $warnings = (int) ($counts['warning'] ?? 0);
+        $color = !$counts ? 'secondary' : ($errors ? 'danger' : ($warnings ? 'warning text-dark' : 'success'));
+        $summary = $counts ? Text::sprintf('COM_CONTENTBUILDERNG_LOG_DAY', $errors, $warnings) : Text::_('COM_CONTENTBUILDERNG_LOG_UNREADABLE');
+        $inner .= '<span class="cb-tile__badge badge bg-' . $color . '" title="' . htmlspecialchars($summary, ENT_QUOTES, 'UTF-8') . '">'
+            . ($counts ? ($errors + $warnings ?: '✓') : '?') . '<span class="visually-hidden">' . htmlspecialchars($summary, ENT_QUOTES, 'UTF-8') . '</span></span>';
+    }
+
     // The state of a switchable feature: green when it works, grey when it does not.
     if (array_key_exists('state', $tile)) {
         $inner .= $tile['state']
@@ -102,6 +114,7 @@ $renderTile = static function (array $tile) use ($mcpLogo): string {
 };
 ?>
 <div class="d-flex flex-column gap-3 mt-3">
+    <?php if ($maintenanceTiles !== []) : ?>
     <section class="card" id="cb-tools-maintenance" aria-labelledby="cb-tools-maintenance-title">
         <div class="card-body">
             <h2 class="h5" id="cb-tools-maintenance-title"><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_TOOLS_MAINTENANCE_TITLE'); ?></h2>
@@ -114,6 +127,19 @@ $renderTile = static function (array $tile) use ($mcpLogo): string {
             <?php endforeach; ?>
             <div class="cb-tiles">
                 <?php foreach ($maintenanceTiles as $tile) : ?>
+                    <?php echo $renderTile($tile); ?>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </section>
+
+    <?php endif; ?>
+
+    <section class="card" id="cb-tools-stats" aria-labelledby="cb-tools-stats-title">
+        <div class="card-body">
+            <h2 class="h5" id="cb-tools-stats-title"><?php echo Text::_('COM_CONTENTBUILDERNG_ABOUT_STATISTICS'); ?></h2>
+            <div class="cb-tiles">
+                <?php foreach ($statisticsTiles as $tile) : ?>
                     <?php echo $renderTile($tile); ?>
                 <?php endforeach; ?>
             </div>

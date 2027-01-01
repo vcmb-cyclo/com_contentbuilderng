@@ -134,7 +134,7 @@ echo CastHelper::toString(HTMLHelper::_('uitab.addTab', 'perm-pane', 'permtab1',
                     <?php foreach ($permissionColumns as $permissionColumn) : ?>
                         <?php
                         $permKey = $permissionColumn['key'];
-                        if ($permKey === 'stats') {
+                        if (in_array($permKey, ['export', 'stats'], true)) {
                             continue;
                         }
                         $permId = 'own_fe_' . $permKey;
