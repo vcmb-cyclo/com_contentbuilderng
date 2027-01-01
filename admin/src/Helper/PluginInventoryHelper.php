@@ -34,6 +34,7 @@ final class PluginInventoryHelper
             . $db->quoteName('folder') . ' LIKE ' . $db->quote('contentbuilderng_%')
             . ' OR (' . $db->quoteName('folder') . ' = ' . $db->quote('content') . ' AND ' . $db->quoteName('element') . ' LIKE ' . $db->quote('contentbuilderng_%') . ')'
             . ' OR (' . $db->quoteName('folder') . ' = ' . $db->quote('system') . ' AND ' . $db->quoteName('element') . ' = ' . $db->quote('contentbuilderng_system') . ')'
+            . ' OR (' . $db->quoteName('folder') . ' = ' . $db->quote('webservices') . ' AND ' . $db->quoteName('element') . ' = ' . $db->quote('contentbuilderng') . ')'
             . ')';
     }
 

@@ -23,12 +23,12 @@ use Joomla\CMS\User\User;
 abstract class AbstractTool implements McpTool
 {
     /** The Joomla action the tool needs, besides core.manage. */
-    protected const ACTION = 'core.manage';
+    protected const string ACTION = 'core.manage';
 
     #[\Override]
     public function readOnly(): bool
     {
-        return static::ACTION === 'core.manage';
+        return in_array(static::ACTION, ['core.manage', 'core.admin'], true);
     }
 
     #[\Override]

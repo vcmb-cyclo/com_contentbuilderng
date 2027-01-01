@@ -23,7 +23,7 @@ use Joomla\CMS\User\User;
 /** Changes settings of a view and of its elements. */
 final class UpdateViewTool extends AbstractTool
 {
-    protected const ACTION = 'core.edit';
+    protected const string ACTION = 'core.edit';
 
     public function __construct(private readonly McpConfigWriter $writer, private readonly McpCatalog $catalog)
     {

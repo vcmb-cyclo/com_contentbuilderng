@@ -28,6 +28,7 @@ use CB\Component\Contentbuilderng\Administrator\Service\ConfigExportService;
 use CB\Component\Contentbuilderng\Administrator\Service\ConfigImportService;
 use CB\Component\Contentbuilderng\Administrator\Service\DatatableService;
 use CB\Component\Contentbuilderng\Administrator\Service\FormSupportService;
+use CB\Component\Contentbuilderng\Administrator\Service\LogTailService;
 use CB\Component\Contentbuilderng\Administrator\Service\RepairWorkflowService;
 use CB\Component\Contentbuilderng\Administrator\Service\TrashInventoryService;
 use Joomla\CMS\Application\AdministratorApplication;
@@ -55,8 +56,6 @@ final class DashboardController extends BaseController
     protected $default_view = 'dashboard';
 
     private const CONFIG_TRANSFER_SELECTION_STATE_KEY = 'com_contentbuilderng.configtransfer.selection';
-    private const ABOUT_LOG_FILES = ['com_contentbuilderng.log'];
-    private const ABOUT_LOG_TAIL_BYTES = 262144;
     private const DIRECT_AUDIT_REPAIR_ISSUES = [
         'duplicate_indexes',
         'historical_tables',
@@ -1411,84 +1410,17 @@ final class DashboardController extends BaseController
     private function readAboutLogReport(): array
     {
         $logDirectory = $this->resolveLogDirectory();
-        $logFile = $this->resolveLogFile($logDirectory);
+        $report = (new LogTailService($logDirectory))->read();
 
-        if ($logFile === null) {
+        if ($report === null) {
             throw new \RuntimeException(Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_LOG_NOT_FOUND', $logDirectory));
         }
 
-        $size = is_file($logFile) ? (int) @filesize($logFile) : 0;
-        $tailBytes = self::ABOUT_LOG_TAIL_BYTES;
-        $truncated = false;
-        $content = $this->readLogTail($logFile, $tailBytes, $truncated);
-
-        return [
-            'file' => basename($logFile),
-            'path' => $logFile,
-            'size' => max(0, $size),
-            'content' => $content,
-            'loaded_at' => $this->getJoomlaLocalDateTime(),
-            'truncated' => $truncated ? 1 : 0,
-            'tail_bytes' => $tailBytes,
-        ];
+        return $report + ['loaded_at' => $this->getJoomlaLocalDateTime()];
     }
 
     private function resolveLogDirectory(): string
     {
-        $app = $this->getApp();
-        $configuredPath = trim(CastHelper::toString($app->get('log_path', '')));
-
-        if ($configuredPath === '') {
-            $configuredPath = JPATH_ROOT . '/logs';
-        }
-
-        return rtrim($configuredPath, '/\\');
-    }
-
-    private function resolveLogFile(string $logDirectory): ?string
-    {
-        foreach (self::ABOUT_LOG_FILES as $fileName) {
-            $path = $logDirectory . '/' . $fileName;
-            if (is_file($path) && is_readable($path)) {
-                return $path;
-            }
-        }
-
-        return null;
-    }
-
-    private function readLogTail(string $logFile, int $tailBytes, bool &$truncated): string
-    {
-        $truncated = false;
-        $size = (int) @filesize($logFile);
-        $tailBytes = max(1, $tailBytes);
-        $handle = @fopen($logFile, 'rb');
-
-        if (!is_resource($handle)) {
-            throw new \RuntimeException('Unable to open log file for reading.');
-        }
-
-        try {
-            if ($size > $tailBytes) {
-                $truncated = true;
-                fseek($handle, -$tailBytes, SEEK_END);
-            }
-            $data = stream_get_contents($handle);
-        } finally {
-            fclose($handle);
-        }
-
-        if (!is_string($data)) {
-            throw new \RuntimeException('Unable to read log file content.');
-        }
-
-        if ($truncated) {
-            $lineBreakPosition = strpos($data, "\n");
-            if ($lineBreakPosition !== false) {
-                $data = substr($data, $lineBreakPosition + 1);
-            }
-        }
-
-        return trim($data);
+        return LogTailService::directory(CastHelper::toString($this->getApp()->get('log_path', '')));
     }
 }

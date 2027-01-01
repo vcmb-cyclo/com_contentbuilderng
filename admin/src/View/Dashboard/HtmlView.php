@@ -574,6 +574,7 @@ class HtmlView extends BaseHtmlView
             'contentbuilderng_verify.passthrough' => 'COM_CONTENTBUILDERNG_EXTENSION_PURPOSE_VERIFY_PASSTHROUGH',
             'contentbuilderng_verify.paypal' => 'COM_CONTENTBUILDERNG_EXTENSION_PURPOSE_VERIFY_PAYPAL',
             'system.contentbuilderng_system' => 'COM_CONTENTBUILDERNG_EXTENSION_PURPOSE_SYSTEM',
+            'webservices.contentbuilderng' => 'COM_CONTENTBUILDERNG_EXTENSION_PURPOSE_WEBSERVICES',
         ];
 
         $categories = [
@@ -584,6 +585,7 @@ class HtmlView extends BaseHtmlView
             'contentbuilderng_validation' => 'COM_CONTENTBUILDERNG_EXTENSION_CATEGORY_VALIDATION',
             'contentbuilderng_verify' => 'COM_CONTENTBUILDERNG_EXTENSION_CATEGORY_VERIFY',
             'system' => 'COM_CONTENTBUILDERNG_EXTENSION_CATEGORY_SYSTEM',
+            'webservices' => 'COM_CONTENTBUILDERNG_EXTENSION_CATEGORY_WEBSERVICES',
         ];
 
         return [
