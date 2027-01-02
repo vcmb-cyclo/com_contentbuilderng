@@ -100,7 +100,7 @@ foreach ($filters as $key => $value) {
                             <td class="d-none d-xl-table-cell text-break"><?php echo $escape($row['view']) ?: '—'; ?></td>
                             <td class="text-break">
                                 <details>
-                                    <summary><?php echo $escape($row['message']); ?></summary>
+                                    <summary><span class="cb-log-message"><?php echo $escape($row['message']); ?></span></summary>
                                     <small class="d-block d-xl-none text-body-secondary">
                                         <?php echo $escape($label('source')); ?> : <?php echo $escape($label($row['source'])); ?>
                                         · <?php echo $escape($label('user')); ?> : <?php echo ($row['user'] === '' ? '—' : $escape($row['user'])); ?>

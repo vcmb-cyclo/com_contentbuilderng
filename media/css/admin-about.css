@@ -719,6 +719,20 @@
     min-width: 0;
 }
 
+/* Log screen: a closed event shows two lines of its message; opening it shows the whole text. */
+.cb-log-message {
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    display: -webkit-box;
+    line-clamp: 2;
+    overflow: hidden;
+}
+details[open] > summary > .cb-log-message {
+    -webkit-line-clamp: unset;
+    display: inline;
+    line-clamp: unset;
+}
+
 /* Presentation like the BreezingForms NG dashboard: the name stands as a logo beside the piranha,
    the links under it; the version is a blue badge (version, date below) beside the platform badges. */
 .cb-about-top > .cb-about-intro {
