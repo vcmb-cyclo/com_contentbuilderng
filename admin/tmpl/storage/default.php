@@ -81,9 +81,10 @@ $tabInfoTooltip = Text::_('COM_CONTENTBUILDERNG_STORAGE_INFO_TAB_TOOLTIP');
 $tabIndexTooltip = Text::_('COM_CONTENTBUILDERNG_STORAGE_INDEX_TAB_TOOLTIP');
 $tabDataTooltip = Text::_('COM_CONTENTBUILDERNG_STORAGE_DATA_TAB_TOOLTIP');
 $tabFormsTooltip = Text::_('COM_CONTENTBUILDERNG_STORAGE_USING_FORMS_TAB_TOOLTIP');
-$storageTabLabel = static function (string $iconClass, string $labelKey): string {
+$storageTabLabel = static function (string $iconClass, string $labelKey, ?int $count = null): string {
     return '<span class="' . htmlspecialchars($iconClass, ENT_QUOTES, 'UTF-8') . '" aria-hidden="true"></span> '
-        . htmlspecialchars(Text::_($labelKey), ENT_QUOTES, 'UTF-8');
+        . htmlspecialchars(Text::_($labelKey), ENT_QUOTES, 'UTF-8')
+        . ($count === null ? '' : ' <span class="badge text-bg-primary ms-1">' . $count . '</span>');
 };
 
 $formatDate = static function ($date): string {
@@ -1721,7 +1722,7 @@ echo LayoutHelper::render('storage.index_tab', [
 ], JPATH_COMPONENT_ADMINISTRATOR . '/layouts');
 echo HTMLHelper::_('uitab.endTab');
 if ($this->showDataTab) :
-    echo HTMLHelper::_('uitab.addTab', 'view-pane', 'tabData', $storageTabLabel('fa-solid fa-table-cells', 'COM_CONTENTBUILDERNG_STORAGE_DATA_TAB'));
+    echo HTMLHelper::_('uitab.addTab', 'view-pane', 'tabData', $storageTabLabel('fa-solid fa-table-cells', 'COM_CONTENTBUILDERNG_STORAGE_DATA_TAB', $recordsCount === null ? null : (int) $recordsCount));
     echo LayoutHelper::render('storage.data_tab', [
         'storageId' => $storageId,
         'item' => $this->item,

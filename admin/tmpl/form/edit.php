@@ -894,7 +894,14 @@ $renderCheckbox = static function (string $name, string $id, bool $checked = fal
                 $componentLayoutBase
             );
             echo HTMLHelper::_('uitab.endTab');
-            echo HTMLHelper::_('uitab.addTab', 'view-pane', 'tab14', $viewTabLabel('fa-solid fa-database', 'COM_CONTENTBUILDERNG_TAB_DATA', 'COM_CONTENTBUILDERNG_TAB_TIP_DATA'));
+            echo HTMLHelper::_('uitab.addTab', 'view-pane', 'tab14', $viewTabLabel(
+                'fa-solid fa-database',
+                'COM_CONTENTBUILDERNG_TAB_DATA',
+                'COM_CONTENTBUILDERNG_TAB_TIP_DATA',
+                !empty($this->audit['data']['records_count_available'])
+                    ? ' <span class="badge text-bg-primary ms-1">' . (int) ($this->audit['data']['records_total'] ?? 0) . '</span>'
+                    : ''
+            ));
             echo LayoutHelper::render(
                 'form.data_tab',
                 ['audit' => $this->audit],
