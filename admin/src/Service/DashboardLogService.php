@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CB\Component\Contentbuilderng\Administrator\Service;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Language\Text;
 
@@ -26,8 +27,8 @@ final class DashboardLogService
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
         return new self(
-            LogTailService::directory((string) $app->get('log_path', '')),
-            new \DateTimeImmutable('now', new \DateTimeZone((string) $app->get('offset', 'UTC')))
+            LogTailService::directory(CastHelper::toString($app->get('log_path', ''))),
+            new \DateTimeImmutable('now', new \DateTimeZone(CastHelper::toString($app->get('offset', 'UTC'))))
         );
     }
 
@@ -53,7 +54,11 @@ final class DashboardLogService
             throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_LOG_UNREADABLE'));
         }
         try {
-            $offset = (int) fstat($stream)['size'];
+            $stat = fstat($stream);
+            if ($stat === false) {
+                throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_LOG_UNREADABLE'));
+            }
+            $offset = $stat['size'];
             $carry = '';
             while ($offset > 0) {
                 $size = min(65536, $offset);
@@ -79,7 +84,8 @@ final class DashboardLogService
         $message = preg_replace('~https?://\S+|\b[\w.+-]+@[\w.-]+\.\w+~i', '[…]', $message);
         return (string) preg_replace(
             '~\b(?:authorization|bearer|password|passwd|secret|cookie|token|api[_-]?key|signature|sig|session|payload|sql|query)\b["\x27]?\s*[:= ]\s*.*$~i',
-            '[…]', (string) $message
+            '[…]',
+            (string) $message
         );
     }
 
@@ -133,7 +139,7 @@ final class DashboardLogService
         if (isset($context['file']) && is_string($context['file'])) {
             $safe['file'] = basename(str_replace('\\', '/', $context['file']));
         }
-        $user = isset($context['userId']) ? (string) (int) $context['userId'] : '';
+        $user = isset($context['userId']) ? (string) CastHelper::toInt($context['userId']) : '';
         $view = !empty($safe['form_id']) ? $safe['form_id'] : ($safe['view'] ?? '');
         $message = self::clean($message);
         $details = trim(self::clean($where) . "\n" . ($safe ? json_encode($safe, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) : ''));
@@ -172,7 +178,8 @@ final class DashboardLogService
                 if (!$entry) {
                     continue;
                 }
-                if ($entry['source'] === 'install' && !in_array($entry['level'], ['warning', 'error'], true)
+                if (
+                    $entry['source'] === 'install' && !in_array($entry['level'], ['warning', 'error'], true)
                     && empty($filters['success']) && ($filters['source'] ?? '') !== 'install') {
                     continue;
                 }

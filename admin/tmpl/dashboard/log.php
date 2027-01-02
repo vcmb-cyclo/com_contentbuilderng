@@ -41,9 +41,9 @@ foreach ($filters as $key => $value) {
 <div class="row g-3 mb-3">
     <?php foreach ($colors as $level => $color) : ?>
         <div class="col-6 col-lg-3">
-            <div class="card h-100 border-start border-4 border-<?php echo $color; ?>">
+            <div class="card h-100 border-start border-4 border-<?php echo $escape($color); ?>">
                 <div class="card-body d-flex align-items-center justify-content-between">
-                    <span class="fw-semibold"><?php echo $label($level); ?></span>
+                    <span class="fw-semibold"><?php echo $escape($label($level)); ?></span>
                     <strong class="fs-3"><?php echo (int) $report['counts'][$level]; ?></strong>
                 </div>
             </div>
@@ -59,49 +59,49 @@ foreach ($filters as $key => $value) {
             <input type="hidden" name="layout" value="log">
             <?php foreach (['source' => DashboardLogService::SOURCES, 'level' => DashboardLogService::LEVELS, 'period' => DashboardLogService::PERIODS] as $key => $choices) : ?>
                 <div class="col-sm-4 col-xl-2">
-                    <label class="form-label" for="log_<?php echo $key; ?>"><?php echo $label($key); ?></label>
-                    <select class="form-select" name="log_<?php echo $key; ?>" id="log_<?php echo $key; ?>">
+                    <label class="form-label" for="log_<?php echo $escape($key); ?>"><?php echo $escape($label($key)); ?></label>
+                    <select class="form-select" name="log_<?php echo $escape($key); ?>" id="log_<?php echo $escape($key); ?>">
                         <?php if ($key !== 'period') : ?><option value=""><?php echo Text::_('JALL'); ?></option><?php endif; ?>
                         <?php foreach ($choices as $choice) : ?>
-                            <option value="<?php echo $choice; ?>"<?php echo $choice === $filters[$key] ? ' selected' : ''; ?>><?php echo $label($choice); ?></option>
+                            <option value="<?php echo $escape($choice); ?>"<?php echo ($choice === $filters[$key] ? ' selected' : ''); ?>><?php echo $escape($label($choice)); ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
             <?php endforeach; ?>
             <?php foreach (['from' => 'date', 'to' => 'date', 'user' => 'number', 'view' => 'text', 'search' => 'search'] as $key => $type) : ?>
-                <div class="col-sm-4 col-xl-<?php echo $key === 'search' ? 4 : 2; ?>">
-                    <label class="form-label" for="log_<?php echo $key; ?>"><?php echo $label($key); ?></label>
-                    <input class="form-control" type="<?php echo $type; ?>" name="log_<?php echo $key; ?>" id="log_<?php echo $key; ?>" value="<?php echo $escape($filters[$key]); ?>">
+                <div class="col-sm-4 col-xl-<?php echo ($key === 'search' ? 4 : 2); ?>">
+                    <label class="form-label" for="log_<?php echo $escape($key); ?>"><?php echo $escape($label($key)); ?></label>
+                    <input class="form-control" type="<?php echo $type; ?>" name="log_<?php echo $escape($key); ?>" id="log_<?php echo $escape($key); ?>" value="<?php echo $escape($filters[$key]); ?>">
                 </div>
             <?php endforeach; ?>
             <div class="col-auto me-auto">
                 <label class="form-check">
-                    <input type="checkbox" class="form-check-input" name="log_success" value="1"<?php echo $filters['success'] === '1' ? ' checked' : ''; ?>>
-                    <?php echo $label('success'); ?>
+                    <input type="checkbox" class="form-check-input" name="log_success" value="1"<?php echo ($filters['success'] === '1' ? ' checked' : ''); ?>>
+                    <?php echo $escape($label('success')); ?>
                 </label>
             </div>
             <div class="col-auto">
-                <button class="btn btn-primary" type="submit"><?php echo $label('filter'); ?></button>
+                <button class="btn btn-primary" type="submit"><?php echo $escape($label('filter')); ?></button>
                 <a class="btn btn-outline-secondary" href="<?php echo Route::_($base); ?>"><?php echo Text::_('COM_CONTENTBUILDERNG_RESET'); ?></a>
             </div>
         </form>
         <?php if (!$report['rows']) : ?>
-            <div class="alert alert-info"><?php echo $label('empty'); ?></div>
+            <div class="alert alert-info"><?php echo $escape($label('empty')); ?></div>
         <?php else : ?>
             <div class="table-responsive">
                 <table class="table table-striped align-middle">
                     <thead><tr>
                         <?php foreach (['date', 'level', 'source', 'user', 'view', 'event'] as $key) : ?>
-                            <th scope="col"><?php echo $label($key); ?></th>
+                            <th scope="col"><?php echo $escape($label($key)); ?></th>
                         <?php endforeach; ?>
                     </tr></thead>
                     <tbody>
                     <?php foreach ($report['rows'] as $row) : ?>
                         <tr>
                             <td class="text-nowrap"><?php echo $escape($row['date']); ?></td>
-                            <td><span class="badge text-bg-<?php echo $colors[$row['level']]; ?>"><?php echo $label($row['level']); ?></span></td>
-                            <td><?php echo $label($row['source']); ?></td>
-                            <td><?php echo $row['user'] === '' ? '—' : $escape($row['user']); ?></td>
+                            <td><span class="badge text-bg-<?php echo $escape($colors[$row['level']]); ?>"><?php echo $escape($label($row['level'])); ?></span></td>
+                            <td><?php echo $escape($label($row['source'])); ?></td>
+                            <td><?php echo ($row['user'] === '' ? '—' : $escape($row['user'])); ?></td>
                             <td class="text-break"><?php echo $escape($row['view']) ?: '—'; ?></td>
                             <td class="w-50 text-break">
                                 <details>

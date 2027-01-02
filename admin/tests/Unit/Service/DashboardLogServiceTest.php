@@ -7,6 +7,7 @@ namespace CB\Component\Contentbuilderng\Tests\Unit\Service;
 use CB\Component\Contentbuilderng\Administrator\Service\DashboardLogService;
 use PHPUnit\Framework\TestCase;
 
+require_once dirname(__DIR__, 3) . '/src/Helper/CastHelper.php';
 require_once dirname(__DIR__, 3) . '/src/Service/LogArchive.php';
 require_once dirname(__DIR__, 3) . '/src/Service/DashboardLogService.php';
 

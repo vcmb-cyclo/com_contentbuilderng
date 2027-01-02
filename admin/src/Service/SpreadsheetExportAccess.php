@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CB\Component\Contentbuilderng\Administrator\Service;
 
+use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\Logger;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use CB\Component\Contentbuilderng\Site\Helper\MenuListConfigurationHelper;
@@ -22,7 +23,8 @@ final class SpreadsheetExportAccess
     {
         $app = RuntimeContextHelper::getApplication();
         $input = $app->getInput();
-        if (!$app->isClient('site')
+        if (
+            !$app->isClient('site')
             || $id < 1 || $input->getBool('cb_preview') || PreviewContext::active()
             || $input->getCmd('cb_new_show_export') === 'no'
             || !EmbeddedListActionFilterService::isRequestAllowed(
@@ -46,11 +48,11 @@ final class SpreadsheetExportAccess
     {
         $app = RuntimeContextHelper::getApplication();
         $itemId = $app->getInput()->getInt('Itemid', 0);
-        $item = $itemId ? $app->getMenu()->getItem($itemId) : null;
+        $item = $itemId ? $app->getMenu()?->getItem($itemId) : null;
 
         return [
             'view' => $id,
-            'user' => (int) $app->getIdentity()->id,
+            'user' => (int) ($app->getIdentity()->id ?? 0),
             'item' => $itemId,
             'menu' => $item ? hash('sha256', (string) $item->getParams()) : '',
         ];
@@ -71,10 +73,11 @@ final class SpreadsheetExportAccess
         $app = RuntimeContextHelper::getApplication();
         $input = $app->getInput();
         $params = [];
-        foreach (['cb_new_list_menu', 'cb_menu_search_fields', 'cb_menu_export_fields',
+        $names = ['cb_new_list_menu', 'cb_menu_search_fields', 'cb_menu_export_fields',
             'cb_menu_published_fields', MenuDataFilterService::INPUT_NAME, 'cblist_embed',
-            'cblist_fields', 'cblist_actions', 'cblist_limit', 'cblist_sort', 'cblist_dir'] as $name) {
-            $params[$name] = (string) $input->get($name, '', 'raw');
+            'cblist_fields', 'cblist_actions', 'cblist_limit', 'cblist_sort', 'cblist_dir'];
+        foreach ($names as $name) {
+            $params[$name] = CastHelper::toString($input->get($name, '', 'raw'));
         }
 
         $session = $app->getSession();
@@ -97,11 +100,14 @@ final class SpreadsheetExportAccess
         $input = $app->getInput();
         $contexts = (array) $app->getSession()->get(self::SESSION_KEY, []);
         $context = $contexts[$input->getCmd('cb_export_context', '')] ?? null;
-        if (!$context || $context[0] !== self::scope($id)) {
+        if (!is_array($context) || ($context[0] ?? null) !== self::scope($id) || !is_array($context[1] ?? null)) {
             self::deny($id);
         }
 
         foreach ($context[1] as $key => $value) {
+            if (!is_string($key) || !is_string($value)) {
+                self::deny($id);
+            }
             $input->set($key, $value);
         }
         if (!self::allowed($id)) {
@@ -122,7 +128,11 @@ final class SpreadsheetExportAccess
             ->where($db->quoteName('export_include') . ' = 1')
             ->where($db->quoteName('type') . ' <> ' . $db->quote('hidden'))
             ->order($db->quoteName('ordering'));
+        /** @var array<int|string,array{reference_id:int|string,label:string,order_type:string}> $rows */
         $rows = $db->setQuery($query)->loadAssocList('reference_id');
+        if (!method_exists($form, 'getElementLabels') || !method_exists($form, 'getElementNames')) {
+            return [];
+        }
         $ids = array_keys(array_intersect_key($rows, $form->getElementLabels()));
         $newMenuCustomColumns = $input->getInt('cb_new_list_menu') === 1;
         if ($newMenuCustomColumns) {
@@ -140,7 +150,7 @@ final class SpreadsheetExportAccess
 
     public static function deny(int $id): never
     {
-        Logger::warning('XLSX denied', ['view' => $id, 'user' => (int) RuntimeContextHelper::getApplication()->getIdentity()->id, 'rows' => 0]);
+        Logger::warning('XLSX denied', ['view' => $id, 'user' => (int) (RuntimeContextHelper::getApplication()->getIdentity()->id ?? 0), 'rows' => 0]);
         throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_NOT_EXPORTABLE_ERROR'), 403);
     }
 }

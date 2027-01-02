@@ -189,7 +189,8 @@ final class ContentbuilderngSystem extends CMSPlugin implements SubscriberInterf
         $this->keepContentbuilderAdminMenuOpenInOptions();
 
         $input = $this->app->getInput();
-        if ($this->app->isClient('administrator')
+        if (
+            $this->app->isClient('administrator')
             && $input->getCmd('option') === 'com_categories'
             && $input->getCmd('view', 'categories') === 'categories'
             && $input->getCmd('extension') === 'com_contentbuilderng'

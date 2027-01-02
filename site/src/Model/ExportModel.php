@@ -22,6 +22,7 @@ use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Application\CMSApplicationInterface;
+use Joomla\CMS\Application\SiteApplication;
 use CB\Component\Contentbuilderng\Administrator\Service\SpreadsheetExportAccess;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
@@ -59,7 +60,7 @@ class ExportModel extends BaseDatabaseModel
 
     /** @var array<\stdClass>|null */
     protected ?array $_data = null;
-    private CMSApplicationInterface $app;
+    private SiteApplication $app;
 
     /** @param array<string, mixed> $config */
     public function __construct($config)
@@ -68,6 +69,9 @@ class ExportModel extends BaseDatabaseModel
 
         $container = $this->getComponent()->getContainer();
         $app = $container->get(CMSApplicationInterface::class);
+        if (!$app instanceof SiteApplication) {
+            throw new \RuntimeException('Unexpected application instance');
+        }
         $this->app = $app;
         $this->runtimeUtilityService = new RuntimeUtilityService($app);
         $this->listSupportService = $container->get(ListSupportService::class);
@@ -342,7 +346,7 @@ class ExportModel extends BaseDatabaseModel
                     }
                     $publishedOnly = PublishedRecordVisibilityHelper::shouldRestrictToPublishedOnly($data, false);
                     $ownOnly = $data->own_only_fe;
-                    $ownerFilterUserId = $ownOnly ? (int) $app->getIdentity()->id : -1;
+                    $ownerFilterUserId = $ownOnly ? (int) ($app->getIdentity()->id ?? 0) : -1;
                     if ($ownOnly && $ownerFilterUserId < 1) {
                         SpreadsheetExportAccess::deny($this->_id);
                     }
