@@ -180,7 +180,8 @@ final class DashboardLogService
                 }
                 if (
                     $entry['source'] === 'install' && !in_array($entry['level'], ['warning', 'error'], true)
-                    && empty($filters['success']) && ($filters['source'] ?? '') !== 'install') {
+                    && empty($filters['success']) && ($filters['source'] ?? '') !== 'install'
+                ) {
                     continue;
                 }
                 foreach (['level', 'source', 'user', 'view'] as $field) {
