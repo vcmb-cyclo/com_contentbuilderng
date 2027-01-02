@@ -14,6 +14,7 @@ namespace CB\Component\Contentbuilderng\Administrator\Helper;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 
 /**
@@ -22,6 +23,11 @@ use Joomla\CMS\Router\Route;
  */
 final class BreadcrumbHelper
 {
+    public static function root(): string
+    {
+        return self::link(Text::_('COM_CONTENTBUILDERNG'), 'index.php?option=com_contentbuilderng&view=dashboard');
+    }
+
     public static function link(string $label, string $url): string
     {
         // Route::_() already HTML-encodes the URL (xhtml=true); do not re-escape it.

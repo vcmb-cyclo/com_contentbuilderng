@@ -14,6 +14,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\Storages;
 
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\BreadcrumbHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use Joomla\CMS\Language\Text;
@@ -181,7 +182,7 @@ class HtmlView extends BaseHtmlView
     protected function addToolbar()
     {
         ToolbarHelper::title(
-            Text::_('COM_CONTENTBUILDERNG') . ' › ' . Text::_('COM_CONTENTBUILDERNG_STORAGES'),
+            BreadcrumbHelper::root() . ' › ' . Text::_('COM_CONTENTBUILDERNG_STORAGES'),
             'logo_left'
         );
 

@@ -43,7 +43,7 @@ final class HtmlView extends BaseHtmlView
             || $app->getInput()->getBool('copy', false);
         $isProvided = ($this->data['source'] ?? '') === 'provided';
         ToolbarHelper::title(
-            Text::_('COM_CONTENTBUILDERNG') . ' › ' . BreadcrumbHelper::link(Text::_('COM_CONTENTBUILDERNG_ABOUT'), 'index.php?option=com_contentbuilderng&view=dashboard') . ' › ' . Text::_($isProvided
+            BreadcrumbHelper::root() . ' › ' . BreadcrumbHelper::link(Text::_('COM_CONTENTBUILDERNG_ABOUT'), 'index.php?option=com_contentbuilderng&view=dashboard') . ' › ' . Text::_($isProvided
                 ? 'COM_CONTENTBUILDERNG_TITLESETS_VIEW_TITLE'
                 : 'COM_CONTENTBUILDERNG_TITLESETS_EDIT_TITLE'),
             'logo_left'

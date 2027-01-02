@@ -16,6 +16,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\Forms;
 // No direct access
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\BreadcrumbHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use Joomla\CMS\Language\Text;
@@ -78,7 +79,7 @@ class HtmlView extends BaseHtmlView
 
         // Et pour le title, garde un identifiant cohérent :
         ToolbarHelper::title(
-            Text::_('COM_CONTENTBUILDERNG') . ' › ' . Text::_('COM_CONTENTBUILDERNG_ABOUT_CONFIG_SECTION_FORMS'),
+            BreadcrumbHelper::root() . ' › ' . Text::_('COM_CONTENTBUILDERNG_ABOUT_CONFIG_SECTION_FORMS'),
             'logo_left'
         );
         ToolbarHelper::addNew('form.add');
