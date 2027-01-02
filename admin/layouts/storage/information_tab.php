@@ -54,7 +54,7 @@ $usingForms = (array) ($displayData['usingForms'] ?? []);
     </div>
 <?php endif; ?>
 
-<div class="mb-2 d-flex justify-content-between align-items-center">
+<div class="mb-2 d-flex flex-wrap align-items-center gap-2">
     <span class="badge bg-body-tertiary text-body border">
         <?php echo Text::_('COM_CONTENTBUILDERNG_ID'); ?> #<?php echo (int) ($item->id ?? 0); ?>
     </span>
@@ -67,13 +67,13 @@ $usingForms = (array) ($displayData['usingForms'] ?? []);
 
 <div class="card border rounded-3 mb-3">
     <div class="card-body p-0">
-        <table class="table table-striped mb-0">
+        <table class="table table-striped mb-0 cb-storage-info-table">
             <tbody>
                 <tr>
                     <th scope="row"><label for="name"><?php echo Text::_('COM_CONTENTBUILDERNG_NAME'); ?></label></th>
                     <td>
                         <?php if (!$item->bytable) : ?>
-                            <input class="form-control form-control-sm" type="text" id="name" name="jform[name]"
+                            <input class="form-control form-control-sm w-100" type="text" id="name" name="jform[name]"
                                 value="<?php echo htmlspecialchars($item->name ?? '', ENT_QUOTES, 'UTF-8'); ?>" />
                         <?php else : ?>
                             <input type="hidden" id="name" name="jform[name]"
@@ -90,7 +90,7 @@ $usingForms = (array) ($displayData['usingForms'] ?? []);
                     </td>
                     <th scope="row"><label for="title"><?php echo Text::_('COM_CONTENTBUILDERNG_LIST_STATES_TITLE'); ?></label></th>
                     <td>
-                        <input class="form-control form-control-sm" type="text" id="title"
+                        <input class="form-control form-control-sm w-100" type="text" id="title"
                             name="jform[title]"
                             value="<?php echo htmlspecialchars($item->title ?? '', ENT_QUOTES, 'UTF-8'); ?>" />
                     </td>
@@ -464,21 +464,25 @@ $usingForms = (array) ($displayData['usingForms'] ?? []);
 
 <?php if ((int) ($item->id ?? 0) > 0) : ?>
     <div class="card border rounded-3 mb-3">
-        <div class="card-body p-0 table-responsive">
-            <table class="table table-striped mb-0">
-                <tbody>
-                    <tr class="text-secondary">
-                        <th scope="row" class="text-nowrap"><?php echo Text::_('COM_CONTENTBUILDERNG_CREATED_ON'); ?></th>
-                        <td><?php echo htmlspecialchars(is_callable($formatDate) ? $formatDate($item->created ?? null) : '-', ENT_QUOTES, 'UTF-8'); ?></td>
-                        <th scope="row" class="text-nowrap"><?php echo Text::_('JGLOBAL_FIELD_CREATED_BY_LABEL'); ?></th>
-                        <td><?php echo htmlspecialchars($createdBy !== '' ? $createdBy : '-', ENT_QUOTES, 'UTF-8'); ?></td>
-                        <th scope="row" class="text-nowrap"><?php echo Text::_('JGLOBAL_FIELD_MODIFIED_LABEL'); ?></th>
-                        <td><?php echo htmlspecialchars(is_callable($formatDate) ? $formatDate($item->modified ?? null) : '-', ENT_QUOTES, 'UTF-8'); ?></td>
-                        <th scope="row" class="text-nowrap"><?php echo Text::_('JGLOBAL_FIELD_MODIFIED_BY_LABEL'); ?></th>
-                        <td><?php echo htmlspecialchars($modifiedBy !== '' ? $modifiedBy : '-', ENT_QUOTES, 'UTF-8'); ?></td>
-                    </tr>
-                </tbody>
-            </table>
+        <div class="card-body">
+            <dl class="row row-cols-2 row-cols-xl-4 g-3 mb-0 text-secondary">
+                <div class="col">
+                    <dt class="fw-semibold"><?php echo Text::_('COM_CONTENTBUILDERNG_CREATED_ON'); ?></dt>
+                    <dd class="mb-0 text-break"><?php echo htmlspecialchars(is_callable($formatDate) ? $formatDate($item->created ?? null) : '-', ENT_QUOTES, 'UTF-8'); ?></dd>
+                </div>
+                <div class="col">
+                    <dt class="fw-semibold"><?php echo Text::_('JGLOBAL_FIELD_CREATED_BY_LABEL'); ?></dt>
+                    <dd class="mb-0 text-break"><?php echo htmlspecialchars($createdBy !== '' ? $createdBy : '-', ENT_QUOTES, 'UTF-8'); ?></dd>
+                </div>
+                <div class="col">
+                    <dt class="fw-semibold"><?php echo Text::_('JGLOBAL_FIELD_MODIFIED_LABEL'); ?></dt>
+                    <dd class="mb-0 text-break"><?php echo htmlspecialchars(is_callable($formatDate) ? $formatDate($item->modified ?? null) : '-', ENT_QUOTES, 'UTF-8'); ?></dd>
+                </div>
+                <div class="col">
+                    <dt class="fw-semibold"><?php echo Text::_('JGLOBAL_FIELD_MODIFIED_BY_LABEL'); ?></dt>
+                    <dd class="mb-0 text-break"><?php echo htmlspecialchars($modifiedBy !== '' ? $modifiedBy : '-', ENT_QUOTES, 'UTF-8'); ?></dd>
+                </div>
+            </dl>
         </div>
     </div>
 <?php endif; ?>

@@ -53,3 +53,8 @@ joomla-tab#view-pane > div[role="tablist"] > button[role="tab"][aria-selected="t
 .cb-storage-data-sort .fa-sort{opacity:.35}
 .cb-storage-data-sort:hover .fa-sort{opacity:.7}
 .cb-storage-data-sort.active{font-weight:600}
+
+/* Information tab: the label columns stay narrow, the value columns share the rest of the row. */
+.cb-storage-info-table th{width:1%}
+.cb-storage-info-table td{width:49%}
+@media (min-width:768px){.cb-storage-info-table th{white-space:nowrap}}
