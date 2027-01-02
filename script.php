@@ -168,6 +168,7 @@ class com_contentbuilderngInstallerScript
     private ?string $incomingPackageSourceRoot = null;
     private const UNKNOWN_INSTALLED_VERSION = 'not installed';
     private const FORM_CONTENT_TYPE_ALIAS = 'com_contentbuilderng.form';
+    private const CATEGORY_CONTENT_TYPE_ALIAS = 'com_contentbuilderng.category';
     private InstallerService $installerService;
     private MigrationService $migrationService;
     private PluginInstallerService $pluginInstallerService;
@@ -422,6 +423,7 @@ class com_contentbuilderngInstallerScript
                 $this->ensureFormsCategoryColumn();
                 $this->fileFormsInCategories();
                 $this->registerFormContentType();
+                $this->registerCategoryContentType();
                 $this->setVersionHistoryDefaults();
                 $this->keepFormVersionOrigins();
                 $this->ensureFormsFilterExactMatchDefault();
@@ -1337,6 +1339,61 @@ class com_contentbuilderngInstallerScript
     }
 
     /**
+     * Declares the categories of the component to the Joomla content history,
+     * which keeps their versions (Versions button of the category editor) only
+     * for a declared type. The type is a copy of the one of the article
+     * categories. Replayable: the row is updated when present.
+     */
+    private function registerCategoryContentType(): void
+    {
+        $this->safe(function (): void {
+            $db = $this->db();
+            $alias = self::CATEGORY_CONTENT_TYPE_ALIAS;
+            $columns = ['rules', 'router', 'table', 'field_mappings', 'content_history_options'];
+
+            $source = $db->setQuery(
+                $db->createQuery()
+                    ->select($db->quoteName($columns))
+                    ->from($db->quoteName('#__content_types'))
+                    ->where($db->quoteName('type_alias') . ' = ' . $db->quote('com_content.category'))
+            )->loadAssoc();
+
+            if (!\is_array($source)) {
+                throw new \RuntimeException('The content type of the article categories is missing.');
+            }
+
+            $values = ['type_title' => 'ContentBuilder NG Category'] + $source;
+            $typeId = (int) $db->setQuery(
+                $db->createQuery()
+                    ->select($db->quoteName('type_id'))
+                    ->from($db->quoteName('#__content_types'))
+                    ->where($db->quoteName('type_alias') . ' = ' . $db->quote($alias))
+            )->loadResult();
+
+            if ($typeId > 0) {
+                $query = $db->createQuery()
+                    ->update($db->quoteName('#__content_types'))
+                    ->where($db->quoteName('type_id') . ' = ' . $typeId);
+
+                foreach ($values as $column => $value) {
+                    $query->set($db->quoteName($column) . ' = ' . $db->quote((string) $value));
+                }
+            } else {
+                $query = $db->createQuery()
+                    ->insert($db->quoteName('#__content_types'))
+                    ->columns($db->quoteName(['type_alias', ...array_keys($values)]))
+                    ->values(implode(',', array_map(
+                        static fn ($value): string => $db->quote((string) $value),
+                        [$alias, ...array_values($values)]
+                    )));
+            }
+
+            $db->setQuery($query)->execute();
+            $this->log('[OK] Category content type registered for the version history.');
+        });
+    }
+
+    /**
      * The Versionable behaviour reads the option from the stored parameters,
      * where a missing value means off: enable the history with the defaults
      * of config.xml until an administrator saves the options.
@@ -1429,21 +1486,21 @@ class com_contentbuilderngInstallerScript
         }
     }
 
-    /** Removes the content type of the views and the versions kept under it. */
+    /** Removes the content types of the views and of the categories, and the versions kept under them. */
     private function unregisterFormContentType(DatabaseInterface $db): void
     {
-        $alias = self::FORM_CONTENT_TYPE_ALIAS;
-
-        $db->setQuery(
-            $db->createQuery()
-                ->delete($db->quoteName('#__history'))
-                ->where($db->quoteName('item_id') . ' LIKE ' . $db->quote($alias . '.%'))
-        )->execute();
-        $db->setQuery(
-            $db->createQuery()
-                ->delete($db->quoteName('#__content_types'))
-                ->where($db->quoteName('type_alias') . ' = ' . $db->quote($alias))
-        )->execute();
+        foreach ([self::FORM_CONTENT_TYPE_ALIAS, self::CATEGORY_CONTENT_TYPE_ALIAS] as $alias) {
+            $db->setQuery(
+                $db->createQuery()
+                    ->delete($db->quoteName('#__history'))
+                    ->where($db->quoteName('item_id') . ' LIKE ' . $db->quote($alias . '.%'))
+            )->execute();
+            $db->setQuery(
+                $db->createQuery()
+                    ->delete($db->quoteName('#__content_types'))
+                    ->where($db->quoteName('type_alias') . ' = ' . $db->quote($alias))
+            )->execute();
+        }
     }
 
     private function ensureFormsFilterExactMatchDefault(): void

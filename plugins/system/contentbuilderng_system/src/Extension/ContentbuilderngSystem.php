@@ -21,6 +21,8 @@ use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
+use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\SubscriberInterface;
@@ -187,6 +189,7 @@ final class ContentbuilderngSystem extends CMSPlugin implements SubscriberInterf
         }
 
         $this->keepContentbuilderAdminMenuOpenInOptions();
+        $this->restoreCategoriesBreadcrumb();
 
         $input = $this->app->getInput();
         if (
@@ -204,6 +207,169 @@ final class ContentbuilderngSystem extends CMSPlugin implements SubscriberInterf
 #adminForm .js-stools-container-bar { flex-wrap: wrap; }
 CSS);
         }
+
+        if (
+            $this->app->isClient('administrator')
+            && $input->getCmd('option') === 'com_categories'
+            && $input->getCmd('view') === 'category'
+            && $input->getCmd('layout') === 'edit'
+            && $input->getCmd('extension') === 'com_contentbuilderng'
+            && $this->app->getDocument() instanceof \Joomla\CMS\Document\HtmlDocument
+        ) {
+            $this->app->getDocument()->getWebAssetManager()->addInlineScript(<<<'JS'
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('item-form');
+    const apply = document.getElementById('toolbar-apply');
+    const saveClose = document.getElementById('save-group-children-save');
+    const group = document.getElementById('toolbar-dropdown-save-group');
+    const menu = group?.querySelector('.dropdown-menu');
+
+    if (!form || !apply || !saveClose || !group || !menu) {
+        return;
+    }
+
+    // Joomla's toolbar button reads its form when it is detached; this form has no "adminForm".
+    [apply, saveClose, document.getElementById('toolbar-versions')].forEach((button) => {
+        if (button) {
+            button.formElement = form;
+        }
+    });
+
+    // One split button: Save on the left, Save & Close and Save & New in the list.
+    group.insertBefore(apply, group.firstElementChild);
+    menu.insertBefore(saveClose, menu.firstElementChild);
+    const closeButton = saveClose.querySelector('button');
+    closeButton.className = 'button-save dropdown-item first';
+    menu.querySelector('.last')?.classList.remove('first');
+
+    // Versions sits before Close, next to the save button.
+    const versions = document.getElementById('toolbar-versions');
+    const cancel = document.getElementById('toolbar-cancel');
+
+    if (versions && cancel) {
+        cancel.before(versions);
+    }
+
+    const saveButtons = [
+        apply.querySelector('button'),
+        group.querySelector('.dropdown-toggle-split'),
+        closeButton,
+        ...menu.querySelectorAll('button'),
+    ];
+    const setEnabled = (enabled) => saveButtons.forEach((button) => {
+        button.disabled = !enabled;
+        button.setAttribute('aria-disabled', enabled ? 'false' : 'true');
+    });
+    const serialize = () => {
+        const editors = Object.entries(window.Joomla?.editors?.instances ?? {})
+            .map(([id, editor]) => id + '=' + editor.getValue());
+
+        return JSON.stringify([...new FormData(form).entries()]
+            .filter(([name]) => name !== 'task' && !/^[0-9a-f]{32}$/.test(name))
+            .map(([name, value]) => [name, typeof value === 'string' ? value : value.name]))
+            + editors.join('|');
+    };
+
+    let snapshot = serialize();
+    let submitting = false;
+    const refresh = () => setEnabled(submitting || serialize() !== snapshot);
+
+    setEnabled(false);
+    window.addEventListener('load', () => setTimeout(() => {
+        snapshot = serialize();
+        refresh();
+    }, 500));
+    form.addEventListener('input', refresh);
+    form.addEventListener('change', refresh);
+    setInterval(refresh, 1000);
+    form.addEventListener('submit', () => { submitting = true; });
+    document.getElementById('toolbar')?.addEventListener('click', (event) => {
+        const task = event.target.closest('joomla-toolbar-button')?.getAttribute('task') ?? '';
+
+        if (/\.(apply|save|save2new)$/.test(task)) {
+            submitting = true;
+        }
+    });
+    window.addEventListener('beforeunload', (event) => {
+        if (!submitting && serialize() !== snapshot) {
+            event.preventDefault();
+        }
+    });
+});
+JS);
+        }
+    }
+
+    /**
+     * The Joomla Categories screens of ContentBuilder NG carry the same title as
+     * the component screens: logo, linked levels and the "›" separator.
+     */
+    private function restoreCategoriesBreadcrumb(): void
+    {
+        $input = $this->app->getInput();
+
+        if (
+            !$this->app->isClient('administrator')
+            || $input->getCmd('option') !== 'com_categories'
+            || $input->getCmd('extension') !== 'com_contentbuilderng'
+            || !($this->app->getDocument() instanceof \Joomla\CMS\Document\HtmlDocument)
+        ) {
+            return;
+        }
+
+        $view = $input->getCmd('view', 'categories');
+        $isEdit = $view === 'category' && $input->getCmd('layout') === 'edit';
+
+        if ($view !== 'categories' && !$isEdit) {
+            return;
+        }
+
+        $link = static fn(string $label, string $url): string => '<a href="' . Route::_($url) . '">'
+            . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</a>';
+        $root = $link(Text::_('COM_CONTENTBUILDERNG'), 'index.php?option=com_contentbuilderng&view=dashboard');
+        $listUrl = 'index.php?option=com_categories&view=categories&extension=com_contentbuilderng';
+
+        if (!$isEdit) {
+            $title = $root . ' › ' . htmlspecialchars(Text::_('JCATEGORIES'), ENT_QUOTES, 'UTF-8');
+        } else {
+            $id = $input->getInt('id', 0);
+            $label = Text::_('JCATEGORY');
+
+            if ($id > 0) {
+                $db = $this->db;
+                $name = (string) $db->setQuery(
+                    $db->getQuery(true)
+                        ->select($db->quoteName('title'))
+                        ->from($db->quoteName('#__categories'))
+                        ->where($db->quoteName('id') . ' = ' . $id)
+                )->loadResult();
+                $label = $name !== '' ? $name : '#' . $id;
+            }
+
+            $title = $root . ' › ' . $link(Text::_('JCATEGORIES'), $listUrl) . ' › '
+                . htmlspecialchars($label, ENT_QUOTES, 'UTF-8')
+                . ' <small><small>[ ' . Text::_($id > 0 ? 'COM_CONTENTBUILDERNG_EDIT' : 'COM_CONTENTBUILDERNG_NEW') . ' ]</small></small>';
+        }
+
+        $this->app->getDocument()->getWebAssetManager()->addInlineStyle(
+            '.icon-logo_left{background-image:url(' . \Joomla\CMS\Uri\Uri::root(true) . '/media/com_contentbuilderng/images/logo_left.png);'
+            . 'background-size:contain;background-repeat:no-repeat;background-position:center;'
+            . 'display:inline-block;width:48px;height:48px;vertical-align:middle;}'
+        );
+        ToolbarHelper::title($title, 'logo_left');
+
+        // Joomla's default Help button points to an empty page of its help site: use the categories help of the component.
+        $helpUrl = json_encode(
+            \Joomla\CMS\Uri\Uri::base() . 'index.php?option=com_contentbuilderng&view=forms&layout=categories_help&tmpl=component',
+            JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP
+        );
+        $helpTitle = json_encode(Text::_('COM_CONTENTBUILDERNG_HELP_CATEGORIES_TITLE'), JSON_HEX_TAG | JSON_HEX_AMP);
+        $this->app->getDocument()->getWebAssetManager()->addInlineScript(
+            "document.addEventListener('DOMContentLoaded', () => {"
+            . "const help = document.querySelector('#toolbar-help .js-toolbar-help-btn');"
+            . "if (help) { help.dataset.url = {$helpUrl}; help.dataset.title = {$helpTitle}; }"
+            . '});'
+        );
     }
 
     /**
