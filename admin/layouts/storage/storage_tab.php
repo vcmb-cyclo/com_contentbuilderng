@@ -386,13 +386,6 @@ $storageFieldColumns = [
                 </tbody>
 
                 <tfoot>
-                    <?php if ($recordsCount !== null) : ?>
-                        <tr>
-                            <td colspan="7" class="text-muted small">
-                                <?php echo Text::sprintf('COM_CONTENTBUILDERNG_STORAGE_RECORDS_COUNT_FOOTER', CastHelper::toInt($recordsCount)); ?>
-                            </td>
-                        </tr>
-                    <?php endif; ?>
                     <tr>
                             <td colspan="7">
                             <div class="cb-storage-pagination">

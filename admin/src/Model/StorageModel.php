@@ -436,6 +436,18 @@ class StorageModel extends AdminModel
     }
 
     /**
+     * Les colonnes texte long, binaires et JSON ne peuvent pas porter un index
+     * complet : MySQL/MariaDB exige une longueur de clé que l'écran n'offre pas.
+     */
+    public static function isIndexableColumnType(string $type): bool
+    {
+        return !in_array(strtolower(trim($type)), [
+            'tinytext', 'text', 'mediumtext', 'longtext',
+            'tinyblob', 'blob', 'mediumblob', 'longblob', 'json',
+        ], true);
+    }
+
+    /**
      * Ajoute un index mono-colonne sur la table physique d'un storage
      * interne (bytable=0 uniquement : ALTER TABLE sûr sur une table dont le
      * composant est propriétaire).
@@ -450,6 +462,7 @@ class StorageModel extends AdminModel
         $input = $this->getInput();
         $jform = (array) $input->post->get('jform', [], 'array');
         $column = trim(CastHelper::toString($jform['index_column'] ?? ''));
+        $unique = CastHelper::toInt($jform['index_unique'] ?? 0) === 1;
 
         if ($column === '' || !preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $column)) {
             throw new \RuntimeException(Text::_('COM_CONTENTBUILDERNG_INDEX_ADD_FAILED_NO_COLUMN'));
@@ -470,23 +483,37 @@ class StorageModel extends AdminModel
             throw new \RuntimeException(Text::sprintf('COM_CONTENTBUILDERNG_INDEX_ADD_FAILED_UNKNOWN_COLUMN', $column));
         }
 
+        if (!self::isIndexableColumnType((string) $columnsLower[strtolower($column)])) {
+            throw new \RuntimeException(Text::sprintf('COM_CONTENTBUILDERNG_INDEX_ADD_FAILED_TEXT_COLUMN', $column));
+        }
+
         foreach ($this->getPhysicalIndexes($storageId) as $index) {
-            if (count($index['columns']) === 1 && strcasecmp($index['columns'][0], $column) === 0) {
+            // A unique index makes a plain one on the same column redundant, not the reverse.
+            if (
+                count($index['columns']) === 1
+                && strcasecmp($index['columns'][0], $column) === 0
+                && ($index['unique'] || !$unique)
+            ) {
                 throw new \RuntimeException(Text::sprintf('COM_CONTENTBUILDERNG_INDEX_ADD_FAILED_ALREADY_EXISTS', $column));
             }
         }
 
         $tableQN = $db->quoteName('#__' . $storage->name);
-        $indexName = 'idx_' . strtolower($column);
+        $indexName = ($unique ? 'uniq_' : 'idx_') . strtolower($column);
 
         try {
             $db->setQuery(
                 'ALTER TABLE ' . $tableQN
-                . ' ADD INDEX ' . $db->quoteName($indexName) . ' (' . $db->quoteName($column) . ')'
+                . ' ADD ' . ($unique ? 'UNIQUE ' : '') . 'INDEX ' . $db->quoteName($indexName) . ' (' . $db->quoteName($column) . ')'
             );
             $db->execute();
         } catch (\Throwable $e) {
             Logger::exception($e);
+
+            if ($unique && (int) $e->getCode() === 1062) {
+                throw new \RuntimeException(Text::sprintf('COM_CONTENTBUILDERNG_INDEX_ADD_FAILED_DUPLICATES', $column));
+            }
+
             throw new \RuntimeException(Text::sprintf('COM_CONTENTBUILDERNG_INDEX_ADD_FAILED_COLUMN', $column, $e->getMessage()));
         }
 

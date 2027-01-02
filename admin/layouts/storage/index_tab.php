@@ -105,6 +105,12 @@ $isBytable = (int) ($item->bytable ?? 0) !== 0;
                         <?php endforeach; ?>
                     </select>
                 </div>
+                <div class="form-check mb-1">
+                    <input class="form-check-input" type="checkbox" id="cb-storage-index-add-unique" name="jform[index_unique]" value="1">
+                    <label class="form-check-label" for="cb-storage-index-add-unique">
+                        <?php echo Text::_('COM_CONTENTBUILDERNG_STORAGE_INDEX_UNIQUE'); ?>
+                    </label>
+                </div>
                 <button type="button"
                     class="btn btn-success btn-sm"
                     onclick="cbStorageSubmitbutton('storage.addindex')"

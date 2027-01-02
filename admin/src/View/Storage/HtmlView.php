@@ -268,18 +268,20 @@ class HtmlView extends BaseHtmlView
 
                 $indexedColumns = [];
                 foreach ($this->indexes as $index) {
-                    if (count($index['columns']) === 1) {
+                    // A column with a plain index can still receive a unique one.
+                    if (count($index['columns']) === 1 && $index['unique']) {
                         $indexedColumns[strtolower($index['columns'][0])] = true;
                     }
                 }
 
                 $physicalColumns = $this->getDatabase()->getTableColumns($this->dataTableName, true);
-                foreach (array_keys((array) $physicalColumns) as $columnName) {
+                foreach ((array) $physicalColumns as $columnName => $columnType) {
                     $columnName = (string) $columnName;
                     if (
                         $columnName === ''
                         || strtolower($columnName) === 'id'
                         || isset($indexedColumns[strtolower($columnName)])
+                        || !$storageModel::isIndexableColumnType((string) $columnType)
                     ) {
                         continue;
                     }
