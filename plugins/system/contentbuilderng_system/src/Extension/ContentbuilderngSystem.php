@@ -228,6 +228,13 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
+    // Joomla's toolbar button reads its form when it is detached; this form has no "adminForm".
+    [apply, saveClose, document.getElementById('toolbar-versions')].forEach((button) => {
+        if (button) {
+            button.formElement = form;
+        }
+    });
+
     // One split button: Save on the left, Save & Close and Save & New in the list.
     group.insertBefore(apply, group.firstElementChild);
     menu.insertBefore(saveClose, menu.firstElementChild);
@@ -350,6 +357,19 @@ JS);
             . 'display:inline-block;width:48px;height:48px;vertical-align:middle;}'
         );
         ToolbarHelper::title($title, 'logo_left');
+
+        // Joomla's default Help button points to an empty page of its help site: use the categories help of the component.
+        $helpUrl = json_encode(
+            \Joomla\CMS\Uri\Uri::base() . 'index.php?option=com_contentbuilderng&view=forms&layout=categories_help&tmpl=component',
+            JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP
+        );
+        $helpTitle = json_encode(Text::_('COM_CONTENTBUILDERNG_HELP_CATEGORIES_TITLE'), JSON_HEX_TAG | JSON_HEX_AMP);
+        $this->app->getDocument()->getWebAssetManager()->addInlineScript(
+            "document.addEventListener('DOMContentLoaded', () => {"
+            . "const help = document.querySelector('#toolbar-help .js-toolbar-help-btn');"
+            . "if (help) { help.dataset.url = {$helpUrl}; help.dataset.title = {$helpTitle}; }"
+            . '});'
+        );
     }
 
     /**

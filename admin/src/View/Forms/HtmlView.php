@@ -52,7 +52,7 @@ class HtmlView extends BaseHtmlView
     #[\Override]
     public function display($tpl = null)
     {
-        if ($this->getLayout() === 'help') {
+        if (in_array($this->getLayout(), ['help', 'categories_help'], true)) {
             parent::display($tpl);
             return;
         }
