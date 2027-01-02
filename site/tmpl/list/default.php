@@ -294,7 +294,13 @@ $limitValue = (int) $listState['limit'];
 $listOrder = (string) $listState['ordering'];
 $listDirn = (string) $listState['direction'];
 $state = $this->state ?? null;
+$exportContext = $this->export_xls && empty($this->invalid_list_setup) && isset($this->form)
+    ? \CB\Component\Contentbuilderng\Administrator\Service\SpreadsheetExportAccess::button(
+        (int) $input->getInt('id'), !empty($this->items), $this->form
+    )
+    : null;
 $exportQueryParams = [
+    'cb_export_context' => $exportContext,
     'option' => 'com_contentbuilderng',
     'view' => 'export',
     'id' => (int) $input->getInt('id', 0),
@@ -725,7 +731,7 @@ $cbListInitScriptVersion = is_file($cbListInitScriptPath) ? (string) filemtime($
 		|| $showNewButton
 		|| ($hasBulkSelection && $delete_allowed)
 		|| ($this->show_records_per_page && !$embeddedListHidePagination)
-		|| ($this->export_xls && empty($this->invalid_list_setup) && $cbListActionAllowed('export'));
+		|| ($exportContext !== null);
 	$listEditBaseParams = [
 		'option' => 'com_contentbuilderng',
 		'task' => 'edit.display',
@@ -942,7 +948,7 @@ $cbListInitScriptVersion = is_file($cbListInitScriptPath) ? (string) filemtime($
 						</div>
 
 						<!-- DROITE : actions + limitbox + excel -->
-						<?php if ($showNewButton || ($hasBulkSelection && $delete_allowed) || ($this->show_records_per_page && !$embeddedListHidePagination) || ($this->export_xls && empty($this->invalid_list_setup) && $cbListActionAllowed('export'))) : ?>
+						<?php if ($showNewButton || ($hasBulkSelection && $delete_allowed) || ($this->show_records_per_page && !$embeddedListHidePagination) || ($exportContext !== null)) : ?>
 								<div class="d-flex align-items-center gap-2 ms-auto cb-list-toolbar-actions">
 
 										<?php if ($showNewButton) : ?>
@@ -1003,13 +1009,20 @@ $cbListInitScriptVersion = is_file($cbListInitScriptPath) ? (string) filemtime($
 										</div>
 									<?php endif; ?>
 
-										<?php if ($this->export_xls && empty($this->invalid_list_setup) && $cbListActionAllowed('export')) : ?>
+										<?php if ($exportContext !== null) : ?>
+											<?php if ($exportContext === '') : ?>
+												<span class="btn btn-sm btn-outline-secondary rounded-pill" aria-disabled="true" tabindex="0"
+													title="<?php echo htmlspecialchars(Text::_('COM_CONTENTBUILDERNG_EXPORT_EMPTY'), ENT_QUOTES, 'UTF-8'); ?>">
+													<span class="fa-solid fa-lock" aria-hidden="true"></span> XLSX
+												</span>
+											<?php else : ?>
 											<a class="btn btn-sm btn-outline-success align-self-center d-inline-flex align-items-center gap-1 rounded-pill"
 												href="<?php echo Route::_('index.php?' . http_build_query($exportQueryParams) . $previewQuery, false); ?>"
 												title="<?php echo Text::_('COM_CONTENTBUILDERNG_EXPORT_XLSX_TOOLTIP'); ?>">
 												<span class="fa-solid fa-download" aria-hidden="true"></span>
 												<span>XLSX</span>
 											</a>
+											<?php endif; ?>
 										<?php endif; ?>
 
 							</div>

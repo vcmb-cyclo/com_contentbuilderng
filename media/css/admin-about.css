@@ -191,8 +191,8 @@
         flex-direction: column;
         gap: .35rem;
         height: 100%;
-        border: 1px solid var(--bs-border-color);
-        border-top: .18rem solid var(--cb-accent-color);
+        border: 1px solid var(--bs-border-color, #aab4c0);
+        border-top: .2rem solid var(--cb-accent-color);
         padding: .75rem;
     }
     .cb-about-version-tile--version {

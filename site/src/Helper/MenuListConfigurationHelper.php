@@ -52,7 +52,7 @@ final class MenuListConfigurationHelper
     {
         foreach (self::DISPLAY_ACTION_FIELDS as $action => $field) {
             $value = self::toggleValue($overrides, $action);
-            if ($value !== 'default') {
+            if ($value !== 'default' && !($action === 'export' && $value === 'yes')) {
                 $data->{$field} = $value === 'yes' ? 1 : 0;
             }
         }

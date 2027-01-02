@@ -94,7 +94,6 @@ class com_contentbuilderngInstallerScript
     protected string $minimumJoomla = '6.0';
 
     private const SHARED_LOG_FILE = 'com_contentbuilderng.log';
-    private const SHARED_LOG_KEEP_FILES = 10;
     private const LEGACY_NESTED_MENU_SETTING_KEYS = [
         'form_id',
         'record_id',
@@ -583,6 +582,9 @@ class com_contentbuilderngInstallerScript
 
                 if (in_array($type, ['install', 'update', 'discover_install'], true)) {
                     $this->showInstallSummary($parent);
+                    if ($type === 'update') {
+                        Factory::getApplication()->enqueueMessage(Text::_('COM_CONTENTBUILDERNG_EXPORT_ACL_NOTICE'), 'notice');
+                    }
                 }
             }
         } catch (\Throwable $e) {
@@ -1041,7 +1043,9 @@ class com_contentbuilderngInstallerScript
         }
 
         @rename($activeLog, $archivePath);
-        $this->cleanupRotatedSharedLogs($directory);
+        $archiveClass = \CB\Component\Contentbuilderng\Administrator\Service\LogArchive::class;
+        class_exists($archiveClass, false) || require_once __DIR__ . '/admin/src/Service/LogArchive.php';
+        $archiveClass::prune($directory, $timezone);
     }
 
     private function resolveSharedLogPath(): string
@@ -1062,23 +1066,6 @@ class com_contentbuilderngInstallerScript
         }
 
         return rtrim($logPath, '/\\') . '/' . self::SHARED_LOG_FILE;
-    }
-
-    private function cleanupRotatedSharedLogs(string $directory): void
-    {
-        $rotatedFiles = glob($directory . '/com_contentbuilderng-*.log') ?: [];
-        if (count($rotatedFiles) <= self::SHARED_LOG_KEEP_FILES) {
-            return;
-        }
-
-        usort(
-            $rotatedFiles,
-            static fn(string $left, string $right): int => (@filemtime($right) ?: 0) <=> (@filemtime($left) ?: 0)
-        );
-
-        foreach (array_slice($rotatedFiles, self::SHARED_LOG_KEEP_FILES) as $staleFile) {
-            @unlink($staleFile);
-        }
     }
 
     private function resetCriticalFailures(): void

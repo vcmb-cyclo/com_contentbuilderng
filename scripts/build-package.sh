@@ -31,6 +31,10 @@ cp -R "${root_dir}/api" "${package_dir}/api"
 cp -R "${root_dir}/media" "${package_dir}/media"
 cp -R "${root_dir}/plugins" "${package_dir}/plugins"
 cp "${root_dir}/contentbuilderng.xml" "${package_dir}/"
+if ! grep -q '<buildTimestamp>' "${package_dir}/contentbuilderng.xml"; then
+    build_timestamp="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    sed -i "/<creationDate>/a\\    <buildType>development</buildType>\\n    <buildTimestamp>${build_timestamp}</buildTimestamp>" "${package_dir}/contentbuilderng.xml"
+fi
 cp "${root_dir}/script.php" "${package_dir}/"
 cp "${root_dir}/com_contentbuilderng_changelog.xml" "${package_dir}/"
 

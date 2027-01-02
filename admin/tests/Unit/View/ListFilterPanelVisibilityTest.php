@@ -117,6 +117,7 @@ final class ListFilterPanelVisibilityTest extends TestCase
             $showStateFilter = $state;
             $embeddedListHidePagination = false;
             $newRecordLink = '/new';
+            $exportContext = 'test';
             $exportQueryParams = ['option' => 'com_contentbuilderng', 'view' => 'export'];
             $previewQuery = '';
             $cbListActionAllowed = static fn(string $action): bool => $action !== 'search' || $allowSearch;

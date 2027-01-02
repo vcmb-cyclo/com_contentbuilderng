@@ -3,6 +3,40 @@
     <changelog>
         <element>com_contentbuilderng</element>
         <type>component</type>
+        <version>6.1.24</version>
+        <security>
+            <item>XLSX exports now require both List and Export permissions on the site. After updating, grant Export to the intended groups in each view. Existing views deny export by default. Administrator previews cannot download records.</item>
+            <item>Exports respect the selected fields, menu restrictions, record ownership and publication settings. Download links are tied to the session and permissions are checked again at download time.</item>
+            <item>Downloads require list access and stay within the upload directory of the requested view. Downloads and email attachments are limited to permitted document types.</item>
+            <item>Upload folder protection is preserved during repairs and updates. Storage imports check filenames, and configuration imports validate their contents more strictly.</item>
+            <item>Administrative tools and destructive actions enforce Joomla permissions. Changing a storage publication status requires a valid form token.</item>
+            <item>Site forms respect closed Joomla registration. Verification answers are kept separate from stored records, and CAPTCHA requests are checked more strictly.</item>
+            <item>Submitted values appear as text in HTML emails. Site pages and redirects handle untrusted titles, field values and sorting options safely, and visitors no longer see internal exception details.</item>
+            <item>Stored field and table names are handled safely in queries. The statistics API rejects malformed filters.</item>
+            <item>PayPal verification checks the recipient, amount, currency and payment status, rejects reused transactions and verifies the secure connection.</item>
+        </security>
+        <fix>
+            <item>Storage lists again honour single-column sorting and the initial sort order. Lists with group fields, user record pages and date conversions display correctly.</item>
+            <item>Upload protection no longer blocks the entire site when an upload destination points to the Joomla root.</item>
+            <item>Configuration imports can restore deleted storages and preserve view categories and earlier group assignments.</item>
+            <item>Delete confirmations and import previews display translated text correctly, including apostrophes and quotation marks.</item>
+            <item>Refreshing the view editor no longer resubmits the form. Category links, breadcrumbs and view and storage titles now lead to the expected screens.</item>
+            <item>Trash actions now reach the correct screen, and incomplete audit checks no longer appear as a clean result.</item>
+        </fix>
+        <change>
+            <item>ContentBuilder NG now requires Joomla 6 and PHP 8.4 or later.</item>
+            <item>The Dashboard brings together maintenance, statistics, CBStats data sets and configuration transfers. It shows audit results, log alerts and connector status. Installation and updates end with a summary.</item>
+            <item>Administrators can filter current and archived CB logs, review event details, download filtered results and configure retention. Successful installations are hidden by default.</item>
+            <item>The Extensions screen shows plugin versions and status and lets authorised administrators enable or disable plugins. The Dashboard also lists libraries and lets administrators restore or permanently delete trashed articles.</item>
+            <item>Views use Joomla categories and support version history, comparison and restoration. The original version is retained.</item>
+            <item>The three-step storage wizard skips system columns, creates the view automatically and identifies reused views.</item>
+            <item>The view editor groups element columns and updates switches without reloading. Element options and user editing offer Save &amp; Close. Permissions and category tables fit smaller screens more comfortably.</item>
+            <item>An optional MCP connector lets authorised assistants inspect views and storages, read logs, run audits and export configuration. Separate tools support creating storages, adding fields and managing views.</item>
+        </change>
+    </changelog>
+    <changelog>
+        <element>com_contentbuilderng</element>
+        <type>component</type>
         <version>6.1.23</version>
         <security>
             <item>CVE-2026-158930 — XLSX exports now require list access and export permission for the requested view. Exports cannot use another view’s permissions.</item>

@@ -28,7 +28,7 @@ use CB\Component\Contentbuilderng\Administrator\Service\ConfigExportService;
 use CB\Component\Contentbuilderng\Administrator\Service\ConfigImportService;
 use CB\Component\Contentbuilderng\Administrator\Service\DatatableService;
 use CB\Component\Contentbuilderng\Administrator\Service\FormSupportService;
-use CB\Component\Contentbuilderng\Administrator\Service\LogTailService;
+use CB\Component\Contentbuilderng\Administrator\Service\DashboardLogService;
 use CB\Component\Contentbuilderng\Administrator\Service\RepairWorkflowService;
 use CB\Component\Contentbuilderng\Administrator\Service\TrashInventoryService;
 use Joomla\CMS\Application\AdministratorApplication;
@@ -943,15 +943,7 @@ final class DashboardController extends BaseController
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
-        try {
-            $logReport = $this->readAboutLogReport();
-            $app->setUserState('com_contentbuilderng.dashboard.log', $logReport);
-            $this->setMessage(Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_LOG_LOADED', (string) ($logReport['file'] ?? '')), 'message');
-        } catch (\Throwable $e) {
-            $app->setUserState('com_contentbuilderng.dashboard.log', []);
-            $this->setMessage(Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_LOG_LOAD_FAILED', $this->safeErrorMessage($e)), 'error');
-        }
-
+        $app->setUserState('com_contentbuilderng.dashboard.log', null);
         $this->setRedirect(Route::_('index.php?option=com_contentbuilderng&view=dashboard&layout=log', false));
     }
 
@@ -1403,24 +1395,21 @@ final class DashboardController extends BaseController
     }
 
     // -------------------------------------------------------------------------
-    // Log reader
-    // -------------------------------------------------------------------------
-
-    /** @return array<string, int|string> */
-    private function readAboutLogReport(): array
+    // Filtered CB events, with the same access check and redaction as the screen.
+    public function downloadLog(): void
     {
-        $logDirectory = $this->resolveLogDirectory();
-        $report = (new LogTailService($logDirectory))->read();
-
-        if ($report === null) {
-            throw new \RuntimeException(Text::sprintf('COM_CONTENTBUILDERNG_ABOUT_LOG_NOT_FOUND', $logDirectory));
+        $this->checkToken();
+        $app = $this->getApp();
+        $logs = DashboardLogService::forAdmin($app);
+        $app->setHeader('Content-Type', 'text/plain; charset=utf-8', true);
+        $app->setHeader('Content-Disposition', 'attachment; filename="contentbuilderng-' . gmdate('Ymd-His') . '.txt"', true);
+        $app->setHeader('Cache-Control', 'private, no-store', true);
+        $app->sendHeaders();
+        foreach ($logs->events(DashboardLogService::filters($app)) as $row) {
+            echo $row['date'], "\t", strtoupper($row['level']), "\t", $row['source'], "\t",
+                $row['message'], "\t", $row['file'], "\tuserId=", $row['user'], "\tview=", $row['view'],
+                "\n", $row['details'], "\n\n";
         }
-
-        return $report + ['loaded_at' => $this->getJoomlaLocalDateTime()];
-    }
-
-    private function resolveLogDirectory(): string
-    {
-        return LogTailService::directory(CastHelper::toString($this->getApp()->get('log_path', '')));
+        $app->close();
     }
 }

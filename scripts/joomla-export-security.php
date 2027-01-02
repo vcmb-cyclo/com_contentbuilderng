@@ -17,6 +17,8 @@ $prefix = $config->dbprefix;
 $name = 'cbng_export_' . bin2hex(random_bytes(6));
 $baseline = in_array('--baseline', $argv, true);
 $cleanup = [];
+$adminCookie = tempnam(sys_get_temp_dir(), 'cbng-admin-');
+$guestCookie = tempnam(sys_get_temp_dir(), 'cbng-guest-');
 $cookie = tempnam(sys_get_temp_dir(), 'cbng-cookie-');
 
 function insertFixture(string $table, array $values): int
@@ -41,17 +43,16 @@ function updateFixture(int $id, array $values): void
     $statement->execute([...array_values($values), $id]);
 }
 
-function request(array $query, bool $authenticated = false, ?array $post = null): array
+function request(array $query, bool $authenticated = false, ?array $post = null, bool $admin = false): array
 {
-    global $cookie;
-    $curl = curl_init('http://127.0.0.1/index.php?' . http_build_query($query));
+    global $cookie, $guestCookie, $adminCookie;
+    $curl = curl_init('http://127.0.0.1/' . ($admin ? 'administrator/' : '') . 'index.php?' . http_build_query($query));
     curl_setopt_array($curl, [
         CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_TIMEOUT => 30,
         CURLOPT_FOLLOWLOCATION => $post === null, CURLOPT_MAXREDIRS => 5,
     ]);
-    if ($authenticated) {
-        curl_setopt_array($curl, [CURLOPT_COOKIEFILE => $cookie, CURLOPT_COOKIEJAR => $cookie]);
-    }
+    $jar = $admin ? $adminCookie : ($authenticated ? $cookie : $guestCookie);
+    curl_setopt_array($curl, [CURLOPT_COOKIEFILE => $jar, CURLOPT_COOKIEJAR => $jar]);
     if ($post !== null) {
         curl_setopt($curl, CURLOPT_POSTFIELDS, http_build_query($post));
     }
@@ -110,11 +111,21 @@ function expectResponse(string $label, array $response, int $status, array $pres
     echo 'PASS ' . $label . ' (HTTP ' . $status . ")\n";
 }
 
-function permissionConfig(bool $public): string
+function exportLink(int $id, bool $authenticated): array
 {
-    $permissions = [2 => ['listaccess' => true, 'view' => true, 'api' => true]];
+    $list = request(['option' => 'com_contentbuilderng', 'view' => 'list', 'id' => $id], $authenticated);
+    expectResponse('List access', $list, 200);
+    if (!preg_match('/cb_export_context=([a-f0-9]{32})/', $list['body'], $match)) {
+        throw new RuntimeException('Missing authorised XLSX link');
+    }
+    return ['cb_export_context' => $match[1]];
+}
+
+function permissionConfig(bool $public, bool $export = true): string
+{
+    $permissions = [2 => ['listaccess' => true, 'view' => true, 'api' => true, 'export' => $export]];
     if ($public) {
-        $permissions[1] = ['listaccess' => true, 'view' => true];
+        $permissions[1] = ['listaccess' => true, 'view' => true, 'export' => $export];
     }
     return base64_encode('j:' . json_encode(['permissions_fe' => $permissions], JSON_THROW_ON_ERROR));
 }
@@ -191,7 +202,31 @@ try {
         expectResponse($type . ' guest denied, export enabled', request($query), 403);
         expectResponse($type . ' forged preview marker denied', request($query + ['cb_preview_ok' => 1]), 403);
         expectResponse($type . ' invalid signature denied', request($query + ['cb_preview' => 1, 'cb_preview_sig' => 'invalid', 'cb_preview_until' => time() + 300, 'cb_preview_user_id' => $userId]), 403);
-        expectResponse($type . ' Registered allowed', request($query, true), 200, $all);
+        expectResponse($type . ' missing list context', request($query, true), 403);
+        $registered = $query + exportLink($formId, true);
+        expectResponse($type . ' Registered allowed', request($registered, true), 200, $all);
+        expectResponse($type . ' other session denied', request($registered), 403);
+        updateFixture($formId, ['config' => permissionConfig(false, false)]);
+        expectResponse($type . ' list access alone denied', request($registered, true), 403);
+        $legacy = ['permissions_fe' => [2 => ['listaccess' => true, 'api' => true]]];
+        updateFixture($formId, ['config' => base64_encode('j:' . json_encode($legacy, JSON_THROW_ON_ERROR))]);
+        expectResponse($type . ' existing view without export permission', request($registered, true), 403);
+        $listQuery = ['option' => 'com_contentbuilderng', 'view' => 'list', 'id' => $formId];
+        $list = request($listQuery, true);
+        expectResponse('List still visible without export', $list, 200);
+        if (str_contains($list['body'], 'cb_export_context=')) {
+            throw new RuntimeException('Unexpected export link without permission');
+        }
+        updateFixture($formId, ['config' => permissionConfig(false)]);
+        $toggle = $db->prepare('UPDATE `' . $prefix . 'contentbuilderng_elements` SET export_include = ? WHERE form_id = ?');
+        $toggle->execute([0, $formId]);
+        expectResponse('Removed export column', request($registered, true), 403);
+        $list = request($listQuery, true);
+        if (str_contains($list['body'], 'cb_export_context=') || !str_contains($list['body'], 'fa-lock')) {
+            throw new RuntimeException('Missing disabled export button');
+        }
+        $toggle->execute([1, $formId]);
+        updateFixture($formId, ['config' => permissionConfig(false)]);
         $taskQuery = $query;
         unset($taskQuery['view']);
         $taskQuery['task'] = 'export.display';
@@ -219,12 +254,12 @@ try {
         }
 
         updateFixture($formId, ['own_only_fe' => 1, 'published_only' => 1]);
-        expectResponse($type . ' owner and published filters', request($query, true), 200, ['OWNER-PUBLISHED'], ['OTHER-PUBLISHED', 'OWNER-UNPUBLISHED']);
+        expectResponse($type . ' owner and published filters', request($registered, true), 200, ['OWNER-PUBLISHED'], ['OTHER-PUBLISHED', 'OWNER-UNPUBLISHED']);
 
         $preview = ['cb_preview' => 1, 'cb_preview_until' => time() + 300, 'cb_preview_actor_id' => $userId, 'cb_preview_actor_name' => $name, 'cb_preview_user_id' => $userId];
         $payload = implode('|', [$formId, $preview['cb_preview_until'], $userId, $name, $userId]);
         $preview['cb_preview_sig'] = hash_hmac('sha256', $payload, $config->secret);
-        expectResponse($type . ' signed admin preview allowed', request($query + $preview), 200, $all);
+        expectResponse($type . ' signed preview cannot export', request($registered + $preview, true), 403);
         $expired = $preview;
         $expired['cb_preview_until'] = time() - 300;
         $expired['cb_preview_sig'] = hash_hmac('sha256', implode('|', [$formId, $expired['cb_preview_until'], $userId, $name, $userId]), $config->secret);
@@ -233,14 +268,41 @@ try {
         expectResponse($type . ' signed preview denied, export disabled', request($query + $preview), 403);
 
         updateFixture($formId, ['export_xls' => 1, 'own_only_fe' => 0, 'published_only' => 0, 'config' => permissionConfig(true)]);
-        expectResponse($type . ' public export allowed', request($query), 200, $all);
+        $public = $query + exportLink($formId, false);
+        expectResponse($type . ' public export allowed', request($public), 200, $all);
         updateFixture($formId, ['export_xls' => 0]);
-        expectResponse($type . ' public export disabled', request($query), 403);
+        expectResponse($type . ' public export disabled', request($public), 403);
         updateFixture($formId, ['export_xls' => 1]);
         updateFixture($formId, ['config' => permissionConfig(false)]);
-        expectResponse($type . ' existing session permissions refreshed', request($query, true), 200, $all);
+        expectResponse($type . ' existing session permissions refreshed', request($registered, true), 200, $all);
         updateFixture($formId, ['config' => base64_encode('j:{}')]);
-        expectResponse($type . ' revoked Registered access denied', request($query, true), 403);
+        expectResponse($type . ' revoked Registered access denied', request($registered, true), 403);
+        if (getenv('JOOMLA_ADMIN_USERNAME') && getenv('JOOMLA_ADMIN_PASSWORD')) {
+            if (!isset($adminLoggedIn)) {
+                $login = request([], admin: true);
+                if (!preg_match('/name="([a-f0-9]{32})" value="1"/', $login['body'], $token)) {
+                    throw new RuntimeException('Administrator login form missing');
+                }
+                $login = request([], post: [
+                    'option' => 'com_login', 'task' => 'login', 'username' => getenv('JOOMLA_ADMIN_USERNAME'),
+                    'passwd' => getenv('JOOMLA_ADMIN_PASSWORD'), $token[1] => '1',
+                ], admin: true);
+                expectResponse('Administrator login', $login, 303);
+                $adminLoggedIn = true;
+            }
+            $adminConfig = ['permissions' => [8 => ['listaccess' => true, 'export' => true]]];
+            updateFixture($formId, ['config' => base64_encode('j:' . json_encode($adminConfig, JSON_THROW_ON_ERROR))]);
+            $editor = request(['option' => 'com_contentbuilderng', 'view' => 'form', 'layout' => 'edit', 'id' => $formId], admin: true);
+            expectResponse('View editor', $editor, 200);
+            if (!str_contains($editor['body'], 'jform[perms_fe][2][export]')
+                || str_contains($editor['body'], 'jform[perms][8][export]')
+                || str_contains($editor['body'], 'cb-form-permissions-backend-groups')
+                || str_contains($editor['body'], 'cb_export_context=')
+            ) {
+                throw new RuntimeException('Expected only the frontend Export permission in the view editor');
+            }
+            echo "PASS Frontend-only export permission and no administrator download\n";
+        }
         updateFixture($formId, ['published' => 0]);
         expectResponse($type . ' unpublished form denied', request($query), 403);
     }
@@ -259,4 +321,6 @@ try {
         $db->query('DROP TABLE `' . $storageTable . '`');
     }
     unlink($cookie);
+    unlink($guestCookie);
+    unlink($adminCookie);
 }

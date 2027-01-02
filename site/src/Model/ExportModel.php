@@ -23,6 +23,7 @@ use CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Application\SiteApplication;
+use CB\Component\Contentbuilderng\Administrator\Service\SpreadsheetExportAccess;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use CB\Component\Contentbuilderng\Administrator\Helper\ContentbuilderngHelper;
@@ -48,8 +49,6 @@ class ExportModel extends BaseDatabaseModel
 
     private readonly RuntimeUtilityService $runtimeUtilityService;
     private readonly ListSupportService $listSupportService;
-    /** @var bool */
-    private $frontend = false;
 
     /** @var array<int|string, list<string>> */
     private array $recordFilters = [];
@@ -76,7 +75,6 @@ class ExportModel extends BaseDatabaseModel
         $this->app = $app;
         $this->runtimeUtilityService = new RuntimeUtilityService($app);
         $this->listSupportService = $container->get(ListSupportService::class);
-        $this->frontend = $app->isClient('site');
         $option = 'com_contentbuilderng';
 
         $id = $app->getInput()->getInt('id', 0);
@@ -130,6 +128,7 @@ class ExportModel extends BaseDatabaseModel
     public function setId($id)
     {
         // Set id and wipe data
+        SpreadsheetExportAccess::requireAccess((int) $id);
         $this->_id      = $id;
         $this->_data    = null;
     }
@@ -172,12 +171,8 @@ class ExportModel extends BaseDatabaseModel
                 $data->visible_cols = [];
                 $data->visible_labels = [];
                 $data->invalid_list_setup = false;
-                if (!$this->frontend) {
-                    throw new \Exception(Text::_('COM_CONTENTBUILDERNG_FORM_NOT_FOUND'), 404);
-                }
-
                 if ((int) $data->export_xls !== 1) {
-                    throw new \Exception(Text::_('COM_CONTENTBUILDERNG_NOT_EXPORTABLE_ERROR'), 403);
+                    SpreadsheetExportAccess::deny($this->_id);
                 }
                 $data->form_id = $this->_id;
                 if ($data->type && $data->reference_id) {
@@ -228,7 +223,7 @@ class ExportModel extends BaseDatabaseModel
                         }
 
                         foreach ($new_filters as $filterKey => $filterTerms) {
-                            $this->recordFilters[$filterKey] = $filterTerms;
+                            $this->recordFilters[$filterKey] ??= $filterTerms;
                         }
 
                         foreach ($orders as $filterKey => $orderValue) {
@@ -297,68 +292,14 @@ class ExportModel extends BaseDatabaseModel
                     $order_types = array();
                     $ids = array();
                     $db = $this->getDatabase();
-                    foreach ($data->labels as $reference_id => $label) {
-                        $ids[] = $db->quote($reference_id);
+                    $rows = SpreadsheetExportAccess::columns($this->_id, $data->form);
+                    if ($rows === []) {
+                        SpreadsheetExportAccess::deny($this->_id);
                     }
-                    if (count($ids)) {
-                        $query = $db->getQuery(true)
-                            ->select('DISTINCT ' . implode(', ', $db->quoteName(['id', 'label', 'reference_id', 'order_type'])))
-                            ->from($db->quoteName('#__contentbuilderng_elements'))
-                            ->where($db->quoteName('form_id') . ' = ' . (int) $this->_id)
-                            ->where($db->quoteName('reference_id') . ' IN (' . implode(',', $ids) . ')')
-                            ->where($db->quoteName('published') . ' = 1')
-                            ->where($db->quoteName('export_include') . ' = 1')
-                            ->where($db->quoteName('type') . ' <> ' . $db->quote('hidden'))
-                            ->order($db->quoteName('ordering'));
-                        $db->setQuery($query);
-                        /** @var array<array{reference_id: int|string, label: string|null, order_type: string|null, ...}> $rows */
-                        $rows = $this->getDatabase()->loadAssocList();
-                        $ids = array();
-                        foreach ($rows as $row) {
-                            // cleaned up, in desired order
-                            $ids[] = $row['reference_id'];
-                            $labels[] = $row['label'];
-                            $order_types['col' . $row['reference_id']] = $row['order_type'];
-                        }
-                        if ($newMenuCustomColumns) {
-                            $ids = MenuListConfigurationHelper::selectElementsInMenuOrder(
-                                $ids,
-                                (string) $app->getInput()->getString('cb_menu_export_fields', '')
-                            );
-                            $ids = MenuListConfigurationHelper::filterSearchableElements(
-                                $ids,
-                                (string) $app->getInput()->getString('cb_menu_published_fields', '')
-                            );
-                            $labelByReference = [];
-                            foreach ($rows as $row) {
-                                $labelByReference[(string) $row['reference_id']] = (string) $row['label'];
-                            }
-                            $labels = array_map(
-                                static fn(int|string $reference): string => $labelByReference[(string) $reference] ?? (string) $reference,
-                                $ids
-                            );
-                        }
-                        $rawExportFields = trim((string) $app->getInput()->getString('cblist_fields', ''));
-                        if (
-                            !$newMenuCustomColumns
-                            && $rawExportFields !== ''
-                            && EmbeddedListFieldFilterService::isEmbeddedRequest($app->getInput()->getCmd('cblist_embed', ''))
-                        ) {
-                            $match = EmbeddedListFieldFilterService::matchFieldSelectors(
-                                $ids,
-                                (array) $data->form->getElementNames(),
-                                $rawExportFields
-                            );
-                            $labelByReference = [];
-                            foreach ($rows as $row) {
-                                $labelByReference[(string) $row['reference_id']] = (string) $row['label'];
-                            }
-                            $ids = $match['columns'];
-                            $labels = array_map(
-                                static fn(int|string $reference): string => $labelByReference[(string) $reference] ?? (string) $reference,
-                                $ids
-                            );
-                        }
+                    foreach ($rows as $row) {
+                        $ids[] = $row['reference_id'];
+                        $labels[] = $row['label'];
+                        $order_types['col' . $row['reference_id']] = $row['order_type'];
                     }
                     if ($newMenuCustomColumns) {
                         $order_types += MenuListConfigurationHelper::getMenuSortTypes(
@@ -403,12 +344,13 @@ class ExportModel extends BaseDatabaseModel
                         $act_as_registration[$data->registration_name_field] = 'registration_name_field';
                         $act_as_registration[$data->registration_email_field] = 'registration_email_field';
                     }
-                    $isAdminPreview = \CB\Component\Contentbuilderng\Administrator\Service\PreviewContext::active();
-                    $publishedOnly = PublishedRecordVisibilityHelper::shouldRestrictToPublishedOnly($data, $isAdminPreview);
-                    $ownerFilterUserId = $isAdminPreview
-                        ? -1
-                        : ($data->own_only_fe ? (int) ($app->getIdentity()->id ?? 0) : -1);
-                    $showAllLanguages = $isAdminPreview ? true : $data->show_all_languages_fe;
+                    $publishedOnly = PublishedRecordVisibilityHelper::shouldRestrictToPublishedOnly($data, false);
+                    $ownOnly = $data->own_only_fe;
+                    $ownerFilterUserId = $ownOnly ? (int) ($app->getIdentity()->id ?? 0) : -1;
+                    if ($ownOnly && $ownerFilterUserId < 1) {
+                        SpreadsheetExportAccess::deny($this->_id);
+                    }
+                    $showAllLanguages = $data->show_all_languages_fe;
                     $exportOrdering = CastHelper::toString($this->getState('formsd_filter_order'));
                     $exportOrderDirection = $this->getState('formsd_filter_order_Dir')
                         ? CastHelper::toString($this->getState('formsd_filter_order_Dir'))
@@ -488,6 +430,10 @@ class ExportModel extends BaseDatabaseModel
                     );
                 } else {
                     $data->invalid_list_setup = true;
+                }
+
+                if (empty($data->items)) {
+                    SpreadsheetExportAccess::deny($this->_id);
                 }
 
                 return $data;

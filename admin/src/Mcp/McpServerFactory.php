@@ -38,7 +38,7 @@ use CB\Component\Contentbuilderng\Administrator\Service\LogTailService;
 use CB\Component\Contentbuilderng\Administrator\Service\StorageFieldService;
 use CB\Component\Contentbuilderng\Administrator\Service\TrashInventoryService;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Log\Log;
+use CB\Component\Contentbuilderng\Administrator\Helper\Logger;
 use Joomla\Database\DatabaseInterface;
 
 /** Builds the MCP server of ContentBuilder NG with all its tools. */
@@ -108,7 +108,7 @@ final class McpServerFactory
             self::version($db),
             // The class and place of the failure only: its message may quote site data.
             static function (\Throwable $e): void {
-                Log::add(sprintf('MCP tool failure: %s at %s:%d', $e::class, $e->getFile(), $e->getLine()), Log::ERROR, 'com_contentbuilderng');
+                Logger::error('MCP tool failure', ['exception' => $e::class, 'line' => $e->getLine()]);
             }
         );
     }

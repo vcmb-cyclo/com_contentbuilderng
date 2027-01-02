@@ -26,7 +26,6 @@ use Joomla\Filesystem\Folder;
 final class Logger
 {
     private const LOG_FILE = 'com_contentbuilderng.log';
-    private const MAX_ROTATED_FILES = 10;
     private static bool $registered = false;
     /** @var array<int, array{time: string, level: string, category: string, message: string}> */
     private static array $requestEntries = [];
@@ -104,25 +103,7 @@ final class Logger
         }
 
         @rename($activeLog, $archivePath);
-        self::cleanupRotatedLogs($directory);
-    }
-
-    private static function cleanupRotatedLogs(string $directory): void
-    {
-        $rotatedFiles = glob($directory . '/com_contentbuilderng-*.log') ?: [];
-
-        if (count($rotatedFiles) <= self::MAX_ROTATED_FILES) {
-            return;
-        }
-
-        usort(
-            $rotatedFiles,
-            static fn(string $left, string $right): int => (@filemtime($right) ?: 0) <=> (@filemtime($left) ?: 0)
-        );
-
-        foreach (array_slice($rotatedFiles, self::MAX_ROTATED_FILES) as $staleFile) {
-            @unlink($staleFile);
-        }
+        \CB\Component\Contentbuilderng\Administrator\Service\LogArchive::prune($directory, $timezone);
     }
 
     private static function category(): string
@@ -194,6 +175,8 @@ final class Logger
         return [
             'client' => $app->isClient('administrator') ? 'admin' : 'site',
             'view'   => $input->getCmd('view', ''),
+            'form_id' => in_array($input->getCmd('view'), ['form', 'list', 'edit', 'details', 'export'], true)
+                ? $input->getInt('id', 0) : '',
             'task'   => $input->getCmd('task', ''),
             'userId' => (int) ($app->getIdentity()->id ?? 0)
         ];
@@ -272,8 +255,8 @@ final class Logger
     {
         $context += [
             'exception' => get_class($e),
-            'message'   => $e->getMessage(),
-            'file'      => $e->getFile(),
+            'code'      => (int) $e->getCode(),
+            'file'      => basename($e->getFile()),
             'line'      => $e->getLine(),
         ];
 
@@ -286,6 +269,7 @@ final class Logger
         $file = $directory . '/' . self::LOG_FILE;
         $now = new \DateTimeImmutable('now', new \DateTimeZone(date_default_timezone_get()));
         $priorityName = self::priorityToString($priority);
+        $message = str_replace(["\r", "\n"], ' ', self::sanitizeForDisplay($message));
         $line = sprintf(
             "%s %s %s\t%s\t%s\n",
             $now->format('Y-m-d'),

@@ -63,7 +63,7 @@ final class UnescapedTemplateOutputTest extends TestCase
         'admin/tmpl/dashboard/audit_report.php' => 164,
         // The Libraries screen builds name, date, use and sortable header cells in closures that escape every part.
         'admin/tmpl/dashboard/libraries.php' => 16,
-        'admin/tmpl/dashboard/tools.php' => 3, // Maintenance, Transfer and Information call renderTile(), which escapes every part.
+        'admin/tmpl/dashboard/tools.php' => 4, // Maintenance, Statistics, Transfer and Information call renderTile(), which escapes every part.
         'admin/tmpl/dashboard/version_summary.php' => 1,
         'admin/tmpl/configtransfer/default.php' => 17,
         'admin/tmpl/elementoptions/default.php' => 41,

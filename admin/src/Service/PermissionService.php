@@ -420,7 +420,10 @@ class PermissionService
             $groupConfig = is_array($groupsConfig[$group] ?? null) ? $groupsConfig[$group] : [];
             $groupPermissions = [];
 
-            foreach (['view', 'new', 'edit', 'delete', 'state', 'publish', 'fullarticle', 'language', 'rating', 'api', 'stats', 'listaccess'] as $action) {
+            foreach (['view', 'new', 'edit', 'delete', 'state', 'publish', 'fullarticle', 'language', 'rating', 'export', 'api', 'stats', 'listaccess'] as $action) {
+                if ($action === 'export' && $suffix !== '_fe') {
+                    continue;
+                }
                 if (!empty($groupConfig[$action])) {
                     $groupPermissions[$action] = true;
                 }

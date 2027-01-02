@@ -16,7 +16,7 @@ final class EditExportSelectionTest extends TestCase
         $layout = (string) \file_get_contents($root . '/admin/layouts/form/elements_table.php');
         $controller = (string) \file_get_contents($root . '/admin/src/Controller/FormController.php');
         $formScript = (string) implode("\n", array_map('file_get_contents', glob($root . '/media/js/form-edit-*.js')));
-        $exportModel = (string) \file_get_contents($root . '/site/src/Model/ExportModel.php');
+        $exportModel = (string) \file_get_contents($root . '/admin/src/Service/SpreadsheetExportAccess.php');
 
         self::assertStringContainsString('export_include', $install);
         self::assertStringContainsString('ADD COLUMN', $migration);

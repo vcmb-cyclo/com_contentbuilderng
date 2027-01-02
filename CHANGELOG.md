@@ -1,22 +1,38 @@
 # Changelog
 
-## 6.1.24 — Unreleased
+## 6.1.24 — 2027-01-01
 
 ### Security
 
-- Stored field and storage table names are now quoted safely when ContentBuilder NG builds the queries that read form data, so unusual names can no longer alter those queries.
-- Request values and plain-text titles are now escaped in the site list, edit, details, print and public forms layouts, including the page title, record authors and the preview return link.
-- Download fields are now resolved within their own view, so a file can only be served from the upload folder configured for that field.
+- XLSX exports now require both List and Export permissions on the site. After updating, grant Export to the intended groups in each view. Existing views deny export by default. Administrator previews cannot download records.
+- Exports respect the selected fields, menu restrictions, record ownership and publication settings. Download links are tied to the session and permissions are checked again at download time.
+- Downloads require list access and stay within the upload directory of the requested view. Downloads and email attachments are limited to permitted document types.
+- Upload folder protection is preserved during repairs and updates. Storage imports check filenames, and configuration imports validate their contents more strictly.
+- Administrative tools and destructive actions enforce Joomla permissions. Changing a storage publication status requires a valid form token.
+- Site forms respect closed Joomla registration. Verification answers are kept separate from stored records, and CAPTCHA requests are checked more strictly.
+- Submitted values appear as text in HTML emails. Site pages and redirects handle untrusted titles, field values and sorting options safely, and visitors no longer see internal exception details.
+- Stored field and table names are handled safely in queries. The statistics API rejects malformed filters.
+- PayPal verification checks the recipient, amount, currency and payment status, rejects reused transactions and verifies the secure connection.
 
 ### Fixed
 
-- Sorting by a single column and a view’s initial sort order work again in storage lists.
-- Upload folder protection no longer blocks the whole site when an upload destination resolves to the Joomla root folder.
-- Delete confirmations and the configuration import preview now display translated texts correctly, even when they contain apostrophes or quotes (common in French).
+- Storage lists again honour single-column sorting and the initial sort order. Lists with group fields, user record pages and date conversions display correctly.
+- Upload protection no longer blocks the entire site when an upload destination points to the Joomla root.
+- Configuration imports can restore deleted storages and preserve view categories and earlier group assignments.
+- Delete confirmations and import previews display translated text correctly, including apostrophes and quotation marks.
+- Refreshing the view editor no longer resubmits the form. Category links, breadcrumbs and view and storage titles now lead to the expected screens.
+- Trash actions now reach the correct screen, and incomplete audit checks no longer appear as a clean result.
 
 ### Changed
 
-- The element options window now offers both Save, which keeps the window open, and Save & Close.
+- ContentBuilder NG now requires Joomla 6 and PHP 8.4 or later.
+- The Dashboard brings together maintenance, statistics, CBStats data sets and configuration transfers. It shows audit results, log alerts and connector status. Installation and updates end with a summary.
+- Administrators can filter current and archived CB logs, review event details, download filtered results and configure retention. Successful installations are hidden by default.
+- The Extensions screen shows plugin versions and status and lets authorised administrators enable or disable plugins. The Dashboard also lists libraries and lets administrators restore or permanently delete trashed articles.
+- Views use Joomla categories and support version history, comparison and restoration. The original version is retained.
+- The three-step storage wizard skips system columns, creates the view automatically and identifies reused views.
+- The view editor groups element columns and updates switches without reloading. Element options and user editing offer Save & Close. Permissions and category tables fit smaller screens more comfortably.
+- An optional MCP connector lets authorised assistants inspect views and storages, read logs, run audits and export configuration. Separate tools support creating storages, adding fields and managing views.
 
 ## 6.1.23 — 2026-12-29
 

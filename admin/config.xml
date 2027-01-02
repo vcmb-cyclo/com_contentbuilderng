@@ -8,6 +8,8 @@
         label="COM_CONTENTBUILDERNG_CONFIG_GENERAL_LABEL"
         description="COM_CONTENTBUILDERNG_CONFIG_GENERAL_DESC"
     >
+        <field name="log_retention_days" type="number" default="0" min="0" max="3650" filter="uint"
+            label="COM_CONTENTBUILDERNG_LOG_RETENTION" description="COM_CONTENTBUILDERNG_LOG_RETENTION_DESC" />
         <field
             name="default_list_limit"
             type="listlimit"

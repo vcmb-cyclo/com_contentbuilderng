@@ -126,18 +126,6 @@ if ($themeJs !== '') {
 <?php echo ContentbuilderngHelper::sanitizeStoredHtml($this->intro_text); ?>
 <div class="row g-2 justify-content-md-end align-items-center mb-3">
     <?php
-    if ($this->export_xls):
-        ?>
-        <div class="col-12 col-sm-auto d-grid d-sm-block">
-            <a class="btn btn-sm btn-outline-success"
-                href="<?php echo Route::link('site', 'index.php?option=com_contentbuilderng&view=export&id=' . \CB\Component\Contentbuilderng\Administrator\Helper\RuntimeContextHelper::getApplication()->getInput()->getInt('id', 0) . '&type=xls&format=raw&tmpl=component'); ?>">
-                <i class="fa-solid fa-file-excel" aria-hidden="true"></i>
-            </a>
-        </div>
-        <?php
-    endif;
-    ?>
-    <?php
     if ($new_allowed) {
         ?>
         <div class="col-12 col-sm-auto d-grid d-sm-block">

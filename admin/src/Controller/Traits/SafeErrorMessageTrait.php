@@ -38,6 +38,9 @@ trait SafeErrorMessageTrait
             || $e instanceof \PDOException;
 
         if (!$isDatabaseFailure) {
+            Logger::warning('Administration action failed', [
+                'exception' => $e::class, 'class' => static::class, 'line' => $e->getLine(),
+            ]);
             return $e->getMessage();
         }
 
