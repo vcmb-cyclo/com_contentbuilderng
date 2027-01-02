@@ -40,7 +40,7 @@ final class HtmlView extends BaseHtmlView
         $this->items = $model->getItems();
 
         ToolbarHelper::title(
-            Text::_('COM_CONTENTBUILDERNG') . ' › ' . BreadcrumbHelper::link(Text::_('COM_CONTENTBUILDERNG_ABOUT'), 'index.php?option=com_contentbuilderng&view=dashboard') . ' › ' . Text::_('COM_CONTENTBUILDERNG_TITLESETS_TITLE'),
+            BreadcrumbHelper::root() . ' › ' . BreadcrumbHelper::link(Text::_('COM_CONTENTBUILDERNG_ABOUT'), 'index.php?option=com_contentbuilderng&view=dashboard') . ' › ' . Text::_('COM_CONTENTBUILDERNG_TITLESETS_TITLE'),
             'logo_left'
         );
         /** @var HtmlDocument $document */

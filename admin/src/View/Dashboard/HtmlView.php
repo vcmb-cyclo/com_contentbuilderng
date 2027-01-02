@@ -165,7 +165,7 @@ class HtmlView extends BaseHtmlView
             'statistics' => 'COM_CONTENTBUILDERNG_ABOUT_STATISTICS',
             'mcp' => 'COM_CONTENTBUILDERNG_CONFIG_MCP_FIELDSET',
         ];
-        $breadcrumb = Text::_('COM_CONTENTBUILDERNG') . ' › ';
+        $breadcrumb = BreadcrumbHelper::root() . ' › ';
 
         if (isset($subScreenTitles[$layout])) {
             $breadcrumb .= BreadcrumbHelper::link(Text::_('COM_CONTENTBUILDERNG_ABOUT'), 'index.php?option=com_contentbuilderng&view=dashboard') . ' › ' . Text::_($subScreenTitles[$layout]);

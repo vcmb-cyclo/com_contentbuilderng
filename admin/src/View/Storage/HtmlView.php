@@ -335,7 +335,7 @@ class HtmlView extends BaseHtmlView
             : BreadcrumbHelper::link(Text::_('COM_CONTENTBUILDERNG_STORAGES'), 'index.php?option=com_contentbuilderng&view=storages');
 
         ToolbarHelper::title(
-            Text::_('COM_CONTENTBUILDERNG') . ' › ' . $breadcrumbMiddle . ' › ' . htmlspecialchars($storageLabel, ENT_QUOTES, 'UTF-8')
+            BreadcrumbHelper::root() . ' › ' . $breadcrumbMiddle . ' › ' . htmlspecialchars($storageLabel, ENT_QUOTES, 'UTF-8')
             . ' <small><small>[ ' . $text . ' ]</small></small>',
             'logo_left'
         );

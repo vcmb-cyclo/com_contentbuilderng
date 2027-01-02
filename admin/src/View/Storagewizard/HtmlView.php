@@ -14,6 +14,7 @@ namespace CB\Component\Contentbuilderng\Administrator\View\Storagewizard;
 
 \defined('_JEXEC') or die('Restricted access');
 
+use CB\Component\Contentbuilderng\Administrator\Helper\BreadcrumbHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\CastHelper;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Language\Text;
@@ -185,7 +186,7 @@ class HtmlView extends BaseHtmlView
         );
 
         ToolbarHelper::title(
-            Text::_('COM_CONTENTBUILDERNG') . ' › ' . Text::_('COM_CONTENTBUILDERNG_WIZARD_TITLE'),
+            BreadcrumbHelper::root() . ' › ' . Text::_('COM_CONTENTBUILDERNG_WIZARD_TITLE'),
             'logo_left'
         );
 

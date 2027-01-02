@@ -36,4 +36,22 @@ final class AdminBreadcrumbLinksTest extends TestCase
             }
         }
     }
+
+    public function testRootLevelLinksToTheDashboardOnEveryScreen(): void
+    {
+        $root = \dirname(__DIR__, 4) . '/admin/';
+
+        foreach (\glob($root . 'src/View/*/HtmlView.php') ?: [] as $file) {
+            self::assertStringNotContainsString("Text::_('COM_CONTENTBUILDERNG') . ' › '", (string) \file_get_contents($file), $file);
+        }
+
+        foreach (['en-GB', 'fr-FR', 'de-DE'] as $language) {
+            $ini = (string) \file_get_contents($root . 'language/' . $language . '/com_contentbuilderng.ini');
+            self::assertMatchesRegularExpression(
+                '/^COM_CONTENTBUILDERNG_CATEGORIES_TITLE="<a href=\'index\.php\?option=com_contentbuilderng&amp;view=dashboard\'>ContentBuilder NG<\/a> ›/m',
+                $ini,
+                $language
+            );
+        }
+    }
 }

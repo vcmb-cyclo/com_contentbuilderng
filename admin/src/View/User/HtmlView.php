@@ -53,7 +53,7 @@ class HtmlView extends BaseHtmlView
             $subjectLabel = '#' . (int) ($subject->id ?? 0);
         }
 
-        $title = Text::_('COM_CONTENTBUILDERNG') . ' › ';
+        $title = BreadcrumbHelper::root() . ' › ';
 
         if ($formId > 0) {
             $title .= BreadcrumbHelper::link(Text::_('COM_CONTENTBUILDERNG_ABOUT_CONFIG_SECTION_FORMS'), 'index.php?option=com_contentbuilderng&view=forms')
